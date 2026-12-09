@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import SplashScreen from '@/components/SplashScreen';
 
 export default function HalamanLoginUnipath() {
+  const [tampilkanSplash, setTampilkanSplash] = useState(true);
   const [halamanAktif, setHalamanAktif] = useState('welcome');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -12,6 +14,15 @@ export default function HalamanLoginUnipath() {
 
   function handleSubmitLogin(e) {
     e.preventDefault();
+  }
+
+  if (tampilkanSplash) {
+    return (
+      <SplashScreen
+        durasiMs={2400}
+        onSelesai={() => setTampilkanSplash(false)}
+      />
+    );
   }
 
   if (halamanAktif === 'signin') {
