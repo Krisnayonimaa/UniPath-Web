@@ -7,6 +7,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 - **Ubah:** token warna di `src/app/globals.css` kini memakai palet "Navy Kompas" dari Figma (paint style `Unipath / *`), menggantikan abu-abu bawaan shadcn. Tambah token `gold`, `success`, `warning`, `danger`, `neutral`, `primary-hover`, dan `disabled`.
 - **Ubah:** font utama menjadi Plus Jakarta Sans (`src/app/layout.js`).
 - **Perbaiki:** `--font-sans` di `globals.css` merujuk ke dirinya sendiri sehingga `font-sans` tidak pernah aktif.
+- **Ubah:** `page.js` dan `StressTrendChart.jsx` memakai token (`bg-background`, `text-muted-foreground`, `border-border`, `bg-card`, `text-card-foreground`, `--chart-1`) menggantikan warna `slate` dan hex hardcode.
 
 ## 2026-11-25 · satria
 
