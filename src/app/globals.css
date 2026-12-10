@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -39,6 +39,18 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-disabled: var(--disabled);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,38 +61,51 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Palet "Navy Kompas" dari Figma, paint style `Unipath / *` (Style Direction). */
+  --background: #F5F7FA; /* Canvas */
+  --foreground: #1E3A56; /* Navy */
+  --card: #FFFFFF; /* Surface */
+  --card-foreground: #1E3A56;
+  --popover: #FFFFFF;
+  --popover-foreground: #1E3A56;
+  --primary: #2F5F94; /* Blue: tombol, link */
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #264F7E; /* Blue Hover */
+  --secondary: #E6EEF7; /* Soft */
+  --secondary-foreground: #1E3A56;
+  --muted: #EDF0F3; /* Neutral BG */
+  --muted-foreground: #556579; /* Muted */
+  --accent: #E6EEF7; /* Soft */
+  --accent-foreground: #1E3A56;
+  --destructive: #934B3C; /* Danger FG */
+  --border: #D8E1EC; /* Border */
+  --input: #7F91A7; /* Input Border, kontras 3:1 */
+  --ring: #2F5F94;
+  --disabled: #E6EAF0; /* Disabled BG */
+  --gold: #D2A24E; /* Gold: nav aktif, teks di atasnya selalu navy */
+  --gold-foreground: #8A6420; /* Gold Text */
+  --success: #E2F3E9;
+  --success-foreground: #216947;
+  --warning: #FFF0CF;
+  --warning-foreground: #85520F;
+  --danger: #F8E9E6;
+  --danger-foreground: #934B3C;
+  --neutral: #EDF0F3;
+  --neutral-foreground: #4A5A6B;
+  --chart-1: #2F5F94; /* Blue */
+  --chart-2: #D2A24E; /* Gold */
+  --chart-3: #216947; /* Success FG */
+  --chart-4: #85520F; /* Warn FG */
+  --chart-5: #556579; /* Muted */
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #1E3A56; /* Navy */
+  --sidebar-foreground: #C9D8EA; /* On Navy */
+  --sidebar-primary: #D2A24E; /* Gold: nav aktif */
+  --sidebar-primary-foreground: #1E3A56;
+  --sidebar-accent: #264F7E; /* Blue Hover */
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #2F5F94;
+  --sidebar-ring: #D2A24E;
 }
 
 .dark {
