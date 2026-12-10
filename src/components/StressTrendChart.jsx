@@ -19,8 +19,8 @@ const dummyStressData = [
 
 export default function StressTrendData() {
   return (
-    <div className="w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="mb-3 text-base font-semibold text-slate-800">
+    <div className="w-full rounded-xl border border-border bg-card p-4 shadow-sm">
+      <h2 className="mb-3 text-base font-semibold text-card-foreground">
         Uji Grafik Skor Stres (Data Dummy)
       </h2>
 
@@ -34,7 +34,7 @@ export default function StressTrendData() {
             <Line
               type="monotone"
               dataKey="skor"
-              stroke="#2563eb"
+              stroke="var(--chart-1)"
               strokeWidth={2}
             />
           </LineChart>

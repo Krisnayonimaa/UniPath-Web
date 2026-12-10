@@ -11,7 +11,7 @@ import StressTrendChart from '@/components/StressTrendChart';
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-slate-50 p-4 md:p-8">
+    <main className="min-h-screen bg-background p-4 md:p-8">
       <div className="mx-auto max-w-2xl space-y-6">
         {/* Uji Komponen Card dan Button dari shadcn/ui */}
         <Card>
@@ -29,7 +29,7 @@ export default function HomePage() {
             <Button variant="destructive">Tombol Destructive</Button>
           </CardContent>
 
-          <CardFooter className="text-xs text-slate-500">
+          <CardFooter className="text-xs text-muted-foreground">
             Komponen berasal dari src/components/ui/
           </CardFooter>
         </Card>
