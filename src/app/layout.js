@@ -1,17 +1,4 @@
-import { Fredoka, Inter } from 'next/font/google';
 import './globals.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-});
-
-const fredoka = Fredoka({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-fredoka',
-});
 
 export const metadata = {
   title: 'Unipath',
@@ -20,7 +7,25 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`${inter.variable} ${fredoka.variable}`}>
+    <html
+      lang="id"
+      style={{
+        '--font-inter': "'Inter', ui-sans-serif, system-ui, sans-serif",
+        '--font-fredoka': "'Fredoka', ui-sans-serif, system-ui, sans-serif",
+      }}
+    >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="font-[family-name:var(--font-inter)] antialiased">
         {children}
       </body>
