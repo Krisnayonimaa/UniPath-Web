@@ -4,42 +4,14 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Award,
-  Building2,
-  ExternalLink,
-  FileCheck2,
-  Map,
-  SlidersHorizontal,
-} from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
-import ZoneBadge from '@/components/siswa/ZoneBadge';
+import { ArrowRight, ExternalLink, Info } from 'lucide-react';
+import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 const TABS = [
-  {
-    id: 'snbp',
-    label: 'SNBP',
-    pita: 'SNBP · Rapor Sem 1–5 + Validasi TKA (Referensi 2026)',
-    pitaCls: 'border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]',
-    Icon: Award,
-  },
-  {
-    id: 'snbt',
-    label: 'SNBT',
-    pita: 'UTBK-SNBT · 7 Subtes UTBK (Referensi 2026)',
-    pitaCls: 'border-[#DDD6FE] bg-[#EDE9FE] text-[#6D28D9]',
-    Icon: FileCheck2,
-  },
-  {
-    id: 'mandiri',
-    label: 'Mandiri',
-    pita: 'Mandiri · Mengikuti Skema & Juknis Masing-Masing PTN',
-    pitaCls: 'border-[#FDE68A] bg-[#FEF3C7] text-[#B45309]',
-    Icon: Building2,
-  },
+  { id: 'snbp', label: 'SNBP', aturanJudul: 'Aturan SNBP', aturanIsi: 'Maks. 2 prodi. Lulus SNBP berarti tidak bisa ikut SNBT dan Mandiri.' },
+  { id: 'snbt', label: 'SNBT', aturanJudul: 'Aturan SNBT', aturanIsi: 'Maks. 4 pilihan sesuai ketentuan SNPMB 2026. Jika lulus & daftar ulang di UNUD/Undiksha, Mandiri tertutup.' },
+  { id: 'mandiri', label: 'Mandiri', aturanJudul: 'Aturan Mandiri', aturanIsi: 'Mengikuti skema tiap PTN (UNUD & Undiksha). Tidak bisa diikuti jika sudah lulus SNBP.' },
 ];
 
 export default function HasilZonaView() {
@@ -81,17 +53,17 @@ export default function HasilZonaView() {
   }, [router]);
 
   const hasilZona = dataProfil?.portfolio?.hasil_zona || null;
+  const portfolio = dataProfil?.portfolio || null;
   const profile = dataProfil?.profile || null;
   const isEstimasiTryout = profile?.utbk_snbt?.is_estimasi_tryout ?? true;
   const tabMeta = TABS.find((t) => t.id === tabAktif) || TABS[0];
-  const TabIcon = tabMeta.Icon;
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8 md:px-8" aria-busy="true">
-        <div className="h-12 w-64 animate-pulse rounded-xl bg-card" />
-        <div className="h-40 animate-pulse rounded-xl border border-border bg-card" />
-        <div className="h-40 animate-pulse rounded-xl border border-border bg-card" />
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-10" aria-busy="true">
+        <div className="h-10 w-64 animate-pulse rounded-[10px] bg-white" />
+        <div className="h-44 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
+        <div className="h-44 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
       </section>
     );
   }
@@ -99,279 +71,301 @@ export default function HasilZonaView() {
   const daftarSnbp = hasilZona?.hasil?.snbp || [];
   const daftarSnbt = hasilZona?.hasil?.snbt || [];
   const daftarMandiri = hasilZona?.hasil?.mandiri || [];
+  const portofolioAktif =
+    tabAktif === 'snbp'
+      ? portfolio?.pilihan_snbp || []
+      : tabAktif === 'snbt'
+        ? portfolio?.pilihan_snbt || []
+        : portfolio?.pilihan_mandiri || [];
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-5xl px-4 py-8 md:px-8 md:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Hasil analisis deterministik
-          </p>
-          <h1 className="mt-1 font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Hasil zona <span className="text-primary">peluangmu</span>
-          </h1>
-        </div>
-        <Link
-          href="/pilih-prodi"
-          className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4 text-sm')}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden />
-          Ubah target prodi
-        </Link>
-      </div>
-
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
       {pesanError && (
-        <p role="alert" className="mt-4 rounded-xl bg-danger px-4 py-3 text-sm text-danger-foreground">
+        <p role="alert" className="rounded-[10px] bg-danger px-4 py-3 text-sm text-danger-foreground">
           {pesanError}
         </p>
       )}
 
       {!hasilZona ? (
-        <div className="ux-scale-in mt-6 rounded-2xl border border-border bg-card p-6">
-          <h2 className="font-heading text-lg font-semibold text-foreground">
-            Belum ada hasil zona tersimpan
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Lengkapi nilai rapor/TKA/UTBK lalu pilih hingga 6 prodi incaran untuk melihat hasil zona SNBP, SNBT, dan skema Mandiri.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/pilih-prodi" className={cn(buttonVariants(), 'h-10 px-5 hover:bg-primary-hover')}>
-              Pilih target prodi <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <Link href="/profil" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 px-4')}>
-              Isi profil nilai
-            </Link>
+        <div className="space-y-6">
+          <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+            Perkiraan <span className="text-[#028DEE]">peluangmu</span>
+          </h1>
+          <div className="ux-scale-in rounded-[10px] border border-[#D5DEE9] bg-white p-6">
+            <h2 className="text-[17px] font-bold text-[#123B70]">
+              Belum ada hasil zona tersimpan
+            </h2>
+            <p className="mt-1 text-[14px] leading-[21px] text-[#6B6B6B]">
+              Lengkapi nilai rapor/TKA/UTBK lalu pilih hingga 6 prodi incaran untuk melihat hasil zona SNBP, SNBT, dan skema Mandiri.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href="/pilih-prodi"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white hover:bg-[#0266B0]"
+              >
+                <span>Pilih target prodi</span>
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/profil"
+                className="inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+              >
+                Isi profil nilai
+              </Link>
+            </div>
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
-          <div className="space-y-4">
-            {/* Tab 3 Jalur */}
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih jalur hasil zona">
-              {TABS.map((t) => {
-                const aktif = tabAktif === t.id;
-                const Icon = t.Icon;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={aktif}
-                    onClick={() => setTabAktif(t.id)}
-                    className={cn(
-                      'inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-150',
-                      aktif
-                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                        : 'border-border bg-card text-foreground hover:bg-secondary'
-                    )}
-                  >
-                    <Icon className="size-4" aria-hidden />
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
+        <>
+          <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[1fr_320px]">
+            {/* Utama */}
+            <div className="flex flex-col gap-6">
+              <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+                Perkiraan <span className="text-[#028DEE]">peluangmu</span>
+              </h1>
 
-            {/* Pita Identitas Jalur */}
-            <div className={cn('flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold', tabMeta.pitaCls)}>
-              <TabIcon className="size-4 shrink-0" aria-hidden />
-              <span>{tabMeta.pita}</span>
-            </div>
+              {/* Tab Jalur underline */}
+              <div className="flex w-full" role="tablist" aria-label="Pilih jalur hasil zona">
+                {TABS.map((t) => {
+                  const aktif = tabAktif === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={aktif}
+                      onClick={() => setTabAktif(t.id)}
+                      className={cn(
+                        'flex-1 cursor-pointer px-2 py-3 text-center text-[15px] transition-colors',
+                        aktif
+                          ? 'border-b-[3px] border-[#0277CF] font-semibold text-[#0266B0]'
+                          : 'border-b border-[#D5DEE9] font-normal text-[#6B6B6B] hover:text-[#123B70]'
+                      )}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Disclaimer jujur */}
-            <p className="rounded-xl border border-border bg-card px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-              Ini perkiraan kasar dari data tahun lalu, bukan kepastian. Gunakan untuk menyusun strategi bersama guru BK dan orang tua.
-            </p>
+              {/* Slate Catatan Banner */}
+              <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+                <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+                <span>
+                  Ini perkiraan kasar dari data tahun lalu, bukan kepastian. Gunakan untuk menyusun strategi.
+                </span>
+              </div>
 
-            {/* Konten Tab SNBP / SNBT */}
-            {(tabAktif === 'snbp' || tabAktif === 'snbt') && (
-              <div key={tabAktif} className="ux-fade-up space-y-3">
-                {(tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).length === 0 ? (
-                  <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
-                    Belum ada prodi dipilih untuk jalur {tabAktif.toUpperCase()}.{' '}
-                    <Link href="/pilih-prodi" className="font-medium text-primary underline">
-                      Pilih prodi sekarang
-                    </Link>
-                    .
-                  </div>
-                ) : (
-                  (tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).map((item, idx) => {
-                    const labelZona = item.zona || item.status_jalur;
-                    return (
-                      <article
-                        key={`${tabAktif}-${item.nama_prodi}-${idx}`}
-                        className="ux-hover-lift rounded-xl border border-border bg-card p-5"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <h2 className="font-heading text-base font-bold text-foreground">
-                              {item.nama_prodi} · {item.ptn}
-                            </h2>
-                            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                              {item.keketatan?.rasio != null
-                                ? `Daya tampung ${item.keketatan.daya_tampung_2026} · peminat ${item.keketatan.peminat_2025} · keketatan ${item.keketatan.rasio}%`
-                                : `Daya tampung ${item.keketatan?.daya_tampung_2026 ?? '-'} · Data peminat belum tersedia, zona tidak dihitung`}
+              {/* Konten SNBP / SNBT */}
+              {(tabAktif === 'snbp' || tabAktif === 'snbt') && (
+                <div key={tabAktif} className="ux-fade-up grid gap-4 md:grid-cols-2">
+                  {(tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).length === 0 ? (
+                    <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B] md:col-span-2">
+                      Belum ada prodi dipilih untuk jalur {tabAktif.toUpperCase()}.{' '}
+                      <Link href="/pilih-prodi" className="font-medium text-[#0277CF] underline">
+                        Pilih prodi sekarang
+                      </Link>
+                      .
+                    </div>
+                  ) : (
+                    (tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).map((item, idx) => {
+                      const labelZona = item.zona || item.status_jalur;
+                      const accentCls = getZoneAccentClass(labelZona);
+                      const estLabel = tabAktif === 'snbt' && isEstimasiTryout ? ' · memakai estimasi' : '';
+
+                      return (
+                        <article
+                          key={`${tabAktif}-${item.nama_prodi}-${idx}`}
+                          className="ux-hover-lift relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6"
+                        >
+                          <div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', accentCls)} />
+
+                          <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                            {item.nama_prodi} · {item.ptn}
+                          </h2>
+
+                          <ZoneBadge zona={labelZona} label={item.label} />
+
+                          <p className="text-[13px] leading-[18px] text-[#6B6B6B] tabular-nums">
+                            {item.keketatan?.rasio != null
+                              ? `Daya tampung ${item.keketatan.daya_tampung_2026} · peminat ${item.keketatan.peminat_2025}${estLabel}`
+                              : `Data peminat belum tersedia, zona tidak dihitung`}
+                          </p>
+
+                          {item.alasan_tertutup && (
+                            <p className="rounded-[8px] bg-danger px-2.5 py-1.5 text-[12px] font-medium text-danger-foreground">
+                              {item.alasan_tertutup}
                             </p>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <ZoneBadge zona={labelZona} label={item.label} />
-                            {tabAktif === 'snbt' && isEstimasiTryout && (
-                              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-primary">
-                                Memakai estimasi
+                          )}
+
+                          {item.catatan?.length > 0 && (
+                            <ul className="list-disc space-y-0.5 pl-4 text-[12px] leading-[17px] text-[#123B70]">
+                              {item.catatan.map((c, i) => (
+                                <li key={i}>{c}</li>
+                              ))}
+                            </ul>
+                          )}
+
+                          <p className="mt-auto pt-1 text-[13px] leading-[18px] text-[#6B6B6B]">
+                            Perkiraan kasar · Sumber: {item.sumber || 'SNPMB 2025'} · referensi seleksi {item.tahun_data || 2026}
+                          </p>
+                        </article>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              {/* Konten Tab Mandiri */}
+              {tabAktif === 'mandiri' && (
+                <div className="ux-fade-up space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-4">
+                    <p className="text-[13px] leading-[18px] text-[#123B70]">
+                      Jalur Mandiri tidak memakai zona SNBP/SNBT. Pilih skema resmi tiap PTN sesuai nilai yang kamu miliki.
+                    </p>
+                    <Link
+                      href="/hasil/mandiri"
+                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2 font-heading text-[13px] font-semibold text-white hover:bg-[#0266B0]"
+                    >
+                      <span>Pilih skema Mandiri</span>
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  </div>
+
+                  {daftarMandiri.length === 0 ? (
+                    <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B]">
+                      Belum ada prodi dipilih untuk simulasi Mandiri.
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {daftarMandiri.map((m, idx) => (
+                        <article
+                          key={`mandiri-${idx}`}
+                          className="relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6"
+                        >
+                          <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                              {m.nama_prodi} · {m.ptn}
+                            </h2>
+                            {m.banner && (
+                              <span className="rounded-full bg-[#FFF0CF] px-2.5 py-0.5 text-[11px] font-medium text-[#85520F]">
+                                {m.banner}
                               </span>
                             )}
                           </div>
-                        </div>
 
-                        {item.alasan_tertutup && (
-                          <p className="mt-3 rounded-lg bg-danger px-3 py-2 text-xs font-medium text-danger-foreground">
-                            {item.alasan_tertutup}
-                          </p>
-                        )}
+                          {m.alasan_tertutup ? (
+                            <p className="rounded-[8px] bg-danger px-2.5 py-1.5 text-[12px] text-danger-foreground">
+                              {m.alasan_tertutup}
+                            </p>
+                          ) : (
+                            <ul className="space-y-1.5 text-[13px] text-[#6B6B6B]">
+                              {(m.skema || []).map((s) => (
+                                <li key={s.nama} className="flex flex-wrap items-center justify-between gap-2">
+                                  <span>
+                                    • <strong className="text-[#123B70]">{s.nama}</strong> —{' '}
+                                    {s.aktif ? 'Tersedia' : `Nonaktif (${s.alasan_nonaktif})`}
+                                  </span>
+                                  {s.tautan_resmi && (
+                                    <a
+                                      href={s.tautan_resmi}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 font-medium text-[#0277CF] hover:underline"
+                                    >
+                                      <span>Portal PTN</span>
+                                      <ExternalLink className="size-3" aria-hidden />
+                                    </a>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
-                        {item.catatan?.length > 0 && (
-                          <ul className="mt-3 list-disc space-y-1 pl-4 text-xs leading-relaxed text-foreground">
-                            {item.catatan.map((c, i) => (
-                              <li key={i}>{c}</li>
-                            ))}
-                          </ul>
-                        )}
-
-                        <p className="mt-3 text-[11px] text-muted-foreground">
-                          Perkiraan kasar · Sumber: {item.sumber || 'SNPMB 2026'} · referensi seleksi {item.tahun_data || 2026}
-                        </p>
-                      </article>
-                    );
-                  })
-                )}
+            {/* Samping */}
+            <aside className="flex flex-col gap-4">
+              <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
+                <h2 className="text-[17px] leading-[24px] font-bold">
+                  {tabMeta.aturanJudul}
+                </h2>
+                <p className="mt-2 text-[15px] leading-[22px]">{tabMeta.aturanIsi}</p>
+                <p className="mt-2 text-[13px] leading-[18px] text-[#6B6B6B]">
+                  referensi seleksi 2026
+                </p>
               </div>
-            )}
 
-            {/* Konten Tab Mandiri */}
-            {tabAktif === 'mandiri' && (
-              <div className="ux-fade-up space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-secondary p-4">
-                  <p className="text-xs leading-relaxed text-foreground">
-                    Jalur Mandiri tidak memakai zona SNBP/SNBT. Pilih skema resmi tiap PTN sesuai nilai yang kamu miliki.
-                  </p>
-                  <Link
-                    href="/hasil/mandiri"
-                    className={cn(buttonVariants(), 'h-9 gap-1.5 px-4 text-xs hover:bg-primary-hover')}
-                  >
-                    Pilih skema Mandiri (07b)
-                    <ArrowRight className="size-3.5" aria-hidden />
+              <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[#123B70]">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[17px] leading-[24px] font-bold">
+                    Portofolio pilihan
+                  </h2>
+                  <Link href="/portofolio" className="text-[12px] font-medium text-[#0277CF] hover:underline">
+                    Atur
                   </Link>
                 </div>
-
-                {daftarMandiri.length === 0 ? (
-                  <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
-                    Belum ada prodi dipilih untuk simulasi Mandiri.
-                  </div>
+                {portofolioAktif.length === 0 ? (
+                  <p className="mt-2 text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
                 ) : (
-                  daftarMandiri.map((m, idx) => (
-                    <article
-                      key={`mandiri-${idx}`}
-                      className="ux-hover-lift rounded-xl border border-border bg-card p-5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="font-heading text-base font-bold text-foreground">
-                          {m.ptn} · {m.nama_prodi}
-                        </h2>
-                        {m.banner && (
-                          <span className="rounded-full bg-warning px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">
-                            {m.banner}
-                          </span>
-                        )}
-                      </div>
-
-                      {m.alasan_tertutup ? (
-                        <p className="mt-2 rounded-lg bg-danger px-3 py-2 text-xs text-danger-foreground">
-                          {m.alasan_tertutup}
-                        </p>
-                      ) : (
-                        <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground">
-                          {(m.skema || []).map((s) => (
-                            <li key={s.nama} className="flex flex-wrap items-center justify-between gap-2">
-                              <span>
-                                • <strong className="text-foreground">{s.nama}</strong> —{' '}
-                                {s.aktif ? 'Tersedia' : `Nonaktif (${s.alasan_nonaktif})`}
-                              </span>
-                              {s.tautan_resmi && (
-                                <a
-                                  href={s.tautan_resmi}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-                                >
-                                  Portal PTN <ExternalLink className="size-3" aria-hidden />
-                                </a>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </article>
-                  ))
+                  <ol className="mt-2 space-y-1 text-[15px] leading-[22px]">
+                    {portofolioAktif.map((p, idx) => (
+                      <li key={`${p.ptn}-${p.nama_prodi}-${idx}`}>
+                        {idx + 1}. {p.nama_prodi} · {p.ptn}
+                      </li>
+                    ))}
+                  </ol>
                 )}
               </div>
-            )}
+
+              <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+                <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+                <span>
+                  Tab Mandiri: pilih skema tiap PTN dulu. PNB: &quot;data belum tersedia&quot;.
+                </span>
+              </div>
+
+              <Link
+                href={`/roadmap`}
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              >
+                <span>Lihat roadmap {tabMeta.label}</span>
+                <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
+              </Link>
+
+              <Link
+                href="/simulasi"
+                className="flex w-full items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+              >
+                Simulasi strategi jalur
+              </Link>
+            </aside>
           </div>
 
-          {/* Panel Kanan */}
-          <aside className="space-y-4">
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="flex items-center gap-2 font-heading text-sm font-bold text-foreground">
-                <AlertTriangle className="size-4 text-warning-foreground" aria-hidden />
-                <h2>Aturan SNBP</h2>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Maks. 2 prodi. Lulus SNBP berarti tidak bisa ikut UTBK-SNBT dan Mandiri di PTN mana pun pada tahun yang sama.
+          {/* Tip Pathy */}
+          <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
+            <Image
+              src="/images/maskot-burung.svg"
+              alt="Maskot Pathy UniPath"
+              width={51}
+              height={56}
+              unoptimized
+              className="h-14 w-auto shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
+              <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
+                Pathy menghitung peluangmu dari data keketatan dan kuota seleksi resmi SNPMB 2026.
               </p>
-              <p className="mt-2 text-[11px] font-medium text-muted-foreground">
-                referensi seleksi 2026
-              </p>
             </div>
-
-            <div className="rounded-xl border border-primary/25 bg-secondary p-4">
-              <div className="flex items-center gap-3">
-                <Image
-                  src="/images/maskot-burung.svg"
-                  alt="Maskot Pathy UniPath"
-                  width={44}
-                  height={48}
-                  unoptimized
-                  className="h-12 w-auto shrink-0"
-                />
-                <div>
-                  <p className="text-xs font-semibold text-primary">Tips dari Pathy</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-foreground">
-                    Zona bukan penentu kelulusan. Cek juga kuota SNBT yang lebih besar atau siapkan Rencana B serumpun.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-              <Link
-                href="/roadmap"
-                className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full justify-between px-3 text-xs')}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Map className="size-4 text-primary" aria-hidden />
-                  Lihat roadmap 71 langkah
-                </span>
-                <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-              <Link
-                href="/hasil/mandiri"
-                className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full justify-between px-3 text-xs')}
-              >
-                <span>Pilih skema Mandiri (07b)</span>
-                <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-            </div>
-          </aside>
-        </div>
+          </div>
+        </>
       )}
     </section>
   );
