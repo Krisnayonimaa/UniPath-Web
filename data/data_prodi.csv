@@ -1,0 +1,134 @@
+ptn,fakultas,nama_prodi,jenjang,akreditasi,daya_tampung_snbp,daya_tampung_snbt,daya_tampung_mandiri,peminat_snbp,peminat_snbt,ukt_rentang,sumber,tahun_data,status
+UNUD,Kedokteran,Kedokteran,S1,Unggul,52,130,TD,1471,2092,500.000-23.240.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kedokteran Hewan,Kedokteran Hewan,S1,Unggul,50,90,TD,346,590,500.000-7.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Arsitektur,S1,Unggul,32,80,TD,345,434,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Teknik Sipil,S1,Unggul,42,106,TD,471,575,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknologi Pertanian,Teknologi Pangan,S1,Baik sekali,55,47,TD,250,306,500.000-5.750.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknologi Pertanian,Teknologi Industri Pertanian,S1,Baik sekali,50,60,TD,78,96,500.000-5.750.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknologi Pertanian,Teknik Pertanian dan Biosistem,S1,Unggul,40,41,TD,86,131,500.000-5.750.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,MIPA,Biologi,S1,Unggul,35,32,TD,57,72,500.000-6.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,MIPA,Kimia,S1,Unggul,35,30,TD,70,77,500.000-6.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,MIPA,Fisika,S1,Baik sekali,50,64,TD,53,52,500.000-3.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Teknik Mesin,S1,Unggul,90,80,TD,162,282,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Teknik Elektro,S1,Unggul,80,69,TD,197,279,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Pertanian,Agribisnis,S1,Unggul,42,106,TD,147,284,500.000-4.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Pertanian,Agroekoteknologi,S1,Unggul,63,100,TD,133,214,500.000-4.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Peternakan,Peternakan,S1,Unggul,100,125,TD,106,151,500.000-4.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,MIPA,Matematika,S1,Baik sekali,45,42,TD,81,74,500.000-5.200.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kedokteran,Kesehatan Masyarakat,S1,Unggul,57,75,TD,578,662,500.000-9.100.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,MIPA,Farmasi,S1,Unggul,24,57,TD,1012,920,500.000-7.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kedokteran,Keperawatan,S1,Unggul,43,53,TD,853,592,500.000-9.700.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,MIPA,Informatika,S1,B,50,78,TD,510,615,500.000-7.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Teknologi Informasi,S1,Unggul,40,99,TD,476,599,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kedokteran,Fisioterapi,S1,Baik sekali,32,33,TD,352,459,500.000-13.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kelautan dan Perikanan,Ilmu Kelautan,S1,Unggul,60,69,TD,93,134,500.000-5.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Pertanian,Arsitektur Lanskap,S1,B,15,22,TD,37,63,500.000-4.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kelautan dan Perikanan,Manajemen Sumber Daya Perairan,S1,Baik sekali,60,92,TD,49,91,500.000-5.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kedokteran,Pendidikan Dokter Gigi,S1,Baik sekali,22,49,TD,527,882,500.000-21.350.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Teknik Lingkungan,S1,Baik,24,62,TD,174,295,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Teknik,Teknik Industri,S1,Baik,24,62,TD,316,423,500.000-8.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Arkeologi,S1,Unggul,30,30,TD,50,90,500.000-3.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Antropologi Budaya,S1,Unggul,30,31,TD,71,82,500.000-3.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Ilmu Sejarah,S1,Baik sekali,30,31,TD,38,50,500.000-3.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Hukum,Ilmu Hukum,S1,Unggul,120,304,TD,1011,1524,500.000-5.100.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ekonomi dan Bisnis,Ekonomi,S1,Unggul,60,155,TD,353,414,500.000-6.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ekonomi dan Bisnis,Akuntansi,S1,Unggul,80,201,TD,1092,1041,500.000-6.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ekonomi dan Bisnis,Manajemen,S1,Unggul,85,217,TD,1422,1389,500.000-6.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Sastra Indonesia,S1,B,35,36,TD,62,71,500.000-3.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Sastra Inggris,S1,Unggul,42,105,TD,381,451,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Sastra Jawa Kuna,S1,A,12,17,TD,8,20,500.000-3.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Sastra Bali,S1,B,20,31,TD,26,10,500.000-3.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Budaya,Sastra Jepang,S1,A,50,43,TD,96,143,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Pariwisata,Pariwisata,S1,Unggul,36,96,TD,756,1041,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Pariwisata,Industri Perjalanan Wisata,S1,Unggul,75,67,TD,154,227,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Sosial dan Politik,Hubungan Internasional,S1,B,36,49,TD,311,517,500.000-5.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Sosial dan Politik,Sosiologi,S1,B,60,56,TD,98,154,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kedokteran,Psikologi,S1,B,28,67,TD,644,910,500.000-7.900.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Sosial dan Politik,Ilmu Administrasi Publik,S1,B,35,49,TD,349,418,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Sosial dan Politik,Ilmu Komunikasi,S1,B,35,50,TD,536,689,500.000-5.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Sosial dan Politik,Ilmu Politik,S1,B,60,54,TD,95,182,500.000-5.000.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Kelautan dan Perikanan,Akuakultur,S1,Baik,40,50,TD,6,16,500.000-5.500.000/smt,SNPMB+PMB-UNUD,DT2026;peminat2025;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,Ilmu Sosial dan Politik,Perpustakaan dan Sains Informasi,S1,Prodi baru,20,18,TD,TD,TD,500.000-5.500.000/smt,SNPMB+PMB-UNUD,DT2026;akr_UKT2026/27,terverifikasi_snpmb_2026
+UNUD,TD,Pengelolaan Perhotelan,D4,TD,75,76,TD,203,811,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+UNUD,TD,Perpustakaan,D3,TD,16,24,TD,21,259,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+UNUD,TD,Perpajakan,D3,TD,35,28,TD,103,1104,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+UNUD,TD,Akuntansi,D3,TD,35,36,TD,48,775,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Pendidikan Matematika,S1,TD,98,82,54,146,62,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Pendidikan Biologi,S1,TD,60,52,36,83,64,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Pendidikan Kimia,S1,TD,30,36,6,44,15,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Pendidikan Fisika,S1,TD,30,46,6,30,13,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Pendidikan Teknik Informatika,S1,TD,85,88,46,160,111,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FOK,Ilmu Keolahragaan,S1,TD,25,34,5,18,15,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Pendidikan Teknik Elektro,S1,TD,35,52,6,17,21,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Pendidikan Teknik Mesin,S1,TD,40,60,7,37,39,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Pendidikan IPA,S1,TD,60,85,36,52,31,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Kimia,S1,TD,30,44,6,30,31,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Matematika,S1,TD,30,38,6,31,17,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Biologi,S1,TD,30,33,6,19,32,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Akuakultur,S1,TD,45,71,9,14,22,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Sistem Informasi,S1,TD,95,83,52,245,215,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Ilmu Komputer,S1,TD,78,78,42,159,124,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,Kedokteran,Kedokteran,S1,TD,30,76,45,606,975,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Pendidikan Pancasila Dan Kewarganegaraan,S1,TD,108,124,60,140,77,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FE,Pendidikan Ekonomi,S1,TD,83,90,45,113,83,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Pendidikan Sejarah,S1,TD,80,106,16,68,51,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Pendidikan Geografi,S1,TD,73,95,14,48,32,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Pendidikan Bahasa dan Sastra Indonesia,S1,TD,90,84,54,151,104,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Pendidikan Bahasa Inggris,S1,TD,148,148,111,423,282,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Pendidikan Seni Rupa,S1,TD,45,67,9,21,10,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Pendidikan Kesejahteraan Keluarga,S1,TD,60,67,33,51,29,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FIP,Bimbingan Dan Konseling,S1,TD,80,73,43,239,207,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FIP,Teknologi Pendidikan,S1,TD,75,133,15,31,29,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FOK,Pendidikan Jasmani Kesehatan Dan Rekreasi,S1,TD,138,110,78,164,114,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FE,Manajemen,S1,TD,170,170,123,585,440,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FE,Akuntansi,S1,TD,150,150,108,473,343,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FOK,Pendidikan Kepelatihan Olahraga,S1,TD,45,56,9,49,30,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FIP,Pendidikan Guru Sekolah Dasar,S1,TD,173,230,168,1046,704,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FIP,Pendidikan Guru Pendidikan Anak Usia Dini,S1,TD,75,104,15,57,45,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Pendidikan Bahasa Jepang,S1,TD,60,83,36,51,40,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Pendidikan Bahasa Bali,S1,TD,45,64,9,51,15,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Pendidikan Sosiologi,S1,TD,83,85,16,55,48,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Ilmu Hukum,S1,TD,156,156,112,288,390,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Pendidikan Vokasional Seni Kuliner,S1,TD,63,71,34,38,56,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Geografi,S1,TD,60,89,12,26,29,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Fisika,S1,TD,30,48,6,9,9,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,Kedokteran,Keperawatan,S1,TD,11,29,4,311,276,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,Kedokteran,Kebidanan,S1,TD,11,28,4,99,93,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Teknologi Rekayasa Sistem Elektronika,D4,TD,23,35,4,21,40,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Teknologi Rekayasa Penginderaan Jauh,D4,TD,40,67,8,9,40,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FTK,Teknologi Rekayasa Perangkat Lunak,D4,TD,28,34,5,10,99,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Kimia Terapan,D4,TD,30,53,6,6,59,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FE,Pengelolaan Perhotelan,D4,TD,35,30,6,72,157,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Bahasa Inggris untuk Komunikasi Bisnis dan Profesional,D4,TD,90,118,18,65,249,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FE,Akuntansi Sektor Publik,D4,TD,30,30,5,28,193,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FMIPA,Bioteknologi Perikanan,D4,TD,30,51,6,9,83,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,Kedokteran,Kebidanan,D3,TD,38,51,6,36,305,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FBS,Desain Komunikasi Visual,D3,TD,45,75,9,41,188,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+Undiksha,FHIS,Perpustakaan,D3,TD,40,70,8,13,154,TD,SNPMB+SK Rektor 295/UN48/TM/2025,DT2026;peminat2025;DT_mandiri2025,terverifikasi_snpmb_2026
+PNB,Teknik Sipil,Manajemen Proyek Konstruksi,D4,TD,38,68,TD,53,117,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Mesin,Teknologi Rekayasa Utilitas,D4,TD,15,35,TD,29,16,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Elektro,Teknik Otomasi,D4,TD,23,41,TD,34,44,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknologi Informasi,Teknologi Rekayasa Perangkat Lunak,D4,TD,38,68,TD,63,152,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Sipil,Teknologi Rekayasa Konstruksi Bangunan Gedung,D4,TD,15,27,TD,25,58,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Akuntansi,Akuntansi Perpajakan,D4,TD,45,81,TD,183,376,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Akuntansi,Akuntansi Manajerial,D4,A,53,95,TD,206,202,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Administrasi Bisnis,Manajemen Bisnis Internasional,D4,TD,53,95,TD,172,368,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Pariwisata,Manajemen Bisnis Pariwisata,D4,TD,60,108,TD,365,556,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Administrasi Bisnis,Bisnis Digital,D4,TD,38,68,TD,162,363,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Sipil,Teknologi Rekayasa Konstruksi Bangunan Air,D4,TD,8,20,TD,2,11,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Mesin,Rekayasa Perancangan Mekanik,D4,TD,8,14,TD,16,27,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Administrasi Bisnis,Bahasa Inggris untuk Komunikasi Bisnis dan Profesional,D4,TD,15,27,TD,29,134,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Mesin,Teknologi Rekayasa Energi Terbarukan,D4,TD,15,34,TD,11,64,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Akuntansi,Akuntansi Bisnis Digital,D4,TD,23,43,TD,28,106,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Administrasi Bisnis,Administrasi Bisnis,D3,A,60,108,TD,146,528,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Akuntansi,Akuntansi,D3,TD,53,96,TD,136,349,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Sipil,Teknik Sipil,D3,TD,38,73,TD,52,349,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Elektro,Teknik Listrik,D3,TD,38,74,TD,67,128,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Pariwisata,Perhotelan (Kampus Kab. Karangasem),D3,TD,15,31,TD,18,35,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Pariwisata,Perhotelan (Kampus Kab. Jembrana),D3,TD,15,39,TD,9,58,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Pariwisata,Usaha Perjalanan Wisata,D3,TD,23,44,TD,34,249,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Mesin,Teknik Mesin,D3,TD,45,81,TD,135,213,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknik Mesin,Teknik Pendingin dan Tata Udara,D3,TD,23,45,TD,53,52,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Teknologi Informasi,Manajemen Informatika,D3,TD,30,54,TD,53,271,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Pariwisata,Perhotelan,D3,TD,98,176,TD,353,715,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
+PNB,Administrasi Bisnis,Administrasi Bisnis (Kampus Kab. Karangasem),D3,TD,15,27,TD,13,62,TD,SNPMB,DT2026;peminat2025,terverifikasi_snpmb_2026
