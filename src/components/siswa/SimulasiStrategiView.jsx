@@ -5,37 +5,20 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Info, Pencil, X } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 export default function SimulasiStrategiView() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [portfolio, setPortfolio] = useState(null);
+  const { loading, unauthorized, portfolio, setPortfolio } = useSiswaData();
   const [simulasiLolosSnbp, setSimulasiLolosSnbp] = useState(true);
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/profile')
-      .then(async (r) => {
-        if (r.status === 401) {
-          router.push('/masuk?next=/simulasi');
-          return null;
-        }
-        return r.json().catch(() => null);
-      })
-      .then((json) => {
-        if (aktif && json?.portfolio) {
-          setPortfolio(json.portfolio);
-        }
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+    if (unauthorized) {
+      router.push('/masuk?next=/simulasi');
+    }
+  }, [unauthorized, router]);
 
   async function toggleSimulasi(nilaiBaru) {
     setSimulasiLolosSnbp(nilaiBaru);

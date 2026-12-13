@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
 function formatKeketatan(dt, peminat) {
@@ -10,59 +11,53 @@ function formatKeketatan(dt, peminat) {
 }
 
 export default function BandingkanProdiView() {
+  const { portfolio } = useSiswaData();
   const [prodiList, setProdiList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [slots, setSlots] = useState(['', '', '']);
+  const [customSlots, setCustomSlots] = useState(null);
 
   useEffect(() => {
     let aktif = true;
-    async function muat() {
-      try {
-        const [prodiRes, profRes] = await Promise.all([
-          fetch('/api/prodi'),
-          fetch('/api/profile'),
-        ]);
-        const prodiJson = await prodiRes.json().catch(() => ({}));
-        const list = prodiJson?.data || [];
-        if (!aktif) return;
-        setProdiList(list);
-
-        const defaultCodes = list.slice(0, 2).map((p) => p.kode_prodi);
-        if (profRes.ok) {
-          const profJson = await profRes.json().catch(() => ({}));
-          const pf = profJson?.portfolio;
-          const picks = [
-            ...(pf?.pilihan_snbp || []),
-            ...(pf?.pilihan_snbt || []),
-            ...(pf?.pilihan_mandiri || []),
-          ];
-          const matched = [];
-          for (const item of picks) {
-            const f = list.find(
-              (p) =>
-                (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
-                (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-            );
-            if (f && !matched.includes(f.kode_prodi)) {
-              matched.push(f.kode_prodi);
-            }
-            if (matched.length >= 3) break;
-          }
-          if (matched.length > 0) {
-            setSlots([matched[0] || '', matched[1] || '', matched[2] || '']);
-            return;
-          }
-        }
-        setSlots([defaultCodes[0] || '', defaultCodes[1] || '', '']);
-      } finally {
+    fetch('/api/prodi')
+      .then((res) => res.json().catch(() => ({})))
+      .then((prodiJson) => {
+        if (aktif) setProdiList(prodiJson?.data || []);
+      })
+      .finally(() => {
         if (aktif) setLoading(false);
-      }
-    }
-    muat();
+      });
     return () => {
       aktif = false;
     };
   }, []);
+
+  const defaultSlots = useMemo(() => {
+    if (prodiList.length === 0) return ['', '', ''];
+    const defaultCodes = prodiList.slice(0, 2).map((p) => p.kode_prodi);
+    const picks = [
+      ...(portfolio?.pilihan_snbp || []),
+      ...(portfolio?.pilihan_snbt || []),
+      ...(portfolio?.pilihan_mandiri || []),
+    ];
+    const matched = [];
+    for (const item of picks) {
+      const f = prodiList.find(
+        (p) =>
+          (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
+          (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
+      );
+      if (f && !matched.includes(f.kode_prodi)) {
+        matched.push(f.kode_prodi);
+      }
+      if (matched.length >= 3) break;
+    }
+    if (matched.length > 0) {
+      return [matched[0] || '', matched[1] || '', matched[2] || ''];
+    }
+    return [defaultCodes[0] || '', defaultCodes[1] || '', ''];
+  }, [portfolio, prodiList]);
+
+  const slots = customSlots ?? defaultSlots;
 
   const terpilih = slots.map(
     (kode) => prodiList.find((p) => p.kode_prodi === kode) || null
@@ -123,7 +118,7 @@ export default function BandingkanProdiView() {
               onChange={(e) => {
                 const copy = [...slots];
                 copy[i] = e.target.value;
-                setSlots(copy);
+                setCustomSlots(copy);
               }}
               className="min-h-[46px] w-full rounded-[10px] border border-[#8E8E8E] bg-white px-3 text-[14px] font-normal text-[#123B70] focus:border-[#028DEE] focus:outline-none"
             >

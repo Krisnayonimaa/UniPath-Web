@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, HeartHandshake, Info } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
 const PERTANYAAN = [
@@ -32,6 +33,7 @@ const SKALA = [1, 2, 3, 4, 5];
 
 export default function CheckinAwal() {
   const router = useRouter();
+  const { addCheckin } = useSiswaData();
   const [skor, setSkor] = useState({
     kejelasan_arah: null,
     tekanan_lingkungan: null,
@@ -81,6 +83,9 @@ export default function CheckinAwal() {
       if (!res.ok) {
         setPesanError(data?.error || 'Gagal menyimpan check-in. Coba lagi.');
         return;
+      }
+      if (data?.checkin) {
+        addCheckin(data.checkin);
       }
 
       if (data?.butuh_dukungan_tenang && data?.pesan_dukungan) {

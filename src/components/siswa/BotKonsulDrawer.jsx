@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bot, Link2, Send, Sparkles, X } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
 const QUICK_PROMPTS = [
@@ -16,37 +17,26 @@ const QUICK_PROMPTS = [
 export default function BotKonsulDrawer({ inline = false }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { portfolio } = useSiswaData();
   const [terbuka, setTerbuka] = useState(inline);
   const [input, setInput] = useState('');
   const [kirim, setKirim] = useState(false);
   const [pesan, setPesan] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
-  const [konteks, setKonteks] = useState(null);
 
   // Konteks (jalur, prodi, zona) hanya ditampilkan di halaman penuh /konsul
-  useEffect(() => {
-    if (!inline) return undefined;
-    let aktif = true;
-    fetch('/api/profile')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        const pf = json?.portfolio;
-        if (!aktif || !pf) return;
-        const jalur = ['snbp', 'snbt', 'mandiri'].find((j) => pf[`pilihan_${j}`]?.length > 0);
-        if (!jalur) return;
-        const prodi = pf[`pilihan_${jalur}`][0];
-        const zona = pf.hasil_zona?.hasil?.[jalur]?.[0];
-        setKonteks({
-          jalur: jalur === 'mandiri' ? 'Mandiri' : jalur.toUpperCase(),
-          prodi: `${prodi.nama_prodi} · ${prodi.ptn}`,
-          zona: zona?.zona || zona?.status_jalur || '',
-        });
-      })
-      .catch(() => {});
-    return () => {
-      aktif = false;
+  const konteks = useMemo(() => {
+    if (!inline || !portfolio) return null;
+    const jalur = ['snbp', 'snbt', 'mandiri'].find((j) => portfolio[`pilihan_${j}`]?.length > 0);
+    if (!jalur) return null;
+    const prodi = portfolio[`pilihan_${jalur}`][0];
+    const zona = portfolio.hasil_zona?.hasil?.[jalur]?.[0];
+    return {
+      jalur: jalur === 'mandiri' ? 'Mandiri' : jalur.toUpperCase(),
+      prodi: `${prodi.nama_prodi} · ${prodi.ptn}`,
+      zona: zona?.zona || zona?.status_jalur || '',
     };
-  }, [inline]);
+  }, [inline, portfolio]);
 
   if (!inline && pathname === '/konsul') {
     return null;
