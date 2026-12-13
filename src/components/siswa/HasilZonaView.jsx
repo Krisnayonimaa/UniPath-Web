@@ -60,7 +60,7 @@ export default function HasilZonaView() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-10" aria-busy="true">
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
         <div className="h-10 w-64 animate-pulse rounded-[10px] bg-white" />
         <div className="h-44 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
         <div className="h-44 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
@@ -79,7 +79,7 @@ export default function HasilZonaView() {
         : portfolio?.pilihan_mandiri || [];
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
       {pesanError && (
         <p role="alert" className="rounded-[10px] bg-danger px-4 py-3 text-sm text-danger-foreground">
           {pesanError}
@@ -124,6 +124,23 @@ export default function HasilZonaView() {
                 Perkiraan <span className="text-[#028DEE]">peluangmu</span>
               </h1>
 
+            <div className="flex items-center gap-4 xl:hidden rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
+              <Image
+                src="/images/maskot-burung.svg"
+                alt="Maskot Pathy UniPath"
+                width={51}
+                height={56}
+                unoptimized
+                className="h-14 w-auto shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
+                <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
+                  Pathy menghitung peluangmu dari data keketatan dan kuota seleksi resmi SNPMB 2026.
+                </p>
+              </div>
+            </div>
+
               {/* Tab Jalur underline */}
               <div className="flex w-full" role="tablist" aria-label="Pilih jalur hasil zona">
                 {TABS.map((t) => {
@@ -158,7 +175,7 @@ export default function HasilZonaView() {
 
               {/* Konten SNBP / SNBT */}
               {(tabAktif === 'snbp' || tabAktif === 'snbt') && (
-                <div key={tabAktif} className="ux-fade-up grid gap-4 md:grid-cols-2">
+                <div key={tabAktif} className="ux-fade-up grid gap-4 xl:grid-cols-2">
                   {(tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).length === 0 ? (
                     <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B] md:col-span-2">
                       Belum ada prodi dipilih untuk jalur {tabAktif.toUpperCase()}.{' '}
@@ -349,7 +366,7 @@ export default function HasilZonaView() {
           </div>
 
           {/* Tip Pathy */}
-          <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
+          <div className="hidden items-center gap-4 xl:flex rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
             <Image
               src="/images/maskot-burung.svg"
               alt="Maskot Pathy UniPath"

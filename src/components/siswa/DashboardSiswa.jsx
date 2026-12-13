@@ -87,7 +87,7 @@ export default function DashboardSiswa() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-10" aria-busy="true">
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
         <div className="h-24 animate-pulse rounded-[16px] bg-white" />
         <div className="h-56 animate-pulse rounded-[12px] border border-[#D5DEE9] bg-white" />
       </section>
@@ -157,10 +157,10 @@ export default function DashboardSiswa() {
   ];
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
       {/* Greeting Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
+        <div className="space-y-6">
           <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
             Halo, {namaSiswa}
           </h1>
@@ -357,7 +357,7 @@ export default function DashboardSiswa() {
 
           <Link
             href="/konsul"
-            className="mt-auto inline-flex w-fit items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-[10px] sm:w-fit border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
             <Sparkles className="size-4" aria-hidden />
             <span>Tanya Bot Konsul</span>
@@ -381,7 +381,7 @@ export default function DashboardSiswa() {
           <button
             type="button"
             onClick={() => setBukaCheckin((v) => !v)}
-            className="cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#F7FAFD]"
+            className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#F7FAFD] sm:w-auto"
           >
             {bukaCheckin ? 'Tutup form' : 'Isi check-in'}
           </button>
@@ -569,17 +569,17 @@ export default function DashboardSiswa() {
       </div>
 
       {/* Tombol Edit bawah */}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link
           href="/pilih-prodi"
-          className="inline-flex items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
         >
           <Pencil className="size-4" aria-hidden />
           <span>Ubah target prodi</span>
         </Link>
         <Link
           href="/profil"
-          className="inline-flex items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
         >
           <Pencil className="size-4" aria-hidden />
           <span>Ubah profil</span>

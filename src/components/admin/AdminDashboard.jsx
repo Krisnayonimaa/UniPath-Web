@@ -189,9 +189,10 @@ export default function AdminDashboard() {
             aria-expanded={menuTerbuka}
             aria-label={menuTerbuka ? 'Tutup menu admin' : 'Buka menu admin'}
             onClick={() => setMenuTerbuka((v) => !v)}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#123B70]"
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-heading text-[15px] text-[#0277CF]"
           >
-            {menuTerbuka ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            {menuTerbuka ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
+            <span>Menu</span>
           </button>
         </div>
 
@@ -222,8 +223,8 @@ export default function AdminDashboard() {
         </aside>
 
         <main id="konten" className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
-          <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
-            <div className="space-y-1">
+          <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+            <div className="space-y-6">
               <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
                 Dashboard <span className="text-[#028DEE]">agregat</span>
               </h1>
@@ -386,18 +387,18 @@ export default function AdminDashboard() {
                           Prodi · aturan jalur · langkah roadmap
                         </p>
                       </div>
-                      <div className="flex flex-wrap gap-3">
+                      <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                         <button
                           type="button"
                           onClick={() => setTabAktif('aturan')}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF] sm:w-auto"
                         >
                           <Pencil className="size-4" aria-hidden />
                           <span>Ubah aturan jalur</span>
                         </button>
                         <Link
                           href="/prodi"
-                          className="inline-flex items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-heading text-[14px] font-semibold text-white hover:bg-[#0266B0]"
+                          className="inline-flex w-full items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-heading text-[14px] font-semibold text-white hover:bg-[#0266B0] sm:w-auto"
                         >
                           Kelola data prodi
                         </Link>

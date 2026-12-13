@@ -8,9 +8,9 @@ export default function PersetujuanData() {
   const [ditolak, setDitolak] = useState(false);
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-[760px] px-4 py-10 md:px-8 md:py-12">
+    <section className="ux-fade-up mx-auto w-full px-4 py-10 md:px-8 md:py-12 xl:max-w-[720px] xl:px-0">
       <div className="space-y-6">
-        <div className="space-y-2">
+        <div className="space-y-6">
           <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[36px]">
             Sebelum mulai, soal <span className="text-[#028DEE]">datamu</span>
           </h1>
@@ -74,10 +74,10 @@ export default function PersetujuanData() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/check-in"
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] sm:w-auto"
             >
               <span>Setuju dan lanjut</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
@@ -85,7 +85,7 @@ export default function PersetujuanData() {
             <button
               type="button"
               onClick={() => setDitolak(true)}
-              className="inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+              className="inline-flex w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
             >
               Tidak sekarang
             </button>

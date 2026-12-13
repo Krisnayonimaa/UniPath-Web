@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -24,11 +25,14 @@ export function Wordmark({
       <img
         src={src}
         alt="UniPath"
-        className={cn('h-10 w-auto object-contain md:h-[45px]', imgClassName)}
+        className={cn('h-[34px] w-auto object-contain xl:h-[45px]', imgClassName)}
       />
     </Link>
   );
 }
+
+// Halaman auth di Figma hanya menampilkan logo di desktop
+const RUTE_AUTH = ['/masuk', '/daftar', '/lupa-sandi', '/verifikasi', '/konfirmasi'];
 
 const NAV = [
   { href: '/prodi', label: 'Data prodi' },
@@ -38,6 +42,7 @@ const NAV = [
 
 export default function SiteHeader() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const polos = RUTE_AUTH.includes(usePathname());
 
   return (
     <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur">
@@ -46,7 +51,7 @@ export default function SiteHeader() {
         <div className="flex-1" />
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-6 sm:flex"
+          className={cn('hidden items-center gap-6', !polos && 'sm:flex')}
         >
           {NAV.map((item) => (
             <Link
@@ -61,7 +66,10 @@ export default function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/masuk"
-            className="hidden items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:inline-flex"
+            className={cn(
+              'hidden items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]',
+              !polos && 'sm:inline-flex'
+            )}
           >
             <span>Masuk</span>
             <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
@@ -71,13 +79,17 @@ export default function SiteHeader() {
             aria-expanded={menuTerbuka}
             aria-label={menuTerbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             onClick={() => setMenuTerbuka((v) => !v)}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#123B70] transition-colors hover:bg-[#E8F4FF] sm:hidden"
+            className={cn(
+              'h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:hidden',
+              polos ? 'hidden' : 'inline-flex'
+            )}
           >
             {menuTerbuka ? (
-              <X className="size-5" aria-hidden />
+              <X className="size-4" aria-hidden />
             ) : (
-              <Menu className="size-5" aria-hidden />
+              <Menu className="size-4" aria-hidden />
             )}
+            <span>Menu</span>
           </button>
         </div>
       </div>

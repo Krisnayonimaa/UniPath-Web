@@ -84,15 +84,31 @@ export default function BandingkanProdiView() {
   ];
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
-      <div className="space-y-2">
-        <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
-          Bandingkan <span className="text-[#028DEE]">prodi</span>
-        </h1>
-        <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
-          Pilih 2–3 prodi dari 133 prodi resmi SNPMB 2026 untuk dilihat berdampingan.
-        </p>
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+      <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+        Bandingkan <span className="text-[#028DEE]">prodi</span>
+      </h1>
+
+      <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
+        <Image
+          src="/images/maskot-burung.svg"
+          alt="Maskot Pathy UniPath"
+          width={51}
+          height={56}
+          unoptimized
+          className="h-14 w-auto shrink-0"
+        />
+        <div className="min-w-0">
+          <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
+          <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
+            Bandingkan maksimal 3 prodi secara berdampingan. Perhatikan daya tampung SNBP vs SNBT sebelum mengurutkan pilihanmu.
+          </p>
+        </div>
       </div>
+
+      <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
+        Pilih 2–3 prodi dari 133 prodi resmi SNPMB 2026 untuk dilihat berdampingan.
+      </p>
 
       {/* Selector 3 Prodi */}
       <div className="grid gap-3 md:grid-cols-3">
@@ -123,7 +139,33 @@ export default function BandingkanProdiView() {
       </div>
 
       {/* Tabel Perbandingan sesuai Figma */}
-      <div className="overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-white">
+      {/* Layar sempit: tabel berubah jadi kartu bertumpuk (sesuai Figma) */}
+      <div className="flex flex-col gap-4 md:hidden">
+        {terpilih.map(
+          (p, idx) =>
+            p && (
+              <section
+                key={p.kode_prodi || idx}
+                aria-label={`${p.nama_prodi} · ${p.ptn}`}
+                className="rounded-[10px] border border-l-4 border-[#D5DEE9] border-l-[#0277CF] bg-white p-4"
+              >
+                <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                  {p.nama_prodi} · {p.ptn}
+                </h2>
+                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[14px] leading-[22px]">
+                  {baris.map(([label, fn]) => (
+                    <div key={label} className="contents">
+                      <dt className="text-[#6B6B6B]">{label}</dt>
+                      <dd className="font-medium text-[#123B70] tabular-nums">{fn(p)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-white md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] border-collapse text-left text-[13px] leading-[18px] text-[#123B70]">
             <thead>
@@ -158,23 +200,6 @@ export default function BandingkanProdiView() {
         </div>
       </div>
 
-      {/* Tip Pathy */}
-      <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
-        <Image
-          src="/images/maskot-burung.svg"
-          alt="Maskot Pathy UniPath"
-          width={51}
-          height={56}
-          unoptimized
-          className="h-14 w-auto shrink-0"
-        />
-        <div className="min-w-0">
-          <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
-          <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
-            Bandingkan maksimal 3 prodi secara berdampingan. Perhatikan daya tampung SNBP vs SNBT sebelum mengurutkan pilihanmu.
-          </p>
-        </div>
-      </div>
     </section>
   );
 }

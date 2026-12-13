@@ -222,29 +222,29 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
 
   return (
     <div
-      className={`ux-fade-up w-full transition-all duration-300 ease-out ${
+      className={`ux-fade-up flex w-full flex-1 flex-col transition-all duration-300 ease-out ${
         sedangTransisiHalaman ? 'translate-y-1.5 opacity-0' : 'translate-y-0 opacity-100'
       }`}
     >
       {adalahLupaSandi ? (
-        <div className="mx-auto flex w-full max-w-[1140px] flex-col items-center justify-center px-5 py-10 md:px-10 md:py-16">
-          <section className="flex w-full max-w-[380px] flex-col items-center text-center md:max-w-[440px]">
+        <div className="mx-auto my-auto flex w-full max-w-[1140px] flex-col items-center justify-center px-4 py-10 md:px-10 md:py-16">
+          <section className="flex w-full max-w-[380px] flex-col items-center text-center md:max-w-[480px]">
             <Image
-              src="/images/maskot-burung.svg"
-              alt="Ilustrasi Lupa Kata Sandi UniPath"
-              width={132}
-              height={144}
+              src="/images/ilustrasi-lupa-sandi.svg"
+              alt="Ilustrasi seseorang mengelus anjing di sampingnya"
+              width={162}
+              height={164}
               unoptimized
-              className="h-28 w-auto object-contain md:h-32 lg:h-36"
+              className="h-[124px] w-auto object-contain md:h-[164px]"
             />
             <h1 className="mt-7 font-heading text-[28px] leading-none font-bold text-[#123B70] md:mt-8 md:text-[32px]">
               Lupa kata <span className="font-bold text-[#028DEE]">sandi?</span>
             </h1>
-            <p className="mt-4 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
+            <p className="mt-6 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
               Masukkan email akunmu. Kami kirim tautan untuk mengatur ulang kata sandi.
             </p>
 
-            <form onSubmit={handleSubmitLupaSandi} className="mt-7 w-full space-y-5 text-left">
+            <form onSubmit={handleSubmitLupaSandi} className="mt-6 w-full space-y-5 text-left">
               <div>
                 <label htmlFor="email-reset" className="block text-[13px] font-medium text-[#123B70]">
                   Email
@@ -255,7 +255,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                   value={emailReset}
                   onChange={(e) => setEmailReset(e.target.value)}
                   placeholder="nama@email.com"
-                  className="mt-2 w-full rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
+                  className="mt-2 w-full rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
                 />
               </div>
 
@@ -288,15 +288,15 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
           </section>
         </div>
       ) : (
-        <div className="mx-auto w-full max-w-[1140px] px-5 pt-8 pb-12 md:px-10 md:pt-10 lg:px-12 lg:pt-12">
-          <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
-            <section className="w-full lg:col-span-7 lg:max-w-[540px]">
+        <div className="mx-auto my-auto w-full max-w-[1020px] px-4 pt-8 pb-12 md:px-8 md:pt-10 xl:px-0 lg:pt-12">
+          <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-[minmax(0,640px)_340px] lg:items-start lg:justify-between">
+            <section className="w-full">
               {adalahDaftar ? (
                 <>
-                  <h1 className="font-heading text-[28px] leading-none font-bold text-[#123B70] md:text-[32px]">
+                  <h1 className="font-heading text-[28px] leading-none font-bold text-[#123B70] md:text-[36px]">
                     Buat <span className="font-bold text-[#028DEE]">akun</span>
                   </h1>
-                  <p className="mt-4 text-[15px] leading-[22px] text-[#6B6B6B]">
+                  <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
                     Gratis. Profil dan pilihan prodimu tersimpan, jadi tidak perlu mengisi ulang.
                   </p>
 
@@ -311,7 +311,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                         value={namaLengkap}
                         onChange={(e) => setNamaLengkap(e.target.value)}
                         placeholder="Contoh: Ni Luh Ayu Lestari"
-                        className="mt-2 w-full rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
+                        className="mt-2 w-full rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
                       />
                     </div>
 
@@ -325,7 +325,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                         value={emailDaftar}
                         onChange={(e) => setEmailDaftar(e.target.value)}
                         placeholder="nama@email.com"
-                        className="mt-2 w-full rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
+                        className="mt-2 w-full rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
                       />
                     </div>
 
@@ -333,7 +333,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       <label htmlFor="asal-sekolah" className="block text-[13px] font-medium text-[#123B70]">
                         Asal sekolah
                       </label>
-                      <div className="mt-2 flex items-center rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 focus-within:border-[#028DEE]">
+                      <div className="mt-2 flex items-center rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 focus-within:border-[#028DEE]">
                         <input
                           ref={inputSekolahRef}
                           id="asal-sekolah"
@@ -394,7 +394,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       <label htmlFor="password-daftar" className="block text-[13px] font-medium text-[#123B70]">
                         Kata sandi
                       </label>
-                      <div className="mt-2 flex items-center rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 focus-within:border-[#028DEE]">
+                      <div className="mt-2 flex items-center rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 focus-within:border-[#028DEE]">
                         <input
                           id="password-daftar"
                           type={lihatPasswordDaftar ? 'text' : 'password'}
@@ -409,7 +409,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                           aria-label={lihatPasswordDaftar ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                           className="ml-2 cursor-pointer text-[#123B70] hover:opacity-75"
                         >
-                          {lihatPasswordDaftar ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                          {lihatPasswordDaftar ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
                       </div>
                     </div>
@@ -418,7 +418,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       <label htmlFor="ulangi-password" className="block text-[13px] font-medium text-[#123B70]">
                         Ulangi kata sandi
                       </label>
-                      <div className="mt-2 flex items-center rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 focus-within:border-[#028DEE]">
+                      <div className="mt-2 flex items-center rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 focus-within:border-[#028DEE]">
                         <input
                           id="ulangi-password"
                           type={lihatUlangiPassword ? 'text' : 'password'}
@@ -433,7 +433,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                           aria-label={lihatUlangiPassword ? 'Sembunyikan ulangi kata sandi' : 'Tampilkan ulangi kata sandi'}
                           className="ml-2 cursor-pointer text-[#123B70] hover:opacity-75"
                         >
-                          {lihatUlangiPassword ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                          {lihatUlangiPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
                       </div>
                     </div>
@@ -499,10 +499,10 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 </>
               ) : (
                 <>
-                  <h1 className="font-heading text-[28px] leading-none font-bold text-[#123B70] md:text-[32px]">
+                  <h1 className="font-heading text-[28px] leading-none font-bold text-[#123B70] md:text-[36px]">
                     Masuk ke <span className="font-bold text-[#028DEE]">akunmu</span>
                   </h1>
-                  <p className="mt-4 text-[15px] leading-[22px] text-[#6B6B6B]">
+                  <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
                     Senang bertemu lagi. Masuk untuk melihat zona peluang dan rencana jalurmu.
                   </p>
 
@@ -517,7 +517,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                         value={emailLogin}
                         onChange={(e) => setEmailLogin(e.target.value)}
                         placeholder="nama@email.com"
-                        className="mt-2 w-full rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
+                        className="mt-2 w-full rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
                       />
                     </div>
 
@@ -525,7 +525,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       <label htmlFor="password" className="block text-[13px] font-medium text-[#123B70]">
                         Kata sandi
                       </label>
-                      <div className="mt-2 flex items-center rounded-[10px] border border-[#D5DEE9] bg-white px-4 py-3 focus-within:border-[#028DEE]">
+                      <div className="mt-2 flex items-center rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 focus-within:border-[#028DEE]">
                         <input
                           id="password"
                           type={lihatPasswordLogin ? 'text' : 'password'}
@@ -540,7 +540,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                           aria-label={lihatPasswordLogin ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                           className="ml-2 cursor-pointer text-[#123B70] hover:opacity-75"
                         >
-                          {lihatPasswordLogin ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                          {lihatPasswordLogin ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
                       </div>
                     </div>
@@ -613,17 +613,17 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       Daftar
                     </button>
                   </p>
-                  <p className="mt-6 text-center text-[12px] text-[#6B6B6B] lg:text-left">
+                  <p className="mt-6 text-left text-[13px] leading-[18px] text-[#6B6B6B]">
                     Dengan masuk, kamu menyetujui kebijakan privasi.
                   </p>
                 </>
               )}
             </section>
 
-            <aside className="mt-2 w-full lg:col-span-5 lg:mt-0">
+            <aside className="mt-2 w-full lg:mt-0">
               <div className="ux-hover-lift flex flex-col rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-4 md:p-5">
-                <h2 className="text-[15px] font-bold text-[#123B70]">Kenapa perlu akun?</h2>
-                <p className="mt-2 text-[13px] leading-[20px] text-[#123B70]">
+                <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">Kenapa perlu akun?</h2>
+                <p className="mt-2 text-[15px] leading-[22px] text-[#123B70]">
                   Profil dan pilihan prodimu tersimpan, jadi kamu tidak perlu mengisi ulang. Siswa lama dengan profil lengkap langsung ke dashboard.
                 </p>
                 <div className="mt-6 flex justify-center pt-2 pb-1">

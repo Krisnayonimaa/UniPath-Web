@@ -71,7 +71,7 @@ export default function SimulasiStrategiView() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-10" aria-busy="true">
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
         <div className="h-32 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
         <div className="h-48 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
       </section>
@@ -116,7 +116,7 @@ export default function SimulasiStrategiView() {
   ];
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
       <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
         Simulasi strategi <span className="text-[#028DEE]">jalur</span>
       </h1>
@@ -248,7 +248,7 @@ export default function SimulasiStrategiView() {
           Urutan keputusan
         </h2>
 
-        <ol className="grid gap-4 md:grid-cols-2">
+        <ol className="grid gap-4 xl:grid-cols-2">
           {langkahKeputusan.map((step) => (
             <li
               key={step.no}
@@ -258,7 +258,7 @@ export default function SimulasiStrategiView() {
                 <span className="font-heading text-[22px] leading-none">{step.no}</span>
                 <h3 className="text-[17px] font-bold">{step.judul}</h3>
               </div>
-              <p className="text-[14px] leading-[21px] text-[#6B6B6B]">{step.isi}</p>
+              <p className="text-[15px] leading-[22px] text-[#123B70]">{step.isi}</p>
               <span
                 className={cn(
                   'mt-1 w-fit rounded-full px-2.5 py-0.5 text-[12px] font-medium',
@@ -279,17 +279,17 @@ export default function SimulasiStrategiView() {
           Perkiraan kasar · Sumber: SNPMB 2025 · referensi seleksi 2026
         </p>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             href="/portofolio"
-            className="inline-flex items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] sm:w-auto transition-colors hover:bg-[#E8F4FF]"
           >
             <Pencil className="size-4" aria-hidden />
             <span>Ubah pilihan di portofolio</span>
           </Link>
           <Link
             href="/roadmap"
-            className="inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white sm:w-auto transition-colors hover:bg-[#0266B0]"
           >
             <span>Lihat roadmap</span>
             <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />

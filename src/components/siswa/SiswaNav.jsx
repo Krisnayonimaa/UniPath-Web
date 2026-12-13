@@ -111,13 +111,14 @@ export default function SiswaNav({ children }) {
             aria-expanded={menuTerbuka}
             aria-label={menuTerbuka ? 'Tutup menu siswa' : 'Buka menu siswa'}
             onClick={() => setMenuTerbuka((v) => !v)}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#123B70] transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
             {menuTerbuka ? (
-              <X className="size-5" aria-hidden />
+              <X className="size-4" aria-hidden />
             ) : (
-              <Menu className="size-5" aria-hidden />
+              <Menu className="size-4" aria-hidden />
             )}
+            <span>Menu</span>
           </button>
         </div>
 

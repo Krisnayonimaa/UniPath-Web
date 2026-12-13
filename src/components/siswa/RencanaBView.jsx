@@ -106,7 +106,7 @@ export default function RencanaBView() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-10" aria-busy="true">
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
         <div className="h-32 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
         <div className="h-48 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
       </section>
@@ -121,8 +121,8 @@ export default function RencanaBView() {
   const snbtSaved = portfolio?.pilihan_snbt || [];
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
-      <div className="space-y-2">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+      <div className="space-y-6">
         <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
           Rencana <span className="text-[#028DEE]">B</span>
         </h1>

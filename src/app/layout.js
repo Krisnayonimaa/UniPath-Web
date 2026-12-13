@@ -1,4 +1,12 @@
+import { Google_Sans } from "next/font/google";
 import "./globals.css";
+
+// Google Sans di-host sendiri oleh next/font (diunduh saat build, tanpa blokir render)
+const googleSans = Google_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata = {
   title: "UniPath",
@@ -10,19 +18,15 @@ export default function RootLayout({ children }) {
     <html
       lang="id"
       style={{
-        "--font-inter": "'Inter', ui-sans-serif, system-ui, sans-serif",
-        "--font-fredoka": "'Fredoka', ui-sans-serif, system-ui, sans-serif",
+        "--font-inter": `${googleSans.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`,
+        // Judul: Fredoka One (rounded, sesuai Figma). Body: Google Sans
+        "--font-fredoka": "'Fredoka One', ui-sans-serif, system-ui, sans-serif",
         "--font-geist-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       }}
       className="h-full antialiased"
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preload" href="/fonts/fredoka-one-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

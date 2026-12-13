@@ -22,6 +22,15 @@ export async function connectDB() {
     cache.promise = mongoose
       .connect(uri, {
         bufferCommands: false,
+        // Index dibuat lewat seed; membangunnya saat request pertama menambah jeda beberapa detik
+        autoIndex: process.env.NODE_ENV !== "production",
+        // Gagal cepat saat Atlas tidak terjangkau (bawaan driver menunggu 30 detik)
+        serverSelectionTimeoutMS: 8000,
+        connectTimeoutMS: 8000,
+        socketTimeoutMS: 30000,
+        // Hindari jeda resolusi IPv6 pada jaringan yang tidak mendukungnya
+        family: 4,
+        maxPoolSize: 10,
       })
       .then((m) => m)
       .catch((err) => {
