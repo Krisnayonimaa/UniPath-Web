@@ -17,6 +17,7 @@ const SISWA_NAV = [
   { href: '/bandingkan', label: 'Bandingkan' },
   { href: '/rencana-b', label: 'Rencana B' },
   { href: '/simulasi', label: 'Simulasi' },
+  { href: '/konsul', label: 'Bot AI' },
   { href: '/pengaturan', label: 'Pengaturan' },
 ];
 

@@ -97,7 +97,7 @@ export default function PengaturanAkun() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="ux-fade-up space-y-6">
       {/* Tautan Orang Tua (F6) */}
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="font-heading text-lg font-semibold">Tautan ringkasan orang tua (F6)</h2>

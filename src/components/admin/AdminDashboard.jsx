@@ -95,7 +95,7 @@ export default function AdminDashboard() {
   const ai = data.pemakaian_ai_dan_fitur || {};
 
   return (
-    <div className="space-y-6">
+    <div className="ux-fade-up space-y-6">
       <p className="rounded-lg bg-secondary px-3.5 py-2 text-xs font-medium text-foreground">
         {data.privasi}
       </p>
