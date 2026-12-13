@@ -52,12 +52,12 @@ function getBarColor(skor) {
 
 function getPitaMeta(skor) {
   if (skor >= 650) {
-    return { label: 'Kuat', cls: 'bg-[#ECF7F7] text-[#287374]' };
+    return { label: 'Sudah kuat', cls: 'bg-[#ECF7F7] text-[#287374]' };
   }
   if (skor >= 550) {
-    return { label: 'Sedang', cls: 'bg-[#F0F3FE] text-[#3B5BDB]' };
+    return { label: 'Cukup aman', cls: 'bg-[#F0F3FE] text-[#3B5BDB]' };
   }
-  return { label: 'Perlu penguatan', cls: 'bg-[#FCF1EF] text-[#B35A49]' };
+  return { label: 'Perlu latihan lagi', cls: 'bg-[#FCF1EF] text-[#B35A49]' };
 }
 
 function renderUtbkRangeTooltip(_, __, item) {
@@ -68,12 +68,12 @@ function renderUtbkRangeTooltip(_, __, item) {
   return (
     <div className="space-y-0.5">
       <div className="font-medium text-[#123B70]">
-        Skor: <strong>{row.skor}</strong> ({pita.label})
+        Skor {row.skor} ({pita.label})
       </div>
       <div className="text-[11px] text-[#6B6B6B]">
         {selisih > 0
-          ? `+${selisih} poin menuju Pita Kuat (650)`
-          : `Di atas Pita Kuat (+${Math.abs(selisih)})`}
+          ? `Kurang ${selisih} poin untuk mencapai 650.`
+          : 'Sudah melewati batas 650.'}
       </div>
     </div>
   );
@@ -129,24 +129,24 @@ export default function RadarSubtesUtbk({ subtes7 }) {
     });
 
   return (
-    <section className="flex flex-col gap-3 rounded-[12px] border border-[#D9E3EF] bg-white p-5 text-[#123B70]">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D9E3EF] bg-white p-6 text-[#123B70]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[16px] font-semibold">Peta 7 subtes UTBK</h2>
+            <h2 className="text-[16px] font-semibold">Nilai 7 subtes UTBK</h2>
             <span
               className={cn(
                 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
                 pitaRata.cls
               )}
             >
-              Rata-rata {avg} · {pitaRata.label}
+              Rata-rata {avg}
             </span>
           </div>
-          <p className="mt-0.5 text-[12px] text-[#475569]">
+          <p className="mt-1 text-[13px] text-[#475569]">
             {mode === 'range'
-              ? 'Jarak tiap subtes terhadap ambang Pita Kuat (650) dan zona Pita Sedang (550)'
-              : 'Profil sebaran 7 subtes dibanding poligon Pita Sedang (550) & Kuat (650)'}
+              ? 'Bandingkan tiap subtes dengan batas 650.'
+              : 'Sebaran 7 subtes terhadap target 550 dan 650.'}
           </p>
         </div>
 
@@ -182,7 +182,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
         </div>
       </div>
 
-      <ChartContainer config={UTBK_CHART_CONFIG} className="h-[270px] w-full min-w-0">
+      <ChartContainer config={UTBK_CHART_CONFIG} className="h-[280px] w-full min-w-0">
         {mode === 'range' ? (
           <BarChart
             layout="vertical"
@@ -303,42 +303,36 @@ export default function RadarSubtesUtbk({ subtes7 }) {
       </ChartContainer>
 
       {mode === 'range' && (
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#475569]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[#3D9A9B]" />
-            Kuat (≥650)
+            Sudah kuat (650 ke atas)
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[#5B7CFA]" />
-            Sedang (550–649)
+            Cukup aman (550 sampai 649)
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[#D67D6B]" />
-            Perlu penguatan (&lt;550)
+            Perlu latihan lagi (di bawah 550)
           </span>
         </div>
       )}
 
       {isSeragam ? (
-        <div className="rounded-[8px] border border-[#D5DEE9] bg-[#E8F4FF] px-3 py-2 text-[12px] leading-[18px] text-[#123B70]">
-          Saat ini memakai rata-rata estimasi seragam ({avg}).{' '}
+        <p className="pt-1 text-[13px] leading-[20px] text-[#475569]">
+          Nilai masih memakai rata-rata ({avg}).{' '}
           <Link href="/profil" className="font-semibold text-[#0277CF] underline">
-            Isi rincian 7 subtes di Profil
+            Isi 7 subtes di Profil
           </Link>{' '}
-          untuk melihat peta kekuatan tiap subtes.
-        </div>
+          agar grafik lebih akurat.
+        </p>
       ) : (
-        <div className="rounded-[8px] bg-[#F7FAFD] px-3 py-2 text-[12px] leading-[18px] text-[#123B70]">
-          Fokus latihan bertahap yang bisa diprioritaskan:{' '}
-          {prioritas.map((p, idx) => (
-            <span key={p.kode}>
-              {idx > 0 ? ' dan ' : ''}
-              <strong>{p.kode}</strong> ({p.skor}
-              {p.selisih > 0 ? `, +${p.selisih} menuju ${p.targetLabel}` : ''})
-            </span>
-          ))}
-          .
-        </div>
+        <p className="pt-1 text-[13px] leading-[20px] text-[#475569]">
+          Mulai latihan dari{' '}
+          <strong className="text-[#123B70]">{prioritas[0].kode}</strong> ({prioritas[0].skor}) dan{' '}
+          <strong className="text-[#123B70]">{prioritas[1].kode}</strong> ({prioritas[1].skor}).
+        </p>
       )}
     </section>
   );
