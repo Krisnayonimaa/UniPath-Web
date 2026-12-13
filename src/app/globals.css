@@ -269,3 +269,32 @@ input[type="search"]::-webkit-search-cancel-button {
     transition: none;
   }
 }
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #123b70 !important;
+  }
+
+  section,
+  article {
+    break-inside: avoid;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+}

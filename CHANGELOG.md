@@ -4,6 +4,13 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-13 · satria
 
+- **Ubah:** seluruh visualisasi grafik (`RadarSubtesUtbk.jsx`, `CheckinTrendChart.jsx`) kini memakai primitive **shadcn/ui Charts** (`src/components/ui/chart.jsx`) dengan mode default *Range Bar* modern, palet soft *Nordic Pastel*, dan perbaikan jarak label 390px; serta akordeon *Glass-Box* di tab *Cek Zona Cepat* (`CekZonaCepat.jsx`).
+- **Tambah:** skrip seed akun demo khusus juri `scripts/seed-juri.js` (`juri.demo@unipath.id` lengkap profil 7 subtes, portofolio SNBP/SNBT/Mandiri, 2 check-in, dan tautan `/ortu/...`).
+- **Ubah:** `GET /api/share-parent/[token]` dan `OrtuView.jsx` kini menampilkan badge Akreditasi, rentang UKT/semester, kartu *"3 Pertanyaan Diskusi Sehat untuk Orang Tua"*, serta tombol *"Cetak / Simpan PDF"* dengan `@media print` di `src/app/globals.css`.
+- **Tambah:** penjelasan *Glass-Box* matriks 3×3 (`GlassBoxBreakdown.jsx`) dan simulasi *What-If* server-side (`WhatIfSlider.jsx`) di `/hasil`; grafik nyata Recharts `RadarSubtesUtbk.jsx` (7 subtes UTBK) dan `CheckinTrendChart.jsx` (tren check-in F6) di `/dashboard` dan `/hasil`; serta input opsional 7 subtes UTBK di `/profil` (`ProfilWireframe.jsx`).
+- **Hapus:** komponen uji dummy `src/components/StressTrendChart.jsx` karena digantikan grafik nyata dari database.
+- **Tambah:** tab "Cek zona cepat (tanpa daftar)" di `/prodi` (`src/components/publik/CekZonaCepat.jsx`), skema validasi `src/lib/validasi/preview.js`, endpoint stateless `POST /api/zone/preview` dengan rate limit per IP tanpa simpan PII, dan unit test `tests/zone-preview.test.js`.
+- **Ubah:** `ProdiExplorer.jsx` kini menampilkan filter Rumpun/Fakultas, dropdown Urutkan, pill rasio keketatan (%), akreditasi, rentang UKT/semester, serta panel detail expandable (perbandingan kuota SNBP vs SNBT, syarat khusus, dan tautan portal PTN resmi).
 - **Ubah:** refactor penuh seluruh shell dan halaman agar sesuai desain Figma 1:1 (sidebar kiri `#123B70` di ruang siswa dan admin, logo UniPath resmi, footer landing 4 kolom & footer ringkas, `ZoneBadge` pil + aksen kiri kartu, tip Pathy, layar `01`–`18` lengkap) tanpa mengubah backend/API/database.
 
 ## 2026-12-12 · satria

@@ -1,6 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/http";
-import { Checkin, Portfolio, ShareLink, User } from "@/lib/models";
+import { Checkin, Portfolio, Prodi, ShareLink, User } from "@/lib/models";
 
 const PESAN_TIDAK_AKTIF =
   "Tautan ringkasan ini sudah tidak aktif atas permintaan pemilik akun.";
@@ -24,7 +24,7 @@ export async function GET(_request, { params }) {
     }
 
     const bagian = new Set(link.bagian_dibagikan || []);
-    const [owner, portfolio, checkins] = await Promise.all([
+    const [owner, portfolio, checkins, prodiList] = await Promise.all([
       User.findById(link.user_id).select("username").lean(),
       Portfolio.findOne({ user_id: link.user_id }).lean(),
       bagian.has("checkin")
@@ -33,7 +33,39 @@ export async function GET(_request, { params }) {
             .limit(4)
             .lean()
         : Promise.resolve([]),
+      bagian.has("zona") || bagian.has("portofolio")
+        ? Prodi.find({})
+            .select("kode_prodi ptn nama_prodi ukt_rentang akreditasi")
+            .lean()
+        : Promise.resolve([]),
     ]);
+
+    const prodiByKode = new Map();
+    const prodiByNama = new Map();
+    for (const p of prodiList) {
+      if (p.kode_prodi) prodiByKode.set(p.kode_prodi, p);
+      if (p.ptn && p.nama_prodi) {
+        prodiByNama.set(`${p.ptn}::${p.nama_prodi.toLowerCase()}`, p);
+      }
+    }
+
+    const enrichProdi = (list) =>
+      Array.isArray(list)
+        ? list.map((item) => {
+            const match =
+              (item.kode_prodi && prodiByKode.get(item.kode_prodi)) ||
+              (item.ptn &&
+                item.nama_prodi &&
+                prodiByNama.get(
+                  `${item.ptn}::${String(item.nama_prodi).toLowerCase()}`
+                ));
+            return {
+              ...item,
+              ukt_rentang: item.ukt_rentang ?? match?.ukt_rentang ?? null,
+              akreditasi: item.akreditasi ?? match?.akreditasi ?? null,
+            };
+          })
+        : [];
 
     const ringkasan = {
       hanya_baca: true,
@@ -45,17 +77,23 @@ export async function GET(_request, { params }) {
     };
 
     if (bagian.has("zona") && portfolio?.hasil_zona) {
+      const hasilZona = portfolio.hasil_zona.hasil || {};
       ringkasan.zona = {
         pita: portfolio.hasil_zona.pita,
-        hasil: portfolio.hasil_zona.hasil,
+        hasil: {
+          ...hasilZona,
+          snbp: enrichProdi(hasilZona.snbp),
+          snbt: enrichProdi(hasilZona.snbt),
+          mandiri: enrichProdi(hasilZona.mandiri),
+        },
       };
     }
 
     if (bagian.has("portofolio") && portfolio) {
       ringkasan.portofolio = {
-        pilihan_snbp: portfolio.pilihan_snbp,
-        pilihan_snbt: portfolio.pilihan_snbt,
-        pilihan_mandiri: portfolio.pilihan_mandiri,
+        pilihan_snbp: enrichProdi(portfolio.pilihan_snbp),
+        pilihan_snbt: enrichProdi(portfolio.pilihan_snbt),
+        pilihan_mandiri: enrichProdi(portfolio.pilihan_mandiri),
         validasi: portfolio.hasil_validasi,
       };
     }
