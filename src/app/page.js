@@ -170,6 +170,25 @@ const DAFTAR_SEKOLAH_BALI = [
   'SMKN 4 Negara',
 ];
 
+const INFO_FOOTER = {
+  privasi: {
+    judul: 'Kebijakan Privasi (F7)',
+    isi: 'Data biodata, nilai rapor/TKA, dan check-in hanya dapat diakses oleh pemilik akun. Admin hanya melihat angka agregat anonim, dan identitas pribadi tidak pernah dikirim ke layanan AI.',
+  },
+  faq: {
+    judul: 'Pertanyaan Umum (FAQ)',
+    isi: 'UniPath membantu siswa kelas XII di Bali memetakan peluang SNBP, SNBT, dan Mandiri ke UNUD, Undiksha, dan PNB menggunakan perhitungan zona perkiraan berbasis data SNPMB 2026.',
+  },
+  tentang: {
+    judul: 'Tentang UniPath',
+    isi: 'UniPath (Universitas Path) dikembangkan untuk TECHCOMFEST 2027 dengan pendekatan Smart Lifestyle & Digital Wellbeing agar persiapan masuk PTN lebih terarah dan tenang.',
+  },
+  sumber: {
+    judul: 'Sumber Data Resmi',
+    isi: 'Seluruh daya tampung, keketatan, dan pemetaan mata pelajaran pendukung merujuk pada data SNPMB 2026 serta publikasi resmi UNUD, Undiksha, dan Politeknik Negeri Bali.',
+  },
+};
+
 export default function HalamanAuthUnipath() {
   const [tampilkanSplash, setTampilkanSplash] = useState(true);
   const [modeHalaman, setModeHalaman] = useState('login'); // 'login' | 'register' | 'forgot-password'
@@ -195,6 +214,10 @@ export default function HalamanAuthUnipath() {
   // State Halaman Lupa Kata Sandi & Alert Konfirmasi
   const [emailReset, setEmailReset] = useState('');
   const [tampilkanAlertEmail, setTampilkanAlertEmail] = useState(false);
+  const [pesanError, setPesanError] = useState('');
+  const [pesanInfo, setPesanInfo] = useState('');
+  const [sedangKirim, setSedangKirim] = useState(false);
+  const [modalFooter, setModalFooter] = useState(null);
 
   const containerSekolahRef = useRef(null);
   const inputSekolahRef = useRef(null);
@@ -232,6 +255,8 @@ export default function HalamanAuthUnipath() {
     if (tujuan === modeHalaman || sedangTransisiHalaman) return;
     setDropdownSekolahTerbuka(false);
     setTampilkanAlertEmail(false);
+    setPesanError('');
+    setPesanInfo('');
     setSedangTransisiHalaman(true);
     setTimeout(() => {
       setModeHalaman(tujuan);
@@ -242,16 +267,129 @@ export default function HalamanAuthUnipath() {
     }, 200);
   }
 
-  function handleSubmitMasuk(e) {
+  async function handleSubmitMasuk(e) {
     e.preventDefault();
+    setPesanError('');
+    setPesanInfo('');
+
+    const emailBersih = emailLogin.trim();
+    if (!emailBersih || !passwordLogin) {
+      setPesanError('Email dan kata sandi wajib diisi.');
+      return;
+    }
+
+    setSedangKirim(true);
+    try {
+      const res = await fetch('/api/auth/masuk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailBersih,
+          password: passwordLogin,
+        }),
+      });
+
+      const isJson = res.headers
+        .get('content-type')
+        ?.includes('application/json');
+      if (res.status === 404 || !isJson) {
+        setPesanInfo(
+          'Layanan masuk backend belum aktif di pratinjau frontend ini. Akan aktif otomatis setelah digabung dengan branch backend.'
+        );
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        setPesanError(data?.error || 'Email atau kata sandi belum cocok.');
+        return;
+      }
+
+      const tujuan = data?.user?.role === 'admin' ? '/admin' : '/dashboard';
+      window.location.assign(tujuan);
+    } catch {
+      setPesanError('Gagal menghubungi server. Coba lagi beberapa saat.');
+    } finally {
+      setSedangKirim(false);
+    }
   }
 
-  function handleSubmitDaftar(e) {
+  async function handleSubmitDaftar(e) {
     e.preventDefault();
+    setPesanError('');
+    setPesanInfo('');
+
+    const namaBersih = namaLengkap.trim();
+    const emailBersih = emailDaftar.trim();
+
+    if (namaBersih.length < 2) {
+      setPesanError('Nama lengkap minimal 2 karakter.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih)) {
+      setPesanError('Format email belum tepat.');
+      return;
+    }
+    if (passwordDaftar.length < 8) {
+      setPesanError('Kata sandi minimal 8 karakter.');
+      return;
+    }
+    if (passwordDaftar !== ulangiPassword) {
+      setPesanError('Konfirmasi kata sandi tidak sama.');
+      return;
+    }
+    if (!setujuKebijakan) {
+      setPesanError('Setujui kebijakan privasi UniPath terlebih dahulu.');
+      return;
+    }
+
+    setSedangKirim(true);
+    try {
+      const res = await fetch('/api/auth/daftar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: namaBersih,
+          email: emailBersih,
+          password: passwordDaftar,
+          setuju_f7: setujuKebijakan,
+        }),
+      });
+
+      const isJson = res.headers
+        .get('content-type')
+        ?.includes('application/json');
+      if (res.status === 404 || !isJson) {
+        setPesanInfo(
+          'Layanan pendaftaran backend belum aktif di pratinjau frontend ini. Akan aktif otomatis setelah digabung dengan branch backend.'
+        );
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        setPesanError(
+          data?.error || 'Pendaftaran belum berhasil. Periksa kembali data kamu.'
+        );
+        return;
+      }
+
+      window.location.assign('/profil');
+    } catch {
+      setPesanError('Gagal menghubungi server. Coba lagi beberapa saat.');
+    } finally {
+      setSedangKirim(false);
+    }
   }
 
   function handleSubmitLupaSandi(e) {
     e.preventDefault();
+    setPesanError('');
+    setPesanInfo('');
+    if (!emailReset.trim()) {
+      setPesanError('Masukkan email akunmu terlebih dahulu.');
+      return;
+    }
     setTampilkanAlertEmail(true);
   }
 
@@ -292,7 +430,7 @@ export default function HalamanAuthUnipath() {
         <main className="mx-auto flex w-full max-w-[1140px] flex-1 flex-col items-center justify-center px-5 pt-10 pb-14 md:px-10 md:pt-16 md:pb-16 lg:px-12 lg:pt-14 lg:pb-16">
           <section className="flex w-full max-w-[380px] flex-col items-center text-center md:max-w-[440px]">
             <img
-              src="/images/ilustrasi-lupa-sandi.svg"
+              src="/images/maskot-burung.svg"
               alt="Ilustrasi Lupa Kata Sandi UniPath"
               className="h-28 w-auto object-contain md:h-32 lg:h-36"
             />
@@ -329,11 +467,21 @@ export default function HalamanAuthUnipath() {
 
               <button
                 type="submit"
-                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-white transition hover:bg-[#0266B0]"
+                disabled={sedangKirim}
+                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-white transition hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>Kirim tautan</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />
               </button>
+
+              {pesanError && (
+                <p
+                  role="alert"
+                  className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-red-700"
+                >
+                  {pesanError}
+                </p>
+              )}
             </form>
 
             <div className="mt-6 mb-2 md:mt-7 md:mb-4 lg:mb-6">
@@ -568,11 +716,30 @@ export default function HalamanAuthUnipath() {
                     </div>
 
                     {/* Tombol Daftar */}
+                    {pesanError && (
+                      <p
+                        role="alert"
+                        className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-red-700"
+                      >
+                        {pesanError}
+                      </p>
+                    )}
+
+                    {pesanInfo && (
+                      <p
+                        role="status"
+                        className="rounded-[10px] border border-[#BFDDFB] bg-[#E8F4FF] px-3.5 py-2.5 font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-[#123B70]"
+                      >
+                        {pesanInfo}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
-                      className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-white transition hover:bg-[#0266B0]"
+                      disabled={sedangKirim}
+                      className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-white transition hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <span>Daftar</span>
+                      <span>{sedangKirim ? 'Memproses...' : 'Daftar'}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </button>
                   </form>
@@ -589,6 +756,12 @@ export default function HalamanAuthUnipath() {
                   {/* Tombol Daftar dengan Google */}
                   <button
                     type="button"
+                    onClick={() => {
+                      setPesanError('');
+                      setPesanInfo(
+                        'Masuk dengan Google sedang disiapkan. Gunakan email dan kata sandi untuk saat ini.'
+                      );
+                    }}
                     className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-[#0266B0] transition hover:bg-[#E8F4FF]"
                   >
                     Daftar dengan Google
@@ -696,11 +869,30 @@ export default function HalamanAuthUnipath() {
                     </div>
 
                     {/* Tombol Masuk */}
+                    {pesanError && (
+                      <p
+                        role="alert"
+                        className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-red-700"
+                      >
+                        {pesanError}
+                      </p>
+                    )}
+
+                    {pesanInfo && (
+                      <p
+                        role="status"
+                        className="rounded-[10px] border border-[#BFDDFB] bg-[#E8F4FF] px-3.5 py-2.5 font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-[#123B70]"
+                      >
+                        {pesanInfo}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
-                      className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-white transition hover:bg-[#0266B0]"
+                      disabled={sedangKirim}
+                      className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-white transition hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <span>Masuk</span>
+                      <span>{sedangKirim ? 'Memproses...' : 'Masuk'}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </button>
                   </form>
@@ -717,6 +909,12 @@ export default function HalamanAuthUnipath() {
                   {/* Tombol Masuk dengan Google */}
                   <button
                     type="button"
+                    onClick={() => {
+                      setPesanError('');
+                      setPesanInfo(
+                        'Masuk dengan Google sedang disiapkan. Gunakan email dan kata sandi untuk saat ini.'
+                      );
+                    }}
                     className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-[family-name:var(--font-fredoka)] text-[15px] leading-none font-bold text-[#0266B0] transition hover:bg-[#E8F4FF]"
                   >
                     Masuk dengan Google
@@ -784,30 +982,76 @@ export default function HalamanAuthUnipath() {
             aria-label="Tautan Footer"
             className="flex flex-wrap items-center gap-4 font-medium text-white"
           >
-            <a
-              href="#kebijakan-privasi"
-              className="underline underline-offset-2 hover:opacity-80"
+            <button
+              type="button"
+              onClick={() => setModalFooter('privasi')}
+              className="cursor-pointer underline underline-offset-2 hover:opacity-80"
             >
               Kebijakan privasi
-            </a>
-            <a href="#faq" className="underline underline-offset-2 hover:opacity-80">
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalFooter('faq')}
+              className="cursor-pointer underline underline-offset-2 hover:opacity-80"
+            >
               FAQ
-            </a>
-            <a
-              href="#tentang-kami"
-              className="underline underline-offset-2 hover:opacity-80"
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalFooter('tentang')}
+              className="cursor-pointer underline underline-offset-2 hover:opacity-80"
             >
               Tentang kami
-            </a>
-            <a
-              href="#sumber-data"
-              className="underline underline-offset-2 hover:opacity-80"
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalFooter('sumber')}
+              className="cursor-pointer underline underline-offset-2 hover:opacity-80"
             >
               Sumber data
-            </a>
+            </button>
           </nav>
         </div>
       </footer>
+
+      {/* Modal Informasi Footer */}
+      {modalFooter && INFO_FOOTER[modalFooter] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-modal-footer"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4 backdrop-blur-[1px]"
+        >
+          <div className="w-full max-w-[400px] rounded-[16px] border border-[#D5DEE9] bg-white p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <h2
+                id="judul-modal-footer"
+                className="font-[family-name:var(--font-fredoka)] text-[20px] leading-tight font-bold text-[#123B70]"
+              >
+                {INFO_FOOTER[modalFooter].judul}
+              </h2>
+              <button
+                type="button"
+                aria-label="Tutup informasi"
+                onClick={() => setModalFooter(null)}
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#123B70] transition hover:bg-[#E8F4FF]"
+              >
+                <X className="h-4 w-4 stroke-[2.2]" />
+              </button>
+            </div>
+            <p className="mt-3 font-[family-name:var(--font-inter)] text-[13px] leading-[20px] font-normal text-[#123B70]">
+              {INFO_FOOTER[modalFooter].isi}
+            </p>
+            <button
+              type="button"
+              onClick={() => setModalFooter(null)}
+              className="mt-5 flex w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-3 font-[family-name:var(--font-fredoka)] text-[14px] leading-none font-bold text-white transition hover:bg-[#0266B0]"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Modal / Alert Konfirmasi Tautan Reset Setelah Klik "Kirim tautan" */}
       {tampilkanAlertEmail && (

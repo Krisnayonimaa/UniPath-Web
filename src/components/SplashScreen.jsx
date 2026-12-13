@@ -5,14 +5,17 @@ import { useEffect, useState } from 'react';
 export default function SplashScreen({
   onSelesai,
   durasiMs = 2400,
+  durasiKeluarMs = 400,
   teksStatus = 'Memuat data resmi SNPMB 2026...',
   teksFooter = 'v1.0 · TECHCOMFEST 2027',
 }) {
   const [progres, setProgres] = useState(0);
+  const [sedangKeluar, setSedangKeluar] = useState(false);
 
   useEffect(() => {
     const waktuMulai = performance.now();
     let frameId;
+    let timeoutId;
 
     const perbaruiProgres = (waktuSekarang) => {
       const selisih = waktuSekarang - waktuMulai;
@@ -21,8 +24,13 @@ export default function SplashScreen({
 
       if (selisih < durasiMs) {
         frameId = requestAnimationFrame(perbaruiProgres);
-      } else if (typeof onSelesai === 'function') {
-        onSelesai();
+      } else {
+        setSedangKeluar(true);
+        timeoutId = setTimeout(() => {
+          if (typeof onSelesai === 'function') {
+            onSelesai();
+          }
+        }, durasiKeluarMs);
       }
     };
 
@@ -32,14 +40,20 @@ export default function SplashScreen({
       if (frameId) {
         cancelAnimationFrame(frameId);
       }
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
     };
-  }, [durasiMs, onSelesai]);
+  }, [durasiMs, durasiKeluarMs, onSelesai]);
 
   return (
     <div
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-6 select-none"
+      className={`relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-6 select-none transition-opacity ease-out ${
+        sedangKeluar ? 'opacity-0' : 'opacity-100'
+      }`}
       style={{
         backgroundImage: 'linear-gradient(180deg, #04409A 0%, #0266B0 100%)',
+        transitionDuration: `${durasiKeluarMs}ms`,
       }}
     >
       
