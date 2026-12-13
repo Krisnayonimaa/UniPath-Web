@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Copy, Link2, Trash2, X } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
 const OPSI_BAGIAN = [
@@ -17,8 +18,14 @@ const OPSI_BAGIAN = [
 
 export default function PengaturanAkun() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [consentDate, setConsentDate] = useState('');
+  const { user, profile } = useSiswaData();
+  const consentDate = profile?.updatedAt
+    ? new Date(profile.updatedAt).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : '';
   const [bagian, setBagian] = useState(['zona', 'portofolio', 'skenario_f3', 'rencana_b']);
   const [masaAktif, setMasaAktif] = useState(14);
   const [shareRes, setShareRes] = useState(null);
@@ -31,29 +38,6 @@ export default function PengaturanAkun() {
   const [busyDelete, setBusyDelete] = useState(false);
   const [deleteErr, setDeleteErr] = useState('');
   const [sandiInfo, setSandiInfo] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/profile')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (!active || !json) return;
-        if (json.user) setUser(json.user);
-        if (json.profile?.updatedAt) {
-          setConsentDate(
-            new Date(json.profile.updatedAt).toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })
-          );
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   function toggleBagian(id) {
     setBagian((prev) =>

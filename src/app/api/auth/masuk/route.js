@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
-import { User } from "@/lib/models";
+import { Portfolio, Profile, User } from "@/lib/models";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { masukSchema } from "@/lib/validasi/auth";
 
@@ -45,6 +45,21 @@ export async function POST(request) {
 
     await setSessionCookie({ uid: user._id.toString(), role: user.role });
 
+    let next_step = "/admin";
+    let onboarding_complete = true;
+    if (user.role !== "admin") {
+      const [hasProfile, hasPortfolio] = await Promise.all([
+        Profile.exists({ user_id: user._id }),
+        Portfolio.exists({ user_id: user._id }),
+      ]);
+      onboarding_complete = Boolean(hasProfile && hasPortfolio);
+      next_step = !hasProfile
+        ? "/persetujuan"
+        : !hasPortfolio
+          ? "/pilih-prodi"
+          : "/dashboard";
+    }
+
     return jsonOk({
       user: {
         id: user._id.toString(),
@@ -53,6 +68,8 @@ export async function POST(request) {
         role: user.role,
         consent_f7_at: user.consent_f7_at,
       },
+      onboarding_complete,
+      next_step,
     });
   } catch (err) {
     console.error("[API /auth/masuk]", err);

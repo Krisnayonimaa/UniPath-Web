@@ -4,40 +4,26 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowDown, ArrowUp, Info, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 
 export default function PortofolioView() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const {
+    loading,
+    unauthorized,
+    error: dataError,
+    portfolio,
+    setPortfolio,
+  } = useSiswaData();
   const [saving, setSaving] = useState(false);
-  const [portfolio, setPortfolio] = useState(null);
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/profile')
-      .then(async (r) => {
-        if (r.status === 401) {
-          router.push('/masuk?next=/portofolio');
-          return null;
-        }
-        return r.json().catch(() => null);
-      })
-      .then((json) => {
-        if (aktif && json) {
-          setPortfolio(json.portfolio || null);
-        }
-      })
-      .catch(() => {
-        if (aktif) setPesanError('Gagal memuat portofolio pilihan.');
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+    if (unauthorized) {
+      router.push('/masuk?next=/portofolio');
+    }
+  }, [unauthorized, router]);
 
   async function simpanPerubahan(nextSnbp, nextSnbt, nextMandiri) {
     setPesanError('');
@@ -157,9 +143,9 @@ export default function PortofolioView() {
         </p>
       </div>
 
-      {pesanError && (
+      {(pesanError || dataError) && (
         <p role="alert" className="rounded-[10px] bg-danger px-4 py-3 text-sm text-danger-foreground">
-          {pesanError}
+          {pesanError || dataError}
         </p>
       )}
 

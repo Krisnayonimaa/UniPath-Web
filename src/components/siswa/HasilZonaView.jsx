@@ -8,6 +8,7 @@ import { ArrowRight, ExternalLink, Info } from 'lucide-react';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import GlassBoxBreakdown from '@/components/siswa/GlassBoxBreakdown';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import WhatIfSlider from '@/components/siswa/WhatIfSlider';
 import { cn } from '@/lib/utils';
 
@@ -24,40 +25,15 @@ export default function HasilZonaView() {
   const [tabAktif, setTabAktif] = useState(
     initialTab === 'snbt' || initialTab === 'mandiri' ? initialTab : 'snbp'
   );
-  const [loading, setLoading] = useState(true);
-  const [dataProfil, setDataProfil] = useState(null);
-  const [pesanError, setPesanError] = useState('');
+  const { loading, unauthorized, error: pesanError, profile, portfolio } = useSiswaData();
 
   useEffect(() => {
-    let aktif = true;
-    async function muatHasil() {
-      try {
-        const res = await fetch('/api/profile');
-        if (res.status === 401) {
-          router.push('/masuk?next=/hasil');
-          return;
-        }
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          if (aktif) setPesanError(json?.error || 'Gagal memuat hasil zona.');
-          return;
-        }
-        if (aktif) setDataProfil(json);
-      } catch {
-        if (aktif) setPesanError('Koneksi bermasalah saat memuat hasil zona.');
-      } finally {
-        if (aktif) setLoading(false);
-      }
+    if (unauthorized) {
+      router.push('/masuk?next=/hasil');
     }
-    muatHasil();
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+  }, [unauthorized, router]);
 
-  const hasilZona = dataProfil?.portfolio?.hasil_zona || null;
-  const portfolio = dataProfil?.portfolio || null;
-  const profile = dataProfil?.profile || null;
+  const hasilZona = portfolio?.hasil_zona || null;
   const isEstimasiTryout = profile?.utbk_snbt?.is_estimasi_tryout ?? true;
   const tabMeta = TABS.find((t) => t.id === tabAktif) || TABS[0];
 

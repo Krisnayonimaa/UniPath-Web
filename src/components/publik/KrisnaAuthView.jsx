@@ -133,8 +133,15 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
         setPesanError(data?.error || 'Email atau kata sandi belum cocok.');
         return;
       }
-      router.push(data?.user?.role === 'admin' ? '/admin' : '/dashboard');
-      router.refresh();
+      const params = new URLSearchParams(window.location.search);
+      const rawNext = params.get('next');
+      const safeNext =
+        rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
+      const tujuan =
+        data?.user?.role === 'admin'
+          ? '/admin'
+          : safeNext || data?.next_step || '/dashboard';
+      router.push(tujuan);
     } catch {
       setPesanError('Gagal menghubungi server. Coba lagi beberapa saat.');
     } finally {

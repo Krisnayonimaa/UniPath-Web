@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, ChevronDown, Info } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 
 const MAPEL_TKA_OPSI = [
   'Matematika Lanjut',
@@ -44,98 +45,102 @@ function JalurTag({ text }) {
   );
 }
 
-export default function ProfilWireframe() {
-  const router = useRouter();
-  const [loadingInit, setLoadingInit] = useState(true);
+function buildInitialFormState(p) {
+  const mPil = p?.tka_kemendikdasmen?.mapel_pilihan || [];
+  const avgTka =
+    mPil.length > 0
+      ? String(Math.round(mPil.reduce((s, x) => s + (Number(x.skor) || 0), 0) / mPil.length))
+      : '';
+  const sub = p?.utbk_snbt?.subtes_7;
+  const subtes = sub
+    ? {
+        pu: typeof sub.pu === 'number' ? String(sub.pu) : '',
+        ppu: typeof sub.ppu === 'number' ? String(sub.ppu) : '',
+        pbm: typeof sub.pbm === 'number' ? String(sub.pbm) : '',
+        pk: typeof sub.pk === 'number' ? String(sub.pk) : '',
+        lbi: typeof sub.lbi === 'number' ? String(sub.lbi) : '',
+        lbe: typeof sub.lbe === 'number' ? String(sub.lbe) : '',
+        pm: typeof sub.pm === 'number' ? String(sub.pm) : '',
+      }
+    : EMPTY_SUBTES;
+  const subVals = sub ? Object.values(sub).filter((v) => typeof v === 'number') : [];
+  const utbkRata =
+    subVals.length > 0
+      ? String(Math.round(subVals.reduce((a, b) => a + b, 0) / subVals.length))
+      : '';
 
-  const [asalSekolah, setAsalSekolah] = useState('');
-  const [jurusan, setJurusan] = useState('IPA');
-  const [rataRapor, setRataRapor] = useState('');
-  const [peringkatParalel, setPeringkatParalel] = useState('');
-  const [nilaiTkaUmum, setNilaiTkaUmum] = useState('');
-  const [utbkRata, setUtbkRata] = useState('');
+  return {
+    asalSekolah: p?.sekolah?.nama || '',
+    jurusan: p?.sekolah?.jurusan || 'IPA',
+    rataRapor: p?.rapor_snbp?.rata_sem_1_5 != null ? String(p.rapor_snbp.rata_sem_1_5) : '',
+    peringkatParalel:
+      p?.rapor_snbp?.peringkat_paralel != null ? String(p.rapor_snbp.peringkat_paralel) : '',
+    nilaiTkaUmum: avgTka,
+    utbkRata,
+    statusEligible: p?.sekolah?.status_eligible || 'ELIGIBLE',
+    tahunLulus: p?.sekolah?.tahun_lulus || 2026,
+    provinsiKode: p?.sekolah?.provinsi_kode || '501',
+    tkaMapel1: mPil[0]?.nama_mapel || 'Matematika Lanjut',
+    tkaSkor1: mPil[0] ? String(mPil[0].skor) : '',
+    tkaMapel2: mPil[1]?.nama_mapel || 'Fisika',
+    tkaSkor2: mPil[1] ? String(mPil[1].skor) : '',
+    isEstimasiTryout:
+      typeof p?.utbk_snbt?.is_estimasi_tryout === 'boolean'
+        ? p.utbk_snbt.is_estimasi_tryout
+        : true,
+    ptnMinat: p?.minat?.ptn_diutamakan?.length ? p.minat.ptn_diutamakan : ['UNUD', 'Undiksha'],
+    subtes,
+  };
+}
+
+export default function ProfilWireframe() {
+  const { loading: loadingInit, profile, setProfile } = useSiswaData();
+
+  if (loadingInit) {
+    return (
+      <div className="mx-auto w-full max-w-[1020px] px-4 py-10 md:px-8 xl:px-0">
+        <div className="h-72 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
+      </div>
+    );
+  }
+
+  return (
+    <ProfilForm
+      key={profile?.updatedAt || (profile ? 'loaded' : 'empty')}
+      initialProfile={profile}
+      setProfile={setProfile}
+    />
+  );
+}
+
+function ProfilForm({ initialProfile, setProfile }) {
+  const router = useRouter();
+  const init = buildInitialFormState(initialProfile);
+
+  const [asalSekolah, setAsalSekolah] = useState(init.asalSekolah);
+  const [jurusan, setJurusan] = useState(init.jurusan);
+  const [rataRapor, setRataRapor] = useState(init.rataRapor);
+  const [peringkatParalel, setPeringkatParalel] = useState(init.peringkatParalel);
+  const [nilaiTkaUmum, setNilaiTkaUmum] = useState(init.nilaiTkaUmum);
+  const [utbkRata, setUtbkRata] = useState(init.utbkRata);
 
   // Detail parameter opsional untuk kompatibilitas backend penuh
   const [detailTerbuka, setDetailTerbuka] = useState(false);
-  const [statusEligible, setStatusEligible] = useState('ELIGIBLE');
-  const [tahunLulus, setTahunLulus] = useState(2026);
-  const [provinsiKode, setProvinsiKode] = useState('501');
-  const [tkaMapel1, setTkaMapel1] = useState('Matematika Lanjut');
-  const [tkaSkor1, setTkaSkor1] = useState('');
-  const [tkaMapel2, setTkaMapel2] = useState('Fisika');
-  const [tkaSkor2, setTkaSkor2] = useState('');
-  const [isEstimasiTryout, setIsEstimasiTryout] = useState(true);
-  const [ptnMinat, setPtnMinat] = useState(['UNUD', 'Undiksha']);
+  const [statusEligible, setStatusEligible] = useState(init.statusEligible);
+  const [tahunLulus, setTahunLulus] = useState(init.tahunLulus);
+  const [provinsiKode, setProvinsiKode] = useState(init.provinsiKode);
+  const [tkaMapel1, setTkaMapel1] = useState(init.tkaMapel1);
+  const [tkaSkor1, setTkaSkor1] = useState(init.tkaSkor1);
+  const [tkaMapel2, setTkaMapel2] = useState(init.tkaMapel2);
+  const [tkaSkor2, setTkaSkor2] = useState(init.tkaSkor2);
+  const [isEstimasiTryout, setIsEstimasiTryout] = useState(init.isEstimasiTryout);
+  const [ptnMinat, setPtnMinat] = useState(init.ptnMinat);
   const [subtesTerbuka, setSubtesTerbuka] = useState(false);
-  const [subtes, setSubtes] = useState(EMPTY_SUBTES);
+  const [subtes, setSubtes] = useState(init.subtes);
 
   const [profileErr, setProfileErr] = useState('');
   const [profileMsg, setProfileMsg] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/profile')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((profRes) => {
-        if (!active) return;
-        const p = profRes?.profile;
-        if (p) {
-          if (p.sekolah?.nama) setAsalSekolah(p.sekolah.nama);
-          if (p.sekolah?.jurusan) setJurusan(p.sekolah.jurusan);
-          if (p.sekolah?.status_eligible) setStatusEligible(p.sekolah.status_eligible);
-          if (p.sekolah?.tahun_lulus) setTahunLulus(p.sekolah.tahun_lulus);
-          if (p.sekolah?.provinsi_kode) setProvinsiKode(p.sekolah.provinsi_kode);
-          if (p.rapor_snbp?.rata_sem_1_5 != null) setRataRapor(String(p.rapor_snbp.rata_sem_1_5));
-          if (p.rapor_snbp?.peringkat_paralel != null) {
-            setPeringkatParalel(String(p.rapor_snbp.peringkat_paralel));
-          }
-          const mPil = p.tka_kemendikdasmen?.mapel_pilihan || [];
-          if (mPil[0]) {
-            setTkaMapel1(mPil[0].nama_mapel);
-            setTkaSkor1(String(mPil[0].skor));
-          }
-          if (mPil[1]) {
-            setTkaMapel2(mPil[1].nama_mapel);
-            setTkaSkor2(String(mPil[1].skor));
-          }
-          if (mPil.length > 0) {
-            const avgTka = mPil.reduce((s, x) => s + (Number(x.skor) || 0), 0) / mPil.length;
-            setNilaiTkaUmum(String(Math.round(avgTka)));
-          }
-          const sub = p.utbk_snbt?.subtes_7;
-          if (sub) {
-            setSubtes({
-              pu: typeof sub.pu === 'number' ? String(sub.pu) : '',
-              ppu: typeof sub.ppu === 'number' ? String(sub.ppu) : '',
-              pbm: typeof sub.pbm === 'number' ? String(sub.pbm) : '',
-              pk: typeof sub.pk === 'number' ? String(sub.pk) : '',
-              lbi: typeof sub.lbi === 'number' ? String(sub.lbi) : '',
-              lbe: typeof sub.lbe === 'number' ? String(sub.lbe) : '',
-              pm: typeof sub.pm === 'number' ? String(sub.pm) : '',
-            });
-            const vals = Object.values(sub).filter((v) => typeof v === 'number');
-            if (vals.length > 0) {
-              const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-              setUtbkRata(String(Math.round(avg)));
-            }
-          }
-          if (typeof p.utbk_snbt?.is_estimasi_tryout === 'boolean') {
-            setIsEstimasiTryout(p.utbk_snbt.is_estimasi_tryout);
-          }
-          if (p.minat?.ptn_diutamakan?.length) {
-            setPtnMinat(p.minat.ptn_diutamakan);
-          }
-        }
-      })
-      .finally(() => {
-        if (active) setLoadingInit(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function simpanProfil(e) {
     e.preventDefault();
@@ -252,6 +257,9 @@ export default function ProfilWireframe() {
         return;
       }
 
+      if (json?.profile) {
+        setProfile(json.profile);
+      }
       setProfileMsg('Profil tersimpan! Mengarahkan ke pilih prodi…');
       router.push('/pilih-prodi');
     } catch {
@@ -259,14 +267,6 @@ export default function ProfilWireframe() {
     } finally {
       setSavingProfile(false);
     }
-  }
-
-  if (loadingInit) {
-    return (
-      <div className="mx-auto w-full max-w-[1020px] px-4 py-10 md:px-8 xl:px-0">
-        <div className="h-72 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
-      </div>
-    );
   }
 
   return (
