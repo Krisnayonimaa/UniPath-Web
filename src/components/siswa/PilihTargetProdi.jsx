@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +12,8 @@ const MAKS_PILIHAN = 6;
 
 export default function PilihTargetProdi() {
   const router = useRouter();
+  const { loading: dataLoading, portfolio, setPortfolio } = useSiswaData();
+  const sudahInitRef = useRef(false);
   const [prodiList, setProdiList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterPtn, setFilterPtn] = useState('Semua');
@@ -21,53 +24,47 @@ export default function PilihTargetProdi() {
 
   useEffect(() => {
     let aktif = true;
-    async function muatData() {
-      try {
-        const [prodiRes, profRes] = await Promise.all([
-          fetch('/api/prodi'),
-          fetch('/api/profile'),
-        ]);
-        const prodiJson = await prodiRes.json().catch(() => ({}));
-        const list = prodiJson?.data || [];
-        if (!aktif) return;
-        setProdiList(list);
-
-        if (profRes.ok) {
-          const profJson = await profRes.json().catch(() => ({}));
-          const pf = profJson?.portfolio;
-          const gabungan = [
-            ...(pf?.pilihan_snbp || []),
-            ...(pf?.pilihan_snbt || []),
-            ...(pf?.pilihan_mandiri || []),
-          ];
-          const unik = [];
-          const seen = new Set();
-          for (const item of gabungan) {
-            const match = list.find(
-              (p) =>
-                (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
-                (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-            );
-            const target = match || item;
-            const key = target.kode_prodi || `${target.ptn}-${target.nama_prodi}`;
-            if (!seen.has(key) && unik.length < MAKS_PILIHAN) {
-              seen.add(key);
-              unik.push(target);
-            }
-          }
-          setTerpilih(unik);
-        }
-      } catch {
+    fetch('/api/prodi')
+      .then((res) => res.json().catch(() => ({})))
+      .then((prodiJson) => {
+        if (aktif) setProdiList(prodiJson?.data || []);
+      })
+      .catch(() => {
         if (aktif) setPesanError('Gagal memuat daftar 133 prodi.');
-      } finally {
+      })
+      .finally(() => {
         if (aktif) setLoading(false);
-      }
-    }
-    muatData();
+      });
     return () => {
       aktif = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (loading || dataLoading || sudahInitRef.current) return;
+    sudahInitRef.current = true;
+    const gabungan = [
+      ...(portfolio?.pilihan_snbp || []),
+      ...(portfolio?.pilihan_snbt || []),
+      ...(portfolio?.pilihan_mandiri || []),
+    ];
+    const unik = [];
+    const seen = new Set();
+    for (const item of gabungan) {
+      const match = prodiList.find(
+        (p) =>
+          (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
+          (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
+      );
+      const target = match || item;
+      const key = target.kode_prodi || `${target.ptn}-${target.nama_prodi}`;
+      if (!seen.has(key) && unik.length < MAKS_PILIHAN) {
+        seen.add(key);
+        unik.push(target);
+      }
+    }
+    setTerpilih(unik);
+  }, [loading, dataLoading, portfolio, prodiList]);
 
   const hasilFilter = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -120,14 +117,16 @@ export default function PilihTargetProdi() {
 
     setMenghitung(true);
     try {
+      const payloadPilihan = {
+        pilihan_snbp: terpilih.slice(0, 2).map(keItem),
+        pilihan_snbt: terpilih.slice(0, 4).map(keItem),
+        pilihan_mandiri: terpilih.slice(0, 2).map(keItem),
+      };
+
       const res = await fetch('/api/zone/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          pilihan_snbp: terpilih.slice(0, 2).map(keItem),
-          pilihan_snbt: terpilih.slice(0, 4).map(keItem),
-          pilihan_mandiri: terpilih.slice(0, 2).map(keItem),
-        }),
+        body: JSON.stringify(payloadPilihan),
       });
 
       if (res.status === 401) {
@@ -141,6 +140,12 @@ export default function PilihTargetProdi() {
         return;
       }
 
+      setPortfolio({
+        ...payloadPilihan,
+        hasil_zona: data,
+        hasil_validasi: data.validasi,
+        skenario_f3: data.skenario_f3,
+      });
       router.push('/hasil');
     } catch {
       setPesanError('Gagal terhubung ke server saat menghitung zona.');
