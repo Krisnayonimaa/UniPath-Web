@@ -46,8 +46,7 @@ function renderCheckinRangeTooltip(_, __, item) {
   return (
     <div className="space-y-0.5">
       <div className="font-medium text-[#123B70]">
-        Awal: <strong>{row.awal}/5</strong> → Terakhir:{' '}
-        <strong>{row.akhir}/5</strong> ({formatDelta(row.delta)})
+        Dari {row.awal} jadi {row.akhir} (skala 5)
       </div>
       <div className="text-[11px] text-[#6B6B6B]">{row.statusTeks}</div>
     </div>
@@ -117,10 +116,10 @@ export default function CheckinTrendChart({ checkins = [] }) {
     const improved = item.lowerIsBetter ? delta < 0 : delta > 0;
     const statusTeks =
       delta === 0
-        ? 'Tetap stabil sejak awal'
+        ? 'Kondisinya masih sama seperti awal.'
         : improved
-          ? 'Bergerak ke arah lebih tenang/siap'
-          : 'Boleh dicermati pelan-pelan';
+          ? 'Terlihat lebih tenang dan siap.'
+          : 'Tidak apa-apa, coba pelan-pelan lagi.';
 
     return {
       ...item,
@@ -133,14 +132,14 @@ export default function CheckinTrendChart({ checkins = [] }) {
   });
 
   return (
-    <section className="flex flex-col gap-3 rounded-[12px] border border-[#D9E3EF] bg-white p-5 text-[#123B70]">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D9E3EF] bg-white p-6 text-[#123B70]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[16px] font-semibold">
-            Perkembangan refleksi check-in
+            Perasaanmu dari awal sampai sekarang
           </h2>
-          <p className="text-[12px] text-[#475569]">
-            Skala 1–5 per sesi refleksi · bukan alat diagnosis
+          <p className="mt-1 text-[13px] text-[#475569]">
+            Skala 1 sampai 5, bukan diagnosis.
           </p>
         </div>
 
@@ -178,7 +177,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
         )}
       </div>
 
-      <ChartContainer config={CHECKIN_CHART_CONFIG} className="h-[270px] w-full min-w-0">
+      <ChartContainer config={CHECKIN_CHART_CONFIG} className="h-[280px] w-full min-w-0">
         {data.length === 1 ? (
           <BarChart
             layout="vertical"
@@ -329,15 +328,15 @@ export default function CheckinTrendChart({ checkins = [] }) {
       </ChartContainer>
 
       {data.length >= 2 ? (
-        <p className="rounded-[8px] bg-[#F7FAFD] px-3 py-2 text-[12px] leading-[18px] text-[#123B70]">
-          Perubahan sejak check-in awal: Kejelasan arah{' '}
-          <strong>{formatDelta(terakhir.kejelasan_arah - pertama.kejelasan_arah)}</strong> · Tekanan pilihan{' '}
-          <strong>{formatDelta(terakhir.tekanan_lingkungan - pertama.tekanan_lingkungan)}</strong> · Kesiapan melangkah{' '}
-          <strong>{formatDelta(terakhir.kesiapan_memutuskan - pertama.kesiapan_memutuskan)}</strong>.
+        <p className="pt-1 text-[13px] leading-[20px] text-[#475569]">
+          Dibanding awal: arah{' '}
+          <strong className="text-[#123B70]">{formatDelta(terakhir.kejelasan_arah - pertama.kejelasan_arah)}</strong>, tekanan{' '}
+          <strong className="text-[#123B70]">{formatDelta(terakhir.tekanan_lingkungan - pertama.tekanan_lingkungan)}</strong>, kesiapan{' '}
+          <strong className="text-[#123B70]">{formatDelta(terakhir.kesiapan_memutuskan - pertama.kesiapan_memutuskan)}</strong>.
         </p>
       ) : (
-        <p className="rounded-[8px] bg-[#E8F4FF] px-3 py-2 text-[12px] leading-[18px] text-[#123B70]">
-          Baru 1 check-in tercatat. Isi check-in sesudah di atas untuk melihat rentang perubahanmu.
+        <p className="pt-1 text-[13px] leading-[20px] text-[#475569]">
+          Baru ada 1 catatan. Isi check-in sesudah di atas untuk melihat perubahannya.
         </p>
       )}
     </section>
