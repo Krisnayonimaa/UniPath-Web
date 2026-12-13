@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import OrtuView from '@/components/ortu/OrtuView';
 import SiteFooter from '@/components/publik/SiteFooter';
 import { Wordmark } from '@/components/publik/SiteHeader';
@@ -7,9 +8,12 @@ export const metadata = {
   description: 'Tampilan hanya-baca ringkasan rencana jalur masuk PTN siswa.',
 };
 
-export default async function OrtuTokenPage({ params }) {
+async function OrtuContent({ params }) {
   const { token } = await params;
+  return <OrtuView token={token} />;
+}
 
+export default function OrtuTokenPage({ params }) {
   return (
     <>
       <header className="border-b border-border bg-background">
@@ -19,7 +23,9 @@ export default async function OrtuTokenPage({ params }) {
         </div>
       </header>
       <main id="konten" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8 md:py-10">
-        <OrtuView token={token} />
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat ringkasan…</p>}>
+          <OrtuContent params={params} />
+        </Suspense>
       </main>
       <SiteFooter />
     </>
