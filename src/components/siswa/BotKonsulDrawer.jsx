@@ -1,17 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bot, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { Bot, Link2, Send, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const QUICK_PROMPTS = [
   'Mengapa mapel TKA pilihanku kurang sinkron dengan prodi ini?',
   'Apakah lebih aman mengejar SNBT karena kuotanya lebih banyak?',
   'Bagaimana strategi Rencana B jika aku takut terkunci di SNBP?',
-  'Bantu jelaskan pilihanku ini untuk dibagikan ke orang tua (F6).',
 ];
 
 export default function BotKonsulDrawer({ inline = false }) {
@@ -76,77 +75,97 @@ export default function BotKonsulDrawer({ inline = false }) {
 
   const isiPanel = (
     <div className="flex h-full flex-col gap-3">
-      {/* Banner Privasi F7 */}
-      <div className="flex items-start gap-2 rounded-xl border border-primary/25 bg-secondary px-3.5 py-2.5 text-xs text-foreground">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <span>
-          <strong>Mode Privasi F7 Aktif:</strong> Nama, email, NISN, dan nama sekolah tidak dikirim ke AI. Bukan alat diagnosis medis.
-        </span>
+      {/* Greeting Pathy bubble */}
+      <div className="flex items-start gap-3 rounded-[12px] bg-[#E8F4FF] p-3.5">
+        <Image
+          src="/images/maskot-burung.svg"
+          alt="Pathy"
+          width={36}
+          height={40}
+          unoptimized
+          className="h-10 w-auto shrink-0"
+        />
+        <p className="text-[13px] leading-[19px] text-[#123B70]">
+          Halo! Aku membantu menjelaskan jalur dan aturan SNPMB 2026 untuk pilihanmu. Zona peluang dihitung sistem, bukan aku. Pilih pertanyaan cepat atau tulis sendiri.
+        </p>
       </div>
 
       {/* Quick Prompts */}
-      <div className="flex flex-wrap gap-1.5">
-        {QUICK_PROMPTS.map((q) => (
-          <button
-            key={q}
-            type="button"
-            disabled={kirim}
-            onClick={() => kirimPertanyaan(q)}
-            className="cursor-pointer rounded-full border border-border bg-background px-3 py-1.5 text-left text-[11px] font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-secondary disabled:opacity-50"
-          >
-            {q}
-          </button>
-        ))}
+      <div className="space-y-1.5">
+        <p className="text-[12px] font-semibold text-[#0266B0]">Pertanyaan cepat</p>
+        <div className="flex flex-col gap-1.5">
+          {QUICK_PROMPTS.map((q) => (
+            <button
+              key={q}
+              type="button"
+              disabled={kirim}
+              onClick={() => kirimPertanyaan(q)}
+              className="cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 text-left text-[12px] font-medium text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-50"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Riwayat Chat */}
-      <div className={cn('flex-1 space-y-3 overflow-y-auto rounded-xl border border-border bg-background p-3.5', inline ? 'min-h-[260px]' : 'min-h-[220px]')}>
+      <div
+        className={cn(
+          'flex-1 space-y-3 overflow-y-auto rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] p-3.5',
+          inline ? 'min-h-[220px]' : 'min-h-[180px]'
+        )}
+      >
         {pesan.length === 0 ? (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Pilih pertanyaan cepat di atas atau tulis pertanyaanmu sendiri. Zona tetap dihitung sistem, bot membantu menjelaskan strategi &amp; aturan SNPMB 2026.
+          <p className="text-[12px] leading-relaxed text-[#6B6B6B]">
+            Riwayat percakapan akan tampil di sini. Nama, email, NISN, dan asal sekolahmu tidak dikirim ke layanan AI.
           </p>
         ) : (
           pesan.map((m, idx) => (
             <div
               key={idx}
               className={cn(
-                'ux-fade-up rounded-xl px-3.5 py-2.5 text-xs leading-relaxed',
+                'ux-fade-up rounded-[12px] px-3.5 py-2.5 text-[13px] leading-[19px]',
                 m.role === 'user'
-                  ? 'ml-8 bg-primary text-primary-foreground'
-                  : 'mr-4 border border-border bg-card text-foreground'
+                  ? 'ml-auto max-w-[85%] bg-[#0277CF] text-white'
+                  : 'flex items-start gap-2.5 bg-[#E8F4FF] text-[#123B70]'
               )}
             >
               {m.role === 'bot' && (
-                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold',
-                      m.isFallback
-                        ? 'bg-neutral text-neutral-foreground'
-                        : 'bg-secondary text-primary'
+                <Image
+                  src="/images/maskot-burung.svg"
+                  alt=""
+                  width={28}
+                  height={31}
+                  unoptimized
+                  className="mt-0.5 h-8 w-auto shrink-0"
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                {m.role === 'bot' && (
+                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#0266B0]">
+                      <Sparkles className="size-3" aria-hidden />
+                      {m.badge}
+                    </span>
+                    {typeof m.sisa === 'number' && (
+                      <span className="text-[10px] text-[#6B6B6B]">Sisa sesi: {m.sisa}</span>
                     )}
-                  >
-                    <Sparkles className="size-3" aria-hidden />
-                    {m.badge}
-                  </span>
-                  {typeof m.sisa === 'number' && (
-                    <span className="text-[10px] text-muted-foreground">Sisa sesi: {m.sisa}</span>
-                  )}
-                </div>
-              )}
-              <p className="whitespace-pre-line">{m.text}</p>
-              {m.sumber && (
-                <p className="mt-1.5 text-[10px] text-muted-foreground">
-                  Sumber: {m.sumber} · Perkiraan
-                </p>
-              )}
+                  </div>
+                )}
+                <p className="whitespace-pre-line">{m.text}</p>
+                {m.sumber && (
+                  <p className="mt-1.5 text-[11px] text-[#6B6B6B]">
+                    Sumber: {m.sumber} · Perkiraan
+                  </p>
+                )}
+              </div>
             </div>
           ))
         )}
       </div>
 
       {errorMsg && (
-        <p role="alert" className="rounded-lg bg-danger px-3 py-2 text-xs text-danger-foreground">
+        <p role="alert" className="rounded-[8px] bg-danger px-3 py-2 text-[12px] text-danger-foreground">
           {errorMsg}
         </p>
       )}
@@ -165,49 +184,66 @@ export default function BotKonsulDrawer({ inline = false }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Tulis pertanyaanmu…"
           maxLength={500}
-          className="h-10 flex-1 rounded-lg border border-input bg-card px-3 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+          className="h-11 flex-1 rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 text-[14px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
         />
         <button
           type="submit"
           disabled={kirim}
-          className={cn(buttonVariants(), 'h-10 cursor-pointer gap-1.5 px-4 text-xs hover:bg-primary-hover disabled:opacity-60')}
+          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 font-heading text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60"
         >
+          <span>{kirim ? '…' : 'Kirim'}</span>
           <Send className="size-3.5" aria-hidden />
-          {kirim ? '…' : 'Kirim'}
         </button>
       </form>
+      <p className="text-[11px] text-[#6B6B6B]">
+        Jangan tulis nama, NISN, atau nama sekolah. Bot tidak memberi diagnosis medis.
+      </p>
     </div>
   );
 
   if (inline) {
     return (
-      <section className="ux-fade-up mx-auto w-full max-w-5xl px-4 py-8 md:px-8 md:py-10">
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-          Bot Konsul <span className="text-primary">AI</span>
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-          Tanya strategi jalur dan prodi. Zona dihitung sistem, bot hanya menjelaskan aturan resmi SNPMB 2026.
-        </p>
+      <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
+        <div className="space-y-2">
+          <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+            Tanya <span className="text-[#028DEE]">Bot Konsul</span>
+          </h1>
+          <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
+            Tanya strategi jalur dan prodi. Zona dihitung sistem, bot hanya menjelaskan aturan resmi SNPMB 2026.
+          </p>
+        </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-          <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_300px]">
+          <div className="rounded-[12px] border border-[#D5DEE9] bg-white p-5">
+            <p className="mb-3 text-[12px] font-medium text-[#6B6B6B]">Bot Konsul · AI</p>
             {isiPanel}
           </div>
 
-          <aside className="space-y-4">
-            <div className="rounded-2xl border border-border bg-card p-4 text-xs">
-              <h2 className="font-heading text-sm font-bold text-foreground">Privasi: data anonim</h2>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                Tidak dikirim: nama, email, NISN, nama sekolah. Jika kuota AI free tier habis, bot beralih otomatis ke panduan cepat aturan resmi tanpa error.
+          <aside className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2.5 rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[13px] text-[#123B70]">
+              <h2 className="text-[16px] font-bold">Konteks yang dikirim ke AI</h2>
+              <span className="w-fit rounded-full bg-[#ECEEF2] px-2.5 py-0.5 text-[11px] font-medium text-[#555D6B]">
+                Privasi: data anonim
+              </span>
+              <p className="leading-[19px] text-[#6B6B6B]">
+                Tidak dikirim: nama, email, NISN, nama sekolah. Jika kuota AI habis, bot beralih otomatis ke FAQ berbasis aturan resmi.
               </p>
+              <span className="w-fit rounded-full bg-[#E4F3EA] px-2.5 py-0.5 text-[11px] font-medium text-[#1D7347]">
+                AI aktif · fallback siap
+              </span>
             </div>
-            <div className="rounded-2xl border border-border bg-secondary p-4 text-xs">
-              <h2 className="font-heading text-sm font-bold text-foreground">Terasa berat memilih?</h2>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                Bicarakan dengan Guru BK atau orang tua. Kamu bisa membuat tautan Halaman Orang Tua (hanya-baca) dari Dashboard.
+
+            <div className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
+              <h2 className="text-[16px] font-bold">Terasa berat memilih?</h2>
+              <p className="text-[13px] leading-[19px] text-[#6B6B6B]">
+                Bicarakan dengan Guru BK atau orang tua. Kamu bisa membuat tautan Halaman Orang Tua (hanya-baca) dari Pengaturan.
               </p>
-              <Link href="/dashboard" className={cn(buttonVariants({ variant: 'outline' }), 'mt-3 h-9 w-full bg-card text-xs')}>
-                Buka Dashboard &amp; Tautan Ortu
+              <Link
+                href="/pengaturan#orang-tua"
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#F7FAFD]"
+              >
+                <Link2 className="size-4" aria-hidden />
+                <span>Buat tautan orang tua</span>
               </Link>
             </div>
           </aside>
@@ -221,13 +257,10 @@ export default function BotKonsulDrawer({ inline = false }) {
       <button
         type="button"
         onClick={() => setTerbuka(true)}
-        className={cn(
-          buttonVariants(),
-          'ux-hover-lift fixed right-4 bottom-4 z-30 h-11 cursor-pointer gap-2 rounded-full px-4 text-xs shadow-lg hover:bg-primary-hover md:right-6 md:bottom-6'
-        )}
+        className="ux-hover-lift fixed right-4 bottom-4 z-30 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0277CF] px-4 font-heading text-[13px] font-semibold text-white shadow-lg transition-colors hover:bg-[#0266B0] md:right-6 md:bottom-6"
       >
         <Bot className="size-4" aria-hidden />
-        Konsul Strategi AI
+        <span>Tanya Bot Konsul</span>
       </button>
 
       {terbuka && (
@@ -235,19 +268,21 @@ export default function BotKonsulDrawer({ inline = false }) {
           role="dialog"
           aria-modal="true"
           aria-label="Bot Konsul Strategi AI"
-          className="fixed inset-0 z-40 flex justify-end bg-foreground/30 backdrop-blur-[1px]"
+          className="fixed inset-0 z-40 flex justify-end bg-[#123B70]/30 backdrop-blur-[1px]"
         >
-          <div className="ux-drawer-in flex h-full w-full max-w-md flex-col border-l border-border bg-card p-5 shadow-2xl">
-            <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
+          <div className="ux-drawer-in flex h-full w-full max-w-md flex-col border-l border-[#D5DEE9] bg-white p-5 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between border-b border-[#D5DEE9] pb-3">
               <div className="flex items-center gap-2">
-                <Bot className="size-5 text-primary" aria-hidden />
-                <h2 className="font-heading text-base font-bold text-foreground">Bot Konsul AI (F7)</h2>
+                <Bot className="size-5 text-[#0277CF]" aria-hidden />
+                <h2 className="font-heading text-[17px] font-bold text-[#123B70]">
+                  Bot Konsul AI (F7)
+                </h2>
               </div>
               <button
                 type="button"
                 aria-label="Tutup Bot Konsul AI"
                 onClick={() => setTerbuka(false)}
-                className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="cursor-pointer rounded-md p-1.5 text-[#6B6B6B] hover:bg-[#E8F4FF] hover:text-[#123B70]"
               >
                 <X className="size-4" aria-hidden />
               </button>

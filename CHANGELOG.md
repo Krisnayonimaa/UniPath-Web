@@ -2,6 +2,10 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-13 · satria
+
+- **Ubah:** refactor penuh seluruh shell dan halaman agar sesuai desain Figma 1:1 (sidebar kiri `#123B70` di ruang siswa dan admin, logo UniPath resmi, footer landing 4 kolom & footer ringkas, `ZoneBadge` pil + aksen kiri kartu, tip Pathy, layar `01`–`18` lengkap) tanpa mengubah backend/API/database.
+
 ## 2026-12-12 · satria
 
 - **Tambah:** halaman siswa (`/profil`, `/dashboard`, `/roadmap`, `/pengaturan`), halaman orang tua hanya-baca (`/ortu/[token]`), dan dashboard admin agregat (`/admin`) yang seluruhnya terhubung ke MongoDB Atlas.
