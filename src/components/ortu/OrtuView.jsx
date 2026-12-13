@@ -67,7 +67,7 @@ export default function OrtuView({ token }) {
   const hasilSnbt = data.zona?.hasil?.snbt || [];
 
   return (
-    <div className="space-y-6">
+    <div className="ux-fade-up space-y-6">
       <div className="rounded-xl border border-border bg-secondary p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground">

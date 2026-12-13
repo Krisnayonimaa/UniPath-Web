@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Flame,
   HelpCircle,
@@ -370,7 +372,28 @@ export default function ProfilWireframe() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="ux-fade-up space-y-6">
+      {/* Banner langkah Figma 05 */}
+      <div className="rounded-xl border border-border bg-secondary px-4 py-3.5 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              Langkah 2 dari 3 · Kenapa ada label jalur?
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-foreground">
+              <strong>SNBP</strong> memakai rapor &amp; TKA · <strong>SNBT</strong> memakai TKA &amp; skor UTBK · <strong>Mandiri</strong> mengikuti skema tiap PTN.
+            </p>
+          </div>
+          <Link
+            href="/pilih-prodi"
+            className={cn(buttonVariants({ variant: 'outline' }), 'h-9 gap-1.5 bg-card px-3 text-xs')}
+          >
+            Pilih target prodi (06)
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+      </div>
+
       {/* Info akun aktif */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
         <div>
@@ -570,13 +593,22 @@ export default function ProfilWireframe() {
           )}
           {profileMsg && <p className="text-sm font-medium text-success-foreground">{profileMsg}</p>}
 
-          <button
-            type="submit"
-            disabled={savingProfile}
-            className={cn(buttonVariants(), 'h-10 px-4 hover:bg-primary-hover')}
-          >
-            {savingProfile ? 'Menyimpan...' : 'Simpan Profil ke Database'}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className={cn(buttonVariants(), 'h-10 cursor-pointer px-4 hover:bg-primary-hover')}
+            >
+              {savingProfile ? 'Menyimpan...' : 'Simpan Profil ke Database'}
+            </button>
+            <Link
+              href="/pilih-prodi"
+              className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}
+            >
+              Lanjut pilih target prodi
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
         </form>
       </section>
 

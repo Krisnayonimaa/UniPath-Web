@@ -120,7 +120,7 @@ export default function DashboardSiswa() {
   const ciSesudah = checkins.find((c) => c.tahap === 'SESUDAH');
 
   return (
-    <div className="space-y-6">
+    <div className="ux-fade-up space-y-6">
       {/* Header sambutan & pintasan */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
         <div>
@@ -289,6 +289,12 @@ export default function DashboardSiswa() {
               <Share2 className="size-4" aria-hidden />
               {shareLoading ? 'Membuat...' : 'Buat Tautan Orang Tua'}
             </button>
+            <Link href="/hasil" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
+              Hasil Zona
+            </Link>
+            <Link href="/simulasi" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
+              Simulasi F3
+            </Link>
             <Link href="/roadmap" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
               <ClipboardList className="size-4" aria-hidden />
               Roadmap 71 Langkah
