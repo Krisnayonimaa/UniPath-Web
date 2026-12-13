@@ -6,6 +6,9 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, ExternalLink, Info } from 'lucide-react';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
+import GlassBoxBreakdown from '@/components/siswa/GlassBoxBreakdown';
+import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
+import WhatIfSlider from '@/components/siswa/WhatIfSlider';
 import { cn } from '@/lib/utils';
 
 const TABS = [
@@ -175,60 +178,79 @@ export default function HasilZonaView() {
 
               {/* Konten SNBP / SNBT */}
               {(tabAktif === 'snbp' || tabAktif === 'snbt') && (
-                <div key={tabAktif} className="ux-fade-up grid gap-4 xl:grid-cols-2">
-                  {(tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).length === 0 ? (
-                    <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B] md:col-span-2">
-                      Belum ada prodi dipilih untuk jalur {tabAktif.toUpperCase()}.{' '}
-                      <Link href="/pilih-prodi" className="font-medium text-[#0277CF] underline">
-                        Pilih prodi sekarang
-                      </Link>
-                      .
-                    </div>
-                  ) : (
-                    (tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).map((item, idx) => {
-                      const labelZona = item.zona || item.status_jalur;
-                      const accentCls = getZoneAccentClass(labelZona);
-                      const estLabel = tabAktif === 'snbt' && isEstimasiTryout ? ' · memakai estimasi' : '';
+                <div key={tabAktif} className="ux-fade-up space-y-4">
+                  <div className="grid gap-4 xl:grid-cols-2">
+                    {(tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).length === 0 ? (
+                      <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B] md:col-span-2">
+                        Belum ada prodi dipilih untuk jalur {tabAktif.toUpperCase()}.{' '}
+                        <Link href="/pilih-prodi" className="font-medium text-[#0277CF] underline">
+                          Pilih prodi sekarang
+                        </Link>
+                        .
+                      </div>
+                    ) : (
+                      (tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).map((item, idx) => {
+                        const labelZona = item.zona || item.status_jalur;
+                        const accentCls = getZoneAccentClass(labelZona);
+                        const estLabel = tabAktif === 'snbt' && isEstimasiTryout ? ' · memakai estimasi' : '';
 
-                      return (
-                        <article
-                          key={`${tabAktif}-${item.nama_prodi}-${idx}`}
-                          className="ux-hover-lift relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6"
-                        >
-                          <div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', accentCls)} />
+                        return (
+                          <article
+                            key={`${tabAktif}-${item.nama_prodi}-${idx}`}
+                            className="ux-hover-lift relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6"
+                          >
+                            <div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', accentCls)} />
 
-                          <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-                            {item.nama_prodi} · {item.ptn}
-                          </h2>
+                            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                              {item.nama_prodi} · {item.ptn}
+                            </h2>
 
-                          <ZoneBadge zona={labelZona} label={item.label} />
+                            <ZoneBadge zona={labelZona} label={item.label} />
 
-                          <p className="text-[13px] leading-[18px] text-[#6B6B6B] tabular-nums">
-                            {item.keketatan?.rasio != null
-                              ? `Daya tampung ${item.keketatan.daya_tampung_2026} · peminat ${item.keketatan.peminat_2025}${estLabel}`
-                              : `Data peminat belum tersedia, zona tidak dihitung`}
-                          </p>
-
-                          {item.alasan_tertutup && (
-                            <p className="rounded-[8px] bg-danger px-2.5 py-1.5 text-[12px] font-medium text-danger-foreground">
-                              {item.alasan_tertutup}
+                            <p className="text-[13px] leading-[18px] text-[#6B6B6B] tabular-nums">
+                              {item.keketatan?.rasio != null
+                                ? `Daya tampung ${item.keketatan.daya_tampung_2026} · peminat ${item.keketatan.peminat_2025}${estLabel}`
+                                : `Data peminat belum tersedia, zona tidak dihitung`}
                             </p>
-                          )}
 
-                          {item.catatan?.length > 0 && (
-                            <ul className="list-disc space-y-0.5 pl-4 text-[12px] leading-[17px] text-[#123B70]">
-                              {item.catatan.map((c, i) => (
-                                <li key={i}>{c}</li>
-                              ))}
-                            </ul>
-                          )}
+                            {item.alasan_tertutup && (
+                              <p className="rounded-[8px] bg-danger px-2.5 py-1.5 text-[12px] font-medium text-danger-foreground">
+                                {item.alasan_tertutup}
+                              </p>
+                            )}
 
-                          <p className="mt-auto pt-1 text-[13px] leading-[18px] text-[#6B6B6B]">
-                            Perkiraan kasar · Sumber: {item.sumber || 'SNPMB 2025'} · referensi seleksi {item.tahun_data || 2026}
-                          </p>
-                        </article>
-                      );
-                    })
+                            {item.catatan?.length > 0 && (
+                              <ul className="list-disc space-y-0.5 pl-4 text-[12px] leading-[17px] text-[#123B70]">
+                                {item.catatan.map((c, i) => (
+                                  <li key={i}>{c}</li>
+                                ))}
+                              </ul>
+                            )}
+
+                            <GlassBoxBreakdown
+                              item={item}
+                              jalur={tabAktif}
+                              pitaInfo={hasilZona?.pita?.[tabAktif]}
+                            />
+
+                            <p className="mt-auto pt-1 text-[13px] leading-[18px] text-[#6B6B6B]">
+                              Perkiraan kasar · Sumber: {item.sumber || 'SNPMB 2025'} · referensi seleksi {item.tahun_data || 2026}
+                            </p>
+                          </article>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <WhatIfSlider
+                    jalur={tabAktif}
+                    profile={profile}
+                    daftarProdiHasil={tabAktif === 'snbp' ? daftarSnbp : daftarSnbt}
+                    pilihanAktif={portofolioAktif}
+                  />
+
+                  {tabAktif === 'snbt' && (
+                    <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
                   )}
                 </div>
               )}

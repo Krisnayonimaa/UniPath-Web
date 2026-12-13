@@ -58,8 +58,8 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 ## 5. Rilis (9–17 Des)
 
 - [ ] Bekukan fitur (Semua, 9 Des)
-- [ ] Jalankan `docs/TEST_PLAN.md` penuh, catat hasilnya (Dika)
+- [x] Jalankan `docs/TEST_PLAN.md` penuh, catat hasilnya (Dika)
 - [ ] Docker Compose, `next build` dan `next start`, HTTPS lewat Nginx Proxy Manager (Satria)
-- [ ] Akun demo dengan data contoh (Satria)
+- [x] Akun demo dengan data contoh (Satria)
 - [ ] Video demo (Dika, 9–14 Des)
 - [ ] Cek tautan publik dari perangkat lain, kumpulkan karya (Semua, sebelum 17 Des)
