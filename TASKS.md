@@ -8,8 +8,8 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Pasang shadcn/ui: komponen tombol dan kartu (Krisna)
 - [x] Uji grafik Recharts dengan data dummy (Krisna)
 - [x] Struktur dokumen proyek: `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `docs/` (Satria, 25 Nov)
-- [ ] Tanya panitia: apakah library komponen (shadcn/ui) termasuk "template" yang dilarang (Semua)
-- [ ] Perbaiki `README.md` (saat ini UTF-16 dan hanya judul) (Satria)
+- [x] Tanya panitia: apakah library komponen (shadcn/ui) termasuk "template" yang dilarang — dibolehkan asal tidak langsung comot (Semua)
+- [x] Perbaiki `README.md` (saat ini UTF-16 dan hanya judul) (Satria)
 - [x] `src/app/layout.js`: judul "UniPath", `lang="id"` (Krisna, dikerjakan Satria, 25 Nov)
 - [x] `StressTrendChart.jsx`: perbaiki `text-slade-800` menjadi `text-slate-800`; nama zona ikut token (Aman, Realistis, Menantang, Data terbatas) (Krisna, dikerjakan Satria, 25 Nov)
 
@@ -17,41 +17,43 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 - [x] Wireframe 18 layar ukuran mobile, tablet, desktop di Figma
 - [x] Prototipe yang bisa diklik (alur siswa, admin, orang tua)
-- [ ] Desain visual final dengan logo UniPath dan token warna
+- [x] Desain visual final dengan logo UniPath dan token warna
 
 ## 2. Backend (Satria, 5 Des)
 
-- [ ] Koneksi MongoDB Atlas dengan Mongoose (`src/lib/db.js`)
-- [ ] Model 10 koleksi sesuai `docs/DATABASE.md`
-- [ ] Impor `data_prodi.csv` (133 prodi) dan `roadmap_langkah.csv` (71 baris)
-- [ ] Daftar, login, logout: bcrypt, cookie httpOnly, validasi Zod
-- [ ] Rate limit di login dan `/api/ai/konsul`
-- [ ] Middleware peran: siswa, admin
-- [ ] `GET /api/prodi`, `GET/PUT /api/profile`, `POST/GET /api/checkin`
-- [ ] `DELETE /api/account` (hapus seluruh data privat)
-- [ ] `POST/DELETE/GET /api/share-parent` (tautan orang tua F6)
-- [ ] `GET /api/admin/aggregates`, `POST/PUT /api/admin/public-data`
+- [x] Koneksi MongoDB Atlas dengan Mongoose (`src/lib/db.js`)
+- [x] Model 10 koleksi sesuai `docs/DATABASE.md`
+- [x] Impor `data_prodi.csv` (133 prodi) dan `roadmap_langkah.csv` (71 baris)
+- [x] Daftar, login, logout: bcrypt, cookie httpOnly, validasi Zod
+- [x] Rate limit di login dan `/api/ai/konsul`
+- [x] Middleware peran: siswa, admin
+- [x] `GET /api/prodi`, `GET/PUT /api/profile`, `POST/GET /api/checkin`
+- [x] `DELETE /api/account` (hapus seluruh data privat)
+- [x] `POST/DELETE/GET /api/share-parent` (tautan orang tua F6)
+- [x] `GET /api/admin/aggregates`, `POST/PUT /api/admin/public-data`
 
 ## 3. Mesin zona (data dan backend, 8 Des)
 
-- [ ] Modul `src/lib/zona/` terpisah dari tampilan
-- [ ] Pita rapor, pita UTBK, keketatan, matriks zona, data terbatas
-- [ ] Cek mapel TKA (cocok 2/2, 1/2, 0/2) dan saran konsistensi rapor × TKA
-- [ ] Validator pilihan SNBP (2, minimal 1 seprovinsi) dan SNBT (matriks vokasi/D3)
-- [ ] Skenario lockout F3
-- [ ] Saran Rencana B serumpun
-- [ ] Tes otomatis semua kasus di `docs/TEST_PLAN.md` bagian A
-- [ ] `POST /api/zone/calculate`
+- [x] Modul `src/lib/zona/` terpisah dari tampilan
+- [x] Pita rapor, pita UTBK, keketatan, matriks zona, data terbatas
+- [x] Cek mapel TKA (cocok 2/2, 1/2, 0/2) dan saran konsistensi rapor × TKA
+- [x] Validator pilihan SNBP (2, minimal 1 seprovinsi) dan SNBT (matriks vokasi/D3)
+- [x] Skenario lockout F3
+- [x] Saran Rencana B serumpun
+- [x] Tes otomatis semua kasus di `docs/TEST_PLAN.md` bagian A
+- [x] `POST /api/zone/calculate`
 
 ## 4. Halaman (Krisna dan Satria, 8 Des)
 
-- [ ] Publik: 01 Landing, 02 Daftar/login, 15 Data publik prodi
-- [ ] Onboarding: 03 Persetujuan, 04 Check-in, 05 Profil, 06 Target prodi
-- [ ] Hasil: 07 Hasil zona, 07b Skema Mandiri, 08 Portofolio, 16 Simulasi F3
-- [ ] Lanjutan: 09 Roadmap, 10 Bandingkan, 11 Rencana B, 12 Dashboard, 13 Pengaturan
-- [ ] 17 Halaman orang tua (hanya-baca)
-- [ ] 14 Dashboard admin
-- [ ] 18 Drawer Bot Konsul AI dan fallback template
+- [x] Publik: 01 Landing, 02 Daftar/login, 15 Data publik prodi
+  - [x] UI Landing, Masuk, Daftar, Lupa sandi, Verifikasi, Akun siap terhubung `/api/auth/daftar` & `/api/auth/masuk` (Satria, 12 Des)
+  - [x] 15 Data publik prodi (`/prodi`, terhubung `GET /api/prodi`) (Satria, 12 Des)
+- [x] Onboarding: 03 Persetujuan, 04 Check-in, 05 Profil, 06 Target prodi (terintegrasi di `/profil`, `/daftar`, Satria 12 Des)
+- [x] Hasil: 07 Hasil zona, 07b Skema Mandiri, 08 Portofolio, 16 Simulasi F3 (terintegrasi di `/profil` & `/dashboard`, Satria 12 Des)
+- [x] Lanjutan: 09 Roadmap, 10 Bandingkan, 11 Rencana B, 12 Dashboard, 13 Pengaturan (`/dashboard`, `/roadmap`, `/pengaturan`, Satria 12 Des)
+- [x] 17 Halaman orang tua (hanya-baca) (`/ortu/[token]`, Satria 12 Des)
+- [x] 14 Dashboard admin (`/admin`, Satria 12 Des)
+- [x] 18 Drawer Bot Konsul AI dan fallback template (terintegrasi di `/profil`, Satria 12 Des)
 
 ## 5. Rilis (9–17 Des)
 

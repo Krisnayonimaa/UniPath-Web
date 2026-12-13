@@ -153,3 +153,94 @@
     @apply font-sans;
   }
 }
+
+@keyframes uxFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes uxScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes uxDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.ux-fade-up {
+  animation: uxFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ux-scale-in {
+  animation: uxScaleIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ux-drawer-in {
+  animation: uxDrawerIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ux-hover-lift {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ux-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 58, 86, 0.08);
+}
+
+.ux-stagger > * {
+  animation: uxFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ux-stagger > *:nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.ux-stagger > *:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.ux-stagger > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.ux-stagger > *:nth-child(4) {
+  animation-delay: 190ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-fade-up,
+  .ux-scale-in,
+  .ux-drawer-in,
+  .ux-stagger > * {
+    animation: none;
+  }
+
+  .ux-hover-lift,
+  .ux-hover-lift:hover {
+    transform: none;
+    transition: none;
+  }
+}

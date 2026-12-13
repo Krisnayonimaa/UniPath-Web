@@ -1,0 +1,61 @@
+import { connectDB } from "@/lib/db";
+import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
+import { User } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { masukSchema } from "@/lib/validasi/auth";
+
+const LOGIN_LIMIT = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+export async function POST(request) {
+  try {
+    const body = await request.json().catch(() => null);
+    const parsed = masukSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonZodError(parsed.error);
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    const forwarded = request.headers.get("x-forwarded-for") || "local";
+    const ip = forwarded.split(",")[0].trim();
+    const rate = checkRateLimit(`login:${ip}:${email}`, {
+      limit: LOGIN_LIMIT,
+      windowMs: LOGIN_WINDOW_MS,
+    });
+
+    if (!rate.allowed) {
+      return jsonError(
+        "Terlalu banyak percobaan masuk. Tunggu beberapa menit lalu coba lagi.",
+        429
+      );
+    }
+
+    await connectDB();
+
+    const user = await User.findOne({ email }).select("+password_hash");
+    if (!user) {
+      return jsonError("Email atau kata sandi belum cocok.", 401);
+    }
+
+    const valid = await verifyPassword(parsed.data.password, user.password_hash);
+    if (!valid) {
+      return jsonError("Email atau kata sandi belum cocok.", 401);
+    }
+
+    await setSessionCookie({ uid: user._id.toString(), role: user.role });
+
+    return jsonOk({
+      user: {
+        id: user._id.toString(),
+        email: user.email,
+        username: user.username,
+        role: user.role,
+        consent_f7_at: user.consent_f7_at,
+      },
+    });
+  } catch (err) {
+    console.error("[API /auth/masuk]", err);
+    return jsonError("Terjadi kendala saat masuk. Silakan coba lagi.", 500);
+  }
+}
