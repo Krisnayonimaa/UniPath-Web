@@ -6,8 +6,8 @@ export default function SiteFooter({ variant = 'compact' }) {
     return (
       <footer id="tentang" className="mt-auto bg-[#123B70] text-[#C9D9EE]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 pt-14 pb-8 md:px-10">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="col-span-2 flex flex-col gap-3 sm:col-span-1">
               <Link href="/" className="inline-flex w-fit">
                 <img
                   src="/images/logo-unipath.svg"
@@ -38,7 +38,7 @@ export default function SiteFooter({ variant = 'compact' }) {
               </Link>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2 [&_a]:max-w-full [&_span]:min-w-0 [&_span]:break-words">
               <h2 className="font-heading text-[16px] font-semibold text-white">
                 Sumber resmi
               </h2>
@@ -80,7 +80,7 @@ export default function SiteFooter({ variant = 'compact' }) {
               </a>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="col-span-2 flex flex-col gap-2 sm:col-span-1">
               <h2 className="font-heading text-[16px] font-semibold text-white">
                 Tentang kami
               </h2>

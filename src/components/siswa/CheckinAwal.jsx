@@ -97,7 +97,7 @@ export default function CheckinAwal() {
   }
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-[760px] px-4 py-10 md:px-8 md:py-12">
+    <section className="ux-fade-up mx-auto w-full px-4 py-10 md:px-8 md:py-12 xl:max-w-[720px] xl:px-0">
       <div className="space-y-6">
         <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[36px]">
           Gimana perasaanmu soal pilih <span className="text-[#028DEE]">kampus?</span>
@@ -132,10 +132,10 @@ export default function CheckinAwal() {
                 key={item.key}
                 className="rounded-[10px] border border-[#D5DEE9] bg-white p-5"
               >
-                <legend className="text-[15px] font-semibold text-[#123B70]">
+                <legend className="float-left mb-3 w-full text-[15px] text-[#123B70]">
                   {item.label}
                 </legend>
-                <div className="mt-3 grid grid-cols-5 gap-2">
+                <div className="clear-both grid grid-cols-5 gap-2">
                   {SKALA.map((n) => {
                     const dipilih = aktif === n;
                     return (
@@ -145,7 +145,7 @@ export default function CheckinAwal() {
                         aria-pressed={dipilih}
                         onClick={() => pilihSkor(item.key, n)}
                         className={cn(
-                          'h-11 cursor-pointer rounded-[10px] border text-[15px] font-semibold tabular-nums transition-colors',
+                          'h-[50px] cursor-pointer rounded-[10px] border text-[15px] font-bold tabular-nums transition-colors',
                           dipilih
                             ? 'border-[#0277CF] bg-[#0277CF] text-white'
                             : 'border-[#8E8E8E] bg-white text-[#123B70] hover:border-[#028DEE] hover:bg-[#E8F4FF]'

@@ -24,7 +24,7 @@ export default function OrtuTokenPage({ params }) {
           </span>
         </div>
       </header>
-      <main id="konten" className="mx-auto w-full max-w-[760px] flex-1 px-4 pt-10 pb-12 md:px-8">
+      <main id="konten" className="mx-auto w-full flex-1 px-4 pt-10 pb-12 md:px-8 xl:max-w-[720px] xl:px-0">
         <Suspense fallback={<p className="text-sm text-[#6B6B6B]">Memuat ringkasan…</p>}>
           <OrtuContent params={params} />
         </Suspense>

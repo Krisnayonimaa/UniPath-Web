@@ -150,11 +150,11 @@ export default function PilihTargetProdi() {
   }
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-[1040px] px-4 py-10 md:px-8">
+    <section className="ux-fade-up mx-auto w-full max-w-[1020px] px-4 py-10 md:px-8 xl:px-0">
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_320px]">
         {/* Left column: Search + Filter chips + Prodi grid */}
         <div className="flex flex-col gap-5">
-          <div className="space-y-2">
+          <div className="space-y-6">
             <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
               Pilih prodi <span className="text-[#028DEE]">incaranmu</span>
             </h1>
@@ -259,7 +259,7 @@ export default function PilihTargetProdi() {
         </div>
 
         {/* Right sticky summary card */}
-        <aside className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 lg:sticky lg:top-24">
+        <aside className="sticky bottom-3 z-10 rounded-[10px] border border-[#D5DEE9] bg-white p-5 shadow-lg lg:top-24 lg:bottom-auto lg:shadow-none">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
               Pilihanmu ({terpilih.length} dari {MAKS_PILIHAN})

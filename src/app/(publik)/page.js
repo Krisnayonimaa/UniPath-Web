@@ -9,7 +9,6 @@ import {
   Target,
   X,
 } from 'lucide-react';
-import ZoneBadge from '@/components/siswa/ZoneBadge';
 
 const LANGKAH = [
   ['Isi nilai', 'Rapor, TKA, dan estimasi UTBK. Tiap isian berlabel jalur.'],
@@ -18,9 +17,9 @@ const LANGKAH = [
 ];
 
 const HERO_ZONA = [
-  { zona: 'Aman', barClass: 'w-[72%] bg-[#7FC49A]' },
-  { zona: 'Realistis', barClass: 'w-[49%] bg-[#8FA8F0]' },
-  { zona: 'Menantang', barClass: 'w-[27%] bg-[#F0B48C]' },
+  { zona: 'Aman', barClass: 'w-[72%] bg-[#7FC49A]', pill: 'bg-[#E4F3EA] text-[#1D7347]', marker: 'size-2 rounded-full bg-[#1D7347]' },
+  { zona: 'Realistis', barClass: 'w-[49%] bg-[#8FA8F0]', pill: 'bg-[#EAF0FD] text-[#2456D3]', marker: 'size-[7px] rotate-45 bg-[#2456D3]' },
+  { zona: 'Menantang', barClass: 'w-[27%] bg-[#F0B48C]', pill: 'bg-[#FCEDE2] text-[#A84B14]', marker: 'h-[9px] w-[9px] bg-[#A84B14] [clip-path:polygon(50%_0,100%_100%,0_100%)]' },
 ];
 
 const FAQ = [
@@ -48,28 +47,28 @@ const FAQ = [
 
 export default function LandingPage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
       {/* Hero */}
       <section className="ux-fade-up grid items-center gap-10 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[32px]">
+          <h1 className="font-heading text-[30px] leading-tight text-[#123B70]">
             Pilih jalur PTN dengan kepala{' '}
             <span className="text-[#028DEE]">dingin</span>
           </h1>
           <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
             Lihat perkiraan peluangmu di SNBP, SNBT, dan Mandiri untuk UNUD, Undiksha, dan PNB. Semua angka disertai sumber dan tahunnya.
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-3">
+          <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/daftar"
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 sm:w-auto font-heading text-[15px] text-white transition-colors hover:bg-[#0266B0]"
             >
               <span>Mulai cek peluang</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
             </Link>
             <Link
               href="/prodi"
-              className="inline-flex items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 sm:w-auto font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
             >
               <span>Lihat data prodi dulu</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
@@ -79,7 +78,7 @@ export default function LandingPage() {
 
         <figure
           aria-label="Contoh tampilan zona peluang"
-          className="ux-hover-lift relative flex min-h-[340px] w-full items-center justify-center overflow-hidden rounded-[10px] p-4 py-14 sm:h-[320px] sm:min-h-0 sm:py-4"
+          className="ux-hover-lift relative flex h-[200px] w-full items-center justify-center overflow-hidden rounded-[10px] p-4 sm:h-[320px]"
           style={{
             backgroundImage: 'linear-gradient(156deg, #04409A 0%, #1498EA 71.4%)',
           }}
@@ -97,19 +96,19 @@ export default function LandingPage() {
           {/* Floating icon badges */}
           <div
             aria-hidden
-            className="absolute top-3 left-3 grid size-11 place-items-center rounded-full bg-white text-[#0277CF] shadow-sm sm:top-5 sm:left-5 sm:size-12"
+            className="absolute z-20 top-3 left-3 grid size-11 place-items-center rounded-full bg-white text-[#0277CF] shadow-sm sm:top-5 sm:left-5 sm:size-12"
           >
             <GraduationCap className="size-[20px] sm:size-[22px]" />
           </div>
           <div
             aria-hidden
-            className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-[#E97734] text-white shadow-sm sm:top-14 sm:right-5 sm:size-12"
+            className="absolute z-20 top-3 right-3 grid size-11 place-items-center rounded-full bg-[#E97734] text-white shadow-sm sm:top-14 sm:right-5 sm:size-12"
           >
             <ShieldCheck className="size-[20px] sm:size-[22px]" />
           </div>
           <div
             aria-hidden
-            className="absolute right-4 bottom-3 grid size-11 place-items-center rounded-full bg-white text-[#0277CF] shadow-sm sm:right-8 sm:bottom-5 sm:size-12"
+            className="absolute z-20 right-4 bottom-3 grid size-11 place-items-center rounded-full bg-white text-[#0277CF] shadow-sm sm:right-8 sm:bottom-5 sm:size-12"
           >
             <Route className="size-[20px] sm:size-[22px]" />
           </div>
@@ -125,9 +124,12 @@ export default function LandingPage() {
             <ul className="space-y-2">
               {HERO_ZONA.map((item) => (
                 <li key={item.zona} className="flex items-center gap-2">
-                  <div className="w-[104px] shrink-0">
-                    <ZoneBadge zona={item.zona} className="w-full justify-start" />
-                  </div>
+                  <span
+                    className={`flex h-6 w-24 shrink-0 items-center gap-1.5 rounded-full px-2 text-[12px] leading-[18px] font-medium ${item.pill}`}
+                  >
+                    <span aria-hidden className={`shrink-0 ${item.marker}`} />
+                    {item.zona}
+                  </span>
                   <div className="h-[6px] flex-1 overflow-hidden rounded-[3px] bg-[#E8F4FF]">
                     <div className={`h-full rounded-[3px] ${item.barClass}`} />
                   </div>

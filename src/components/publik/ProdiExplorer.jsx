@@ -206,7 +206,36 @@ export default function ProdiExplorer() {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-white">
+        <>
+        {/* Layar sempit: kartu per prodi (sesuai Figma) */}
+        <ul className="flex flex-col gap-4 md:hidden">
+          {hasilFilter.map((item) => {
+            const dt = jalur === 'SNBP' ? item.daya_tampung_snbp_2026 : item.daya_tampung_snbt_2026;
+            const peminat = jalur === 'SNBP' ? item.peminat_snbp_2025 : item.peminat_snbt_2025;
+            return (
+              <li
+                key={item._id || item.kode_prodi}
+                className="rounded-[10px] border border-[#D5DEE9] bg-white p-4"
+              >
+                <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                  {item.nama_prodi} · {item.ptn}
+                </h2>
+                <p className="mt-2 text-[14px] leading-[21px] text-[#123B70]">
+                  {item.jenjang} · Daya tampung {dt ?? '—'} · Peminat {peminat ?? '—'}
+                </p>
+                {item.wajib_smbjm_cbt && (
+                  <span className="mt-1 inline-block rounded bg-[#FFF0CF] px-1.5 py-0.5 text-[11px] font-medium text-[#85520F]">
+                    SMBJM CBT
+                  </span>
+                )}
+                <p className="mt-1 text-[13px] leading-[18px] text-[#6B6B6B]">
+                  Sumber: {item.sumber || 'SNPMB'} 2025 / 2026
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-white md:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left text-[13px] leading-[18px] text-[#123B70]">
               <thead>
@@ -258,6 +287,7 @@ export default function ProdiExplorer() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* Tentang data callout */}

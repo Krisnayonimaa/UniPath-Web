@@ -83,7 +83,7 @@ export default function OrtuView({ token }) {
 
   return (
     <div className="ux-fade-up flex flex-col gap-6">
-      <div className="space-y-1">
+      <div className="space-y-6">
         <h1 className="font-heading text-[30px] leading-tight text-[#123B70]">
           Rencana kuliah {data.nama_panggilan}
         </h1>
@@ -113,7 +113,7 @@ export default function OrtuView({ token }) {
               {hasilGabungan.map((item, idx) => (
                 <li
                   key={idx}
-                  className="flex flex-wrap items-center justify-between gap-2 text-[15px] leading-[22px]"
+                  className="flex flex-col items-start gap-1.5 text-[15px] leading-[22px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
                 >
                   <span>
                     {item.jalur} · {item.nama_prodi} · {item.ptn}

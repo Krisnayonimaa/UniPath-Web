@@ -152,13 +152,30 @@ export default function PengaturanAkun() {
     : 'Belum ada tautan aktif dibuat';
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-10">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
       <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[1fr_320px]">
         {/* Utama */}
         <div className="flex flex-col gap-6">
           <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
             Pengaturan <span className="text-[#028DEE]">akun</span>
           </h1>
+
+        <div className="flex items-center gap-4 xl:hidden rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
+          <Image
+            src="/images/maskot-burung.svg"
+            alt="Maskot Pathy UniPath"
+            width={51}
+            height={56}
+            unoptimized
+            className="h-14 w-auto shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
+            <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
+              Mau keluar? Progresmu tersimpan di akunmu, Pathy tunggu kamu kembali.
+            </p>
+          </div>
+        </div>
 
           {/* Kartu Akun */}
           <div className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
@@ -393,7 +410,7 @@ export default function PengaturanAkun() {
       </div>
 
       {/* Tips dari Pathy */}
-      <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
+      <div className="hidden items-center gap-4 xl:flex rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
         <Image
           src="/images/maskot-burung.svg"
           alt="Maskot Pathy UniPath"
