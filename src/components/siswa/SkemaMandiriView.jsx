@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowRight, ExternalLink, Lock } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
@@ -29,45 +30,27 @@ const PRODI_WAJIB_CBT_UNDIKSHA = ['kedokteran', 'keperawatan', 'kebidanan'];
 
 export default function SkemaMandiriView() {
   const router = useRouter();
+  const { unauthorized, portfolio } = useSiswaData();
   const [skemaUnud, setSkemaUnud] = useState('unud-mandiri-utbk');
   const [skemaUndiksha, setSkemaUndiksha] = useState('undiksha-cbt');
-  const [wajibCbtUndiksha, setWajibCbtUndiksha] = useState(false);
 
   useEffect(() => {
-    let aktif = true;
-    async function cekTargetKesehatan() {
-      try {
-        const res = await fetch('/api/profile');
-        if (res.status === 401) {
-          router.push('/masuk?next=/hasil/mandiri');
-          return;
-        }
-        if (!res.ok) return;
-        const json = await res.json().catch(() => ({}));
-        const pf = json?.portfolio;
-        const gabungan = [
-          ...(pf?.pilihan_snbp || []),
-          ...(pf?.pilihan_snbt || []),
-          ...(pf?.pilihan_mandiri || []),
-        ];
-        const adaKesehatan = gabungan.some(
-          (p) =>
-            p.ptn === 'Undiksha' &&
-            PRODI_WAJIB_CBT_UNDIKSHA.some((k) => p.nama_prodi?.toLowerCase().includes(k))
-        );
-        if (aktif) {
-          setWajibCbtUndiksha(adaKesehatan);
-          if (adaKesehatan) setSkemaUndiksha('undiksha-cbt');
-        }
-      } catch {
-        // Biarkan nilai default tetap aman
-      }
+    if (unauthorized) {
+      router.push('/masuk?next=/hasil/mandiri');
     }
-    cekTargetKesehatan();
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+  }, [unauthorized, router]);
+
+  const gabungan = [
+    ...(portfolio?.pilihan_snbp || []),
+    ...(portfolio?.pilihan_snbt || []),
+    ...(portfolio?.pilihan_mandiri || []),
+  ];
+  const wajibCbtUndiksha = gabungan.some(
+    (p) =>
+      p.ptn === 'Undiksha' &&
+      PRODI_WAJIB_CBT_UNDIKSHA.some((k) => p.nama_prodi?.toLowerCase().includes(k))
+  );
+  const skemaUndikshaAktif = wajibCbtUndiksha ? 'undiksha-cbt' : skemaUndiksha;
 
   return (
     <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
@@ -115,7 +98,7 @@ export default function SkemaMandiriView() {
                 <OpsiSkema
                   key={s.id}
                   skema={s}
-                  aktif={skemaUndiksha === s.id}
+                  aktif={skemaUndikshaAktif === s.id}
                   terkunci={wajibCbtUndiksha && s.nonaktifKesehatan}
                   onPilih={() => setSkemaUndiksha(s.id)}
                 />

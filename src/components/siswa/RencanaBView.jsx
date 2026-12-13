@@ -4,42 +4,28 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Bookmark, Check, Info, Lightbulb, Target } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 export default function RencanaBView() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const {
+    loading,
+    unauthorized,
+    error: dataError,
+    portfolio,
+    setPortfolio,
+  } = useSiswaData();
   const [savingKode, setSavingKode] = useState('');
-  const [portfolio, setPortfolio] = useState(null);
   const [pesanInfo, setPesanInfo] = useState('');
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/profile')
-      .then(async (r) => {
-        if (r.status === 401) {
-          router.push('/masuk?next=/rencana-b');
-          return null;
-        }
-        return r.json().catch(() => null);
-      })
-      .then((json) => {
-        if (aktif && json) {
-          setPortfolio(json.portfolio || null);
-        }
-      })
-      .catch(() => {
-        if (aktif) setPesanError('Gagal memuat saran Rencana B.');
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+    if (unauthorized) {
+      router.push('/masuk?next=/rencana-b');
+    }
+  }, [unauthorized, router]);
 
   async function simpanKePortofolio(item) {
     setPesanError('');
@@ -131,9 +117,9 @@ export default function RencanaBView() {
         </p>
       </div>
 
-      {pesanError && (
+      {(pesanError || dataError) && (
         <p role="alert" className="rounded-[10px] bg-danger px-4 py-3 text-sm text-danger-foreground">
-          {pesanError}
+          {pesanError || dataError}
         </p>
       )}
       {pesanInfo && (

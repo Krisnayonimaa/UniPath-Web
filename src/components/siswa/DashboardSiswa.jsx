@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -21,16 +21,13 @@ import {
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
 const SKALA = [1, 2, 3, 4, 5];
 
 export default function DashboardSiswa() {
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState(null);
-  const [profile, setProfile] = useState(null);
-  const [portfolio, setPortfolio] = useState(null);
-  const [checkins, setCheckins] = useState([]);
+  const { loading, user, profile, portfolio, checkins, addCheckin } = useSiswaData();
 
   const [bukaCheckin, setBukaCheckin] = useState(false);
   const [arah, setArah] = useState(4);
@@ -38,27 +35,6 @@ export default function DashboardSiswa() {
   const [kesiapan, setKesiapan] = useState(4);
   const [savingCi, setSavingCi] = useState(false);
   const [ciMsg, setCiMsg] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetch('/api/profile').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/checkin').then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([profRes, ciRes]) => {
-        if (!active) return;
-        if (profRes?.user) setUser(profRes.user);
-        if (profRes?.profile) setProfile(profRes.profile);
-        if (profRes?.portfolio) setPortfolio(profRes.portfolio);
-        if (Array.isArray(ciRes?.data)) setCheckins(ciRes.data);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function simpanCheckinSesudah(e) {
     e.preventDefault();
@@ -77,7 +53,7 @@ export default function DashboardSiswa() {
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.checkin) {
-        setCheckins((prev) => [json.checkin, ...prev]);
+        addCheckin(json.checkin);
         setCiMsg('Check-in sesudah berhasil dicatat.');
       } else {
         setCiMsg(json?.error || 'Gagal menyimpan check-in.');

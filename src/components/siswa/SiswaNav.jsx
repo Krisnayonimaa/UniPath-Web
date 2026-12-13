@@ -135,7 +135,7 @@ export default function SiswaNav({ children }) {
       <div className="flex flex-1">
         <aside
           aria-label="Sidebar siswa"
-          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:flex"
+          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"
         >
           <div className="mb-5">
             <Wordmark href="/dashboard" variant="dark" />
@@ -151,7 +151,7 @@ export default function SiswaNav({ children }) {
       </div>
 
       <BotKonsulDrawer />
-      <SiteFooter variant="compact" />
+      <SiteFooter variant="landing" />
     </div>
   );
 }
