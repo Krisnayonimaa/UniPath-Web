@@ -19,6 +19,8 @@ import {
   Users,
 } from 'lucide-react';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
+import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
+import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { cn } from '@/lib/utils';
 
 const SKALA = [1, 2, 3, 4, 5];
@@ -438,6 +440,15 @@ export default function DashboardSiswa() {
           </form>
         )}
       </div>
+
+      {/* Visualisasi Analitik Nyata (Radar 7 Subtes & Tren Check-in) */}
+      {(Object.values(profile?.utbk_snbt?.subtes_7 || {}).some((v) => typeof v === 'number') ||
+        checkins.length > 0) && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
+          <CheckinTrendChart checkins={checkins} />
+        </div>
+      )}
 
       {/* Hasil terakhir 3 kolom */}
       <div className="space-y-4">

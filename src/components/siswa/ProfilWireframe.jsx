@@ -16,6 +16,26 @@ const MAPEL_TKA_OPSI = [
   'Bahasa Inggris Lanjut',
 ];
 
+const SUBTES_FIELDS = [
+  { key: 'pu', label: 'PU (Penalaran Umum)' },
+  { key: 'ppu', label: 'PPU (Pemahaman Umum)' },
+  { key: 'pbm', label: 'PBM (Bacaan & Menulis)' },
+  { key: 'pk', label: 'PK (Pengetahuan Kuantitatif)' },
+  { key: 'lbi', label: 'LBI (Literasi B. Indonesia)' },
+  { key: 'lbe', label: 'LBE (Literasi B. Inggris)' },
+  { key: 'pm', label: 'PM (Penalaran Matematika)' },
+];
+
+const EMPTY_SUBTES = {
+  pu: '',
+  ppu: '',
+  pbm: '',
+  pk: '',
+  lbi: '',
+  lbe: '',
+  pm: '',
+};
+
 function JalurTag({ text }) {
   return (
     <span className="inline-flex items-center rounded-[4px] border border-[#D5DEE9] px-1.5 py-[1px] text-[12px] leading-[18px] font-normal text-[#6B6B6B]">
@@ -46,6 +66,8 @@ export default function ProfilWireframe() {
   const [tkaSkor2, setTkaSkor2] = useState('');
   const [isEstimasiTryout, setIsEstimasiTryout] = useState(true);
   const [ptnMinat, setPtnMinat] = useState(['UNUD', 'Undiksha']);
+  const [subtesTerbuka, setSubtesTerbuka] = useState(false);
+  const [subtes, setSubtes] = useState(EMPTY_SUBTES);
 
   const [profileErr, setProfileErr] = useState('');
   const [profileMsg, setProfileMsg] = useState('');
@@ -83,6 +105,15 @@ export default function ProfilWireframe() {
           }
           const sub = p.utbk_snbt?.subtes_7;
           if (sub) {
+            setSubtes({
+              pu: typeof sub.pu === 'number' ? String(sub.pu) : '',
+              ppu: typeof sub.ppu === 'number' ? String(sub.ppu) : '',
+              pbm: typeof sub.pbm === 'number' ? String(sub.pbm) : '',
+              pk: typeof sub.pk === 'number' ? String(sub.pk) : '',
+              lbi: typeof sub.lbi === 'number' ? String(sub.lbi) : '',
+              lbe: typeof sub.lbe === 'number' ? String(sub.lbe) : '',
+              pm: typeof sub.pm === 'number' ? String(sub.pm) : '',
+            });
             const vals = Object.values(sub).filter((v) => typeof v === 'number');
             if (vals.length > 0) {
               const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -123,6 +154,40 @@ export default function ProfilWireframe() {
       setProfileErr('Skor UTBK harus antara 0 dan 1000.');
       return;
     }
+
+    const subtesPayload = {};
+    let adaSubtesTerisi = false;
+    for (const { key, label } of SUBTES_FIELDS) {
+      const raw = String(subtes[key] ?? '').trim();
+      if (raw !== '') {
+        const n = Number(raw);
+        if (Number.isNaN(n) || n < 0 || n > 1000) {
+          setProfileErr(`Skor ${label} harus antara 0 dan 1000.`);
+          return;
+        }
+        subtesPayload[key] = n;
+        adaSubtesTerisi = true;
+      } else {
+        subtesPayload[key] = null;
+      }
+    }
+
+    const finalSubtes7 = adaSubtesTerisi
+      ? Object.fromEntries(
+          SUBTES_FIELDS.map(({ key }) => [
+            key,
+            subtesPayload[key] !== null ? subtesPayload[key] : utbkNum,
+          ])
+        )
+      : {
+          pu: utbkNum,
+          ppu: utbkNum,
+          pbm: utbkNum,
+          pk: utbkNum,
+          lbi: utbkNum,
+          lbe: utbkNum,
+          pm: utbkNum,
+        };
 
     const tkaFallback = nilaiTkaUmum.trim() === '' ? null : Number(nilaiTkaUmum);
     if (tkaFallback !== null && (Number.isNaN(tkaFallback) || tkaFallback < 0 || tkaFallback > 1000)) {
@@ -168,15 +233,7 @@ export default function ProfilWireframe() {
           },
           utbk_snbt: {
             is_estimasi_tryout: isEstimasiTryout,
-            subtes_7: {
-              pu: utbkNum,
-              ppu: utbkNum,
-              pbm: utbkNum,
-              pk: utbkNum,
-              lbi: utbkNum,
-              lbe: utbkNum,
-              pm: utbkNum,
-            },
+            subtes_7: finalSubtes7,
           },
           minat: {
             ptn_diutamakan: ptnMinat,
@@ -417,6 +474,51 @@ export default function ProfilWireframe() {
                   />
                   <span>Skor UTBK berasal dari estimasi tryout</span>
                 </label>
+
+                <div className="rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] sm:col-span-2">
+                  <button
+                    type="button"
+                    aria-expanded={subtesTerbuka}
+                    onClick={() => setSubtesTerbuka((v) => !v)}
+                    className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left text-[13px] font-medium text-[#123B70]"
+                  >
+                    <span>Rincian 7 subtes UTBK (opsional — tampil di Radar Chart)</span>
+                    <ChevronDown
+                      className={`size-4 transition-transform ${subtesTerbuka ? 'rotate-180' : ''}`}
+                      aria-hidden
+                    />
+                  </button>
+                  {subtesTerbuka && (
+                    <div className="grid grid-cols-1 gap-2.5 border-t border-[#D5DEE9] p-3.5 sm:grid-cols-2">
+                      {SUBTES_FIELDS.map(({ key, label }) => (
+                        <label key={key} className="flex flex-col gap-1 text-[12px]">
+                          <span className="font-medium text-[#123B70]">{label}</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={1000}
+                            value={subtes[key]}
+                            onChange={(e) => {
+                              const next = { ...subtes, [key]: e.target.value };
+                              setSubtes(next);
+                              const nums = Object.values(next)
+                                .map((v) => String(v).trim())
+                                .filter((v) => v !== '')
+                                .map(Number)
+                                .filter((n) => !Number.isNaN(n) && n >= 0 && n <= 1000);
+                              if (nums.length > 0) {
+                                const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+                                setUtbkRata(String(Math.round(avg)));
+                              }
+                            }}
+                            placeholder="0–1000"
+                            className="rounded-[8px] border border-[#8E8E8E] bg-white px-2.5 py-2 text-[13px] text-[#123B70]"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
