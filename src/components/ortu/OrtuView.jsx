@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Lock, ShieldAlert } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Info } from 'lucide-react';
+import ZoneBadge from '@/components/siswa/ZoneBadge';
 
 export default function OrtuView({ token }) {
   const [loading, setLoading] = useState(true);
@@ -19,7 +19,7 @@ export default function OrtuView({ token }) {
         if (!res.ok) {
           throw new Error(
             json?.error ||
-              'Tautan ringkasan ini sudah tidak aktif atas permintaan pemilik akun.'
+              'Tautan ini sudah tidak aktif atas permintaan pemilik akun.'
           );
         }
         return json;
@@ -31,7 +31,7 @@ export default function OrtuView({ token }) {
         if (active) {
           setError(
             err?.message ||
-              'Tautan ringkasan ini sudah tidak aktif atas permintaan pemilik akun.'
+              'Halaman ini tidak lagi bisa dibuka. Minta tautan baru ke anak Anda.'
           );
         }
       })
@@ -46,17 +46,31 @@ export default function OrtuView({ token }) {
 
   if (loading) {
     return (
-      <div className="h-52 animate-pulse rounded-xl border border-border bg-card" aria-busy="true" />
+      <div className="h-52 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" aria-busy="true" />
     );
   }
 
   if (error || !data) {
     return (
-      <div role="alert" className="rounded-xl border border-border bg-card p-6 text-center">
-        <ShieldAlert className="mx-auto size-8 text-warning-foreground" aria-hidden />
-        <h2 className="mt-3 font-heading text-lg font-semibold">Tautan tidak aktif</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{error}</p>
-        <Link href="/" className={cn(buttonVariants({ variant: 'outline' }), 'mt-5')}>
+      <div role="alert" className="ux-scale-in rounded-[10px] border border-dashed border-[#8E8E8E] bg-white p-5 text-[#123B70]">
+        <Image
+          src="/images/maskot-burung.svg"
+          alt="Maskot Pathy UniPath"
+          width={58}
+          height={64}
+          unoptimized
+          className="h-16 w-auto"
+        />
+        <h1 className="mt-3 text-[17px] leading-[24px] font-bold">
+          Tautan sudah dicabut atau kedaluwarsa
+        </h1>
+        <p className="mt-1 text-[14px] leading-[21px] text-[#6B6B6B]">
+          {error || 'Halaman ini tidak lagi bisa dibuka. Minta tautan baru ke anak Anda.'}
+        </p>
+        <Link
+          href="/"
+          className="mt-4 inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+        >
           Ke beranda UniPath
         </Link>
       </div>
@@ -65,76 +79,97 @@ export default function OrtuView({ token }) {
 
   const hasilSnbp = data.zona?.hasil?.snbp || [];
   const hasilSnbt = data.zona?.hasil?.snbt || [];
+  const hasilGabungan = [...hasilSnbp, ...hasilSnbt];
 
   return (
-    <div className="ux-fade-up space-y-6">
-      <div className="rounded-xl border border-border bg-secondary p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-foreground">
-            <Lock className="size-3.5 text-primary" aria-hidden />
-            Hanya-baca · Tanpa akun
-          </span>
-          <span className="text-xs text-muted-foreground">{data.sumber}</span>
-        </div>
-        <h2 className="mt-3 font-heading text-xl font-bold">
-          Ringkasan rencana PTN {data.nama_panggilan}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{data.catatan}</p>
+    <div className="ux-fade-up flex flex-col gap-6">
+      <div className="space-y-1">
+        <h1 className="font-heading text-[30px] leading-tight text-[#123B70]">
+          Rencana kuliah {data.nama_panggilan}
+        </h1>
+        <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+          Dibagikan oleh {data.nama_panggilan} · {data.sumber || 'SNPMB 2026'}
+        </p>
       </div>
 
+      {/* Slate privacy note */}
+      <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+        <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+        <span>
+          Halaman ini hanya-baca. Nilai rinci dan jawaban check-in pribadi tidak ditampilkan kecuali dipilih saat berbagi.
+        </span>
+      </div>
+
+      {/* Pilihan prodi dan jalur */}
       {data.zona && (
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h3 className="font-heading text-base font-semibold">Zona kesiapan (perkiraan)</h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Pita SNBP: <strong>{data.zona.pita?.snbp?.pita || '-'}</strong> · Pita SNBT:{' '}
-            <strong>{data.zona.pita?.snbt?.pita || '-'}</strong>
+        <section className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[#123B70]">
+          <h2 className="text-[17px] leading-[24px] font-bold">
+            Pilihan prodi dan jalur
+          </h2>
+          {hasilGabungan.length === 0 ? (
+            <p className="text-[14px] text-[#6B6B6B]">Belum ada pilihan prodi tersimpan.</p>
+          ) : (
+            <ul className="space-y-2">
+              {hasilGabungan.map((item, idx) => (
+                <li
+                  key={idx}
+                  className="flex flex-wrap items-center justify-between gap-2 text-[15px] leading-[22px]"
+                >
+                  <span>
+                    {item.jalur} · {item.nama_prodi} · {item.ptn}
+                  </span>
+                  <ZoneBadge zona={item.zona || item.status_jalur} label={item.label} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+            Perkiraan kasar · Sumber: {data.sumber || 'SNPMB 2025 · referensi seleksi 2026'}
           </p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {[...hasilSnbp, ...hasilSnbt].map((item, idx) => (
-              <li key={idx} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-3.5 py-2.5">
-                <span>
-                  <strong className="text-primary">{item.jalur}</strong> · {item.ptn} {item.nama_prodi} ({item.jenjang})
-                </span>
-                <span className="font-semibold">
-                  {item.zona || item.status_jalur} ({item.label})
-                </span>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
 
-      {data.skenario_f3 && (
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h3 className="font-heading text-base font-semibold">Simulasi skenario jalur (F3)</h3>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {data.skenario_f3.map((s) => (
-              <div key={s.id} className="rounded-lg bg-background p-3 text-xs">
-                <p className="font-semibold text-foreground">{s.judul}</p>
-                <p className="mt-1 text-muted-foreground">{s.catatan}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Tenggat terdekat */}
+      <section className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[#123B70]">
+        <h2 className="text-[17px] leading-[24px] font-bold">Tenggat terdekat</h2>
+        <ul className="space-y-1 text-[15px] leading-[22px]">
+          <li>• Pendaftaran SNBP · Feb 2026 (perkiraan)</li>
+          <li>• Pendaftaran UTBK-SNBT · Mar 2026 (perkiraan)</li>
+        </ul>
+        <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+          Jadwal resmi terbaru mengikuti pengumuman SNPMB. Tanggal ditandai &quot;perkiraan&quot;.
+        </p>
+      </section>
 
-      {data.rencana_b?.length > 0 && (
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h3 className="font-heading text-base font-semibold">Opsi Rencana B serumpun</h3>
-          <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-            {data.rencana_b.slice(0, 4).map((r, i) => (
-              <li key={i}>
-                • {r.ptn} {r.nama_prodi} ({r.jenjang}) — Zona {r.zona} ({r.label})
-              </li>
-            ))}
-          </ul>
+      {/* Ringkasan / Catatan Rencana B & Skenario */}
+      {(data.rencana_b?.length > 0 || data.skenario_f3?.length > 0) && (
+        <section className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
+          <h2 className="text-[17px] leading-[24px] font-bold">
+            Strategi &amp; Rencana B {data.nama_panggilan}
+          </h2>
+          {data.skenario_f3?.length > 0 && (
+            <ul className="space-y-1 text-[14px] leading-[21px]">
+              {data.skenario_f3.map((s) => (
+                <li key={s.id}>
+                  • <strong>{s.judul}:</strong> {s.catatan}
+                </li>
+              ))}
+            </ul>
+          )}
+          {data.rencana_b?.length > 0 && (
+            <p className="pt-1 text-[14px] leading-[21px]">
+              Opsi cadangan: {data.rencana_b.slice(0, 3).map((r) => `${r.nama_prodi} (${r.ptn})`).join(', ')}.
+            </p>
+          )}
         </section>
       )}
 
       {data.checkin?.length > 0 && (
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h3 className="font-heading text-base font-semibold">Check-in kesiapan (bukan diagnosis)</h3>
-          <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+        <section className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[#123B70]">
+          <h2 className="text-[17px] leading-[24px] font-bold">
+            Check-in kesiapan (bukan diagnosis)
+          </h2>
+          <ul className="space-y-1 text-[14px] text-[#6B6B6B]">
             {data.checkin.map((c, i) => (
               <li key={i}>
                 • Tahap {c.tahap}: Arah {c.kejelasan_arah}/5 · Tekanan {c.tekanan_lingkungan}/5 · Kesiapan {c.kesiapan_memutuskan}/5

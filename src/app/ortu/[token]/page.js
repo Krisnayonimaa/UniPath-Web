@@ -4,7 +4,7 @@ import SiteFooter from '@/components/publik/SiteFooter';
 import { Wordmark } from '@/components/publik/SiteHeader';
 
 export const metadata = {
-  title: 'Ringkasan Orang Tua · UniPath',
+  title: 'Halaman Orang Tua · UniPath',
   description: 'Tampilan hanya-baca ringkasan rencana jalur masuk PTN siswa.',
 };
 
@@ -15,19 +15,21 @@ async function OrtuContent({ params }) {
 
 export default function OrtuTokenPage({ params }) {
   return (
-    <>
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 md:px-8">
+    <div className="flex min-h-full flex-1 flex-col bg-[#F7FAFD]">
+      <header className="border-b border-[#D5DEE9] bg-[#F7FAFD]">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 md:px-10">
           <Wordmark />
-          <span className="text-xs font-medium text-muted-foreground">Mode Orang Tua / Wali</span>
+          <span className="text-[13px] leading-[18px] text-[#6B6B6B]">
+            Halaman orang tua · hanya-baca
+          </span>
         </div>
       </header>
-      <main id="konten" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8 md:py-10">
-        <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat ringkasan…</p>}>
+      <main id="konten" className="mx-auto w-full max-w-[760px] flex-1 px-4 pt-10 pb-12 md:px-8">
+        <Suspense fallback={<p className="text-sm text-[#6B6B6B]">Memuat ringkasan…</p>}>
           <OrtuContent params={params} />
         </Suspense>
       </main>
-      <SiteFooter />
-    </>
+      <SiteFooter variant="compact" />
+    </div>
   );
 }

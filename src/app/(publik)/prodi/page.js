@@ -1,26 +1,24 @@
 import ProdiExplorer from '@/components/publik/ProdiExplorer';
 
 export const metadata = {
-  title: 'Data 133 Prodi PTN Bali · UniPath',
+  title: 'Data Prodi dan Sumber · UniPath',
   description:
-    'Daftar lengkap 133 program studi UNUD, Undiksha, dan PNB dengan daya tampung 2026, peminat 2025, dan rasio keketatan SNBP/SNBT.',
+    'Data publik 133 program studi UNUD, Undiksha, dan PNB dari SNPMB dan laman resmi PTN. Bisa dibuka tanpa akun.',
 };
 
 export default function ProdiPublikPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-8 md:py-12">
-      <div className="max-w-3xl">
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-balance md:text-4xl">
-          Data publik <span className="text-primary">133 prodi</span> PTN di Bali
+    <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 pt-10 pb-12 md:px-10 lg:px-8">
+      <div className="space-y-2">
+        <h1 className="font-heading text-[30px] leading-tight text-[#123B70]">
+          Data prodi dan <span className="text-[#028DEE]">sumber</span>
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">
-          Bisa diakses tanpa login. Seluruh angka daya tampung 2026 dan peminat 2025 bersumber dari API resmi SNPMB 2026 untuk UNUD, Undiksha, dan PNB sebagai gambaran persaingan (perkiraan, bukan penentu kelulusan).
+        <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
+          Data publik dari SNPMB dan laman resmi PTN. Bisa dibuka tanpa akun.
         </p>
       </div>
 
-      <div className="mt-8">
-        <ProdiExplorer />
-      </div>
+      <ProdiExplorer />
     </div>
   );
 }
