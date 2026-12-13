@@ -12,8 +12,11 @@ const SISWA_NAV = [
   { href: '/profil', label: 'Profil' },
   { href: '/pilih-prodi', label: 'Pilih prodi' },
   { href: '/hasil', label: 'Hasil zona' },
+  { href: '/portofolio', label: 'Portofolio' },
   { href: '/roadmap', label: 'Roadmap' },
-  { href: '/prodi', label: '133 Prodi' },
+  { href: '/bandingkan', label: 'Bandingkan' },
+  { href: '/rencana-b', label: 'Rencana B' },
+  { href: '/simulasi', label: 'Simulasi' },
   { href: '/pengaturan', label: 'Pengaturan' },
 ];
 
