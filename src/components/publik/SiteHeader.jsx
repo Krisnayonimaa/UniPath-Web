@@ -58,7 +58,7 @@ export default function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-[14px] leading-[20px] font-medium text-[#475569] transition-colors hover:text-[#123B70]"
+              className="relative text-[14px] leading-[20px] font-medium text-[#475569] transition-colors hover:text-[#123B70] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:origin-center after:scale-x-0 after:rounded-full after:bg-[#0277CF] after:transition-transform after:duration-200 hover:after:scale-x-100"
             >
               {item.label}
             </Link>
@@ -69,7 +69,7 @@ export default function SiteHeader() {
           <Link
             href="/masuk"
             className={cn(
-              'hidden items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-4 py-2 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]',
+              'hidden items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-4 py-2 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98]',
               !polos && 'sm:inline-flex'
             )}
           >
@@ -78,7 +78,7 @@ export default function SiteHeader() {
           <Link
             href="/daftar"
             className={cn(
-              'hidden items-center justify-center rounded-[8px] bg-[#0277CF] px-4 py-2 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]',
+              'hidden items-center justify-center rounded-[8px] bg-[#0277CF] px-4 py-2 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]',
               !polos && 'sm:inline-flex'
             )}
           >
