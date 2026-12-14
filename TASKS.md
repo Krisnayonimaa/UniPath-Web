@@ -60,7 +60,7 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Bekukan fitur inti — PR #16 selesai: Google Sans penuh, avatar Inkfolk Folk `#F7FAFD`, upload ImageKit CDN, Smart Routing AI 3 provider (Semua, 14 Des)
 - [x] Jalankan `docs/TEST_PLAN.md` penuh, catat hasilnya (Dika)
 - [x] Deploy produksi HTTPS di Vercel (`https://unipath-gules.vercel.app`) sebagai tautan utama menggantikan VPS/Docker Compose (Satria, 14 Des)
-- [ ] Pasang 4 key (`IMAGEKIT_PRIVATE_KEY`, `GOOGLE_AI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`) di Vercel Environment Variables + uji live upload & AI (Satria)
+- [x] Pasang key produksi (ImageKit + 3 provider multi-key AI) di Vercel Environment Variables + uji live upload & AI lulus (Satria, 14 Des)
 - [x] Akun demo dengan data contoh (`juri.demo@unipath.id`) (Satria)
 - [ ] Video demo (Dika, sebelum 17 Des)
 - [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB)
