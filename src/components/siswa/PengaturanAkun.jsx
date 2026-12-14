@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, Copy, Link2, RefreshCw, Trash2, X } from 'lucide-react';
+import { ArrowRight, Check, Copy, Link2, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { buildInkfolkAvatarUrl } from '@/lib/avatar';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,47 @@ export default function PengaturanAkun() {
   const [deleteErr, setDeleteErr] = useState('');
   const [sandiInfo, setSandiInfo] = useState('');
   const [busyAvatar, setBusyAvatar] = useState(false);
+  const [busyUpload, setBusyUpload] = useState(false);
   const [avatarMsg, setAvatarMsg] = useState('');
+  const fileInputRef = useRef(null);
+
+  async function unggahFotoAvatar(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      setAvatarMsg('Format foto harus JPG, PNG, atau WebP.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarMsg('Ukuran foto maksimal 2 MB agar halaman tetap cepat.');
+      return;
+    }
+
+    setBusyUpload(true);
+    setAvatarMsg('');
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch('/api/account/avatar', {
+        method: 'POST',
+        body: form,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAvatarMsg(json?.error || 'Gagal mengunggah foto profil.');
+        return;
+      }
+      if (json?.user) {
+        setUser(json.user);
+      }
+      setAvatarMsg('Foto profil berhasil diunggah dan dioptimasi.');
+    } finally {
+      setBusyUpload(false);
+    }
+  }
 
   async function perbaruiProfilAkun(payload, pesanSukses) {
     setBusyAvatar(true);
@@ -203,39 +243,62 @@ export default function PengaturanAkun() {
                   alt={user?.username ? `Avatar ${user.username}` : 'Avatar siswa UniPath'}
                   width={64}
                   height={64}
-                  className="size-16 shrink-0 rounded-full border border-[#D5DEE9] bg-white object-cover"
+                  className="size-16 shrink-0 rounded-full border border-[#D5DEE9] bg-[#F7FAFD] object-cover"
                 />
                 <div className="min-w-0">
                   <p className="truncate text-[16px] font-semibold text-[#123B70]">
                     {user?.username || 'Siswa UniPath'}
                   </p>
                   <p className="text-[13px] text-[#6B6B6B]">
-                    {user?.jenis_kelamin === 'L'
-                      ? 'Laki-laki · avatar maskulin'
-                      : user?.jenis_kelamin === 'P'
-                        ? 'Perempuan · avatar feminin'
-                        : 'Gender belum dipilih · avatar acak'}
+                    {user?.avatar_source === 'cloudinary'
+                      ? 'Foto profil custom'
+                      : user?.jenis_kelamin === 'L'
+                        ? 'Laki-laki · avatar maskulin'
+                        : user?.jenis_kelamin === 'P'
+                          ? 'Perempuan · avatar feminin'
+                          : 'Gender belum dipilih · avatar acak'}
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#6B6B6B]">
-                    Ilustrasi avatar dinamis Inkfolk (lisensi MIT).
+                    {user?.avatar_source === 'cloudinary'
+                      ? 'Foto profil tersimpan di Cloudinary CDN.'
+                      : 'Ilustrasi avatar Inkfolk mode Folk · lisensi MIT.'}
                   </p>
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={busyAvatar}
-                onClick={() =>
-                  perbaruiProfilAkun(
-                    { acak_avatar: true, jenis_kelamin: user?.jenis_kelamin || '' },
-                    'Avatar profil berhasil diacak.'
-                  )
-                }
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-60"
-              >
-                <RefreshCw className={`size-4 ${busyAvatar ? 'animate-spin' : ''}`} aria-hidden />
-                <span>{busyAvatar ? 'Mengacak…' : 'Acak avatar'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={unggahFotoAvatar}
+                  aria-label="Pilih foto profil dari perangkat"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={busyAvatar || busyUpload}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60"
+                >
+                  <Upload className="size-4" aria-hidden />
+                  <span>{busyUpload ? 'Mengunggah…' : 'Unggah foto'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAvatar || busyUpload}
+                  onClick={() =>
+                    perbaruiProfilAkun(
+                      { acak_avatar: true, jenis_kelamin: user?.jenis_kelamin || '' },
+                      'Avatar profil berhasil diacak.'
+                    )
+                  }
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-60"
+                >
+                  <RefreshCw className={`size-4 ${busyAvatar ? 'animate-spin' : ''}`} aria-hidden />
+                  <span>{busyAvatar ? 'Mengacak…' : 'Acak avatar'}</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">

@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-14 · satria
 
+- **Tambah:** unggah foto profil custom via Cloudinary CDN (`POST /api/account/avatar`, `src/lib/cloudinary.js`) di `/profil-akun` & `/pengaturan`, sekaligus hapus foto lama saat ganti/hapus akun (privasi F7).
+- **Ubah:** selaraskan avatar acak Inkfolk ke mode `style=folk` latar `#F7FAFD`, serta hapus font lama `public/fonts/fredoka-one-latin.woff2`.
 - **Ubah:** seluruh tipografi situs (judul `<h1>`/`<h2>`, subjudul, paragraf, kalimat, tombol, dan FAB Bot Konsul) kini memakai **Google Sans** di `layout.js` dan `globals.css` tanpa `Fredoka One` agar lebih mudah dibaca.
 - **Ubah:** Bot Konsul AI (`src/lib/ai/index.js`, `src/app/api/ai/konsul/route.js`) memakai rantai fallback multi-provider (`gemma-4-31b-it` Google AI Studio -> `openai/gpt-oss-120b` & `qwen/qwen3.8-27b` Groq -> `nvidia/nemotron-3-ultra:free` & `openrouter/free` OpenRouter -> template deterministik) dan kuota dinaikkan menjadi 25 pesan/jam per `user:<uid>`.
 - **Ubah:** percepat durasi animasi UX (`src/app/globals.css`), cache daftar prodi dan roadmap di `SiswaDataProvider.jsx`, serta ganti tipografi tombol/CTA dari `font-heading` ke `font-sans` Google Sans agar bebas bayangan *faux-bold*.

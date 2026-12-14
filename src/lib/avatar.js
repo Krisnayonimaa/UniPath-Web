@@ -37,19 +37,37 @@ export function resolveInkfolkGender(jenisKelamin = "") {
 
 /**
  * Bangun URL SVG avatar dinamis dari layanan Inkfolk (lisensi MIT).
- * Menggunakan shape=circle agar cocok di kartu profil sidebar & halaman akun.
+ * Memakai mode Folk (style=folk) dan latar #F7FAFD agar selaras dengan tema UniPath.
  */
 export function buildInkfolkAvatarUrl(seed, jenisKelamin = "") {
   const cleanSeed = String(seed || "unipath-siswa").trim() || "unipath-siswa";
   const params = new URLSearchParams({
     seed: cleanSeed,
+    style: "folk",
     shape: "circle",
+    background: "F7FAFD",
   });
   const gender = resolveInkfolkGender(jenisKelamin);
   if (gender) {
     params.set("gender", gender);
   }
   return `${INKFOLK_SVG_BASE}?${params.toString()}`;
+}
+
+export function isInkfolkAvatarUrl(url) {
+  return String(url || "").startsWith(INKFOLK_SVG_BASE);
+}
+
+/**
+ * Selaraskan URL Inkfolk lama agar selalu memakai style=folk & background=F7FAFD
+ * tanpa menimpa foto profil custom (Cloudinary).
+ */
+export function normalizeInkfolkAvatarUrl(url, seed, jenisKelamin = "") {
+  if (!url || !isInkfolkAvatarUrl(url)) return url || "";
+  if (url.includes("style=folk") && url.includes("background=F7FAFD")) {
+    return url;
+  }
+  return buildInkfolkAvatarUrl(seed, jenisKelamin);
 }
 
 /**

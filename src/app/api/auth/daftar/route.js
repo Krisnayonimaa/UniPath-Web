@@ -40,6 +40,7 @@ export async function POST(request) {
       jenis_kelamin,
       avatar_seed,
       avatar_url,
+      avatar_source: "inkfolk",
     });
 
     await setSessionCookie({ uid: created._id.toString(), role: created.role });
@@ -55,6 +56,7 @@ export async function POST(request) {
           jenis_kelamin: created.jenis_kelamin || "",
           avatar_seed: created.avatar_seed || "",
           avatar_url: created.avatar_url || "",
+          avatar_source: created.avatar_source || "inkfolk",
         },
       },
       201
