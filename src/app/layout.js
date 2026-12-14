@@ -19,15 +19,10 @@ export default function RootLayout({ children }) {
       lang="id"
       style={{
         "--font-inter": `${googleSans.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`,
-        // Judul: Fredoka One (rounded, sesuai Figma). Body: Google Sans
-        "--font-fredoka": "'Fredoka One', ui-sans-serif, system-ui, sans-serif",
         "--font-geist-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       }}
       className="h-full antialiased"
     >
-      <head>
-        <link rel="preload" href="/fonts/fredoka-one-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
