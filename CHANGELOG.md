@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-14 · main
 
+- **Ubah:** `/roadmap` (`RoadmapView.jsx`) kini memakai timeline stepper vertikal bergaya shadcn, segmented pill tabs, progress bar langkah & checklist berkas tersimpan di `localStorage`, serta filter `Hanya yang belum selesai`.
+- **Ubah:** `/simulasi` (`SimulasiStrategiView.jsx`) didesain ulang menjadi papan permainan strategi 3 babak (SNBP → UTBK-SNBT → Mandiri) dengan penguncian cabang otomatis dan kartu hasil skenario langsung.
 - **Tambah:** komponen reusable `Slider` (`src/components/ui/slider.jsx`) bergaya shadcn/ui dengan bar progres aktif dan dukungan keyboard/touch.
 - **Ubah:** `/check-in` (`CheckinAwal.jsx`) dan form refleksi di `DashboardSiswa.jsx` kini memakai slider interaktif 1–5 beserta label bahasa manusiawi (bukan kotak angka atau `<select>`).
 - **Ubah:** tata letak `DashboardSiswa.jsx` didesain ulang menjadi Bento Grid 12 kolom dengan ring progres, panel Arahan Pathy & Insight, kartu peluang terakhir, refleksi singkat, serta grafik analitik.
