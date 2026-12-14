@@ -22,8 +22,8 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
   const matriks = DEFAULT_ATURAN_JALUR.matriks_zona;
   const ambangTeks =
     jalur === 'snbp'
-      ? 'Kuat ≥ 90 · Sedang ≥ 85 · Kurang < 85'
-      : 'Kuat ≥ 650 · Sedang ≥ 550 · Kurang < 550';
+      ? 'Patokan rapor: Kuat mulai 90, Sedang mulai 85, di bawah 85 perlu penguatan.'
+      : 'Patokan UTBK: Kuat mulai 650, Sedang mulai 550, di bawah 550 perlu penguatan.';
 
   return (
     <div className="mt-1 border-t border-[#EDF0F3] pt-2">
@@ -41,23 +41,23 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
       </button>
 
       {terbuka && (
-        <div className="mt-2.5 space-y-3 rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] p-3 text-[12px] leading-[18px] text-[#123B70]">
+        <div className="mt-2.5 space-y-3 rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD] p-3.5 text-[12px] leading-[18px] text-[#123B70]">
           {/* 2 Sumbu */}
           <div className="grid gap-2 sm:grid-cols-2">
-            <div className="rounded-[8px] border border-[#D5DEE9] bg-white p-2.5">
-              <p className="font-semibold text-[#0266B0]">1. Pita nilai kamu</p>
+            <div className="rounded-[10px] border border-[#DCE6F2] bg-white p-2.5">
+              <p className="font-semibold text-[#0266B0]">1. Posisi nilaimu</p>
               <p className="mt-0.5 font-medium">
-                {pitaSiswa ? `Pita ${pitaSiswa}` : 'Belum diisi'}
+                {pitaSiswa ? `Kelompok ${pitaSiswa}` : 'Belum diisi'}
                 {pitaInfo?.rata != null ? ` (rata-rata ${pitaInfo.rata})` : ''}
               </p>
               <p className="mt-0.5 text-[11px] text-[#6B6B6B]">{ambangTeks}</p>
             </div>
-            <div className="rounded-[8px] border border-[#D5DEE9] bg-white p-2.5">
-              <p className="font-semibold text-[#0266B0]">2. Keketatan prodi</p>
+            <div className="rounded-[10px] border border-[#DCE6F2] bg-white p-2.5">
+              <p className="font-semibold text-[#0266B0]">2. Tingkat persaingan prodi</p>
               <p className="mt-0.5 font-medium">{kategoriKeketatan}</p>
               <p className="mt-0.5 text-[11px] text-[#6B6B6B] tabular-nums">
                 {item?.keketatan?.rasio != null
-                  ? `${item.keketatan.daya_tampung_2026} ÷ ${item.keketatan.peminat_2025} × 100% = ${item.keketatan.rasio}%`
+                  ? `Sekitar ${item.keketatan.rasio}% diterima (${item.keketatan.daya_tampung_2026} kursi dari ${item.keketatan.peminat_2025} peminat 2025)`
                   : 'Data peminat 2025 belum tersedia'}
               </p>
             </div>
@@ -66,19 +66,19 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
           {/* Mini Matriks 3x3 */}
           <div>
             <p className="mb-1.5 font-semibold text-[#0266B0]">
-              Matriks aturan deterministik 3×3
+              Cara sistem membaca posisimu
             </p>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-center text-[11px]">
                 <thead>
                   <tr className="text-[#6B6B6B]">
-                    <th className="border border-[#D5DEE9] bg-white px-2 py-1 text-left font-medium">
-                      Keketatan \ Pita
+                    <th className="border border-[#DCE6F2] bg-white px-2 py-1 text-left font-medium">
+                      Persaingan \ Nilai
                     </th>
                     {PITA_COLS.map((col) => (
                       <th
                         key={col}
-                        className="border border-[#D5DEE9] bg-white px-2 py-1 font-medium"
+                        className="border border-[#DCE6F2] bg-white px-2 py-1 font-medium"
                       >
                         {col}
                       </th>
@@ -88,7 +88,7 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
                 <tbody>
                   {KEKETATAN_ROWS.map((row) => (
                     <tr key={row}>
-                      <th className="border border-[#D5DEE9] bg-white px-2 py-1 text-left font-medium text-[#123B70]">
+                      <th className="border border-[#DCE6F2] bg-white px-2 py-1 text-left font-medium text-[#123B70]">
                         {row}
                       </th>
                       {PITA_COLS.map((col) => {
@@ -99,7 +99,7 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
                           <td
                             key={col}
                             className={cn(
-                              'border border-[#D5DEE9] px-2 py-1 transition-all',
+                              'border border-[#DCE6F2] px-2 py-1 transition-all',
                               isActive
                                 ? 'border-2 border-[#0277CF] bg-[#E8F4FF] font-bold text-[#123B70] ring-1 ring-[#0277CF]'
                                 : cn(
@@ -120,9 +120,9 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
           </div>
 
           {/* Status TKA */}
-          <div className="rounded-[8px] border border-[#D5DEE9] bg-white p-2.5">
+          <div className="rounded-[10px] border border-[#DCE6F2] bg-white p-2.5">
             <p className="font-semibold text-[#0266B0]">
-              Mapel pendukung TKA (Kepmendikdasmen 102/M/2025):{' '}
+              Kesesuaian mapel TKA (aturan 2025):{' '}
               <span className="text-[#123B70]">
                 {item?.tka?.label || 'Data terbatas'}
               </span>

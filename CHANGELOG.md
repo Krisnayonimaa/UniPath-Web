@@ -4,6 +4,10 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-14 · main
 
+- **Tambah:** komponen reusable `Slider` (`src/components/ui/slider.jsx`) bergaya shadcn/ui dengan bar progres aktif dan dukungan keyboard/touch.
+- **Ubah:** `/check-in` (`CheckinAwal.jsx`) dan form refleksi di `DashboardSiswa.jsx` kini memakai slider interaktif 1–5 beserta label bahasa manusiawi (bukan kotak angka atau `<select>`).
+- **Ubah:** tata letak `DashboardSiswa.jsx` didesain ulang menjadi Bento Grid 12 kolom dengan ring progres, panel Arahan Pathy & Insight, kartu peluang terakhir, refleksi singkat, serta grafik analitik.
+- **Ubah:** `/hasil` (`HasilZonaView.jsx`, `GlassBoxBreakdown.jsx`, `WhatIfSlider.jsx`) memakai segmented pill tabs, kartu Bento, dan penyegaran teks Humanizer tanpa jargon kaku.
 - **Tambah:** halaman khusus `/halaman-orang-tua` (`HalamanOrangTuaView.jsx`) agar menu **Halaman orang tua** tidak lagi mengarah ke `/pengaturan`.
 - **Ubah:** app-shell statis (`lg:h-dvh lg:overflow-hidden`) pada `SiswaNav.jsx` dan `AdminDashboard.jsx` agar sidebar tetap diam dan hanya area konten yang digulir.
 - **Ubah:** optimasi failover Bot Konsul AI (langsung pindah tier lebih cepat saat `503`/timeout) serta penyegaran gaya bahasa sehari-hari dan penanganan fallback intent spesifik.

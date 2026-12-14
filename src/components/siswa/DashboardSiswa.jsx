@@ -18,13 +18,36 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
+import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 
-const SKALA = [1, 2, 3, 4, 5];
+const LABEL_ARAH = {
+  1: 'Masih sangat bingung',
+  2: 'Belum yakin',
+  3: 'Cukup terarah',
+  4: 'Sudah jelas',
+  5: 'Sangat jelas',
+};
+
+const LABEL_TEKANAN = {
+  1: 'Santai',
+  2: 'Ringan',
+  3: 'Sedang',
+  4: 'Cukup berat',
+  5: 'Sangat berat',
+};
+
+const LABEL_KESIAPAN = {
+  1: 'Belum siap',
+  2: 'Mulai siap',
+  3: 'Cukup siap',
+  4: 'Siap',
+  5: 'Sangat siap',
+};
 
 export default function DashboardSiswa() {
   const { loading, user, profile, portfolio, checkins, addCheckin } = useSiswaData();
@@ -54,9 +77,9 @@ export default function DashboardSiswa() {
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.checkin) {
         addCheckin(json.checkin);
-        setCiMsg('Check-in sesudah berhasil dicatat.');
+        setCiMsg('Refleksi barumu sudah tersimpan.');
       } else {
-        setCiMsg(json?.error || 'Gagal menyimpan check-in.');
+        setCiMsg(json?.error || 'Belum berhasil menyimpan refleksi. Coba lagi ya.');
       }
     } finally {
       setSavingCi(false);
@@ -66,8 +89,11 @@ export default function DashboardSiswa() {
   if (loading) {
     return (
       <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
-        <div className="h-24 animate-pulse rounded-[16px] bg-white" />
-        <div className="h-56 animate-pulse rounded-[12px] border border-[#D5DEE9] bg-white" />
+        <div className="h-20 animate-pulse rounded-[16px] bg-white" />
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-5" />
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-7" />
+        </div>
       </section>
     );
   }
@@ -101,6 +127,57 @@ export default function DashboardSiswa() {
   const targetUtama =
     snbpHasil[0] || snbtHasil[0] || portfolio?.pilihan_snbp?.[0] || portfolio?.pilihan_snbt?.[0];
 
+  const progresItems = [
+    {
+      label: 'Profil & nilai',
+      selesai: profilLengkap,
+      status: profilLengkap ? 'Lengkap' : 'Isi dulu',
+      href: '/profil',
+    },
+    {
+      label: 'Target prodi',
+      selesai: targetCount > 0,
+      status: targetCount > 0 ? `${targetCount} prodi` : 'Pilih dulu',
+      href: '/pilih-prodi',
+    },
+    {
+      label: 'Portofolio pilihan',
+      selesai: portofolioSiap,
+      status: portofolioSiap ? 'Tersimpan' : 'Belum dihitung',
+      href: '/portofolio',
+    },
+    {
+      label: 'Refleksi kesiapan',
+      selesai: checkins.length > 0,
+      status: checkins.length > 0 ? `${checkins.length}x` : 'Belum diisi',
+      href: '/check-in',
+    },
+  ];
+
+  const sliderRefleksi = [
+    {
+      id: 'dash-ci-arah',
+      label: 'Kejelasan arah',
+      value: arah,
+      onChange: setArah,
+      teks: LABEL_ARAH[arah],
+    },
+    {
+      id: 'dash-ci-tekanan',
+      label: 'Tekanan pilihan',
+      value: tekanan,
+      onChange: setTekanan,
+      teks: LABEL_TEKANAN[tekanan],
+    },
+    {
+      id: 'dash-ci-siap',
+      label: 'Kesiapan melangkah',
+      value: kesiapan,
+      onChange: setKesiapan,
+      teks: LABEL_KESIAPAN[kesiapan],
+    },
+  ];
+
   const langkahBerikutnya = [
     {
       href: '/roadmap',
@@ -127,75 +204,74 @@ export default function DashboardSiswa() {
       Icon: Lightbulb,
     },
     {
-      href: '/pengaturan#orang-tua',
+      href: '/halaman-orang-tua',
       judul: 'Halaman orang tua',
       desc: 'Bagikan tautan hanya-baca, bisa dicabut',
       Icon: Users,
     },
   ];
 
+  const adaAnalitik =
+    Object.values(profile?.utbk_snbt?.subtes_7 || {}).some((v) => typeof v === 'number') ||
+    checkins.length > 0;
+
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
-      {/* Greeting Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-6">
-          <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 pt-8 pb-12 md:px-8 xl:px-0">
+      {/* Header Bar + Aksi Cepat */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
             Halo, {namaSiswa}
           </h1>
-          <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
-            Ini hasil terakhirmu. Pelan-pelan saja.
+          <p className="mt-1 text-[15px] leading-[22px] text-[#6B6B6B]">
+            Ini ringkasan jalur dan kesiapanmu hari ini. Pelan-pelan saja.
           </p>
         </div>
-        {user?.role === 'admin' && (
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
+            href="/profil"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DCE6F2] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
           >
-            <ShieldCheck className="size-4" aria-hidden />
-            <span>Dashboard Admin</span>
+            <Pencil className="size-3.5 text-[#0277CF]" aria-hidden />
+            <span>Ubah profil</span>
           </Link>
-        )}
-      </div>
-
-      {/* Warm Pathy Banner */}
-      <div className="flex items-center gap-4 rounded-[16px] border border-[#F5B731] bg-[#FFF4D6] px-4 py-3">
-        <Image
-          src="/images/maskot-burung.svg"
-          alt="Maskot Pathy UniPath"
-          width={76}
-          height={84}
-          unoptimized
-          className="h-20 w-auto shrink-0"
-        />
-        <div className="min-w-0 space-y-0.5 text-[#123B70]">
-          <p className="text-[18px] leading-snug font-semibold">
-            Semangat, {namaSiswa}!
-          </p>
-          <p className="text-[14px] leading-[1.5]">
-            {hasilZona
-              ? 'Semua perkiraanmu tersimpan rapi. Cek roadmap dan simulasi untuk mematangkan langkahmu.'
-              : 'Lengkapi profil nilai dan pilih prodi incaranmu untuk melihat perkiraan zona SNBP, SNBT, dan Mandiri.'}
-          </p>
+          <Link
+            href="/pilih-prodi"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          >
+            <Pencil className="size-3.5" aria-hidden />
+            <span>Ubah target prodi</span>
+          </Link>
+          {user?.role === 'admin' && (
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#123B70] px-3.5 py-2 font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#0D2E59]"
+            >
+              <ShieldCheck className="size-3.5" aria-hidden />
+              <span>Dashboard Admin</span>
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Progres & Insight AI Row */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[400px_1fr]">
-        {/* Kartu progres target */}
-        <div className="flex flex-col gap-4 rounded-[12px] border border-[#D9E3EF] bg-white p-5">
+      {/* Bento Baris 1: Progres (5) + Arahan Pathy & Insight (7) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Kartu Progres Target PTN */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-5">
           <div>
             <h2 className="text-[16px] font-semibold text-[#123B70]">
               Progres target PTN
             </h2>
-            <p className="text-[13px] text-[#475569]">
+            <p className="mt-0.5 truncate text-[13px] text-[#475569]">
               {targetUtama
                 ? `${targetUtama.nama_prodi} · ${targetUtama.ptn}`
-                : 'Belum ada target prodi'}
+                : 'Belum ada target prodi dipilih'}
             </p>
           </div>
 
           <div className="flex items-center gap-5">
-            <div className="relative size-[112px] shrink-0">
+            <div className="relative size-[108px] shrink-0">
               <svg className="size-full -rotate-90" viewBox="0 0 112 112" aria-hidden>
                 <circle
                   cx="56"
@@ -218,7 +294,7 @@ export default function DashboardSiswa() {
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
-                <span className="text-[24px] font-bold text-[#123B70] tabular-nums">
+                <span className="text-[22px] font-bold text-[#123B70] tabular-nums">
                   {persenProgres}%
                 </span>
                 <span className="text-[11px] font-medium text-[#475569]">
@@ -228,323 +304,310 @@ export default function DashboardSiswa() {
             </div>
 
             <ul className="flex-1 space-y-2.5 text-[13px]">
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-[#123B70]">
-                  <span
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      profilLengkap ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
-                    )}
-                  />
-                  Profil &amp; nilai
-                </span>
-                <span className={cn('font-semibold', profilLengkap ? 'text-[#0266B0]' : 'text-[#6B6B6B]')}>
-                  {profilLengkap ? 'Lengkap' : 'Belum'}
-                </span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-[#123B70]">
-                  <span
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      targetCount > 0 ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
-                    )}
-                  />
-                  Target prodi
-                </span>
-                <span className={cn('font-semibold', targetCount > 0 ? 'text-[#0266B0]' : 'text-[#6B6B6B]')}>
-                  {targetCount} prodi
-                </span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-[#123B70]">
-                  <span
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      portofolioSiap ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
-                    )}
-                  />
-                  Portofolio pilihan
-                </span>
-                <span className="font-semibold text-[#123B70]">
-                  {portofolioSiap ? 'Tersimpan' : '0/1'}
-                </span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-[#123B70]">
-                  <span
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      checkins.length > 0 ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
-                    )}
-                  />
-                  Check-in refleksi
-                </span>
-                <span className="font-semibold text-[#123B70]">
-                  {checkins.length > 0 ? `${checkins.length}x` : '0/1'}
-                </span>
-              </li>
+              {progresItems.map((item) => (
+                <li key={item.label} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-[#123B70]">
+                    <span
+                      className={cn(
+                        'size-2 shrink-0 rounded-full',
+                        item.selesai ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
+                      )}
+                    />
+                    {item.label}
+                  </span>
+                  {item.selesai ? (
+                    <span className="font-semibold text-[#0266B0]">{item.status}</span>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="font-semibold text-[#6B6B6B] underline decoration-[#CBD5E1] underline-offset-2 hover:text-[#0277CF]"
+                    >
+                      {item.status}
+                    </Link>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
-        </div>
+        </article>
 
-        {/* Kartu Insight AI */}
-        <div className="flex flex-col gap-4 rounded-[12px] border border-[#D9E3EF] bg-white p-5">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#0277CF]">
-              <Sparkles className="size-[18px]" aria-hidden />
-            </span>
-            <div>
-              <h2 className="text-[16px] font-semibold text-[#123B70]">
-                Insight AI
-              </h2>
-              <p className="text-[12px] text-[#475569]">
-                Perkiraan dari profil &amp; aturan resmi SNPMB 2026
-              </p>
+        {/* Kartu Arahan Pathy & Insight */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Image
+                src="/images/maskot-burung.svg"
+                alt="Maskot Pathy UniPath"
+                width={52}
+                height={58}
+                unoptimized
+                className="h-12 w-auto shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold text-[#123B70]">
+                  Semangat, {namaSiswa}!
+                </p>
+                <p className="text-[13px] leading-[19px] text-[#475569]">
+                  {hasilZona
+                    ? 'Semua perkiraanmu sudah tersimpan rapi. Tinggal rapikan strategi di roadmap dan simulasi.'
+                    : 'Isi nilai dulu dan pilih hingga 6 prodi agar Pathy bisa memetakan zona SNBP, SNBT, dan Mandiri.'}
+                </p>
+              </div>
             </div>
+            <Link
+              href="/konsul"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            >
+              <Sparkles className="size-3.5" aria-hidden />
+              <span>Tanya Bot Konsul</span>
+            </Link>
           </div>
 
-          <ul className="space-y-3 text-[14px] leading-[1.5] text-[#123B70]">
+          <ul className="space-y-2.5 text-[13.5px] leading-[20px] text-[#123B70]">
             <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] bg-[#E6F4EC] text-[#1D7347]">
-                <TrendingUp className="size-4" aria-hidden />
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E6F4EC] text-[#1D7347]">
+                <TrendingUp className="size-3.5" aria-hidden />
               </span>
               <span>
                 {targetUtama
-                  ? `Fokus target utamamu: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Perbarui nilai bila ada skor tryout baru.`
-                  : 'Pilih hingga 6 prodi incaran agar sistem menghitung zonamu di SNBP, SNBT, dan Mandiri.'}
+                  ? `Fokus target utamamu saat ini: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Perbarui skor kalau ada hasil tryout baru.`
+                  : 'Pilih sampai 6 prodi incaran agar sistem menghitung zonamu berdasarkan data daya tampung dan peminat.'}
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] bg-[#FDEEE4] text-[#A84B14]">
-                <AlertTriangle className="size-4" aria-hidden />
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#FDEEE4] text-[#A84B14]">
+                <AlertTriangle className="size-3.5" aria-hidden />
               </span>
               <span>
-                Siapkan minimal 1 pilihan berzona Realistis/Aman di Rencana B agar strategimu tetap tenang.
+                Sisipkan minimal 1 prodi zona Realistis atau Aman di Rencana B supaya kamu selalu punya cadangan tenang.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] bg-[#E8F4FF] text-[#0277CF]">
-                <CalendarClock className="size-4" aria-hidden />
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E8F4FF] text-[#0277CF]">
+                <CalendarClock className="size-3.5" aria-hidden />
               </span>
               <span>
-                Cek daftar berkas wajib dan jadwal SNBP/SNBT/Mandiri di halaman Roadmap 71 langkah.
+                Cek jadwal resmi dan daftar berkas wajib tiap jalur di halaman Roadmap 71 langkah.
               </span>
             </li>
           </ul>
-
-          <Link
-            href="/konsul"
-            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-[10px] sm:w-fit border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
-          >
-            <Sparkles className="size-4" aria-hidden />
-            <span>Tanya Bot Konsul</span>
-          </Link>
-        </div>
+        </article>
       </div>
 
-      {/* Check-in sesudah card */}
-      <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-              Gimana perasaanmu sekarang?
-            </h2>
-            <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+      {/* Bento Baris 2: Perkiraan Peluang Terakhir (8) + Refleksi Singkat (4) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Perkiraan Peluang Terakhir */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[16px] font-semibold text-[#123B70]">
+                Perkiraan peluang terakhir
+              </h2>
+              <p className="text-[12px] text-[#6B6B6B]">
+                Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
+              </p>
+            </div>
+            <Link
+              href="/hasil"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
+            >
+              <span>Lihat detail di /hasil</span>
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+
+          {!hasilZona ? (
+            <div className="rounded-[12px] border border-dashed border-[#DCE6F2] bg-[#F7FAFD] p-5 text-[14px] text-[#6B6B6B]">
+              Belum ada perkiraan tersimpan.{' '}
+              <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
+                Pilih prodi incaran sekarang
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-3">
+              {/* SNBP */}
+              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+                <div
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-y-0 left-0 w-1',
+                    getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
+                  )}
+                />
+                <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
+                {snbpHasil.length === 0 ? (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                ) : (
+                  snbpHasil.slice(0, 2).map((item, i) => (
+                    <div key={i} className="space-y-1">
+                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                        {item.nama_prodi} · {item.ptn}
+                      </p>
+                      <ZoneBadge zona={item.zona || item.status_jalur} />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* SNBT */}
+              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+                <div
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-y-0 left-0 w-1',
+                    getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
+                  )}
+                />
+                <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
+                {snbtHasil.length === 0 ? (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                ) : (
+                  snbtHasil.slice(0, 2).map((item, i) => (
+                    <div key={i} className="space-y-1">
+                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                        {item.nama_prodi} · {item.ptn}
+                      </p>
+                      <ZoneBadge zona={item.zona || item.status_jalur} />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Mandiri */}
+              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+                <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
+                <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
+                {mandiriHasil.length === 0 ? (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                ) : (
+                  mandiriHasil.slice(0, 2).map((m, i) => (
+                    <div key={i} className="space-y-1">
+                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                        {m.nama_prodi} · {m.ptn}
+                      </p>
+                      <ZoneBadge zona="Data terbatas" />
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
+            <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+            <span>
+              Pengingat aturan: siswa yang sudah lolos SNBP otomatis tidak bisa mengikuti SNBT dan Mandiri PTN.
+            </span>
+          </div>
+        </article>
+
+        {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5 lg:col-span-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[16px] font-semibold text-[#123B70]">
+                Refleksi singkat
+              </h2>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
+                Sesudah
+              </span>
+            </div>
+            <p className="text-[13px] leading-[19px] text-[#475569]">
               {ciSesudah
-                ? `Check-in sesudah tercatat: Arah ${ciSesudah.kejelasan_arah}/5 · Tekanan ${ciSesudah.tekanan_lingkungan}/5 · Siap ${ciSesudah.kesiapan_memutuskan}/5.`
-                : 'Check-in sesudah: 3 pertanyaan, sekali, boleh diulang.'}
+                ? `Tercatat: Arah ${ciSesudah.kejelasan_arah}/5 · Tekanan ${ciSesudah.tekanan_lingkungan}/5 · Siap ${ciSesudah.kesiapan_memutuskan}/5.`
+                : 'Setelah melihat peta zonamu, seberapa tenang kamu melangkah sekarang?'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setBukaCheckin((v) => !v)}
-            className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#F7FAFD] sm:w-auto"
-          >
-            {bukaCheckin ? 'Tutup form' : 'Isi check-in'}
-          </button>
-        </div>
 
-        {bukaCheckin && (
-          <form onSubmit={simpanCheckinSesudah} className="mt-4 space-y-3 border-t border-[#D5DEE9] pt-4 text-[13px]">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <label className="flex flex-col gap-1 font-medium text-[#123B70]">
-                <span>Kejelasan arah (1–5)</span>
-                <select
-                  value={arah}
-                  onChange={(e) => setArah(Number(e.target.value))}
-                  className="h-10 rounded-[10px] border border-[#8E8E8E] bg-white px-3 text-[#123B70]"
+          {bukaCheckin ? (
+            <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#DCE6F2] pt-3">
+              {sliderRefleksi.map((item) => (
+                <div key={item.id} className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <label htmlFor={item.id} className="font-medium text-[#123B70]">
+                      {item.label}
+                    </label>
+                    <span className="font-semibold text-[#0266B0]">
+                      {item.value}/5 · {item.teks}
+                    </span>
+                  </div>
+                  <Slider
+                    id={item.id}
+                    min={1}
+                    max={5}
+                    step={1}
+                    value={item.value}
+                    onChange={item.onChange}
+                    ariaLabel={item.label}
+                    ariaValueText={`${item.value} dari 5: ${item.teks}`}
+                  />
+                </div>
+              ))}
+              {ciMsg && <p className="text-[12px] font-medium text-[#1D7347]">{ciMsg}</p>}
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={savingCi}
+                  className="flex-1 cursor-pointer rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold text-white hover:bg-[#0266B0] disabled:opacity-60"
                 >
-                  {SKALA.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 font-medium text-[#123B70]">
-                <span>Tekanan pilihan (1–5)</span>
-                <select
-                  value={tekanan}
-                  onChange={(e) => setTekanan(Number(e.target.value))}
-                  className="h-10 rounded-[10px] border border-[#8E8E8E] bg-white px-3 text-[#123B70]"
+                  {savingCi ? 'Menyimpan…' : 'Simpan refleksi'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBukaCheckin(false)}
+                  className="cursor-pointer rounded-[10px] border border-[#DCE6F2] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] hover:text-[#123B70]"
                 >
-                  {SKALA.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 font-medium text-[#123B70]">
-                <span>Kesiapan melangkah (1–5)</span>
-                <select
-                  value={kesiapan}
-                  onChange={(e) => setKesiapan(Number(e.target.value))}
-                  className="h-10 rounded-[10px] border border-[#8E8E8E] bg-white px-3 text-[#123B70]"
-                >
-                  {SKALA.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {ciMsg && <p className="font-medium text-[#1D7347]">{ciMsg}</p>}
+                  Tutup
+                </button>
+              </div>
+            </form>
+          ) : (
             <button
-              type="submit"
-              disabled={savingCi}
-              className="cursor-pointer rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] disabled:opacity-60"
+              type="button"
+              onClick={() => setBukaCheckin(true)}
+              className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
             >
-              {savingCi ? 'Menyimpan…' : 'Simpan check-in sesudah'}
+              {ciSesudah ? 'Perbarui refleksi' : 'Isi refleksi sekarang'}
             </button>
-          </form>
-        )}
+          )}
+        </article>
       </div>
 
-      {/* Visualisasi Analitik Nyata (Radar 7 Subtes & Tren Check-in) */}
-      {(Object.values(profile?.utbk_snbt?.subtes_7 || {}).some((v) => typeof v === 'number') ||
-        checkins.length > 0) && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
-          <CheckinTrendChart checkins={checkins} />
+      {/* Bento Baris 3: Radar 7 Subtes (7) & Tren Check-in (5) */}
+      {adaAnalitik && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
+          </div>
+          <div className="lg:col-span-5">
+            <CheckinTrendChart checkins={checkins} />
+          </div>
         </div>
       )}
 
-      {/* Hasil terakhir 3 kolom */}
-      <div className="space-y-4">
-        <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-          Hasil terakhir
-        </h2>
-
-        {!hasilZona ? (
-          <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B]">
-            Belum ada hasil simulasi tersimpan.{' '}
-            <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
-              Pilih prodi sekarang
-            </Link>
-            .
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-3">
-            {/* SNBP */}
-            <article className="relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6">
-              <div
-                aria-hidden
-                className={cn(
-                  'absolute inset-y-0 left-0 w-1',
-                  getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
-                )}
-              />
-              <h3 className="text-[17px] font-bold text-[#123B70]">SNBP</h3>
-              {snbpHasil.length === 0 ? (
-                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan SNBP.</p>
-              ) : (
-                snbpHasil.slice(0, 2).map((item, i) => (
-                  <div key={i} className="space-y-1">
-                    <p className="text-[13px] text-[#123B70]">
-                      {item.nama_prodi} · {item.ptn}
-                    </p>
-                    <ZoneBadge zona={item.zona || item.status_jalur} />
-                  </div>
-                ))
-              )}
-            </article>
-
-            {/* SNBT */}
-            <article className="relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6">
-              <div
-                aria-hidden
-                className={cn(
-                  'absolute inset-y-0 left-0 w-1',
-                  getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
-                )}
-              />
-              <h3 className="text-[17px] font-bold text-[#123B70]">SNBT</h3>
-              {snbtHasil.length === 0 ? (
-                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan SNBT.</p>
-              ) : (
-                snbtHasil.slice(0, 2).map((item, i) => (
-                  <div key={i} className="space-y-1">
-                    <p className="text-[13px] text-[#123B70]">
-                      {item.nama_prodi} · {item.ptn}
-                    </p>
-                    <ZoneBadge zona={item.zona || item.status_jalur} />
-                  </div>
-                ))
-              )}
-            </article>
-
-            {/* Mandiri */}
-            <article className="relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6">
-              <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
-              <h3 className="text-[17px] font-bold text-[#123B70]">Mandiri</h3>
-              {mandiriHasil.length === 0 ? (
-                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan Mandiri.</p>
-              ) : (
-                mandiriHasil.slice(0, 2).map((m, i) => (
-                  <div key={i} className="space-y-1">
-                    <p className="text-[13px] text-[#123B70]">
-                      {m.nama_prodi} · {m.ptn}
-                    </p>
-                    <ZoneBadge zona="Data terbatas" />
-                  </div>
-                ))
-              )}
-            </article>
-          </div>
-        )}
-
-        <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
-          <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
-          <span>
-            Peringatan aturan: lulus SNBP berarti tidak bisa ikut SNBT dan Mandiri.
-          </span>
-        </div>
-
-        <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
-          Perkiraan kasar · Sumber: SNPMB 2025 · referensi seleksi 2026
-        </p>
-      </div>
-
-      {/* Langkah berikutnya */}
-      <div className="space-y-4">
-        <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+      {/* Bento Baris 4: Langkah berikutnya */}
+      <div className="space-y-3">
+        <h2 className="text-[16px] font-semibold text-[#123B70]">
           Langkah berikutnya
         </h2>
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {langkahBerikutnya.map((item) => {
             const { Icon } = item;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="ux-hover-lift flex items-center gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5 transition-colors hover:border-[#028DEE]"
+                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#DCE6F2] bg-white p-4 transition-colors hover:border-[#028DEE]"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#E8F4FF] text-[#0277CF]">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] leading-[20px] font-semibold text-[#123B70]">
+                  <p className="text-[14.5px] leading-[20px] font-semibold text-[#123B70]">
                     {item.judul}
                   </p>
-                  <p className="mt-0.5 text-[13px] leading-[18px] text-[#6B6B6B]">
+                  <p className="mt-0.5 text-[12.5px] leading-[18px] text-[#6B6B6B]">
                     {item.desc}
                   </p>
                 </div>
@@ -553,24 +616,6 @@ export default function DashboardSiswa() {
             );
           })}
         </div>
-      </div>
-
-      {/* Tombol Edit bawah */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Link
-          href="/pilih-prodi"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
-        >
-          <Pencil className="size-4" aria-hidden />
-          <span>Ubah target prodi</span>
-        </Link>
-        <Link
-          href="/profil"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
-        >
-          <Pencil className="size-4" aria-hidden />
-          <span>Ubah profil</span>
-        </Link>
       </div>
     </section>
   );

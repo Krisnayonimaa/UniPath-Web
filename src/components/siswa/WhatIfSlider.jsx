@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
+import { Slider } from '@/components/ui/slider';
 
 const SUBTES_KEYS = ['pu', 'ppu', 'pbm', 'pk', 'lbi', 'lbe', 'pm'];
 
@@ -43,8 +44,8 @@ export default function WhatIfSlider({
 
   const cfg =
     jalur === 'snbp'
-      ? { min: -3, max: 5, step: 0.5, minClamp: 0, maxClamp: 100, label: 'Rata-rata rapor' }
-      : { min: -30, max: 100, step: 5, minClamp: 200, maxClamp: 1000, label: 'Rata-rata UTBK' };
+      ? { min: -3, max: 5, step: 0.5, minClamp: 0, maxClamp: 100, label: 'Ubah rata-rata rapor' }
+      : { min: -30, max: 100, step: 5, minClamp: 200, maxClamp: 1000, label: 'Ubah perkiraan skor UTBK' };
 
   const nilaiSimulasi =
     baseVal !== null ? Number(clamp(baseVal + delta, cfg.minClamp, cfg.maxClamp).toFixed(1)) : null;
@@ -140,11 +141,11 @@ export default function WhatIfSlider({
 
   if (baseVal === null) {
     return (
-      <div className="rounded-[12px] border border-[#D5DEE9] bg-white p-4 text-[13px] text-[#6B6B6B]">
-        <strong className="text-[#123B70]">Simulasi What-If:</strong>{' '}
+      <div className="rounded-[16px] border border-[#DCE6F2] bg-white p-4 text-[13px] text-[#6B6B6B]">
+        <strong className="text-[#123B70]">Coba ubah nilaimu:</strong>{' '}
         {jalur === 'snbp'
-          ? 'Isi nilai rata-rata rapor di Profil untuk mengaktifkan simulasi perubahan nilai.'
-          : 'Isi estimasi skor UTBK di Profil untuk mengaktifkan simulasi perubahan skor.'}
+          ? 'Isi rata-rata rapor di halaman Profil dulu supaya kamu bisa cek dampak perubahan nilai.'
+          : 'Isi perkiraan skor UTBK di halaman Profil dulu supaya kamu bisa cek dampak perubahan skor.'}
       </div>
     );
   }
@@ -152,49 +153,54 @@ export default function WhatIfSlider({
   const deltaLabel = delta > 0 ? `+${delta}` : `${delta}`;
 
   return (
-    <section className="rounded-[12px] border border-[#9CCBF2] bg-[#E8F4FF] p-5 text-[#123B70]">
+    <section className="rounded-[16px] border border-[#9CCBF2] bg-[#F3F8FE] p-5 text-[#123B70]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="size-4 text-[#0277CF]" aria-hidden />
           <h2 className="text-[16px] font-bold">
-            Simulasi What-If: bagaimana jika nilaimu berubah?
+            Coba ubah nilaimu
           </h2>
         </div>
         {delta !== 0 && (
           <button
             type="button"
             onClick={() => handleDeltaChange(0)}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[8px] border border-[#028DEE] bg-white px-3 py-1 text-[12px] font-semibold text-[#0277CF] hover:bg-[#F7FAFD]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[8px] border border-[#028DEE] bg-white px-3 py-1 text-[12px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
           >
             <RotateCcw className="size-3" aria-hidden />
-            <span>Reset simulasi</span>
+            <span>Kembalikan asal</span>
           </button>
         )}
       </div>
 
-      <div className="mt-3 space-y-2 rounded-[10px] border border-[#D5DEE9] bg-white p-4">
+      <div className="mt-3 space-y-2.5 rounded-[12px] border border-[#DCE6F2] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-          <label htmlFor={`whatif-${jalur}`} className="font-medium">
-            Geser {cfg.label} ({cfg.min} s.d. +{cfg.max})
+          <label htmlFor={`whatif-${jalur}`} className="font-medium text-[#123B70]">
+            {cfg.label}
           </label>
-          <span className="font-semibold text-[#0266B0] tabular-nums">
-            {baseVal} → {nilaiSimulasi} ({deltaLabel})
-          </span>
+          <div className="flex items-center gap-2 tabular-nums">
+            <span className="font-semibold text-[#0266B0]">
+              {baseVal} → {nilaiSimulasi}
+            </span>
+            <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
+              {deltaLabel}
+            </span>
+          </div>
         </div>
 
-        <input
+        <Slider
           id={`whatif-${jalur}`}
-          type="range"
           min={cfg.min}
           max={cfg.max}
           step={cfg.step}
           value={delta}
-          onChange={(e) => handleDeltaChange(Number(e.target.value))}
-          className="w-full cursor-pointer accent-[#0277CF]"
+          onChange={handleDeltaChange}
+          ariaLabel={cfg.label}
+          ariaValueText={`${baseVal} menjadi ${nilaiSimulasi} (${deltaLabel})`}
         />
 
         {loading && (
-          <p className="text-[12px] text-[#6B6B6B]">Menghitung di server…</p>
+          <p className="text-[12px] text-[#6B6B6B]">Sedang menghitung ulang…</p>
         )}
         {error && (
           <p role="alert" className="text-[12px] text-danger-foreground">
@@ -218,7 +224,7 @@ export default function WhatIfSlider({
               return (
                 <li
                   key={`${simItem.nama_prodi}-${idx}`}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[#F7FAFD] px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[#F7FAFD] px-3 py-2"
                 >
                   <span className="font-medium">
                     {simItem.nama_prodi} · {simItem.ptn}
@@ -243,7 +249,7 @@ export default function WhatIfSlider({
       </div>
 
       <p className="mt-2 text-[12px] text-[#6B6B6B]">
-        Simulasi dihitung sementara di server — tidak mengubah profil atau portofolio tersimpan.
+        Hanya untuk latihan hitung — nilai aslimu di profil tidak berubah.
       </p>
     </section>
   );
