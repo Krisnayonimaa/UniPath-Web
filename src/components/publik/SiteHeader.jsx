@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Wordmark({
@@ -25,7 +25,7 @@ export function Wordmark({
       <img
         src={src}
         alt="UniPath"
-        className={cn('h-[34px] w-auto object-contain xl:h-[45px]', imgClassName)}
+        className={cn('h-[34px] w-auto object-contain xl:h-[42px]', imgClassName)}
       />
     </Link>
   );
@@ -37,7 +37,8 @@ const RUTE_AUTH = ['/masuk', '/daftar', '/lupa-sandi', '/verifikasi', '/konfirma
 const NAV = [
   { href: '/prodi', label: 'Data prodi' },
   { href: '/#cara-kerja', label: 'Cara kerja' },
-  { href: '/#tentang', label: 'Tentang' },
+  { href: '/#peluang', label: 'Peluang' },
+  { href: '/#faq', label: 'FAQ' },
 ];
 
 export default function SiteHeader() {
@@ -45,42 +46,52 @@ export default function SiteHeader() {
   const polos = RUTE_AUTH.includes(usePathname());
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1440px] items-center gap-4 px-4 py-3.5 md:px-10">
+    <header className="sticky top-0 z-20 border-b border-[#E6EEF6] bg-white/95 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 px-4 py-3.5 md:px-8 xl:px-0">
         <Wordmark />
-        <div className="flex-1" />
+
         <nav
           aria-label="Navigasi utama"
-          className={cn('hidden items-center gap-6', !polos && 'sm:flex')}
+          className={cn('hidden items-center gap-7', !polos && 'md:flex')}
         >
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-[15px] leading-[22px] font-normal text-[#123B70] transition-colors hover:text-[#0277CF]"
+              className="text-[14px] leading-[20px] font-medium text-[#475569] transition-colors hover:text-[#123B70]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+
+        <div className="flex items-center gap-2.5">
           <Link
             href="/masuk"
             className={cn(
-              'hidden items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]',
+              'hidden items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-4 py-2 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]',
               !polos && 'sm:inline-flex'
             )}
           >
-            <span>Masuk</span>
-            <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
+            Masuk
           </Link>
+          <Link
+            href="/daftar"
+            className={cn(
+              'hidden items-center justify-center rounded-[8px] bg-[#0277CF] px-4 py-2 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]',
+              !polos && 'sm:inline-flex'
+            )}
+          >
+            Daftar gratis
+          </Link>
+
           <button
             type="button"
             aria-expanded={menuTerbuka}
             aria-label={menuTerbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             onClick={() => setMenuTerbuka((v) => !v)}
             className={cn(
-              'h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:hidden',
+              'h-10 cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-[#DCE6F2] bg-white px-3.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD] md:hidden',
               polos ? 'hidden' : 'inline-flex'
             )}
           >
@@ -95,39 +106,34 @@ export default function SiteHeader() {
       </div>
 
       {menuTerbuka && (
-        <div className="ux-drawer-in border-t border-[#D5DEE9] bg-white px-4 py-4 shadow-md sm:hidden">
-          <p className="text-xs font-semibold tracking-wide text-[#6B6B6B] uppercase">
-            Jelajahi UniPath
-          </p>
-          <nav
-            aria-label="Navigasi mobile"
-            className="mt-3 flex flex-col gap-1"
-          >
-            <Link
-              href="/"
-              onClick={() => setMenuTerbuka(false)}
-              className="rounded-[8px] px-3 py-2.5 text-sm font-medium text-[#123B70] transition-colors hover:bg-[#E8F4FF]"
-            >
-              Beranda
-            </Link>
+        <div className="ux-drawer-in border-t border-[#E6EEF6] bg-white px-4 py-4 shadow-md md:hidden">
+          <nav aria-label="Navigasi mobile" className="flex flex-col gap-1">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuTerbuka(false)}
-                className="rounded-[8px] px-3 py-2.5 text-sm font-medium text-[#123B70] transition-colors hover:bg-[#E8F4FF]"
+                className="rounded-[8px] px-3 py-2.5 text-sm font-medium text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
               >
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/masuk"
-              onClick={() => setMenuTerbuka(false)}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
-            >
-              <span>Masuk atau daftar</span>
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#E6EEF6] pt-3">
+              <Link
+                href="/masuk"
+                onClick={() => setMenuTerbuka(false)}
+                className="inline-flex items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/daftar"
+                onClick={() => setMenuTerbuka(false)}
+                className="inline-flex items-center justify-center rounded-[8px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              >
+                Daftar gratis
+              </Link>
+            </div>
           </nav>
         </div>
       )}
