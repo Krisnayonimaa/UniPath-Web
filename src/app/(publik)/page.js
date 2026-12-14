@@ -8,12 +8,11 @@ import {
   ChevronDown,
   X,
 } from 'lucide-react';
-import { buildInkfolkAvatarUrl } from '@/lib/avatar';
 
 const HERO_AVATARS = [
-  buildInkfolkAvatarUrl('arya-bali', 'L'),
-  buildInkfolkAvatarUrl('ayu-denpasar', 'P'),
-  buildInkfolkAvatarUrl('bagus-unud', 'L'),
+  '/images/hero/avatar-1.jpg',
+  '/images/hero/avatar-2.jpg',
+  '/images/hero/avatar-3.jpg',
 ];
 
 const METRIK = [
@@ -154,16 +153,16 @@ export default function LandingPage() {
             </div>
 
             <div className="flex items-center gap-3 pt-2">
-              <div className="flex -space-x-2">
+              <div className="flex -space-x-2.5">
                 {HERO_AVATARS.map((src, idx) => (
                   <Image
                     key={src}
                     src={src}
                     alt={`Siswa UniPath ${idx + 1}`}
-                    width={28}
-                    height={28}
+                    width={40}
+                    height={40}
                     unoptimized
-                    className="size-7 rounded-full border-2 border-white bg-[#E8F4FF] object-cover"
+                    className="size-9 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover sm:size-10"
                   />
                 ))}
               </div>
@@ -174,85 +173,88 @@ export default function LandingPage() {
           </div>
 
           {/* Hero Kanan: 3 Kapsul Bertingkat + Badge 3 PTN + Kartu Contoh Hasil */}
-          <div className="relative mx-auto w-full max-w-[440px] md:col-span-6">
-            <div className="relative flex items-center justify-center gap-3 pt-4 pb-12 sm:gap-4">
+          <div className="relative mx-auto w-full max-w-[470px] md:col-span-6">
+            <div className="relative flex items-start justify-end gap-3 pt-4 pb-16 sm:gap-4">
               {/* Kapsul Kiri */}
-              <div className="mt-8 flex h-[220px] w-[104px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#CBE5FA] to-[#E8F4FF] p-3 shadow-xs sm:h-[250px] sm:w-[120px]">
+              <div className="mt-14 h-[240px] w-[105px] shrink-0 overflow-hidden rounded-full bg-[#E8F4FF] shadow-xs sm:h-[310px] sm:w-[130px]">
                 <Image
-                  src="/images/ilustrasi-daftar.svg"
-                  alt="Ilustrasi siswa mengisi profil nilai"
-                  width={100}
-                  height={160}
+                  src="/images/hero/arch-1.jpg"
+                  alt="Siswa SMA persiapan masuk PTN"
+                  width={400}
+                  height={900}
                   unoptimized
-                  className="h-auto w-full object-contain"
+                  className="size-full object-cover object-center"
                 />
               </div>
 
               {/* Kapsul Tengah (Paling Tinggi) */}
-              <div className="flex h-[270px] w-[124px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#123B70] to-[#0277CF] p-3 shadow-sm sm:h-[310px] sm:w-[144px]">
+              <div className="h-[290px] w-[115px] shrink-0 overflow-hidden rounded-full bg-[#EDF0F3] shadow-sm sm:h-[360px] sm:w-[140px]">
                 <Image
-                  src="/images/maskot-burung.svg"
-                  alt="Maskot Pathy pemandu jalur masuk PTN"
-                  width={110}
-                  height={130}
+                  src="/images/hero/arch-2.jpg"
+                  alt="Mahasiswa di lingkungan kampus PTN Bali"
+                  width={400}
+                  height={900}
                   unoptimized
-                  className="h-auto w-24 object-contain sm:w-28"
+                  className="size-full object-cover object-center"
                 />
               </div>
 
               {/* Kapsul Kanan */}
-              <div className="mt-6 flex h-[210px] w-[104px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-[#0E7490] to-[#028DEE] p-3 shadow-xs sm:h-[235px] sm:w-[118px]">
+              <div className="mt-8 h-[230px] w-[105px] shrink-0 overflow-hidden rounded-full bg-[#E8F4FF] shadow-xs sm:h-[290px] sm:w-[130px]">
                 <Image
-                  src="/images/maskot-rayakan.svg"
-                  alt="Ilustrasi kesiapan memilih program studi"
-                  width={96}
-                  height={110}
+                  src="/images/hero/arch-3.jpg"
+                  alt="Siswa tersenyum siap memilih prodi"
+                  width={400}
+                  height={900}
                   unoptimized
-                  className="h-auto w-20 object-contain sm:w-24"
+                  className="size-full object-cover object-center"
                 />
               </div>
 
               {/* Floating Pill Kiri Atas: 3 PTN negeri di Bali */}
-              <div className="absolute top-0 left-2 z-10 flex items-center gap-2.5 rounded-[12px] border border-[#E6EEF6] bg-white px-3 py-2 shadow-sm sm:left-4">
-                <span className="grid size-8 place-items-center rounded-[8px] bg-[#E8F4FF] text-[15px] font-bold text-[#0277CF]">
+              <div className="absolute top-2 left-0 z-10 flex items-center gap-3 rounded-[16px] border border-[#DCE6F2] bg-white py-2.5 pr-4 pl-3 shadow-[0_12px_24px_rgba(18,59,112,0.12)] sm:top-4">
+                <span className="grid size-10 place-items-center rounded-[10px] bg-[#E8F4FF] font-heading text-[22px] leading-none font-semibold text-[#0266B0]">
                   3
                 </span>
-                <div className="text-[11px] leading-[14px] text-[#475569]">
-                  <p className="font-semibold text-[#123B70]">PTN negeri</p>
+                <div className="text-[12px] leading-[1.3] font-semibold text-[#123B70]">
+                  <p>PTN negeri</p>
                   <p>di Bali</p>
                 </div>
               </div>
 
-              {/* Floating Card Bawah: CONTOH HASIL */}
-              <div className="absolute right-4 bottom-0 z-10 w-[265px] rounded-[14px] border border-[#E6EEF6] bg-white p-4 shadow-lg sm:right-6 sm:w-[290px]">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-[10px] font-semibold tracking-wider text-[#94A3B8] uppercase">
-                      CONTOH HASIL
-                    </p>
-                    <p className="mt-1 text-[11px] font-medium text-[#64748B]">
-                      SNBT · Undiksha
-                    </p>
-                  </div>
-                  <Link
-                    href="/prodi"
-                    aria-label="Lihat data prodi"
-                    className="grid size-6 place-items-center rounded-full bg-[#E8F4FF] text-[#0277CF] transition-colors hover:bg-[#0277CF] hover:text-white"
-                  >
-                    <ArrowUpRight className="size-3.5" aria-hidden />
-                  </Link>
-                </div>
-
-                <p className="mt-1 text-[15px] leading-[20px] font-bold text-[#123B70]">
-                  Pendidikan Teknik Informatika
-                </p>
-
-                <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E4F3EA] px-2.5 py-0.5 font-semibold text-[#1D7347]">
-                    <span className="size-1.5 rounded-full bg-[#1D7347]" aria-hidden />
-                    Peluang besar
+              {/* Floating Card Bawah Bertab: CONTOH HASIL */}
+              <div className="absolute bottom-0 left-0 z-10 w-[285px] drop-shadow-[0_12px_24px_rgba(18,59,112,0.12)] sm:w-[325px]">
+                <div className="flex h-7 w-[132px] items-center rounded-t-[14px] bg-white px-4">
+                  <span className="text-[10.5px] font-semibold tracking-[1px] text-[#6B6B6B] uppercase">
+                    CONTOH HASIL
                   </span>
-                  <span className="text-[#64748B] tabular-nums">48 kursi · 412 peminat</span>
+                </div>
+                <div className="rounded-[16px] rounded-tl-none bg-white p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <p className="text-[12px] text-[#4A5A6B]">
+                        SNBP · Undiksha
+                      </p>
+                      <p className="text-[18px] leading-[1.2] font-semibold text-[#123B70]">
+                        Pendidikan Teknik Informatika
+                      </p>
+                    </div>
+                    <Link
+                      href="/prodi"
+                      aria-label="Lihat data prodi"
+                      className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#123B70] transition-colors hover:bg-[#0277CF] hover:text-white"
+                    >
+                      <ArrowUpRight className="size-4" aria-hidden />
+                    </Link>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#DCE6F2] pt-3.5 text-[12px]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E4F3EA] px-2.5 py-0.5 font-semibold text-[#1D7347]">
+                      <span className="size-1.5 rounded-full bg-[#1D7347]" aria-hidden />
+                      Peluang besar
+                    </span>
+                    <span className="text-[#4A5A6B] tabular-nums">48 kursi · 612 peminat</span>
+                  </div>
                 </div>
               </div>
             </div>
