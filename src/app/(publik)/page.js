@@ -149,13 +149,37 @@ export default function LandingPage() {
     <div className="bg-white">
       {/* 1. Hero dengan Grid Halus */}
       <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD]">
-        <GradientASCII className="z-0" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 select-none"
+        >
+          <GradientASCII
+            colors={['#123B70', '#0277CF', '#028DEE', '#D2A24E']}
+            shape="horizon"
+            characters=" =+xX0S8#@"
+            cellSize={18}
+            density={0.78}
+            glyphOpacity={0.55}
+            gradientOpacity={0.42}
+            glow={0.18}
+            flicker={0.18}
+            softness={0.6}
+            scale={1.05}
+            flow={0.45}
+            speed={0.75}
+            grain={0.04}
+            lightMode={true}
+            mouseInteraction={true}
+            clickEffect="wave"
+            intro={true}
+          />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1]"
           style={{
             background:
-              'radial-gradient(ellipse 70% 65% at 28% 50%, rgba(247,250,253,0.88) 0%, rgba(247,250,253,0.55) 55%, rgba(247,250,253,0.18) 100%)',
+              'radial-gradient(ellipse 68% 62% at 26% 50%, rgba(247,250,253,0.78) 0%, rgba(247,250,253,0.42) 52%, rgba(247,250,253,0.06) 100%)',
           }}
         />
         <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-12 pb-14 md:grid-cols-12 md:px-8 md:py-16 xl:px-0">
