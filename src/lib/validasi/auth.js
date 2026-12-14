@@ -14,7 +14,19 @@ export const daftarSchema = z.object({
     .string({ error: "Kata sandi wajib diisi." })
     .min(8, "Kata sandi minimal 8 karakter.")
     .max(100, "Kata sandi terlalu panjang."),
+  jenis_kelamin: z.enum(["L", "P", ""]).optional(),
   setuju_f7: z.boolean().optional(),
+});
+
+export const accountUpdateSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(2, "Nama panggilan minimal 2 karakter.")
+    .max(50, "Nama panggilan maksimal 50 karakter.")
+    .optional(),
+  jenis_kelamin: z.enum(["L", "P", ""]).optional(),
+  acak_avatar: z.boolean().optional(),
 });
 
 export const masukSchema = z.object({

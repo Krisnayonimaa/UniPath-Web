@@ -217,7 +217,7 @@ export default function PortofolioView() {
                           <div className="flex items-center gap-6 pt-2">
                             <Link
                               href="/pilih-prodi"
-                              className="inline-flex items-center gap-2 font-heading text-[14px] text-[#0277CF] underline underline-offset-2 hover:text-[#0266B0]"
+                              className="inline-flex items-center gap-2 font-sans text-[14px] font-semibold text-[#0277CF] underline underline-offset-2 hover:text-[#0266B0]"
                             >
                               <Pencil className="size-4" aria-hidden />
                               Ubah
@@ -226,7 +226,7 @@ export default function PortofolioView() {
                               type="button"
                               disabled={saving}
                               onClick={() => hapusItem(grp.key, idx)}
-                              className="inline-flex cursor-pointer items-center gap-2 font-heading text-[14px] text-[#0277CF] underline underline-offset-2 hover:text-[#0266B0] disabled:opacity-40"
+                              className="inline-flex cursor-pointer items-center gap-2 font-sans text-[14px] font-semibold text-[#0277CF] underline underline-offset-2 hover:text-[#0266B0] disabled:opacity-40"
                             >
                               <Trash2 className="size-4" aria-hidden />
                               Hapus
@@ -260,14 +260,14 @@ export default function PortofolioView() {
           </div>
           <Link
             href="/pilih-prodi"
-            className="flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-3 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
             <Plus className="size-4" aria-hidden />
             <span>Tambah prodi</span>
           </Link>
           <Link
             href="/simulasi"
-            className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-3 font-heading text-[15px] text-white transition-colors hover:bg-[#0266B0]"
+            className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
           >
             <span>Simulasi strategi jalur</span>
           </Link>

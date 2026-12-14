@@ -67,7 +67,7 @@ export default function SiteHeader() {
           <Link
             href="/masuk"
             className={cn(
-              'hidden items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]',
+              'hidden items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]',
               !polos && 'sm:inline-flex'
             )}
           >
@@ -80,7 +80,7 @@ export default function SiteHeader() {
             aria-label={menuTerbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             onClick={() => setMenuTerbuka((v) => !v)}
             className={cn(
-              'h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:hidden',
+              'h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:hidden',
               polos ? 'hidden' : 'inline-flex'
             )}
           >
@@ -123,7 +123,7 @@ export default function SiteHeader() {
             <Link
               href="/masuk"
               onClick={() => setMenuTerbuka(false)}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
             >
               <span>Masuk atau daftar</span>
               <ArrowRight className="size-4" aria-hidden />

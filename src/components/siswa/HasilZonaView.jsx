@@ -80,14 +80,14 @@ export default function HasilZonaView() {
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href="/pilih-prodi"
-                className="inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white hover:bg-[#0266B0]"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0]"
               >
                 <span>Pilih target prodi</span>
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/profil"
-                className="inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+                className="inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
               >
                 Isi profil nilai
               </Link>
@@ -240,7 +240,7 @@ export default function HasilZonaView() {
                     </p>
                     <Link
                       href="/hasil/mandiri"
-                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2 font-heading text-[13px] font-semibold text-white hover:bg-[#0266B0]"
+                      className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0]"
                     >
                       <span>Pilih skema Mandiri</span>
                       <ArrowRight className="size-3.5" aria-hidden />
@@ -348,7 +348,7 @@ export default function HasilZonaView() {
 
               <Link
                 href={`/roadmap`}
-                className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
               >
                 <span>Lihat roadmap {tabMeta.label}</span>
                 <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
@@ -356,7 +356,7 @@ export default function HasilZonaView() {
 
               <Link
                 href="/simulasi"
-                className="flex w-full items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+                className="flex w-full items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
               >
                 Simulasi strategi jalur
               </Link>
