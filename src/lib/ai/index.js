@@ -266,7 +266,8 @@ export async function jawabKonsulAi({
         tier.model,
         res.reason,
         "HTTP",
-        res.status
+        res.status,
+        (res.errorText || "").replace(/\s+/g, " ").slice(0, 180)
       );
 
       markTierKeyFailure(tier, keyIndex, {
