@@ -127,6 +127,30 @@ export default function SiteFooter({ variant = 'compact' }) {
     );
   }
 
+  if (variant === 'dashboard') {
+    return (
+      <footer className="mt-auto border-t border-[#D5DEE9] bg-[#F7FAFD] text-[#6B6B6B]">
+        <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 text-[12px] leading-[18px] md:px-8 xl:px-0">
+          <p>© 2026 UniPath · Data: SNPMB 2026 · referensi seleksi 2026</p>
+          <nav
+            aria-label="Tautan kaki"
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-[#123B70]"
+          >
+            <Link href="/persetujuan" className="underline-offset-2 hover:text-[#0277CF] hover:underline">
+              Kebijakan privasi
+            </Link>
+            <Link href="/prodi" className="underline-offset-2 hover:text-[#0277CF] hover:underline">
+              Sumber data
+            </Link>
+            <Link href="/#faq" className="underline-offset-2 hover:text-[#0277CF] hover:underline">
+              FAQ
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="mt-auto bg-[#123B70] text-[#C9D9EE]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 py-6 text-[12px] leading-[18px] md:flex-row md:items-center md:justify-between md:px-10">

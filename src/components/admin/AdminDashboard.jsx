@@ -174,7 +174,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-[#F7FAFD]">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD]">
       {/* Mobile / Tablet Topbar */}
       <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
       <div className="flex flex-1">
         <aside
           aria-label="Sidebar admin"
-          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:flex"
+          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"
         >
           <div className="mb-5 flex items-center gap-2 px-2 py-1">
             <Wordmark href="/admin" variant="dark" imgClassName="h-[33px]" />
@@ -222,8 +222,9 @@ export default function AdminDashboard() {
           </nav>
         </aside>
 
-        <main id="konten" className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
-          <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
+          <main id="konten" className="flex flex-1 flex-col">
+            <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
             <div className="space-y-6">
               <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
                 Dashboard <span className="text-[#028DEE]">agregat</span>
@@ -472,11 +473,11 @@ export default function AdminDashboard() {
                 )}
               </>
             )}
-          </section>
-        </main>
+            </section>
+          </main>
+          <SiteFooter variant="dashboard" />
+        </div>
       </div>
-
-      <SiteFooter variant="compact" />
     </div>
   );
 }
