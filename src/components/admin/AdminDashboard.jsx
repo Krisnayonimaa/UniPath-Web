@@ -174,7 +174,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD] lg:h-dvh lg:overflow-hidden">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD] lg:h-dvh lg:min-h-0 lg:flex-none lg:overflow-hidden">
       {/* Mobile / Tablet Topbar */}
       <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
       </header>
 
       {/* Desktop persistent Admin Sidebar + Main */}
-      <div className="flex flex-1 lg:min-h-0 lg:overflow-hidden">
+      <div className="flex flex-1 lg:h-full lg:min-h-0 lg:overflow-hidden">
         <aside
           aria-label="Sidebar admin"
           className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:flex lg:h-full lg:overflow-y-auto"
