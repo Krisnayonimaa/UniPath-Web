@@ -58,8 +58,8 @@ export function buildFallbackAnswer({
       return {
         jawaban: sanitizeDiagnosisWords(
           [
-            "Halo! Aku Pathy, asisten pendamping strategi jalur masuk PTN di UniPath (UNUD, Undiksha, dan PNB).",
-            "Kamu bisa menanyakan:\n- Penjelasan posisi zona perkiraan SNBP/SNBT pilihanmu\n- Kecocokan mapel pilihan TKA atau aturan lockout SNBP\n- Strategi perbandingan jalur (SNBP vs SNBT vs Mandiri) dan opsi Rencana B",
+            "Halo! Aku Pathy, teman diskusi persiapan PTN kamu di UniPath (UNUD, Undiksha, dan PNB).",
+            "Mau bahas apa dulu nih? Misalnya:\n- Posisi zona aman/realistis dari pilihan prodimu sekarang\n- Kalau skor tryout masih kecil, jalur atau Rencana B mana yang masuk akal\n- Aturan lockout SNBP dan perbandingan SNBT vs Mandiri",
           ].join("\n\n")
         ),
         mode: "panduan_cepat",
@@ -113,6 +113,9 @@ export function buildFallbackAnswer({
   }
 
   const semuaHasil = [...snbpList, ...snbtList];
+  const tanyaSkorKecil = /\b(skor\s*(kecil|rendah|kurang|jelek|pas-pasan)|nilai\s*(kecil|rendah|kurang|jelek)|nggak\s*cukup|ga\s*cukup|pakai\s*jalur\s*apa|jalur\s*apa)\b/i.test(
+    qLower
+  );
   const tanyaTka = /\b(tka|mapel|pendukung|sinkron|cocok)\b/i.test(qLower);
   const tanyaLockout = /\b(lockout|terkunci|kunci|lolos\s*snbp)\b/i.test(qLower);
   const tanyaMandiri = /\b(mandiri|smbjm|cbt)\b/i.test(qLower);
@@ -120,7 +123,18 @@ export function buildFallbackAnswer({
   const tanyaBandingJalur =
     /\b(snbp.*snbt|snbt.*snbp|lebih\s*aman.*snbt|kuota.*snbt)\b/i.test(qLower);
 
-  if (tanyaTka && semuaHasil.length > 0) {
+  if (tanyaSkorKecil) {
+    bagian.push(
+      "Kalau skor tryout SNBT masih terasa pas-pasan, tenang — masih ada 3 langkah yang bisa langsung kamu pakai:\n- Cek prodi dengan keketatan lebih longgar (D4/D3 vokasi PNB atau prodi berzona Aman/Realistis) di halaman Rencana B (/rencana-b).\n- Kalau nilai rapormu stabil dan status eligible, tetap maksimalkan SNBP untuk 1–2 prodi prioritas.\n- Siapkan jalur Mandiri PTN (seperti SMBJM Undiksha atau Mandiri UNUD/PNB) sambil menaikkan subtes terlemahmu."
+    );
+    if (semuaHasil.length > 0) {
+      const top = semuaHasil
+        .slice(0, 3)
+        .map((item) => `- ${item.jalur} · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan, keketatan ${item.keketatan_persen ?? "-"}%)`)
+        .join("\n");
+      bagian.push(`Gambaran pilihanmu saat ini:\n${top}`);
+    }
+  } else if (tanyaTka && semuaHasil.length > 0) {
     const barisTka = semuaHasil.slice(0, 4).map((item) => {
       const saran =
         Array.isArray(item.tka_mapel_disarankan) && item.tka_mapel_disarankan.length > 0

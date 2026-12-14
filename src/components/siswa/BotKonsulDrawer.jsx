@@ -616,7 +616,7 @@ export default function BotKonsulDrawer({ inline = false }) {
                 Bicarakan dengan Guru BK atau orang tua. Kamu bisa membuat tautan Halaman Orang Tua (hanya-baca) dari Pengaturan.
               </p>
               <Link
-                href="/pengaturan#orang-tua"
+                href="/halaman-orang-tua"
                 className="flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#F7FAFD]"
               >
                 <Link2 className="size-4" aria-hidden />
