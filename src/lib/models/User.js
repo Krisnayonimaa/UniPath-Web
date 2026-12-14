@@ -50,7 +50,7 @@ const userSchema = new mongoose.Schema(
     },
     avatar_source: {
       type: String,
-      enum: ["inkfolk", "cloudinary"],
+      enum: ["inkfolk", "imagekit"],
       default: "inkfolk",
     },
   },

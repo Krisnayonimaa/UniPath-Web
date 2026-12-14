@@ -12,13 +12,14 @@ export function sanitizeDiagnosisWords(text) {
 }
 
 /**
- * Menyusun jawaban template deterministik saat kuota AI habis, timeout > 6s,
- * kunci API kosong, atau batas 10 pesan/sesi tercapai.
+ * Menyusun jawaban template deterministik saat kuota AI habis, timeout,
+ * kunci API kosong, seluruh model cadangan limit, atau batas pesan/jam tercapai.
  */
 export function buildFallbackAnswer({
   pertanyaan = "",
   konteks = {},
   alasan = "unavailable",
+  limitInfo = null,
 }) {
   const snbpList = konteks?.snbp || [];
   const snbtList = konteks?.snbt || [];
@@ -28,8 +29,13 @@ export function buildFallbackAnswer({
   const bagian = [];
 
   if (alasan === "rate_limit") {
+    const batas = limitInfo?.limit || 25;
     bagian.push(
-      "Batas 25 pesan konsultasi per jam sudah tercapai. Berikut ringkasan panduan cepat berdasarkan hasil strategimu (perkiraan):"
+      `Batas ${batas} pesan konsultasi per jam sudah tercapai. Berikut ringkasan panduan cepat berdasarkan hasil strategimu (perkiraan):`
+    );
+  } else if (alasan === "all_models_limited") {
+    bagian.push(
+      "Seluruh server AI sedang padat atau mencapai batas sementara, jadi aku beralih otomatis ke panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan berbasis data resmi SNPMB 2026, bukan penentu kelulusan):"
     );
   } else {
     bagian.push(
