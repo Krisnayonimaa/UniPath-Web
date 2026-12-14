@@ -11,7 +11,6 @@ import {
   Lightbulb,
   Menu,
   Route as RouteIcon,
-  Settings,
   Split,
   Target,
   Users,
@@ -20,6 +19,8 @@ import {
 import { Wordmark } from '@/components/publik/SiteHeader';
 import SiteFooter from '@/components/publik/SiteFooter';
 import BotKonsulDrawer from '@/components/siswa/BotKonsulDrawer';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import { buildInkfolkAvatarUrl } from '@/lib/avatar';
 import { cn } from '@/lib/utils';
 
 const ONBOARDING_STEPS = {
@@ -39,12 +40,20 @@ const SISWA_SIDEBAR = [
   { href: '/simulasi', label: 'Simulasi strategi', Icon: Split },
   { href: '/pengaturan#orang-tua', matchPath: '/ortu', label: 'Halaman orang tua', Icon: Users },
   { href: '/konsul', label: 'Bot Konsul AI', Icon: Bot },
-  { href: '/pengaturan', label: 'Pengaturan', Icon: Settings },
 ];
 
 export default function SiswaNav({ children }) {
   const pathname = usePathname();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const { user } = useSiswaData();
+  const profilAktif =
+    pathname === '/pengaturan' ||
+    pathname.startsWith('/pengaturan/') ||
+    pathname === '/profil-akun' ||
+    pathname.startsWith('/profil-akun/');
+  const avatarSrc =
+    user?.avatar_url ||
+    buildInkfolkAvatarUrl(user?.username || 'unipath-siswa', user?.jenis_kelamin || '');
 
   const stepLabel = Object.entries(ONBOARDING_STEPS).find(
     ([route]) => pathname === route || pathname.startsWith(`${route}/`)
@@ -111,7 +120,7 @@ export default function SiswaNav({ children }) {
             aria-expanded={menuTerbuka}
             aria-label={menuTerbuka ? 'Tutup menu siswa' : 'Buka menu siswa'}
             onClick={() => setMenuTerbuka((v) => !v)}
-            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
             {menuTerbuka ? (
               <X className="size-4" aria-hidden />
@@ -127,6 +136,33 @@ export default function SiswaNav({ children }) {
             <nav aria-label="Navigasi siswa mobile" className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {renderNavItems(() => setMenuTerbuka(false))}
             </nav>
+            <div className="mt-3 border-t border-white/15 pt-3">
+              <Link
+                href="/profil-akun"
+                onClick={() => setMenuTerbuka(false)}
+                aria-current={profilAktif ? 'page' : undefined}
+                className={cn(
+                  'flex items-center gap-3 rounded-[10px] px-3 py-2 transition-colors',
+                  profilAktif ? 'bg-[#0277CF] text-white' : 'bg-white/5 text-[#C9D9EE] hover:bg-white/10 hover:text-white'
+                )}
+              >
+                <img
+                  src={avatarSrc}
+                  alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
+                  width={36}
+                  height={36}
+                  className="size-9 shrink-0 rounded-full border border-white/25 bg-white object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-semibold text-white">
+                    {user?.username || 'Akun siswa'}
+                  </p>
+                  <p className="truncate text-[12px] text-[#C9D9EE]">
+                    Profil &amp; Pengaturan
+                  </p>
+                </div>
+              </Link>
+            </div>
           </div>
         )}
       </header>
@@ -143,6 +179,34 @@ export default function SiswaNav({ children }) {
           <nav aria-label="Navigasi siswa" className="flex flex-col gap-1">
             {renderNavItems()}
           </nav>
+          <div className="mt-auto border-t border-white/15 pt-4">
+            <Link
+              href="/profil-akun"
+              aria-current={profilAktif ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-3 rounded-[10px] px-2.5 py-2 transition-colors',
+                profilAktif
+                  ? 'bg-[#0277CF] text-white'
+                  : 'bg-white/5 text-[#C9D9EE] hover:bg-white/10 hover:text-white'
+              )}
+            >
+              <img
+                src={avatarSrc}
+                alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
+                width={38}
+                height={38}
+                className="size-9.5 shrink-0 rounded-full border border-white/25 bg-white object-cover"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-[14px] font-semibold text-white">
+                  {user?.username || 'Akun siswa'}
+                </p>
+                <p className="truncate text-[12px] text-[#C9D9EE]">
+                  Profil &amp; Pengaturan
+                </p>
+              </div>
+            </Link>
+          </div>
         </aside>
 
         <main id="konten" className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">

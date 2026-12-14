@@ -265,14 +265,14 @@ export default function SimulasiStrategiView() {
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             href="/portofolio"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] sm:w-auto transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] sm:w-auto transition-colors hover:bg-[#E8F4FF]"
           >
             <Pencil className="size-4" aria-hidden />
             <span>Ubah pilihan di portofolio</span>
           </Link>
           <Link
             href="/roadmap"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white sm:w-auto transition-colors hover:bg-[#0266B0]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white sm:w-auto transition-colors hover:bg-[#0266B0]"
           >
             <span>Lihat roadmap</span>
             <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />

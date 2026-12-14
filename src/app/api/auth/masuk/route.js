@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import { pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -43,6 +44,13 @@ export async function POST(request) {
       return jsonError("Email atau kata sandi belum cocok.", 401);
     }
 
+    if (!user.avatar_url) {
+      const assigned = pickRandomAvatar(user.jenis_kelamin || "", user.username);
+      user.avatar_seed = assigned.avatar_seed;
+      user.avatar_url = assigned.avatar_url;
+      await user.save();
+    }
+
     await setSessionCookie({ uid: user._id.toString(), role: user.role });
 
     let next_step = "/admin";
@@ -67,6 +75,9 @@ export async function POST(request) {
         username: user.username,
         role: user.role,
         consent_f7_at: user.consent_f7_at,
+        jenis_kelamin: user.jenis_kelamin || "",
+        avatar_seed: user.avatar_seed || "",
+        avatar_url: user.avatar_url || "",
       },
       onboarding_complete,
       next_step,

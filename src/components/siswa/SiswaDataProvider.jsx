@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 const SiswaDataContext = createContext(null);
 
@@ -41,6 +41,13 @@ export function SiswaDataProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [portfolio, setPortfolio] = useState(null);
   const [checkins, setCheckins] = useState([]);
+  const [prodiList, setProdiList] = useState([]);
+  const [prodiLoaded, setProdiLoaded] = useState(false);
+  const [roadmapSteps, setRoadmapSteps] = useState([]);
+  const [roadmapLoaded, setRoadmapLoaded] = useState(false);
+
+  const prodiPromiseRef = useRef(null);
+  const roadmapPromiseRef = useRef(null);
 
   const applySnapshot = useCallback((res) => {
     if (!res) return;
@@ -96,6 +103,44 @@ export function SiswaDataProvider({ children }) {
     setCheckins((prev) => [checkin, ...prev]);
   }, []);
 
+  const ensureProdi = useCallback(() => {
+    if (prodiLoaded) return Promise.resolve(prodiList);
+    if (!prodiPromiseRef.current) {
+      prodiPromiseRef.current = fetch('/api/prodi')
+        .then((res) => res.json().catch(() => ({})))
+        .then((json) => {
+          const list = Array.isArray(json?.data) ? json.data : [];
+          setProdiList(list);
+          setProdiLoaded(true);
+          return list;
+        })
+        .catch(() => {
+          prodiPromiseRef.current = null;
+          return [];
+        });
+    }
+    return prodiPromiseRef.current;
+  }, [prodiLoaded, prodiList]);
+
+  const ensureRoadmap = useCallback(() => {
+    if (roadmapLoaded) return Promise.resolve(roadmapSteps);
+    if (!roadmapPromiseRef.current) {
+      roadmapPromiseRef.current = fetch('/api/prodi?roadmap=1')
+        .then((res) => (res.ok ? res.json().catch(() => null) : null))
+        .then((json) => {
+          const list = Array.isArray(json?.roadmap) ? json.roadmap : [];
+          setRoadmapSteps(list);
+          setRoadmapLoaded(true);
+          return list;
+        })
+        .catch(() => {
+          roadmapPromiseRef.current = null;
+          return [];
+        });
+    }
+    return roadmapPromiseRef.current;
+  }, [roadmapLoaded, roadmapSteps]);
+
   const value = {
     loading,
     unauthorized,
@@ -104,10 +149,17 @@ export function SiswaDataProvider({ children }) {
     profile,
     portfolio,
     checkins,
+    prodiList,
+    prodiLoading: !prodiLoaded,
+    roadmapSteps,
+    roadmapLoading: !roadmapLoaded,
     refresh,
+    setUser,
     setProfile,
     setPortfolio,
     addCheckin,
+    ensureProdi,
+    ensureRoadmap,
   };
 
   return <SiswaDataContext.Provider value={value}>{children}</SiswaDataContext.Provider>;

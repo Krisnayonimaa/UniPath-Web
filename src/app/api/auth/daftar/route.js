@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { User } from "@/lib/models";
 import { daftarSchema } from "@/lib/validasi/auth";
@@ -23,6 +24,12 @@ export async function POST(request) {
       );
     }
 
+    const jenis_kelamin = parsed.data.jenis_kelamin || "";
+    const { avatar_seed, avatar_url } = pickRandomAvatar(
+      jenis_kelamin,
+      parsed.data.username
+    );
+
     const password_hash = await hashPassword(parsed.data.password);
     const created = await User.create({
       email,
@@ -30,6 +37,9 @@ export async function POST(request) {
       password_hash,
       role: "student",
       consent_f7_at: parsed.data.setuju_f7 ? new Date() : null,
+      jenis_kelamin,
+      avatar_seed,
+      avatar_url,
     });
 
     await setSessionCookie({ uid: created._id.toString(), role: created.role });
@@ -42,6 +52,9 @@ export async function POST(request) {
           username: created.username,
           role: created.role,
           consent_f7_at: created.consent_f7_at,
+          jenis_kelamin: created.jenis_kelamin || "",
+          avatar_seed: created.avatar_seed || "",
+          avatar_url: created.avatar_url || "",
         },
       },
       201

@@ -184,7 +184,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
         <button
           type="button"
           onClick={isiContohBali}
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#F7FAFD]"
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[13px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#F7FAFD]"
         >
           <Sparkles className="size-3.5" aria-hidden />
           <span>Isi contoh siswa Bali</span>
@@ -335,7 +335,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60 sm:w-auto"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60 sm:w-auto"
           >
             <span>{loading ? 'Menghitung zona…' : 'Hitung perkiraan zona'}</span>
             <ArrowRight className="size-4" aria-hidden />
@@ -437,7 +437,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
             </div>
             <Link
               href="/daftar"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
             >
               <span>Simpan hasil ini ke akun gratis</span>
               <ArrowRight className="size-4" aria-hidden />

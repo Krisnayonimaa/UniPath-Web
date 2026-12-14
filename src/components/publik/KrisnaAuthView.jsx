@@ -65,6 +65,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
   const [ingatSaya, setIngatSaya] = useState(false);
 
   const [namaLengkap, setNamaLengkap] = useState('');
+  const [jenisKelamin, setJenisKelamin] = useState('L');
   const [emailDaftar, setEmailDaftar] = useState('');
   const [asalSekolah, setAsalSekolah] = useState('');
   const [dropdownSekolahTerbuka, setDropdownSekolahTerbuka] = useState(false);
@@ -186,6 +187,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
           username: namaBersih,
           email: emailBersih,
           password: passwordDaftar,
+          jenis_kelamin: jenisKelamin,
           setuju_f7: setujuKebijakan,
         }),
       });
@@ -244,8 +246,8 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               unoptimized
               className="h-[124px] w-auto object-contain md:h-[164px]"
             />
-            <h1 className="mt-7 font-heading text-[28px] leading-none font-bold text-[#123B70] md:mt-8 md:text-[32px]">
-              Lupa kata <span className="font-bold text-[#028DEE]">sandi?</span>
+            <h1 className="mt-7 font-heading text-[28px] leading-none font-normal text-[#123B70] md:mt-8 md:text-[32px]">
+              Lupa kata <span className="text-[#028DEE]">sandi?</span>
             </h1>
             <p className="mt-6 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
               Masukkan email akunmu. Kami kirim tautan untuk mengatur ulang kata sandi.
@@ -269,7 +271,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               <button
                 type="submit"
                 disabled={sedangKirim}
-                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-bold text-white transition hover:bg-[#0266B0] disabled:opacity-60"
+                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0] disabled:opacity-60"
               >
                 <span>Kirim tautan</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />
@@ -300,8 +302,8 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
             <section className="w-full">
               {adalahDaftar ? (
                 <>
-                  <h1 className="font-heading text-[28px] leading-none font-bold text-[#123B70] md:text-[36px]">
-                    Buat <span className="font-bold text-[#028DEE]">akun</span>
+                  <h1 className="font-heading text-[28px] leading-none font-normal text-[#123B70] md:text-[36px]">
+                    Buat <span className="text-[#028DEE]">akun</span>
                   </h1>
                   <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
                     Gratis. Profil dan pilihan prodimu tersimpan, jadi tidak perlu mengisi ulang.
@@ -320,6 +322,36 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                         placeholder="Contoh: Ni Luh Ayu Lestari"
                         className="mt-2 w-full rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
                       />
+                    </div>
+
+                    <div>
+                      <span className="block text-[13px] font-medium text-[#123B70]">
+                        Jenis kelamin (untuk avatar profil)
+                      </span>
+                      <div role="radiogroup" aria-label="Pilih jenis kelamin" className="mt-2 grid grid-cols-2 gap-2.5">
+                        {[
+                          { value: 'L', label: 'Laki-laki' },
+                          { value: 'P', label: 'Perempuan' },
+                        ].map((opsi) => {
+                          const aktif = jenisKelamin === opsi.value;
+                          return (
+                            <button
+                              key={opsi.value}
+                              type="button"
+                              role="radio"
+                              aria-checked={aktif}
+                              onClick={() => setJenisKelamin(opsi.value)}
+                              className={`cursor-pointer rounded-[10px] border px-4 py-2.5 text-[14px] font-medium transition ${
+                                aktif
+                                  ? 'border-[#0277CF] bg-[#E8F4FF] text-[#0266B0]'
+                                  : 'border-[#8E8E8E] bg-white text-[#123B70] hover:bg-[#F7FAFD]'
+                              }`}
+                            >
+                              {opsi.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     <div>
@@ -469,7 +501,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                     <button
                       type="submit"
                       disabled={sedangKirim}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-bold text-white transition hover:bg-[#0266B0] disabled:opacity-60"
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0] disabled:opacity-60"
                     >
                       <span>{sedangKirim ? 'Memproses...' : 'Daftar'}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
@@ -488,7 +520,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       setPesanError('');
                       setPesanInfo('Masuk dengan Google sedang disiapkan. Gunakan email dan kata sandi untuk saat ini.');
                     }}
-                    className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-bold text-[#0266B0] transition hover:bg-[#E8F4FF]"
+                    className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0266B0] transition hover:bg-[#E8F4FF]"
                   >
                     Daftar dengan Google
                   </button>
@@ -506,8 +538,8 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 </>
               ) : (
                 <>
-                  <h1 className="font-heading text-[28px] leading-none font-bold text-[#123B70] md:text-[36px]">
-                    Masuk ke <span className="font-bold text-[#028DEE]">akunmu</span>
+                  <h1 className="font-heading text-[28px] leading-none font-normal text-[#123B70] md:text-[36px]">
+                    Masuk ke <span className="text-[#028DEE]">akunmu</span>
                   </h1>
                   <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
                     Senang bertemu lagi. Masuk untuk melihat zona peluang dan rencana jalurmu.
@@ -586,7 +618,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                     <button
                       type="submit"
                       disabled={sedangKirim}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-bold text-white transition hover:bg-[#0266B0] disabled:opacity-60"
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0] disabled:opacity-60"
                     >
                       <span>{sedangKirim ? 'Memproses...' : 'Masuk'}</span>
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
@@ -605,7 +637,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       setPesanError('');
                       setPesanInfo('Masuk dengan Google sedang disiapkan. Gunakan email dan kata sandi untuk saat ini.');
                     }}
-                    className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-bold text-[#0266B0] transition hover:bg-[#E8F4FF]"
+                    className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0266B0] transition hover:bg-[#E8F4FF]"
                   >
                     Masuk dengan Google
                   </button>
@@ -665,7 +697,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 <X className="h-4 w-4 stroke-[2.2]" />
               </button>
             </div>
-            <h2 id="judul-alert-email" className="mt-5 font-heading text-[20px] font-bold text-[#123B70]">
+            <h2 id="judul-alert-email" className="mt-5 font-heading text-[20px] font-normal text-[#123B70]">
               Cek email kamu
             </h2>
             <p className="mt-2 text-[13px] leading-[20px] text-[#123B70]">
@@ -674,7 +706,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
             <button
               type="button"
               onClick={() => setTampilkanAlertEmail(false)}
-              className="mt-6 flex w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-3 font-heading text-[14px] font-bold text-white transition hover:bg-[#0266B0]"
+              className="mt-6 flex w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-3 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0]"
             >
               Mengerti
             </button>

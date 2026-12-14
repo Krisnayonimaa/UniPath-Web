@@ -25,7 +25,8 @@ export async function POST(request) {
     ]);
 
     const konteksAnonim = buildAiContext({ portfolio, profil });
-    const sessionKey = parsed.data.session_chat_id || session.sid || session.uid;
+    // Kunci kuota ketat per user_id agar pergantian session_chat_id tidak mereset batas
+    const sessionKey = session.uid;
 
     const hasilAi = await jawabKonsulAi({
       pertanyaan: parsed.data.pertanyaan,
@@ -45,6 +46,7 @@ export async function POST(request) {
       mode: hasilAi.mode,
       badge: hasilAi.badge,
       is_fallback: hasilAi.is_fallback,
+      model_digunakan: hasilAi.model_digunakan || null,
       sisa_pesan: hasilAi.sisa_pesan,
       sumber: hasilAi.sumber,
       label: "Perkiraan",

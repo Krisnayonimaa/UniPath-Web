@@ -205,7 +205,7 @@ export default function BotKonsulDrawer({ inline = false }) {
         <button
           type="submit"
           disabled={kirim}
-          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 font-heading text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60"
+          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60"
         >
           <span>{kirim ? '…' : 'Kirim'}</span>
           <Send className="size-3.5" aria-hidden />
@@ -282,7 +282,7 @@ export default function BotKonsulDrawer({ inline = false }) {
               </p>
               <Link
                 href="/pengaturan#orang-tua"
-                className="flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#F7FAFD]"
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#F7FAFD]"
               >
                 <Link2 className="size-4" aria-hidden />
                 <span>Buat tautan orang tua</span>
@@ -299,7 +299,7 @@ export default function BotKonsulDrawer({ inline = false }) {
       <button
         type="button"
         onClick={() => setTerbuka(true)}
-        className="ux-hover-lift fixed right-4 bottom-4 z-30 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0277CF] px-4 font-heading text-[13px] font-semibold text-white shadow-lg transition-colors hover:bg-[#0266B0] md:right-6 md:bottom-6"
+        className="ux-hover-lift fixed right-4 bottom-4 z-30 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0277CF] px-4 font-sans text-[13px] font-semibold tracking-[-0.01em] text-white shadow-lg transition-colors hover:bg-[#0266B0] md:right-6 md:bottom-6"
       >
         <Bot className="size-4" aria-hidden />
         <span>Tanya Bot Konsul</span>
@@ -316,7 +316,7 @@ export default function BotKonsulDrawer({ inline = false }) {
             <div className="mb-3 flex items-center justify-between border-b border-[#D5DEE9] pb-3">
               <div className="flex items-center gap-2">
                 <Bot className="size-5 text-[#0277CF]" aria-hidden />
-                <h2 className="font-heading text-[17px] font-bold text-[#123B70]">
+                <h2 className="font-heading text-[17px] font-normal text-[#123B70]">
                   Bot Konsul AI (F7)
                 </h2>
               </div>

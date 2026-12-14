@@ -37,13 +37,13 @@ export default function KonfirmasiPage() {
       <div className="mt-6 flex w-full flex-col gap-3">
         <Link
           href="/persetujuan"
-          className="flex w-full items-center justify-center rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] text-white transition-colors hover:bg-[#0266B0]"
+          className="flex w-full items-center justify-center rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
         >
           Mulai persetujuan &amp; profil
         </Link>
         <Link
           href="/prodi"
-          className="flex w-full items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          className="flex w-full items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
         >
           Lihat 133 prodi dulu
         </Link>

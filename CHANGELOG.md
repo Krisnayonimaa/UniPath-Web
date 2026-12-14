@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-14 · satria
+
+- **Ubah:** Bot Konsul AI (`src/lib/ai/index.js`, `src/app/api/ai/konsul/route.js`) memakai rantai fallback multi-provider (`gemma-4-31b-it` Google AI Studio -> `openai/gpt-oss-120b` & `qwen/qwen3.8-27b` Groq -> `nvidia/nemotron-3-ultra:free` & `openrouter/free` OpenRouter -> template deterministik) dan kuota dinaikkan menjadi 25 pesan/jam per `user:<uid>`.
+- **Ubah:** percepat durasi animasi UX (`src/app/globals.css`), cache daftar prodi dan roadmap di `SiswaDataProvider.jsx`, serta ganti tipografi tombol/CTA dari `font-heading` ke `font-sans` Google Sans agar bebas bayangan *faux-bold*.
+- **Tambah:** avatar profil dinamis Inkfolk (MIT) berbasis gender (`L`/`P`) pada `User`, registrasi `/daftar`, mini-card profil di bawah sidebar `SiswaNav.jsx` menggantikan item Pengaturan, dan halaman gabungan `/profil-akun` & `/pengaturan`.
+
 ## 2026-12-13 · satria
 
 - **Ubah:** seluruh visualisasi grafik (`RadarSubtesUtbk.jsx`, `CheckinTrendChart.jsx`) kini memakai primitive **shadcn/ui Charts** (`src/components/ui/chart.jsx`) dengan mode default *Range Bar* modern, palet soft *Nordic Pastel*, dan perbaikan jarak label 390px; serta akordeon *Glass-Box* di tab *Cek Zona Cepat* (`CekZonaCepat.jsx`).

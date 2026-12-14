@@ -91,7 +91,7 @@ export default function OrtuView({ token }) {
         </p>
         <Link
           href="/"
-          className="mt-4 inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+          className="mt-4 inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
         >
           Ke beranda UniPath
         </Link>
@@ -117,7 +117,7 @@ export default function OrtuView({ token }) {
         <button
           type="button"
           onClick={() => window.print()}
-          className="no-print inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
+          className="no-print inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
         >
           <Printer className="size-4" aria-hidden />
           <span>Cetak / Simpan PDF</span>

@@ -8,6 +8,7 @@ import {
   stripPii,
 } from "../src/lib/ai/index.js";
 import { resetRateLimit } from "../src/lib/rate-limit.js";
+import { buildInkfolkAvatarUrl, pickRandomAvatar } from "../src/lib/avatar.js";
 import {
   signSessionToken,
   verifySessionToken,
@@ -135,30 +136,68 @@ test("A2: Respons AI timeout / 429 -> fallback template", async () => {
   assert.equal(res.badge, "Mode panduan cepat");
 });
 
-test("A3: Pesan ke-11 dalam satu sesi -> jawaban template dengan pesan batas", async () => {
+test("A3: Pesan ke-26 dalam satu jam per user -> jawaban template dengan pesan batas", async () => {
   const sid = "test-a3-session";
   resetRateLimit(`ai_konsul:${sid}`);
 
-  for (let i = 1; i <= 10; i += 1) {
+  for (let i = 1; i <= 25; i += 1) {
     const r = await jawabKonsulAi({
       pertanyaan: `Pertanyaan ke-${i}`,
       konteks: SAMPLE_CONTEXT,
       sessionId: sid,
       env: { AI_API_KEY: "" },
     });
-    assert.equal(r.sisa_pesan, 10 - i);
+    assert.equal(r.sisa_pesan, 25 - i);
   }
 
-  const ke11 = await jawabKonsulAi({
-    pertanyaan: "Pertanyaan ke-11",
+  const ke26 = await jawabKonsulAi({
+    pertanyaan: "Pertanyaan ke-26",
     konteks: SAMPLE_CONTEXT,
     sessionId: sid,
     env: { AI_API_KEY: "" },
   });
 
-  assert.equal(ke11.is_fallback, true);
-  assert.equal(ke11.alasan_fallback, "rate_limit");
-  assert.ok(ke11.jawaban.includes("Batas 10 pesan"));
+  assert.equal(ke26.is_fallback, true);
+  assert.equal(ke26.alasan_fallback, "rate_limit");
+  assert.ok(ke26.jawaban.includes("Batas 25 pesan"));
+});
+
+test("A5: Submodel fallback 3-provider berpindah saat model pertama kena 429", async () => {
+  const sid = "test-a5-chain";
+  resetRateLimit(`ai_konsul:${sid}`);
+
+  const calledModels = [];
+  const chainFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    calledModels.push(body.model);
+    if (body.model === "gemma-4-31b-it") {
+      return { ok: false, status: 429 };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: "Jawaban dari Groq cadangan (perkiraan SNPMB 2026)." } }],
+      }),
+    };
+  };
+
+  const res = await jawabKonsulAi({
+    pertanyaan: "Bagaimana strategiku?",
+    konteks: SAMPLE_CONTEXT,
+    sessionId: sid,
+    fetchImpl: chainFetch,
+    env: {
+      GOOGLE_AI_API_KEY: "g-key",
+      GROQ_API_KEY: "groq-key",
+      OPENROUTER_API_KEY: "or-key",
+    },
+  });
+
+  assert.deepEqual(calledModels, ["gemma-4-31b-it", "openai/gpt-oss-120b"]);
+  assert.equal(res.is_fallback, false);
+  assert.equal(res.model_digunakan, "openai/gpt-oss-120b");
+  assert.ok(res.jawaban.includes("Groq cadangan"));
 });
 
 test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", async () => {
@@ -211,4 +250,18 @@ test("Auth token HMAC & bcryptjs hash/verify bekerja tanpa membocorkan rahasia",
   const hash = await bcrypt.hash("Rahasia123!", 4);
   assert.equal(await bcrypt.compare("Rahasia123!", hash), true);
   assert.equal(await bcrypt.compare("Salah", hash), false);
+});
+
+test("Avatar Inkfolk acak menghormati gender L (masculine) & P (feminine)", () => {
+  const cowok = pickRandomAvatar("L", "Arya");
+  assert.ok(cowok.avatar_url.startsWith("https://ink-folk.vercel.app/api/v1/folk/svg?"));
+  assert.ok(cowok.avatar_url.includes("gender=masculine"));
+  assert.ok(cowok.avatar_url.includes("shape=circle"));
+
+  const cewek = pickRandomAvatar("P", "Ayu");
+  assert.ok(cewek.avatar_url.includes("gender=feminine"));
+  assert.notEqual(cowok.avatar_seed, cewek.avatar_seed);
+
+  const netral = buildInkfolkAvatarUrl("test-seed", "");
+  assert.ok(!netral.includes("gender="));
 });
