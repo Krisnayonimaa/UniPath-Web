@@ -149,7 +149,7 @@ export default function DashboardSiswa() {
         {user?.role === 'admin' && (
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
           >
             <ShieldCheck className="size-4" aria-hidden />
             <span>Dashboard Admin</span>
@@ -335,7 +335,7 @@ export default function DashboardSiswa() {
 
           <Link
             href="/konsul"
-            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-[10px] sm:w-fit border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-[10px] sm:w-fit border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
             <Sparkles className="size-4" aria-hidden />
             <span>Tanya Bot Konsul</span>
@@ -359,7 +359,7 @@ export default function DashboardSiswa() {
           <button
             type="button"
             onClick={() => setBukaCheckin((v) => !v)}
-            className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#F7FAFD] sm:w-auto"
+            className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#F7FAFD] sm:w-auto"
           >
             {bukaCheckin ? 'Tutup form' : 'Isi check-in'}
           </button>
@@ -409,7 +409,7 @@ export default function DashboardSiswa() {
             <button
               type="submit"
               disabled={savingCi}
-              className="cursor-pointer rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[14px] font-semibold text-white hover:bg-[#0266B0] disabled:opacity-60"
+              className="cursor-pointer rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] disabled:opacity-60"
             >
               {savingCi ? 'Menyimpan…' : 'Simpan check-in sesudah'}
             </button>
@@ -559,14 +559,14 @@ export default function DashboardSiswa() {
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link
           href="/pilih-prodi"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
         >
           <Pencil className="size-4" aria-hidden />
           <span>Ubah target prodi</span>
         </Link>
         <Link
           href="/profil"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
         >
           <Pencil className="size-4" aria-hidden />
           <span>Ubah profil</span>

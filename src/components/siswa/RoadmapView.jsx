@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Download, ExternalLink, Info } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
 const JALUR_OPSI = ['SNBP', 'SNBT', 'Mandiri'];
@@ -25,31 +26,16 @@ function bacaSelesai() {
 }
 
 export default function RoadmapView() {
-  const [steps, setSteps] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { roadmapSteps: steps, roadmapLoading: loading, ensureRoadmap } = useSiswaData();
   const [jalur, setJalur] = useState('SNBP');
   const [ptn, setPtn] = useState('Semua');
   const [selesai, setSelesai] = useState([]);
 
   useEffect(() => {
-    let active = true;
-    fetch('/api/prodi?roadmap=1')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (active && Array.isArray(json?.roadmap)) {
-          setSteps(json.roadmap);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setSelesai(bacaSelesai());
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    ensureRoadmap().finally(() => {
+      setSelesai(bacaSelesai());
+    });
+  }, [ensureRoadmap]);
 
   const filtered = useMemo(() => {
     return steps.filter((s) => {
@@ -257,7 +243,7 @@ export default function RoadmapView() {
           <button
             type="button"
             onClick={unduhDaftarBerkas}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-3 font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
             <Download className="size-4" aria-hidden />
             <span>Unduh daftar berkas</span>

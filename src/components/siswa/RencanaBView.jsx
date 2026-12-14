@@ -135,7 +135,7 @@ export default function RencanaBView() {
           </p>
           <Link
             href="/pilih-prodi"
-            className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white hover:bg-[#0266B0]"
+            className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0]"
           >
             <span>Pilih target prodi</span>
             <ArrowRight className="size-4" aria-hidden />
@@ -224,7 +224,7 @@ export default function RencanaBView() {
                         disabled={sudahTersimpan || savingKode === key}
                         onClick={() => simpanKePortofolio(r)}
                         className={cn(
-                          'mt-auto flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 font-heading text-[14px] font-semibold transition-colors disabled:cursor-default',
+                          'mt-auto flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] transition-colors disabled:cursor-default',
                           sudahTersimpan
                             ? 'border border-[#D5DEE9] bg-[#E8F4FF] text-[#0266B0]'
                             : 'border-[1.5px] border-[#028DEE] bg-white text-[#0277CF] hover:bg-[#E8F4FF]'

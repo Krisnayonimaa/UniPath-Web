@@ -61,14 +61,14 @@ export default function LandingPage() {
           <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/daftar"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 sm:w-auto font-heading text-[15px] text-white transition-colors hover:bg-[#0266B0]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 sm:w-auto font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
             >
               <span>Mulai cek peluang</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
             </Link>
             <Link
               href="/prodi"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 sm:w-auto font-heading text-[15px] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 sm:w-auto font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
             >
               <span>Lihat data prodi dulu</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />

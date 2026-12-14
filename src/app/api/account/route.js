@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { clearSessionCookie, requireSession } from "@/lib/auth";
-import { jsonError, jsonOk } from "@/lib/http";
+import { buildInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
+import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import {
   Checkin,
   Portfolio,
@@ -8,6 +9,67 @@ import {
   ShareLink,
   User,
 } from "@/lib/models";
+import { accountUpdateSchema } from "@/lib/validasi/auth";
+
+export async function PATCH(request) {
+  try {
+    const { session, errorResponse } = await requireSession();
+    if (errorResponse) return errorResponse;
+
+    const body = await request.json().catch(() => null);
+    const parsed = accountUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonZodError(parsed.error);
+    }
+
+    await connectDB();
+
+    const user = await User.findById(session.uid);
+    if (!user) {
+      return jsonError("Akun tidak ditemukan.", 404);
+    }
+
+    const { username, jenis_kelamin, acak_avatar } = parsed.data;
+    if (username !== undefined) {
+      user.username = username;
+    }
+
+    const nextGender =
+      jenis_kelamin !== undefined ? jenis_kelamin : user.jenis_kelamin || "";
+    const genderChanged =
+      jenis_kelamin !== undefined && jenis_kelamin !== (user.jenis_kelamin || "");
+    user.jenis_kelamin = nextGender;
+
+    if (acak_avatar || !user.avatar_url) {
+      const nextAvatar = pickRandomAvatar(nextGender, user.username);
+      user.avatar_seed = nextAvatar.avatar_seed;
+      user.avatar_url = nextAvatar.avatar_url;
+    } else if (genderChanged) {
+      user.avatar_url = buildInkfolkAvatarUrl(
+        user.avatar_seed || user.username,
+        nextGender
+      );
+    }
+
+    await user.save();
+
+    return jsonOk({
+      user: {
+        id: user._id.toString(),
+        email: user.email,
+        username: user.username,
+        role: user.role,
+        consent_f7_at: user.consent_f7_at,
+        jenis_kelamin: user.jenis_kelamin || "",
+        avatar_seed: user.avatar_seed || "",
+        avatar_url: user.avatar_url || "",
+      },
+    });
+  } catch (err) {
+    console.error("[API /account PATCH]", err);
+    return jsonError("Gagal memperbarui profil akun. Silakan coba lagi.", 500);
+  }
+}
 
 export async function DELETE() {
   try {

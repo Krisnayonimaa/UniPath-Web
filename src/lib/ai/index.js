@@ -6,21 +6,76 @@ import { stripPii, stripPiiText } from "./pii-filter.js";
 export { stripPii, stripPiiText, buildAiContext, buildFallbackAnswer, sanitizeDiagnosisWords };
 
 const DEFAULT_TIMEOUT_MS = 6000;
-const MAX_PESAN_PER_SESI = 10;
+const MAX_PESAN_PER_SESI = 25;
 const SESI_WINDOW_MS = 60 * 60 * 1000; // 1 jam
 
-function resolveAiConfig(env = process.env) {
-  const apiKey = env.AI_API_KEY || "";
-  const model = env.AI_MODEL || "gemini-2.0-flash";
-  const timeoutMs = Number(env.AI_TIMEOUT_MS || DEFAULT_TIMEOUT_MS);
-  const endpoint =
-    env.AI_API_URL || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-  return { apiKey, model, timeoutMs, endpoint };
+const GOOGLE_OPENAI_ENDPOINT =
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const GROQ_OPENAI_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+
+export function resolveProviderChain(env = process.env) {
+  const chain = [];
+
+  if (env.GOOGLE_AI_API_KEY) {
+    chain.push({
+      provider: "google",
+      endpoint: GOOGLE_OPENAI_ENDPOINT,
+      apiKey: env.GOOGLE_AI_API_KEY,
+      model: env.GOOGLE_AI_MODEL || "gemma-4-31b-it",
+    });
+  }
+
+  if (env.GROQ_API_KEY) {
+    chain.push(
+      {
+        provider: "groq",
+        endpoint: GROQ_OPENAI_ENDPOINT,
+        apiKey: env.GROQ_API_KEY,
+        model: env.GROQ_MODEL_1 || "openai/gpt-oss-120b",
+      },
+      {
+        provider: "groq",
+        endpoint: GROQ_OPENAI_ENDPOINT,
+        apiKey: env.GROQ_API_KEY,
+        model: env.GROQ_MODEL_2 || "qwen/qwen3.8-27b",
+      }
+    );
+  }
+
+  if (env.OPENROUTER_API_KEY) {
+    chain.push(
+      {
+        provider: "openrouter",
+        endpoint: OPENROUTER_ENDPOINT,
+        apiKey: env.OPENROUTER_API_KEY,
+        model: env.OPENROUTER_MODEL_1 || "nvidia/nemotron-3-ultra:free",
+      },
+      {
+        provider: "openrouter",
+        endpoint: OPENROUTER_ENDPOINT,
+        apiKey: env.OPENROUTER_API_KEY,
+        model: env.OPENROUTER_MODEL_2 || "openrouter/free",
+      }
+    );
+  }
+
+  // Kompatibilitas mundur jika hanya memakai AI_API_KEY tunggal
+  if (chain.length === 0 && env.AI_API_KEY) {
+    chain.push({
+      provider: "custom",
+      endpoint: env.AI_API_URL || GOOGLE_OPENAI_ENDPOINT,
+      apiKey: env.AI_API_KEY,
+      model: env.AI_MODEL || "gemma-4-31b-it",
+    });
+  }
+
+  return chain;
 }
 
 /**
- * Menjawab pertanyaan konsultasi jalur PTN dengan filter PII, batas 10 pesan/sesi,
- * timeout 6 detik, dan fallback template tanpa error merah.
+ * Menjawab pertanyaan konsultasi jalur PTN dengan filter PII, batas 25 pesan/jam per user,
+ * rantai fallback multi-provider (Google AI -> Groq -> OpenRouter), dan fallback template.
  */
 export async function jawabKonsulAi({
   pertanyaan,
@@ -53,24 +108,26 @@ export async function jawabKonsulAi({
     };
   }
 
-  const { apiKey, model, timeoutMs, endpoint } = resolveAiConfig(env);
+  const chain = resolveProviderChain(env);
+  const timeoutMs = Number(env.AI_TIMEOUT_MS || DEFAULT_TIMEOUT_MS);
+  const baseMessages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    {
+      role: "user",
+      content: JSON.stringify({
+        pertanyaan: cleanPertanyaan,
+        konteks_perkiraan: cleanKonteks,
+      }),
+    },
+  ];
 
-  const payload = {
-    model,
+  const defaultPayload = {
+    model: chain[0]?.model || env.AI_MODEL || "gemma-4-31b-it",
     temperature: 0.3,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      {
-        role: "user",
-        content: JSON.stringify({
-          pertanyaan: cleanPertanyaan,
-          konteks_perkiraan: cleanKonteks,
-        }),
-      },
-    ],
+    messages: baseMessages,
   };
 
-  if (!apiKey || typeof fetchImpl !== "function") {
+  if (chain.length === 0 || typeof fetchImpl !== "function") {
     const fb = buildFallbackAnswer({
       pertanyaan: cleanPertanyaan,
       konteks: cleanKonteks,
@@ -81,66 +138,76 @@ export async function jawabKonsulAi({
       is_fallback: true,
       latensi_ms: Date.now() - startMs,
       sisa_pesan: limitRes.remaining,
-      payload_terkirim: payload,
+      payload_terkirim: defaultPayload,
     };
   }
 
-  try {
-    const response = await fetchImpl(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+  let lastReason = "unavailable";
+  let lastPayload = defaultPayload;
 
-    if (response.status === 429 || !response.ok) {
-      const fb = buildFallbackAnswer({
-        pertanyaan: cleanPertanyaan,
-        konteks: cleanKonteks,
-        alasan: response.status === 429 ? "quota_429" : "http_error",
+  for (const candidate of chain) {
+    const payload = {
+      model: candidate.model,
+      temperature: 0.3,
+      messages: baseMessages,
+    };
+    lastPayload = payload;
+
+    try {
+      const response = await fetchImpl(candidate.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${candidate.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(timeoutMs),
       });
+
+      if (response.status === 429) {
+        lastReason = "quota_429";
+        continue;
+      }
+      if (!response.ok) {
+        lastReason = "http_error";
+        continue;
+      }
+
+      const data = await response.json();
+      const rawContent = data?.choices?.[0]?.message?.content;
+      if (!rawContent || typeof rawContent !== "string") {
+        lastReason = "empty_response";
+        continue;
+      }
+
       return {
-        ...fb,
-        is_fallback: true,
+        jawaban: sanitizeDiagnosisWords(rawContent),
+        mode: "ai",
+        badge: "Perkiraan · API Resmi SNPMB 2026",
+        is_fallback: false,
+        alasan_fallback: null,
+        model_digunakan: candidate.model,
         latensi_ms: Date.now() - startMs,
         sisa_pesan: limitRes.remaining,
+        sumber: "API Resmi SNPMB 2026",
         payload_terkirim: payload,
       };
+    } catch (err) {
+      const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
+      lastReason = isTimeout ? "timeout" : "network_error";
     }
-
-    const data = await response.json();
-    const rawContent = data?.choices?.[0]?.message?.content;
-    if (!rawContent || typeof rawContent !== "string") {
-      throw new Error("Respons AI kosong");
-    }
-
-    return {
-      jawaban: sanitizeDiagnosisWords(rawContent),
-      mode: "ai",
-      badge: "Perkiraan · API Resmi SNPMB 2026",
-      is_fallback: false,
-      alasan_fallback: null,
-      latensi_ms: Date.now() - startMs,
-      sisa_pesan: limitRes.remaining,
-      sumber: "API Resmi SNPMB 2026",
-      payload_terkirim: payload,
-    };
-  } catch (err) {
-    const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
-    const fb = buildFallbackAnswer({
-      pertanyaan: cleanPertanyaan,
-      konteks: cleanKonteks,
-      alasan: isTimeout ? "timeout" : "network_error",
-    });
-    return {
-      ...fb,
-      is_fallback: true,
-      latensi_ms: Date.now() - startMs,
-      sisa_pesan: limitRes.remaining,
-      payload_terkirim: payload,
-    };
   }
+
+  const fb = buildFallbackAnswer({
+    pertanyaan: cleanPertanyaan,
+    konteks: cleanKonteks,
+    alasan: lastReason,
+  });
+  return {
+    ...fb,
+    is_fallback: true,
+    latensi_ms: Date.now() - startMs,
+    sisa_pesan: limitRes.remaining,
+    payload_terkirim: lastPayload,
+  };
 }
