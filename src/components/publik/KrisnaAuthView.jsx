@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import SplashScreen from '@/components/SplashScreen';
+import { BlurText, FadeContent } from '@/components/ui/reactbits';
 
 const DAFTAR_SEKOLAH_BALI = [
   'SMAN 1 Denpasar', 'SMAN 2 Denpasar', 'SMAN 3 Denpasar', 'SMAN 4 Denpasar',
@@ -87,6 +88,16 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
   const sekolahTerfilter = DAFTAR_SEKOLAH_BALI.filter((sekolah) =>
     sekolah.toLowerCase().includes(asalSekolah.trim().toLowerCase())
   );
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const qEmail = new URLSearchParams(window.location.search).get('email');
+      if (qEmail) {
+        setEmailDaftar((prev) => prev || qEmail.trim());
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   useEffect(() => {
     function handleKlikLuarDropdown(e) {
@@ -247,7 +258,8 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               className="h-[124px] w-auto object-contain md:h-[164px]"
             />
             <h1 className="mt-7 font-heading text-[28px] leading-none font-bold tracking-[-0.02em] text-[#123B70] md:mt-8 md:text-[32px]">
-              Lupa kata <span className="text-[#028DEE]">sandi?</span>
+              <BlurText text="Lupa kata" stepMs={45} />{' '}
+              <BlurText text="sandi?" delay={90} stepMs={45} className="text-[#028DEE]" />
             </h1>
             <p className="mt-6 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
               Masukkan email akunmu. Kami kirim tautan untuk mengatur ulang kata sandi.
@@ -299,11 +311,13 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
       ) : (
         <div className="mx-auto my-auto w-full max-w-[1020px] px-4 pt-8 pb-12 md:px-8 md:pt-10 xl:px-0 lg:pt-12">
           <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-[minmax(0,640px)_340px] lg:items-start lg:justify-between">
+            <FadeContent y={12} duration={420} className="w-full">
             <section className="w-full">
               {adalahDaftar ? (
                 <>
                   <h1 className="font-heading text-[28px] leading-none font-bold tracking-[-0.02em] text-[#123B70] md:text-[36px]">
-                    Buat <span className="text-[#028DEE]">akun</span>
+                    <BlurText text="Buat" stepMs={45} />{' '}
+                    <BlurText text="akun" delay={60} stepMs={45} className="text-[#028DEE]" />
                   </h1>
                   <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
                     Gratis. Profil dan pilihan prodimu tersimpan, jadi tidak perlu mengisi ulang.
@@ -539,7 +553,8 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               ) : (
                 <>
                   <h1 className="font-heading text-[28px] leading-none font-bold tracking-[-0.02em] text-[#123B70] md:text-[36px]">
-                    Masuk ke <span className="text-[#028DEE]">akunmu</span>
+                    <BlurText text="Masuk ke" stepMs={45} />{' '}
+                    <BlurText text="akunmu" delay={90} stepMs={45} className="text-[#028DEE]" />
                   </h1>
                   <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
                     Senang bertemu lagi. Masuk untuk melihat zona peluang dan rencana jalurmu.
@@ -658,8 +673,10 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 </>
               )}
             </section>
+            </FadeContent>
 
-            <aside className="mt-2 w-full lg:mt-0">
+            <FadeContent delay={120} y={14} duration={460} className="mt-2 w-full lg:mt-0">
+            <aside className="w-full">
               <div className="ux-hover-lift flex flex-col rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-4 md:p-5">
                 <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">Kenapa perlu akun?</h2>
                 <p className="mt-2 text-[15px] leading-[22px] text-[#123B70]">
@@ -672,11 +689,12 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                     width={adalahDaftar ? 306 : 132}
                     height={144}
                     unoptimized
-                    className="h-32 w-auto object-contain md:h-36"
+                    className="h-32 w-auto object-contain transition-transform duration-500 hover:-translate-y-1 md:h-36"
                   />
                 </div>
               </div>
             </aside>
+            </FadeContent>
           </div>
         </div>
       )}
