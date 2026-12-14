@@ -18,6 +18,7 @@ import {
   FadeContent,
   SpotlightCard,
 } from '@/components/ui/reactbits';
+import { GradientASCII } from '@/components/ui/GradientASCII';
 
 const HERO_AVATARS = [
   '/images/hero/avatar-1.jpg',
@@ -147,15 +148,17 @@ export default function LandingPage() {
   return (
     <div className="bg-white">
       {/* 1. Hero dengan Grid Halus */}
-      <section
-        className="border-b border-[#E6EEF6] bg-[#F7FAFD]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(2,119,207,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(2,119,207,0.045) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-        }}
-      >
-        <div className="mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-12 pb-14 md:grid-cols-12 md:px-8 md:py-16 xl:px-0">
+      <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD]">
+        <GradientASCII className="z-0" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 65% at 28% 50%, rgba(247,250,253,0.88) 0%, rgba(247,250,253,0.55) 55%, rgba(247,250,253,0.18) 100%)',
+          }}
+        />
+        <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-12 pb-14 md:grid-cols-12 md:px-8 md:py-16 xl:px-0">
           {/* Hero Kiri */}
           <div className="flex flex-col gap-4 md:col-span-6">
             <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] md:text-[50px]">
