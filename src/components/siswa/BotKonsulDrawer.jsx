@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bot, Link2, Send, Sparkles, X } from 'lucide-react';
+import { Bot, Link2, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,44 @@ const QUICK_PROMPTS = [
   'Apakah lebih aman mengejar SNBT karena kuotanya lebih banyak?',
   'Bagaimana strategi Rencana B jika aku takut terkunci di SNBP?',
 ];
+
+function renderBoldSegments(line, keyPrefix) {
+  const parts = String(line).split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={`${keyPrefix}-b-${idx}`}>{part.slice(2, -2)}</strong>;
+    }
+    return <span key={`${keyPrefix}-t-${idx}`}>{part}</span>;
+  });
+}
+
+function renderFormattedText(text) {
+  const lines = String(text || '').split('\n');
+  return (
+    <div className="space-y-1.5">
+      {lines.map((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) {
+          return <div key={`sp-${idx}`} className="h-1" />;
+        }
+        const bulletMatch = trimmed.match(/^[-*]\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div key={`li-${idx}`} className="flex items-start gap-2 pl-1">
+              <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#0277CF]" />
+              <span className="flex-1">{renderBoldSegments(bulletMatch[1], `li-${idx}`)}</span>
+            </div>
+          );
+        }
+        return (
+          <p key={`p-${idx}`} className="leading-[19px]">
+            {renderBoldSegments(trimmed, `p-${idx}`)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function BotKonsulDrawer({ inline = false }) {
   const pathname = usePathname();
@@ -48,6 +86,14 @@ export default function BotKonsulDrawer({ inline = false }) {
       if (q.length < 2) setErrorMsg('Tulis pertanyaan minimal 2 karakter.');
       return;
     }
+    const riwayatSingkat = pesan
+      .slice(-6)
+      .map((m) => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: String(m.text || '').trim().slice(0, 600),
+      }))
+      .filter((m) => m.content.length > 0);
+
     setErrorMsg('');
     setInput('');
     setPesan((prev) => [...prev, { role: 'user', text: q }]);
@@ -57,7 +103,7 @@ export default function BotKonsulDrawer({ inline = false }) {
       const res = await fetch('/api/ai/konsul', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pertanyaan: q }),
+        body: JSON.stringify({ pertanyaan: q, riwayat: riwayatSingkat }),
       });
 
       if (res.status === 401) {
@@ -79,6 +125,7 @@ export default function BotKonsulDrawer({ inline = false }) {
           badge: json.badge || 'Mode Panduan Cepat Terverifikasi',
           isFallback: Boolean(json.is_fallback),
           sisa: json.sisa_pesan,
+          batasPerJam: json.batas_per_jam || 25,
           sumber: json.sumber,
         },
       ]);
@@ -108,7 +155,23 @@ export default function BotKonsulDrawer({ inline = false }) {
 
       {/* Quick Prompts */}
       <div className="space-y-1.5">
-        <p className="text-[12px] font-semibold text-[#0266B0]">Pertanyaan cepat</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[12px] font-semibold text-[#0266B0]">Pertanyaan cepat</p>
+          {pesan.length > 0 && (
+            <button
+              type="button"
+              disabled={kirim}
+              onClick={() => {
+                setPesan([]);
+                setErrorMsg('');
+              }}
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#0277CF] hover:underline disabled:opacity-50"
+            >
+              <RotateCcw className="size-3" aria-hidden />
+              <span>Chat baru</span>
+            </button>
+          )}
+        </div>
         <div className="flex flex-col gap-1.5">
           {QUICK_PROMPTS.map((q) => (
             <button
@@ -164,11 +227,17 @@ export default function BotKonsulDrawer({ inline = false }) {
                       {m.badge}
                     </span>
                     {typeof m.sisa === 'number' && (
-                      <span className="text-[10px] text-[#6B6B6B]">Sisa sesi: {m.sisa}</span>
+                      <span className="text-[10px] text-[#6B6B6B]">
+                        Sisa: {m.sisa}/{m.batasPerJam || 25} per jam
+                      </span>
                     )}
                   </div>
                 )}
-                <p className="whitespace-pre-line">{m.text}</p>
+                {m.role === 'bot' ? (
+                  renderFormattedText(m.text)
+                ) : (
+                  <p className="whitespace-pre-line">{m.text}</p>
+                )}
                 {m.sumber && (
                   <p className="mt-1.5 text-[11px] text-[#6B6B6B]">
                     Sumber: {m.sumber} · Perkiraan
@@ -271,7 +340,7 @@ export default function BotKonsulDrawer({ inline = false }) {
                 Tidak dikirim: nama, email, NISN, nama sekolah. Jika kuota AI habis, bot beralih otomatis ke FAQ berbasis aturan resmi.
               </p>
               <span className="w-fit rounded-full bg-[#E4F3EA] px-2.5 py-0.5 text-[11px] font-medium text-[#1D7347]">
-                AI aktif · fallback siap
+                6-model AI aktif · fallback siap
               </span>
             </div>
 
