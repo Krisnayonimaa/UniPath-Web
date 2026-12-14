@@ -367,98 +367,26 @@ export default function PengaturanAkun() {
             </div>
           </div>
 
-          {/* Kartu Halaman Orang Tua */}
+          {/* Tautan cepat ke Halaman Orang Tua khusus */}
           <div
             id="orang-tua"
-            className="scroll-mt-20 flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5"
+            className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
           >
-            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-              Halaman orang tua
-            </h2>
-            <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
-              Tautan hanya-baca. Orang tua melihat pilihan prodi, jalur, tenggat, dan alasanmu. Nilai rinci dan check-in tidak terlihat kecuali dicentang.
-            </p>
-
-            <div className="grid gap-1.5 pt-1 sm:grid-cols-2">
-              {OPSI_BAGIAN.map((opt) => (
-                <label key={opt.id} className="flex cursor-pointer items-center gap-2 text-[13px] text-[#123B70]">
-                  <input
-                    type="checkbox"
-                    checked={bagian.includes(opt.id)}
-                    onChange={() => toggleBagian(opt.id)}
-                    className="size-4 accent-[#0277CF]"
-                  />
-                  <span>{opt.label}</span>
-                </label>
-              ))}
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium text-[#123B70]">
-                  Tautan aktif
-                </span>
-                <input
-                  type="text"
-                  readOnly
-                  value={displayShareUrl}
-                  className="rounded-[10px] border border-[#8E8E8E] bg-[#F7FAFD] px-3.5 py-2.5 text-[14px] text-[#6B6B6B]"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium text-[#123B70]">
-                  Masa aktif (hari)
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={90}
-                  value={masaAktif}
-                  onChange={(e) => setMasaAktif(Number(e.target.value))}
-                  className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-2.5 text-[14px] text-[#123B70]"
-                />
-              </label>
-            </div>
-
-            {shareMsg && (
-              <p role="status" className="text-[13px] font-medium text-[#0266B0]">
-                {shareMsg}
+            <div>
+              <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                Halaman orang tua
+              </h2>
+              <p className="mt-0.5 text-[13px] leading-[18px] text-[#6B6B6B]">
+                Kelola tautan baca-saja untuk orang tua dan atur izin tampilan di halaman khusus.
               </p>
-            )}
-
-            <div className="flex flex-wrap gap-3 pt-1">
-              {shareRes?.url ? (
-                <button
-                  type="button"
-                  onClick={salinTautan}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0]"
-                >
-                  {disalin ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-                  <span>{disalin ? 'Tautan disalin' : 'Salin tautan'}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busyShare}
-                  onClick={buatTautan}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] disabled:opacity-60"
-                >
-                  <Link2 className="size-4" aria-hidden />
-                  <span>{busyShare ? 'Membuat…' : 'Buat tautan'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                disabled={busyShare}
-                onClick={cabutTautan}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF] disabled:opacity-60"
-              >
-                <X className="size-4" aria-hidden />
-                <span>Cabut tautan</span>
-              </button>
             </div>
+            <Link
+              href="/halaman-orang-tua"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            >
+              <span>Buka halaman orang tua</span>
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
 
           {/* Kartu Data dan Privasi */}

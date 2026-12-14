@@ -174,7 +174,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD]">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD] lg:h-dvh lg:overflow-hidden">
       {/* Mobile / Tablet Topbar */}
       <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -206,10 +206,10 @@ export default function AdminDashboard() {
       </header>
 
       {/* Desktop persistent Admin Sidebar + Main */}
-      <div className="flex flex-1">
+      <div className="flex flex-1 lg:min-h-0 lg:overflow-hidden">
         <aside
           aria-label="Sidebar admin"
-          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"
+          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:flex lg:h-full lg:overflow-y-auto"
         >
           <div className="mb-5 flex items-center gap-2 px-2 py-1">
             <Wordmark href="/admin" variant="dark" imgClassName="h-[33px]" />
@@ -222,7 +222,7 @@ export default function AdminDashboard() {
           </nav>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
+        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD] lg:h-full lg:overflow-y-auto">
           <main id="konten" className="flex flex-1 flex-col">
             <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
             <div className="space-y-6">

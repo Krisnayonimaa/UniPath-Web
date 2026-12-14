@@ -38,7 +38,7 @@ const SISWA_SIDEBAR = [
   { href: '/bandingkan', label: 'Bandingkan prodi', Icon: GitCompareArrows },
   { href: '/rencana-b', label: 'Rencana B', Icon: Lightbulb },
   { href: '/simulasi', label: 'Simulasi strategi', Icon: Split },
-  { href: '/pengaturan#orang-tua', matchPath: '/ortu', label: 'Halaman orang tua', Icon: Users },
+  { href: '/halaman-orang-tua', matchPath: '/ortu', label: 'Halaman orang tua', Icon: Users },
   { href: '/konsul', label: 'Bot Konsul AI', Icon: Bot },
 ];
 
@@ -110,7 +110,7 @@ export default function SiswaNav({ children }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD]">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD] lg:h-dvh lg:overflow-hidden">
       {/* Mobile & Tablet Topbar */}
       <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -168,10 +168,10 @@ export default function SiswaNav({ children }) {
       </header>
 
       {/* Desktop persistent left sidebar + main content */}
-      <div className="flex flex-1">
+      <div className="flex flex-1 lg:min-h-0 lg:overflow-hidden">
         <aside
           aria-label="Sidebar siswa"
-          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"
+          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:flex lg:h-full lg:overflow-y-auto"
         >
           <div className="mb-5">
             <Wordmark href="/dashboard" variant="dark" />
@@ -209,7 +209,7 @@ export default function SiswaNav({ children }) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
+        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD] lg:h-full lg:overflow-y-auto">
           <main id="konten" className="flex flex-1 flex-col">
             {children}
           </main>

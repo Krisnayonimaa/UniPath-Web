@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-14 · main
+
+- **Tambah:** halaman khusus `/halaman-orang-tua` (`HalamanOrangTuaView.jsx`) agar menu **Halaman orang tua** tidak lagi mengarah ke `/pengaturan`.
+- **Ubah:** app-shell statis (`lg:h-dvh lg:overflow-hidden`) pada `SiswaNav.jsx` dan `AdminDashboard.jsx` agar sidebar tetap diam dan hanya area konten yang digulir.
+- **Ubah:** optimasi failover Bot Konsul AI (langsung pindah tier lebih cepat saat `503`/timeout) serta penyegaran gaya bahasa sehari-hari dan penanganan fallback intent spesifik.
+
 ## 2026-12-14 · satria
 
 - **Tambah:** unggah foto profil custom via ImageKit CDN (`POST /api/account/avatar`, `src/lib/imagekit.js`) di `/profil-akun` & `/pengaturan`, sekaligus hapus foto lama saat ganti/hapus akun (privasi F7).

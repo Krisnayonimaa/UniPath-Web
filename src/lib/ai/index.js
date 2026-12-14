@@ -329,6 +329,11 @@ export async function jawabKonsulAi({
 
       if (res.reason === "timeout") {
         alasanTerakhir = "timeout";
+        // Jika satu key timeout pada provider/model yang sama, langsung pindah ke tier lebih cepat (mis. Groq)
+        break;
+      } else if (res.status === 503) {
+        alasanTerakhir = "http_error";
+        break;
       } else if (res.reason === "quota_429") {
         alasanTerakhir = "quota_429";
       } else if (alasanTerakhir === "all_models_limited") {
