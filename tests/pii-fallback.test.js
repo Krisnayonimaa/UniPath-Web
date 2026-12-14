@@ -450,14 +450,14 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
     };
   };
   const or1 = await jawabKonsulAi({
-    pertanyaan: "Tanya 1",
+    pertanyaan: "Cek zona SNBP 1",
     konteks: SAMPLE_CONTEXT,
     userId: uid,
     fetchImpl: mockOrFetch,
     env: openrouterOnlyEnv,
   });
   const or2 = await jawabKonsulAi({
-    pertanyaan: "Tanya 2",
+    pertanyaan: "Cek zona SNBT 2",
     konteks: SAMPLE_CONTEXT,
     userId: uid,
     fetchImpl: mockOrFetch,
@@ -596,11 +596,25 @@ test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran g
   resetRateLimit(`ai_konsul_user:${uid}`);
 
   assert.equal(isOffTopicQuestion("kamu bisa bandingin python vs css ga?"), true);
+  assert.equal(isOffTopicQuestion("rekomendasi laptop murah dong"), true);
+  assert.equal(isOffTopicQuestion("halo"), false);
   assert.equal(isOffTopicQuestion("bandingkan prodi TI UNUD dan Undiksha"), false);
 
-  // 1) Pertanyaan off-topic pada mode fallback tidak membuang daftar prodi generik
+  // 0) Sapaan singkat -> balasan perkenalan Pathy (bukan daftar prodi)
+  const rGreeting = await jawabKonsulAi({
+    pertanyaan: "halo",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    env: { AI_API_KEY: "" },
+  });
+  assert.equal(rGreeting.is_fallback, true);
+  assert.equal(rGreeting.alasan_fallback, "greeting");
+  assert.ok(rGreeting.jawaban.includes("Pathy"));
+  assert.ok(!rGreeting.jawaban.includes("8.4%"));
+
+  // 1) Pertanyaan off-topic (umum maupun coding) pada mode fallback tidak membuang daftar prodi generik
   const rOffTopic = await jawabKonsulAi({
-    pertanyaan: "kamu bisa bandingin python vs css ga?",
+    pertanyaan: "rekomendasi laptop murah dong",
     konteks: SAMPLE_CONTEXT,
     userId: uid,
     env: { AI_API_KEY: "" },

@@ -65,12 +65,14 @@ async function prepareAttachment(file) {
   if (file.size > MAX_ATTACHMENT_BYTES) {
     throw new Error('Ukuran lampiran maksimal 5 MB agar tetap cepat diproses.');
   }
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const nama = file.name || 'lampiran';
   const tipe = file.type || 'application/octet-stream';
 
   if (tipe.startsWith('image/')) {
     const dataUrl = await compressImageFile(file);
     return {
+      id,
       nama,
       tipe: 'image/jpeg',
       ukuran: file.size,
@@ -84,6 +86,7 @@ async function prepareAttachment(file) {
   if (isTextLike) {
     const rawText = await file.text();
     return {
+      id,
       nama,
       tipe: tipe || 'text/plain',
       ukuran: file.size,
@@ -93,6 +96,7 @@ async function prepareAttachment(file) {
   }
 
   return {
+    id,
     nama,
     tipe,
     ukuran: file.size,
@@ -152,6 +156,7 @@ export default function BotKonsulDrawer({ inline = false }) {
   const [membacaFile, setMembacaFile] = useState(false);
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const uploadRequestIdRef = useRef(0);
 
   // Konteks (jalur, prodi, zona) hanya ditampilkan di halaman penuh /konsul
   const konteks = useMemo(() => {
@@ -175,15 +180,23 @@ export default function BotKonsulDrawer({ inline = false }) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    const reqId = ++uploadRequestIdRef.current;
     setErrorMsg('');
+    setLampiran(null);
     setMembacaFile(true);
     try {
       const prepared = await prepareAttachment(file);
-      if (prepared) setLampiran(prepared);
+      if (reqId === uploadRequestIdRef.current && prepared) {
+        setLampiran(prepared);
+      }
     } catch (err) {
-      setErrorMsg(err?.message || 'Gagal menyiapkan lampiran.');
+      if (reqId === uploadRequestIdRef.current) {
+        setErrorMsg(err?.message || 'Gagal menyiapkan lampiran.');
+      }
     } finally {
-      setMembacaFile(false);
+      if (reqId === uploadRequestIdRef.current) {
+        setMembacaFile(false);
+      }
     }
   }
 
@@ -209,16 +222,31 @@ export default function BotKonsulDrawer({ inline = false }) {
       }))
       .filter((m) => m.content.length > 0);
 
+    const payloadLampiran = lampiranAktif
+      ? {
+          nama: lampiranAktif.nama,
+          tipe: lampiranAktif.tipe,
+          ukuran: lampiranAktif.ukuran,
+          is_image: Boolean(lampiranAktif.is_image),
+          ...(lampiranAktif.data_url ? { data_url: lampiranAktif.data_url } : {}),
+          ...(lampiranAktif.teks_ekstrak ? { teks_ekstrak: lampiranAktif.teks_ekstrak } : {}),
+        }
+      : null;
+
+    uploadRequestIdRef.current += 1;
+    setMembacaFile(false);
     setErrorMsg('');
     setInput('');
     setLampiran(null);
     setPesan((prev) => [
       ...prev,
       {
+        id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         role: 'user',
         text: q,
         attachment: lampiranAktif
           ? {
+              id: lampiranAktif.id,
               nama: lampiranAktif.nama,
               isImage: lampiranAktif.is_image,
               dataUrl: lampiranAktif.data_url || '',
@@ -236,7 +264,7 @@ export default function BotKonsulDrawer({ inline = false }) {
         body: JSON.stringify({
           pertanyaan: q,
           riwayat: riwayatSingkat,
-          ...(lampiranAktif ? { lampiran: lampiranAktif } : {}),
+          ...(payloadLampiran ? { lampiran: payloadLampiran } : {}),
         }),
       });
 
@@ -254,6 +282,7 @@ export default function BotKonsulDrawer({ inline = false }) {
       setPesan((prev) => [
         ...prev,
         {
+          id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           role: 'bot',
           text: json.jawaban,
           badge: json.badge || 'Mode Panduan Cepat Terverifikasi',
@@ -296,6 +325,9 @@ export default function BotKonsulDrawer({ inline = false }) {
               type="button"
               disabled={kirim}
               onClick={() => {
+                uploadRequestIdRef.current += 1;
+                setMembacaFile(false);
+                setLampiran(null);
                 setPesan([]);
                 setErrorMsg('');
               }}
@@ -335,7 +367,7 @@ export default function BotKonsulDrawer({ inline = false }) {
         ) : (
           pesan.map((m, idx) => (
             <div
-              key={idx}
+              key={m.id || idx}
               className={cn(
                 'ux-fade-up rounded-[12px] px-3.5 py-2.5 text-[13px] leading-[19px]',
                 m.role === 'user'
@@ -408,11 +440,19 @@ export default function BotKonsulDrawer({ inline = false }) {
         </p>
       )}
 
-      {lampiran && (
+      {membacaFile ? (
         <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#BDE0FE] bg-[#E8F4FF] px-3 py-2 text-[12px] text-[#123B70]">
+          <span className="font-medium">Memproses lampiran di memori…</span>
+        </div>
+      ) : lampiran ? (
+        <div
+          key={lampiran.id}
+          className="flex items-center justify-between gap-2 rounded-[10px] border border-[#BDE0FE] bg-[#E8F4FF] px-3 py-2 text-[12px] text-[#123B70]"
+        >
           <div className="flex min-w-0 items-center gap-2">
             {lampiran.is_image && lampiran.data_url ? (
               <Image
+                key={lampiran.id}
                 src={lampiran.data_url}
                 alt={lampiran.nama}
                 width={32}
@@ -433,13 +473,17 @@ export default function BotKonsulDrawer({ inline = false }) {
           <button
             type="button"
             aria-label="Hapus lampiran"
-            onClick={() => setLampiran(null)}
+            onClick={() => {
+              uploadRequestIdRef.current += 1;
+              setMembacaFile(false);
+              setLampiran(null);
+            }}
             className="cursor-pointer rounded p-1 text-[#6B6B6B] hover:bg-white hover:text-[#123B70]"
           >
             <X className="size-3.5" aria-hidden />
           </button>
         </div>
-      )}
+      ) : null}
 
       {/* Input Form */}
       <form

@@ -1,19 +1,28 @@
 const DIAGNOSIS_TERMS_REGEX =
   /\b(diagnosis|mendiagnosis|gangguan\s*(mental|jiwa|kecemasan|psikologis)?|depresi|skizofrenia|bipolar|psikosis|psikiatri|kelainan\s*jiwa|patologis)\b/gi;
 
-const PTN_KEYWORDS_REGEX =
-  /\b(ptn|snbp|snbt|utbk|mandiri|smbjm|unud|undiksha|pnb|prodi|jurusan|kampus|kuliah|zona|keketatan|daya\s*tampung|peminat|rapor|tka|mapel|eligible|lockout|terkunci|rencana\s*b|portofolio|siswa|sma|smk|lulus|lolos|daftar|seleksi|snpmb|strategi|pilihan|unipath|skor|nilai|tryout|bingung|stres|tekanan|lampiran|foto|gambar|dokumen|file)\b/i;
+const GREETING_REGEX =
+  /^(halo+|hai+|hei+|hello|hi|pagi|selamat\s*(pagi|siang|sore|malam)|ass?alamu'?alaikum|permisi|tes+|test+|siapa\s*kamu|kamu\s*siapa|pathy\??|bisa\s*bantu\s*apa\??)[\s!?.]*$/i;
 
-const OFF_TOPIC_KEYWORDS_REGEX =
-  /\b(python|css|html|javascript|java|php|c\+\+|coding|ngoding|kode|program|resep|masak|bola|film|game|musik|politik|presiden|cuaca|saham|kripto|crypto|pacar|cinta|puisi|cerpen|translate|terjemahkan)\b/i;
+const PTN_KEYWORDS_REGEX =
+  /\b(ptn|snbp|snbt|utbk|mandiri|smbjm|unud|undiksha|pnb|prodi|jurusan|kampus|kuliah|universitas|politeknik|zona|keketatan|daya\s*tampung|peminat|kuota|peluang|rapor|tka|mapel|mata\s*pelajaran|eligible|lockout|terkunci|kunci|rencana\s*b|portofolio|siswa|sma|smk|lulus|lolos|daftar|seleksi|snpmb|strategi|pilihan|unipath|skor|nilai|tryout|subtes|pu|ppu|pbm|pk|lbi|lbe|pm|bingung|stres|tekanan|lampiran|foto|gambar|dokumen|file|banding|aman|realistis|menantang|ukt|beasiswa|jadwal|roadmap|persiapan|belajar|informatika|kedokteran|teknik|vokasi|d3|d4|s1|akreditasi|erapor|e-rapor)\b/i;
 
 /**
- * Mendeteksi pertanyaan yang jelas berada di luar topik seleksi PTN UniPath.
+ * Mendeteksi sapaan atau perkenalan singkat ke Pathy.
+ */
+export function isGreetingQuestion(pertanyaan = "") {
+  const q = String(pertanyaan || "").trim();
+  if (!q) return false;
+  return GREETING_REGEX.test(q);
+}
+
+/**
+ * Mendeteksi pertanyaan yang berada di luar topik seleksi PTN UniPath.
  */
 export function isOffTopicQuestion(pertanyaan = "") {
   const q = String(pertanyaan || "").trim();
   if (!q) return false;
-  return !PTN_KEYWORDS_REGEX.test(q) && OFF_TOPIC_KEYWORDS_REGEX.test(q);
+  return !GREETING_REGEX.test(q) && !PTN_KEYWORDS_REGEX.test(q);
 }
 
 /**
@@ -28,7 +37,8 @@ export function sanitizeDiagnosisWords(text) {
 
 /**
  * Menyusun jawaban template deterministik saat kuota AI habis, timeout,
- * kunci API kosong, seluruh model cadangan limit, pertanyaan off-topic, atau batas pesan/jam tercapai.
+ * kunci API kosong, seluruh model cadangan limit, sapaan, pertanyaan off-topic,
+ * atau batas pesan/jam tercapai.
  */
 export function buildFallbackAnswer({
   pertanyaan = "",
@@ -43,19 +53,36 @@ export function buildFallbackAnswer({
   const rencanaB = konteks?.rencana_b || [];
   const qLower = String(pertanyaan || "").toLowerCase();
 
-  if (alasan !== "rate_limit" && isOffTopicQuestion(pertanyaan) && !lampiran) {
-    return {
-      jawaban: sanitizeDiagnosisWords(
-        [
-          "Maaf, aku Pathy — asisten khusus strategi jalur masuk PTN (SNBP, SNBT, Mandiri) untuk UNUD, Undiksha, dan PNB di UniPath, sehingga aku belum bisa menjawab topik di luar seleksi PTN seperti pertanyaan tersebut.",
-          "Kalau kamu ingin membahas prodi pilihanmu (termasuk rumpun informatika/teknik), posisi zona perkiraan, kecocokan mapel TKA, aturan lockout SNBP, atau Rencana B, silakan tanyakan di sini ya!",
-        ].join("\n\n")
-      ),
-      mode: "panduan_cepat",
-      badge: "Mode panduan cepat",
-      alasan_fallback: "off_topic",
-      sumber: "API Resmi SNPMB 2026",
-    };
+  if (alasan !== "rate_limit" && !lampiran) {
+    if (isGreetingQuestion(pertanyaan)) {
+      return {
+        jawaban: sanitizeDiagnosisWords(
+          [
+            "Halo! Aku Pathy, asisten pendamping strategi jalur masuk PTN di UniPath (UNUD, Undiksha, dan PNB).",
+            "Kamu bisa menanyakan:\n- Penjelasan posisi zona perkiraan SNBP/SNBT pilihanmu\n- Kecocokan mapel pilihan TKA atau aturan lockout SNBP\n- Strategi perbandingan jalur (SNBP vs SNBT vs Mandiri) dan opsi Rencana B",
+          ].join("\n\n")
+        ),
+        mode: "panduan_cepat",
+        badge: "Mode panduan cepat",
+        alasan_fallback: "greeting",
+        sumber: "API Resmi SNPMB 2026",
+      };
+    }
+
+    if (isOffTopicQuestion(pertanyaan)) {
+      return {
+        jawaban: sanitizeDiagnosisWords(
+          [
+            "Maaf, aku Pathy — asisten khusus strategi jalur masuk PTN (SNBP, SNBT, Mandiri) untuk UNUD, Undiksha, dan PNB di UniPath, sehingga aku belum bisa menjawab topik di luar seleksi PTN seperti pertanyaan tersebut.",
+            "Kalau kamu ingin membahas prodi pilihanmu (termasuk rumpun informatika/teknik), posisi zona perkiraan, kecocokan mapel TKA, aturan lockout SNBP, atau Rencana B, silakan tanyakan di sini ya!",
+          ].join("\n\n")
+        ),
+        mode: "panduan_cepat",
+        badge: "Mode panduan cepat",
+        alasan_fallback: "off_topic",
+        sumber: "API Resmi SNPMB 2026",
+      };
+    }
   }
 
   const bagian = [];
@@ -90,6 +117,8 @@ export function buildFallbackAnswer({
   const tanyaLockout = /\b(lockout|terkunci|kunci|lolos\s*snbp)\b/i.test(qLower);
   const tanyaMandiri = /\b(mandiri|smbjm|cbt)\b/i.test(qLower);
   const tanyaRencanaB = /\b(rencana\s*b|cadangan|alternatif|serumpun)\b/i.test(qLower);
+  const tanyaBandingJalur =
+    /\b(snbp.*snbt|snbt.*snbp|lebih\s*aman.*snbt|kuota.*snbt)\b/i.test(qLower);
 
   if (tanyaTka && semuaHasil.length > 0) {
     const barisTka = semuaHasil.slice(0, 4).map((item) => {
@@ -107,6 +136,22 @@ export function buildFallbackAnswer({
     );
     bagian.push(
       "Kamu dapat melihat simulasi skenario SNBP → SNBT → Mandiri secara lengkap di halaman Simulasi Strategi (/simulasi)."
+    );
+  } else if (tanyaBandingJalur && (snbpList.length > 0 || snbtList.length > 0)) {
+    const barisBanding = [];
+    for (const item of snbpList.slice(0, 2)) {
+      barisBanding.push(
+        `- SNBP · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan), daya tampung ${item.daya_tampung_2026 ?? "-"}, keketatan ${item.keketatan_persen ?? "-"}%.`
+      );
+    }
+    for (const item of snbtList.slice(0, 2)) {
+      barisBanding.push(
+        `- SNBT · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan), daya tampung ${item.daya_tampung_2026 ?? "-"}, keketatan ${item.keketatan_persen ?? "-"}%.`
+      );
+    }
+    bagian.push(barisBanding.join("\n"));
+    bagian.push(
+      "Catatan strategi: umumnya kuota SNBT lebih besar daripada SNBP, namun jika lolos SNBP sistem mengunci pendaftaran SNBT dan Mandiri sehingga pilihan SNBP sebaiknya benar-benar prioritas utama."
     );
   } else if (tanyaMandiri && mandiriList.length > 0) {
     const barisMandiri = mandiriList.slice(0, 4).map((m) => {

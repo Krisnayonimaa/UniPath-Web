@@ -73,7 +73,7 @@ export default function SiswaNav({ children }) {
         <main id="konten" className="flex flex-1 flex-col bg-[#F7FAFD]">
           {children}
         </main>
-        <SiteFooter variant="compact" />
+        <SiteFooter variant="dashboard" />
       </>
     );
   }
@@ -110,7 +110,7 @@ export default function SiswaNav({ children }) {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-[#F7FAFD]">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD]">
       {/* Mobile & Tablet Topbar */}
       <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -209,13 +209,15 @@ export default function SiswaNav({ children }) {
           </div>
         </aside>
 
-        <main id="konten" className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
-          {children}
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD]">
+          <main id="konten" className="flex flex-1 flex-col">
+            {children}
+          </main>
+          <SiteFooter variant="dashboard" />
+        </div>
       </div>
 
       <BotKonsulDrawer />
-      <SiteFooter variant="landing" />
     </div>
   );
 }
