@@ -47,6 +47,8 @@ export async function POST(request) {
       mode: hasilAi.mode,
       badge: hasilAi.badge,
       is_fallback: hasilAi.is_fallback,
+      alasan_fallback: hasilAi.alasan_fallback || null,
+      model_digunakan: hasilAi.model_digunakan || null,
       sisa_pesan: hasilAi.sisa_pesan,
       batas_per_jam: hasilAi.batas_per_jam,
       sumber: hasilAi.sumber,
