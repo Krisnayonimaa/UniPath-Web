@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Wordmark({
@@ -53,34 +53,52 @@ export default function SiteHeader() {
 
   useEffect(() => {
     if (!menuTerbuka) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         setMenuTerbuka(false);
       }
     }
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [menuTerbuka]);
 
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#E6EEF6] bg-white/95 backdrop-blur">
         <style>{`
-          @keyframes rbStaggerSlide {
+          @keyframes rbDrawerSlideIn {
+            from {
+              transform: translateX(100%);
+            }
+            to {
+              transform: translateX(0%);
+            }
+          }
+          @keyframes rbStaggerLink {
             from {
               opacity: 0;
-              transform: translateY(-6px);
+              transform: translateX(14px);
             }
             to {
               opacity: 1;
-              transform: translateY(0px);
+              transform: translateX(0px);
             }
           }
-          .rb-stagger-item {
-            animation: rbStaggerSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          .rb-drawer-panel {
+            animation: rbDrawerSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
+          .rb-stagger-link {
+            animation: rbStaggerLink 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           @media (prefers-reduced-motion: reduce) {
-            .rb-stagger-item {
+            .rb-drawer-panel,
+            .rb-stagger-link {
               animation: none !important;
             }
           }
@@ -175,65 +193,101 @@ export default function SiteHeader() {
         </div>
       </header>
 
-      {/* Mobile & Tablet StaggeredMenu Drawer (< 1024px) */}
+      {/* Mobile & Tablet ReactBits StaggeredMenu Side-Drawer (< 1024px) */}
       {!polos && menuTerbuka && (
-        <div className="fixed inset-0 z-30 lg:hidden">
+        <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
+          {/* Backdrop */}
           <div
             aria-hidden
             onClick={() => setMenuTerbuka(false)}
-            className="fixed inset-0 bg-[#123B70]/25 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#123B70]/30 backdrop-blur-[2px]"
           />
 
+          {/* 2 Lapisan Aksen Bertingkat */}
+          <div
+            aria-hidden
+            style={{ animationDelay: '0ms' }}
+            className="rb-drawer-panel pointer-events-none fixed inset-y-0 right-0 z-10 w-full max-w-[360px] bg-[#028DEE]"
+          />
+          <div
+            aria-hidden
+            style={{ animationDelay: '55ms' }}
+            className="rb-drawer-panel pointer-events-none fixed inset-y-0 right-0 z-20 w-full max-w-[360px] bg-[#E8F4FF]"
+          />
+
+          {/* Panel Utama */}
           <div
             id="nav-mobile-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Menu navigasi UniPath"
-            className="relative z-40 mt-[65px] mx-4 rounded-[16px] border border-[#DCE6F2] bg-white p-4 shadow-xl md:mx-8"
+            style={{ animationDelay: '110ms' }}
+            className="rb-drawer-panel relative z-30 ml-auto flex h-dvh w-full max-w-[360px] flex-col justify-between bg-white p-6 shadow-2xl"
           >
-            <p className="px-2 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
-              Jelajahi UniPath
-            </p>
-            <nav aria-label="Navigasi mobile" className="mt-2 flex flex-col gap-1">
-              {NAV_MOBILE.map((item, idx) => {
-                const aktif = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMenuTerbuka(false)}
-                    aria-current={aktif ? 'page' : undefined}
-                    style={{ animationDelay: `${idx * 35}ms` }}
-                    className={cn(
-                      'rb-stagger-item flex items-center justify-between rounded-[10px] px-3 py-2.5 text-[14.5px] transition-colors',
-                      aktif
-                        ? 'bg-[#E8F4FF] font-semibold text-[#0266B0]'
-                        : 'font-medium text-[#123B70] hover:bg-[#F7FAFD]'
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <ChevronRight className="size-4 text-[#94A3B8]" aria-hidden />
-                  </Link>
-                );
-              })}
-            </nav>
+            <div>
+              <div className="flex items-center justify-between border-b border-[#E6EEF6] pb-4">
+                <Wordmark imgClassName="h-8" />
+                <button
+                  type="button"
+                  aria-label="Tutup menu"
+                  onClick={() => setMenuTerbuka(false)}
+                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#E6EEF6] pt-3">
-              <Link
-                href="/masuk"
-                onClick={() => setMenuTerbuka(false)}
-                className="inline-flex items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/daftar"
-                onClick={() => setMenuTerbuka(false)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
-              >
-                <span>Daftar gratis</span>
-                <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
+              <nav aria-label="Navigasi mobile" className="mt-5 flex flex-col gap-1.5">
+                {NAV_MOBILE.map((item, idx) => {
+                  const aktif = pathname === item.href;
+                  const nomor = String(idx + 1).padStart(2, '0');
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMenuTerbuka(false)}
+                      aria-current={aktif ? 'page' : undefined}
+                      style={{ animationDelay: `${150 + idx * 45}ms` }}
+                      className={cn(
+                        'rb-stagger-link group flex items-baseline gap-3.5 rounded-[12px] px-3.5 py-3 transition-colors',
+                        aktif
+                          ? 'bg-[#E8F4FF] text-[#0266B0]'
+                          : 'text-[#123B70] hover:bg-[#F7FAFD]'
+                      )}
+                    >
+                      <span className="font-mono text-[12px] font-bold text-[#028DEE] tabular-nums">
+                        {nomor}
+                      </span>
+                      <span className="text-[20px] leading-tight font-semibold tracking-[-0.01em] transition-transform duration-150 group-hover:translate-x-0.5">
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="space-y-3 border-t border-[#E6EEF6] pt-4">
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href="/masuk"
+                  onClick={() => setMenuTerbuka(false)}
+                  className="inline-flex items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/daftar"
+                  onClick={() => setMenuTerbuka(false)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+                >
+                  <span>Daftar gratis</span>
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              </div>
+              <p className="text-center text-[11.5px] text-[#64748B]">
+                SNPMB 2026 · UNUD, Undiksha, PNB
+              </p>
             </div>
           </div>
         </div>
