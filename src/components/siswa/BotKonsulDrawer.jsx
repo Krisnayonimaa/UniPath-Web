@@ -316,7 +316,7 @@ export default function BotKonsulDrawer({ inline = false }) {
             <div className="mb-3 flex items-center justify-between border-b border-[#D5DEE9] pb-3">
               <div className="flex items-center gap-2">
                 <Bot className="size-5 text-[#0277CF]" aria-hidden />
-                <h2 className="font-heading text-[17px] font-normal text-[#123B70]">
+                <h2 className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-[#123B70]">
                   Bot Konsul AI (F7)
                 </h2>
               </div>

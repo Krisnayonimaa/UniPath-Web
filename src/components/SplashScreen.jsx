@@ -79,7 +79,7 @@ export default function SplashScreen({
           className="h-11 w-auto object-contain md:h-12"
         />
 
-        <h1 className="mt-7 max-w-[275px] font-[family-name:var(--font-fredoka)] text-[24px] leading-[1.1] font-bold tracking-normal text-white md:max-w-[290px]">
+        <h1 className="mt-7 max-w-[275px] font-heading text-[24px] leading-[1.1] font-bold tracking-[-0.02em] text-white md:max-w-[290px]">
           Pilih jalur PTN dengan kepala dingin
         </h1>
 
