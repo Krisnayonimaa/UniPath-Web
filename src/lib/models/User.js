@@ -28,6 +28,21 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    jenis_kelamin: {
+      type: String,
+      enum: ["L", "P", ""],
+      default: "",
+    },
+    avatar_seed: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    avatar_url: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   {
     collection: "users",

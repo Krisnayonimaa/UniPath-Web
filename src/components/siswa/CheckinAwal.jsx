@@ -197,7 +197,7 @@ export default function CheckinAwal() {
                   <div className="mt-4">
                     <Link
                       href="/profil"
-                      className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+                      className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
                     >
                       <span>Lanjut isi profil</span>
                       <ArrowRight className="size-4" aria-hidden />
@@ -210,7 +210,7 @@ export default function CheckinAwal() {
             <button
               type="submit"
               disabled={sedangKirim}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{sedangKirim ? 'Menyimpan…' : 'Lanjut'}</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />

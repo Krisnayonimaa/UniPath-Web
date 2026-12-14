@@ -12,10 +12,15 @@ const MAKS_PILIHAN = 6;
 
 export default function PilihTargetProdi() {
   const router = useRouter();
-  const { loading: dataLoading, portfolio, setPortfolio } = useSiswaData();
+  const {
+    loading: dataLoading,
+    portfolio,
+    setPortfolio,
+    prodiList,
+    prodiLoading: loading,
+    ensureProdi,
+  } = useSiswaData();
   const sudahInitRef = useRef(false);
-  const [prodiList, setProdiList] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [filterPtn, setFilterPtn] = useState('Semua');
   const [cari, setCari] = useState('');
   const [terpilih, setTerpilih] = useState([]);
@@ -23,22 +28,8 @@ export default function PilihTargetProdi() {
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/prodi')
-      .then((res) => res.json().catch(() => ({})))
-      .then((prodiJson) => {
-        if (aktif) setProdiList(prodiJson?.data || []);
-      })
-      .catch(() => {
-        if (aktif) setPesanError('Gagal memuat daftar 133 prodi.');
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, []);
+    ensureProdi();
+  }, [ensureProdi]);
 
   useEffect(() => {
     if (loading || dataLoading || sudahInitRef.current) return;
@@ -307,7 +298,7 @@ export default function PilihTargetProdi() {
             type="button"
             onClick={handleLihatHasil}
             disabled={menghitung || terpilih.length === 0}
-            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span>{menghitung ? 'Menghitung zona…' : 'Lihat hasil zona'}</span>
             <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />

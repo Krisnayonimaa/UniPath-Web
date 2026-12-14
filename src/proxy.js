@@ -24,5 +24,6 @@ export const config = {
     "/portofolio/:path*",
     "/simulasi/:path*",
     "/pengaturan/:path*",
+    "/profil-akun/:path*",
   ],
 };

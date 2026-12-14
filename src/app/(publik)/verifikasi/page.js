@@ -28,7 +28,7 @@ export default function VerifikasiPage() {
         <KodeOtp />
         <button
           type="submit"
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] text-white transition-colors hover:bg-[#0266B0]"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
         >
           <span>Verifikasi</span>
           <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />

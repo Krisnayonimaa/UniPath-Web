@@ -4,8 +4,9 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, Copy, Link2, Trash2, X } from 'lucide-react';
+import { ArrowRight, Check, Copy, Link2, RefreshCw, Trash2, X } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import { buildInkfolkAvatarUrl } from '@/lib/avatar';
 import { cn } from '@/lib/utils';
 
 const OPSI_BAGIAN = [
@@ -18,7 +19,7 @@ const OPSI_BAGIAN = [
 
 export default function PengaturanAkun() {
   const router = useRouter();
-  const { user, profile } = useSiswaData();
+  const { user, profile, setUser } = useSiswaData();
   const consentDate = profile?.updatedAt
     ? new Date(profile.updatedAt).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -38,6 +39,31 @@ export default function PengaturanAkun() {
   const [busyDelete, setBusyDelete] = useState(false);
   const [deleteErr, setDeleteErr] = useState('');
   const [sandiInfo, setSandiInfo] = useState('');
+  const [busyAvatar, setBusyAvatar] = useState(false);
+  const [avatarMsg, setAvatarMsg] = useState('');
+
+  async function perbaruiProfilAkun(payload, pesanSukses) {
+    setBusyAvatar(true);
+    setAvatarMsg('');
+    try {
+      const res = await fetch('/api/account', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAvatarMsg(json?.error || 'Gagal memperbarui avatar profil.');
+        return;
+      }
+      if (json?.user) {
+        setUser(json.user);
+      }
+      setAvatarMsg(pesanSukses);
+    } finally {
+      setBusyAvatar(false);
+    }
+  }
 
   function toggleBagian(id) {
     setBagian((prev) =>
@@ -141,7 +167,7 @@ export default function PengaturanAkun() {
         {/* Utama */}
         <div className="flex flex-col gap-6">
           <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
-            Pengaturan <span className="text-[#028DEE]">akun</span>
+            Profil &amp; Pengaturan <span className="text-[#028DEE]">akun</span>
           </h1>
 
         <div className="flex items-center gap-4 xl:hidden rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
@@ -162,10 +188,94 @@ export default function PengaturanAkun() {
         </div>
 
           {/* Kartu Akun */}
-          <div className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+          <div className="flex flex-col gap-4 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
             <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-              Akun
+              Profil Akun &amp; Avatar
             </h2>
+
+            <div className="flex flex-col gap-4 rounded-[10px] border border-[#E6ECF5] bg-[#F7FAFD] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={
+                    user?.avatar_url ||
+                    buildInkfolkAvatarUrl(user?.username || 'unipath-siswa', user?.jenis_kelamin || '')
+                  }
+                  alt={user?.username ? `Avatar ${user.username}` : 'Avatar siswa UniPath'}
+                  width={64}
+                  height={64}
+                  className="size-16 shrink-0 rounded-full border border-[#D5DEE9] bg-white object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-[16px] font-semibold text-[#123B70]">
+                    {user?.username || 'Siswa UniPath'}
+                  </p>
+                  <p className="text-[13px] text-[#6B6B6B]">
+                    {user?.jenis_kelamin === 'L'
+                      ? 'Laki-laki · avatar maskulin'
+                      : user?.jenis_kelamin === 'P'
+                        ? 'Perempuan · avatar feminin'
+                        : 'Gender belum dipilih · avatar acak'}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#6B6B6B]">
+                    Ilustrasi avatar dinamis Inkfolk (lisensi MIT).
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={busyAvatar}
+                onClick={() =>
+                  perbaruiProfilAkun(
+                    { acak_avatar: true, jenis_kelamin: user?.jenis_kelamin || '' },
+                    'Avatar profil berhasil diacak.'
+                  )
+                }
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-60"
+              >
+                <RefreshCw className={`size-4 ${busyAvatar ? 'animate-spin' : ''}`} aria-hidden />
+                <span>{busyAvatar ? 'Mengacak…' : 'Acak avatar'}</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-medium text-[#123B70]">Jenis kelamin avatar</span>
+              <div className="grid grid-cols-2 gap-2.5 sm:max-w-[320px]">
+                {[
+                  { value: 'L', label: 'Laki-laki' },
+                  { value: 'P', label: 'Perempuan' },
+                ].map((opsi) => {
+                  const aktif = user?.jenis_kelamin === opsi.value;
+                  return (
+                    <button
+                      key={opsi.value}
+                      type="button"
+                      disabled={busyAvatar}
+                      onClick={() =>
+                        perbaruiProfilAkun(
+                          { jenis_kelamin: opsi.value, acak_avatar: true },
+                          `Avatar diperbarui untuk kategori ${opsi.label}.`
+                        )
+                      }
+                      className={cn(
+                        'cursor-pointer rounded-[10px] border px-4 py-2 font-sans text-[14px] font-semibold tracking-[-0.01em] transition-colors disabled:opacity-60',
+                        aktif
+                          ? 'border-[#0277CF] bg-[#E8F4FF] text-[#0266B0]'
+                          : 'border-[#D5DEE9] bg-white text-[#123B70] hover:bg-[#F7FAFD]'
+                      )}
+                    >
+                      {opsi.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {avatarMsg && (
+                <p role="status" className="text-[13px] font-medium text-[#0266B0]">
+                  {avatarMsg}
+                </p>
+              )}
+            </div>
+
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-medium text-[#123B70]">Email</span>
               <input
@@ -184,7 +294,7 @@ export default function PengaturanAkun() {
                     'Untuk mengatur ulang kata sandi, keluar lalu klik "Lupa kata sandi?" di halaman Masuk.'
                   )
                 }
-                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
               >
                 <span>Ubah kata sandi</span>
               </button>
@@ -259,7 +369,7 @@ export default function PengaturanAkun() {
                 <button
                   type="button"
                   onClick={salinTautan}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[15px] font-semibold text-white hover:bg-[#0266B0]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0]"
                 >
                   {disalin ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
                   <span>{disalin ? 'Tautan disalin' : 'Salin tautan'}</span>
@@ -269,7 +379,7 @@ export default function PengaturanAkun() {
                   type="button"
                   disabled={busyShare}
                   onClick={buatTautan}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[15px] font-semibold text-white hover:bg-[#0266B0] disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] disabled:opacity-60"
                 >
                   <Link2 className="size-4" aria-hidden />
                   <span>{busyShare ? 'Membuat…' : 'Buat tautan'}</span>
@@ -280,7 +390,7 @@ export default function PengaturanAkun() {
                 type="button"
                 disabled={busyShare}
                 onClick={cabutTautan}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF] disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF] disabled:opacity-60"
               >
                 <X className="size-4" aria-hidden />
                 <span>Cabut tautan</span>
@@ -299,7 +409,7 @@ export default function PengaturanAkun() {
             <div>
               <Link
                 href="/persetujuan"
-                className="inline-flex items-center gap-2 rounded-[8px] py-2 font-heading text-[15px] font-semibold text-[#0277CF] underline underline-offset-2 hover:text-[#0266B0]"
+                className="inline-flex items-center gap-2 rounded-[8px] py-2 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] underline underline-offset-2 hover:text-[#0266B0]"
               >
                 <span>Lihat kebijakan privasi</span>
                 <ArrowRight className="size-4" aria-hidden />
@@ -311,7 +421,7 @@ export default function PengaturanAkun() {
             <button
               type="button"
               onClick={keluarAkun}
-              className="inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+              className="inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
             >
               Keluar
             </button>
@@ -328,7 +438,7 @@ export default function PengaturanAkun() {
             <button
               type="button"
               onClick={() => setBukaDialogHapus((v) => !v)}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
             >
               <Trash2 className="size-4" aria-hidden />
               <span>Hapus akun</span>
@@ -371,7 +481,7 @@ export default function PengaturanAkun() {
                     setKonfirmasiHapus('');
                     setDeleteErr('');
                   }}
-                  className="cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#F7FAFD]"
+                  className="cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#F7FAFD]"
                 >
                   Batal
                 </button>
@@ -379,7 +489,7 @@ export default function PengaturanAkun() {
                   type="submit"
                   disabled={busyDelete || konfirmasiHapus.trim() !== 'HAPUS'}
                   className={cn(
-                    'cursor-pointer rounded-[10px] px-4 py-2.5 font-heading text-[14px] font-semibold text-white transition-colors',
+                    'cursor-pointer rounded-[10px] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors',
                     konfirmasiHapus.trim() === 'HAPUS'
                       ? 'bg-[#0277CF] hover:bg-[#0266B0]'
                       : 'cursor-not-allowed bg-[#94A3B8]'

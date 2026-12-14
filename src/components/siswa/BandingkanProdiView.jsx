@@ -11,25 +11,12 @@ function formatKeketatan(dt, peminat) {
 }
 
 export default function BandingkanProdiView() {
-  const { portfolio } = useSiswaData();
-  const [prodiList, setProdiList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { portfolio, prodiList, prodiLoading: loading, ensureProdi } = useSiswaData();
   const [customSlots, setCustomSlots] = useState(null);
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/prodi')
-      .then((res) => res.json().catch(() => ({})))
-      .then((prodiJson) => {
-        if (aktif) setProdiList(prodiJson?.data || []);
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, []);
+    ensureProdi();
+  }, [ensureProdi]);
 
   const defaultSlots = useMemo(() => {
     if (prodiList.length === 0) return ['', '', ''];

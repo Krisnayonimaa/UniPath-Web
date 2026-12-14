@@ -59,13 +59,13 @@ export default function PersetujuanData() {
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link
                     href="/"
-                    className="inline-flex items-center justify-center rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+                    className="inline-flex items-center justify-center rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
                   >
                     Kembali ke beranda
                   </Link>
                   <Link
                     href="/prodi"
-                    className="inline-flex items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+                    className="inline-flex items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-2.5 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
                   >
                     Lihat data prodi
                   </Link>
@@ -77,7 +77,7 @@ export default function PersetujuanData() {
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/check-in"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-heading text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] sm:w-auto"
             >
               <span>Setuju dan lanjut</span>
               <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
@@ -85,7 +85,7 @@ export default function PersetujuanData() {
             <button
               type="button"
               onClick={() => setDitolak(true)}
-              className="inline-flex w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-heading text-[15px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF] sm:w-auto"
             >
               Tidak sekarang
             </button>

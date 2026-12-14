@@ -29,7 +29,7 @@ export function buildFallbackAnswer({
 
   if (alasan === "rate_limit") {
     bagian.push(
-      "Batas 10 pesan konsultasi per sesi sudah tercapai. Berikut ringkasan panduan cepat berdasarkan hasil strategimu (perkiraan):"
+      "Batas 25 pesan konsultasi per jam sudah tercapai. Berikut ringkasan panduan cepat berdasarkan hasil strategimu (perkiraan):"
     );
   } else {
     bagian.push(

@@ -181,7 +181,7 @@ export default function ProdiExplorer() {
         <button
           type="button"
           onClick={handleRetry}
-          className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-sm font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+          className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-sm font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
         >
           Coba lagi
         </button>
@@ -379,7 +379,7 @@ export default function ProdiExplorer() {
                   setSortBy('nama-asc');
                   setQuery('');
                 }}
-                className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-sm font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+                className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-sm font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
               >
                 Reset filter
               </button>

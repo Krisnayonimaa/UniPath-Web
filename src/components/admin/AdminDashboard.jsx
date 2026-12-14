@@ -189,7 +189,7 @@ export default function AdminDashboard() {
             aria-expanded={menuTerbuka}
             aria-label={menuTerbuka ? 'Tutup menu admin' : 'Buka menu admin'}
             onClick={() => setMenuTerbuka((v) => !v)}
-            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-heading text-[15px] text-[#0277CF]"
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF]"
           >
             {menuTerbuka ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
             <span>Menu</span>
@@ -244,7 +244,7 @@ export default function AdminDashboard() {
                 <p className="mt-1 text-sm">{error}</p>
                 <Link
                   href="/masuk"
-                  className="mt-4 inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-heading text-sm font-semibold text-[#0277CF]"
+                  className="mt-4 inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-sm font-semibold tracking-[-0.01em] text-[#0277CF]"
                 >
                   Masuk dengan akun admin
                 </Link>
@@ -391,14 +391,14 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           onClick={() => setTabAktif('aturan')}
-                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-heading text-[14px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF] sm:w-auto"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF] sm:w-auto"
                         >
                           <Pencil className="size-4" aria-hidden />
                           <span>Ubah aturan jalur</span>
                         </button>
                         <Link
                           href="/prodi"
-                          className="inline-flex w-full items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-heading text-[14px] font-semibold text-white hover:bg-[#0266B0] sm:w-auto"
+                          className="inline-flex w-full items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] sm:w-auto"
                         >
                           Kelola data prodi
                         </Link>
@@ -462,7 +462,7 @@ export default function AdminDashboard() {
                         <button
                           type="submit"
                           disabled={savingRule}
-                          className="cursor-pointer rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-heading text-[14px] font-semibold text-white hover:bg-[#0266B0] disabled:opacity-60"
+                          className="cursor-pointer rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] disabled:opacity-60"
                         >
                           {savingRule ? 'Menyimpan…' : 'Simpan aturan jalur'}
                         </button>
