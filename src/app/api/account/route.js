@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { clearSessionCookie, requireSession } from "@/lib/auth";
 import { buildInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
+import { destroyCloudinaryAsset } from "@/lib/cloudinary";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import {
   Checkin,
@@ -40,18 +41,31 @@ export async function PATCH(request) {
       jenis_kelamin !== undefined && jenis_kelamin !== (user.jenis_kelamin || "");
     user.jenis_kelamin = nextGender;
 
+    const oldPublicId = user.avatar_public_id || "";
+    let switchedToInkfolk = false;
+
     if (acak_avatar || !user.avatar_url) {
       const nextAvatar = pickRandomAvatar(nextGender, user.username);
       user.avatar_seed = nextAvatar.avatar_seed;
       user.avatar_url = nextAvatar.avatar_url;
+      user.avatar_public_id = "";
+      user.avatar_source = "inkfolk";
+      switchedToInkfolk = true;
     } else if (genderChanged) {
       user.avatar_url = buildInkfolkAvatarUrl(
         user.avatar_seed || user.username,
         nextGender
       );
+      user.avatar_public_id = "";
+      user.avatar_source = "inkfolk";
+      switchedToInkfolk = true;
     }
 
     await user.save();
+
+    if (switchedToInkfolk && oldPublicId) {
+      await destroyCloudinaryAsset(oldPublicId);
+    }
 
     return jsonOk({
       user: {
@@ -63,6 +77,7 @@ export async function PATCH(request) {
         jenis_kelamin: user.jenis_kelamin || "",
         avatar_seed: user.avatar_seed || "",
         avatar_url: user.avatar_url || "",
+        avatar_source: user.avatar_source || "inkfolk",
       },
     });
   } catch (err) {
@@ -79,6 +94,13 @@ export async function DELETE() {
     await connectDB();
 
     const userId = session.uid;
+    const existingUser = await User.findById(userId)
+      .select("avatar_public_id")
+      .lean();
+    if (existingUser?.avatar_public_id) {
+      await destroyCloudinaryAsset(existingUser.avatar_public_id);
+    }
+
     await Promise.all([
       Profile.deleteMany({ user_id: userId }),
       Portfolio.deleteMany({ user_id: userId }),
