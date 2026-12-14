@@ -1,6 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
-import { pickRandomAvatar } from "@/lib/avatar";
+import { normalizeInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -48,7 +48,18 @@ export async function POST(request) {
       const assigned = pickRandomAvatar(user.jenis_kelamin || "", user.username);
       user.avatar_seed = assigned.avatar_seed;
       user.avatar_url = assigned.avatar_url;
+      user.avatar_source = "inkfolk";
       await user.save();
+    } else if ((user.avatar_source || "inkfolk") === "inkfolk") {
+      const normalized = normalizeInkfolkAvatarUrl(
+        user.avatar_url,
+        user.avatar_seed || user.username,
+        user.jenis_kelamin || ""
+      );
+      if (normalized !== user.avatar_url) {
+        user.avatar_url = normalized;
+        await user.save();
+      }
     }
 
     await setSessionCookie({ uid: user._id.toString(), role: user.role });
@@ -78,6 +89,7 @@ export async function POST(request) {
         jenis_kelamin: user.jenis_kelamin || "",
         avatar_seed: user.avatar_seed || "",
         avatar_url: user.avatar_url || "",
+        avatar_source: user.avatar_source || "inkfolk",
       },
       onboarding_complete,
       next_step,

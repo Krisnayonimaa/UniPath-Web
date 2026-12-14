@@ -43,6 +43,16 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    avatar_public_id: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    avatar_source: {
+      type: String,
+      enum: ["inkfolk", "cloudinary"],
+      default: "inkfolk",
+    },
   },
   {
     collection: "users",
