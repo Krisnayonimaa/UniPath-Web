@@ -246,7 +246,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               unoptimized
               className="h-[124px] w-auto object-contain md:h-[164px]"
             />
-            <h1 className="mt-7 font-heading text-[28px] leading-none font-normal text-[#123B70] md:mt-8 md:text-[32px]">
+            <h1 className="mt-7 font-heading text-[28px] leading-none font-bold tracking-[-0.02em] text-[#123B70] md:mt-8 md:text-[32px]">
               Lupa kata <span className="text-[#028DEE]">sandi?</span>
             </h1>
             <p className="mt-6 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
@@ -302,7 +302,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
             <section className="w-full">
               {adalahDaftar ? (
                 <>
-                  <h1 className="font-heading text-[28px] leading-none font-normal text-[#123B70] md:text-[36px]">
+                  <h1 className="font-heading text-[28px] leading-none font-bold tracking-[-0.02em] text-[#123B70] md:text-[36px]">
                     Buat <span className="text-[#028DEE]">akun</span>
                   </h1>
                   <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
@@ -538,7 +538,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 </>
               ) : (
                 <>
-                  <h1 className="font-heading text-[28px] leading-none font-normal text-[#123B70] md:text-[36px]">
+                  <h1 className="font-heading text-[28px] leading-none font-bold tracking-[-0.02em] text-[#123B70] md:text-[36px]">
                     Masuk ke <span className="text-[#028DEE]">akunmu</span>
                   </h1>
                   <p className="mt-6 text-[15px] leading-[22px] text-[#6B6B6B]">
@@ -697,7 +697,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 <X className="h-4 w-4 stroke-[2.2]" />
               </button>
             </div>
-            <h2 id="judul-alert-email" className="mt-5 font-heading text-[20px] font-normal text-[#123B70]">
+            <h2 id="judul-alert-email" className="mt-5 font-heading text-[20px] font-bold tracking-[-0.02em] text-[#123B70]">
               Cek email kamu
             </h2>
             <p className="mt-2 text-[13px] leading-[20px] text-[#123B70]">
