@@ -259,6 +259,16 @@ export async function jawabKonsulAi({
         return resultObj;
       }
 
+      console.warn(
+        "[AI Konsul] tier gagal:",
+        tier.tier,
+        tier.provider,
+        tier.model,
+        res.reason,
+        "HTTP",
+        res.status
+      );
+
       markTierKeyFailure(tier, keyIndex, {
         status: res.status,
         retryAfterMs: res.retryAfterMs,
