@@ -29,8 +29,7 @@ Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**
 
 ### B. Tipografi (`src/app/layout.js` & `src/app/globals.css`)
 
-- **Heading (`font-heading`, `--font-fredoka`):** `Fredoka One` (self-hosted di `public/fonts/fredoka-one-latin.woff2` + preload di `RootLayout`)
-- **Body (`font-sans`, `--font-inter`):** `Google_Sans` via `next/font/google`
+- **Seluruh Teks (`font-heading`, `font-sans`, `--font-inter`):** 100% **Google Sans** (`next/font/google`, bobot `400`, `500`, `600`, `700`) untuk judul `<h1>`/`<h2>` (`font-bold tracking-[-0.02em]`), subjudul, paragraf, tombol, dan FAB `Tanya Bot Konsul` (aset `Fredoka One` lama sudah dihapus agar lebih mudah dibaca tanpa *faux-bold*).
 
 ### C. Aset SVG (`public/images/`)
 
@@ -49,9 +48,9 @@ Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**
 | Kelompok | Ikon yang Dipakai (`lucide-react`) | Lokasi Utama |
 |---|---|---|
 | Navigasi & Aksi | `ArrowRight`, `ArrowLeft`, `ChevronDown`, `ChevronUp`, `ChevronRight`, `Menu`, `X`, `ExternalLink`, `LogOut` | `SiteHeader`, `SiswaNav`, `ProdiExplorer`, `AdminDashboard`, `LandingPage` |
-| Sidebar Siswa (10 menu) | `LayoutDashboard`, `Target`, `Briefcase`, `Route`, `GitCompareArrows`, `Lightbulb`, `Split`, `Users`, `Bot`, `Settings` | `SiswaNav.jsx`, `DashboardSiswa.jsx`, `AdminDashboard.jsx` |
+| Sidebar Siswa (9 menu + kartu profil bawah) | `LayoutDashboard`, `Target`, `Briefcase`, `Route`, `GitCompareArrows`, `Lightbulb`, `Split`, `Users`, `Bot` + mini-card avatar Inkfolk/ImageKit menuju `/profil-akun` | `SiswaNav.jsx`, `DashboardSiswa.jsx`, `AdminDashboard.jsx` |
 | Status & Zona | `Check`, `AlertTriangle`, `AlertCircle`, `Info`, `Lock`, `Compass`, `ShieldCheck`, `ShieldAlert`, `Sparkles` | `ZoneBadge`, `LandingPage`, `SkemaMandiriView`, `RoadmapView` |
-| Input, Form & Aksi Kartu | `Eye`, `EyeOff`, `Mail`, `Pencil`, `Plus`, `Trash2`, `ArrowUp`, `ArrowDown`, `Copy`, `Link2`, `Download`, `Printer`, `RotateCcw`, `SlidersHorizontal` | `KrisnaAuthView`, `PortofolioView`, `PengaturanAkun`, `OrtuView`, `WhatIfSlider`, `RoadmapView` |
+| Input, Form & Aksi Kartu | `Eye`, `EyeOff`, `Mail`, `Pencil`, `Plus`, `Trash2`, `ArrowUp`, `ArrowDown`, `Copy`, `Link2`, `Download`, `Printer`, `RotateCcw`, `SlidersHorizontal`, `RefreshCw`, `Upload` | `KrisnaAuthView`, `PortofolioView`, `PengaturanAkun`, `OrtuView`, `WhatIfSlider`, `RoadmapView` |
 | Grafik, AI & Refleksi | `BarChart3`, `TrendingUp`, `CalendarClock`, `Calculator`, `HeartHandshake`, `MessageCircleHeart`, `Bot`, `Send`, `GraduationCap`, `Database`, `ListChecks`, `Code2`, `MapPin`, `UsersRound`, `Bookmark` | `DashboardSiswa`, `CheckinAwal`, `BotKonsulDrawer`, `SiteFooter`, `OrtuView`, `RencanaBView`, `AdminDashboard` |
 
 ---
@@ -222,12 +221,12 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
   6. Panel **Langkah berikutnya** & CTA cepat ubah profil/prodi.
 - **Fungsi & API:** `GET /api/profile`, `GET /api/checkin`, `simpanCheckinSesudah()` -> `POST /api/checkin`.
 
-#### Layout 13 — Pengaturan Akun, Privasi F7 & Tautan Orang Tua (`/pengaturan`)
+#### Layout 13 — Profil Akun, Avatar, Privasi F7 & Tautan Orang Tua (`/profil-akun` & `/pengaturan`)
 ![Layout 13 — Pengaturan Akun](./screenshots/13-pengaturan.png)
-- **Rute & Berkas:** `/pengaturan` — [`src/app/(siswa)/pengaturan/page.js`](../src/app/(siswa)/pengaturan/page.js) ([`PengaturanAkun`](../src/components/siswa/PengaturanAkun.jsx))
-- **Fungsi Utama:** Mengelola profil ringkas, membuat/mencabut tautan berbagi privat ke orang tua dengan kontrol granular 5 bagian data, serta menghapus akun beserta seluruh datanya secara permanen (F7).
-- **Section di Layout:** Ringkasan akun & tanggal persetujuan F7, generator tautan `/ortu/[token]` + checklist 5 izin + pilih masa aktif, dan dialog zona berbahaya hapus akun.
-- **Fungsi & API:** `GET /api/profile`, `GET/POST/DELETE /api/share-parent`, `DELETE /api/account`.
+- **Rute & Berkas:** `/profil-akun` & `/pengaturan` — [`src/app/(siswa)/profil-akun/page.js`](../src/app/(siswa)/profil-akun/page.js), [`src/app/(siswa)/pengaturan/page.js`](../src/app/(siswa)/pengaturan/page.js) ([`PengaturanAkun`](../src/components/siswa/PengaturanAkun.jsx))
+- **Fungsi Utama:** Mengelola profil akun dan avatar (ilustrasi dinamis **Inkfolk** mode `Folk` latar `#F7FAFD` berbasis gender `L`/`P` dengan tombol **Acak avatar**, atau unggah foto sendiri ke **ImageKit CDN** via **Unggah foto**), membuat/mencabut tautan berbagi privat ke orang tua dengan kontrol granular 5 bagian data, serta menghapus akun beserta aset avatar dan seluruh datanya secara permanen (F7).
+- **Section di Layout:** Kartu Profil Akun & Avatar (preview, **Unggah foto**, **Acak avatar**, pilih gender `Laki-laki`/`Perempuan`, ubah sandi), generator tautan `/ortu/[token]` + checklist 5 izin + pilih masa aktif, dan dialog zona berbahaya hapus akun.
+- **Fungsi & API:** `GET /api/profile`, `PATCH /api/account`, `POST /api/account/avatar`, `GET/POST/DELETE /api/share-parent`, `DELETE /api/account`.
 
 #### Layout 16 — Simulasi Keputusan Jalur F3 (`/simulasi`)
 ![Layout 16 — Simulasi Strategi](./screenshots/16-simulasi.png)
@@ -239,7 +238,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 #### Layout 18 — Halaman Penuh Bot Konsul AI (`/konsul`)
 ![Layout 18 — Bot Konsul AI](./screenshots/18-konsul.png)
 - **Rute & Berkas:** `/konsul` — [`src/app/(siswa)/konsul/page.js`](../src/app/(siswa)/konsul/page.js) ([`BotKonsulDrawer`](../src/components/siswa/BotKonsulDrawer.jsx) dengan `inline={true}`)
-- **Fungsi Utama:** Asisten konsultasi jalur PTN ramah siswa & privasi F7 — AI hanya menerima konteks anonim (zona, pita, keketatan, TKA) tanpa PII, dilengkapi batas 10 pesan/jam dan mode *fallback* terverifikasi.
+- **Fungsi Utama:** Asisten konsultasi jalur PTN ramah siswa & privasi F7 — AI hanya menerima konteks anonim (zona, pita, keketatan, TKA) tanpa PII, dilengkapi batas **25 pesan/jam per user**, **Smart Routing**, rantai fallback **3 provider** (Google AI Studio → Groq → OpenRouter), dan mode *fallback* template terverifikasi.
 - **Section di Layout:** Banner konteks aktif (`jalur`, `prodi`, `zona`), 3 tombol pertanyaan cepat (*Quick Prompts*), jendela riwayat chat dengan label sumber data, dan input kirim pertanyaan. *(Pada halaman siswa selain `/konsul`, komponen yang sama tampil sebagai FAB + Drawer mengambang di pojok kanan bawah).*
 - **Fungsi & API:** `kirimPertanyaan()` -> `POST /api/ai/konsul` -> `buildAiContext()` + `stripPii()` + `jawabKonsulAi()`.
 
@@ -287,11 +286,12 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 | Lapisan | Berkas & Fungsi | Peran |
 |---|---|---|
 | **Mesin Zona Deterministik** (`src/lib/zona/`) | `index.js` (`hitungStrategiZona`), `pita.js` (`hitungPitaRapor`, `hitungPitaUtbk`), `keketatan.js` (`hitungKeketatan`), `matriks.js` (`cekGerbangSyarat`, `hitungZonaDariMatriks`), `catatan.js` (`cekMapelTka`, `susunCatatanPendamping`, `evaluasiMandiri`), `validator.js` (`validasiPilihanSnbp`, `validasiPilihanSnbt`, `susunSkenarioF3`, `cariRencanaB`), `defaults.js` | Seluruh zona & aturan lockout dihitung 100% deterministik di server. AI tidak pernah menentukan zona atau angka. |
-| **Layanan AI & Privasi F7** (`src/lib/ai/`) | `context-builder.js` (`SYSTEM_PROMPT`, `buildAiContext`), `pii-filter.js` (`stripPii`, `stripPiiText`), `fallback.js` (`buildFallbackAnswer`, `sanitizeDiagnosisWords`), `index.js` (`jawabKonsulAi`) | Menyusun konteks anonim (tanpa nama/email/NISN/sekolah/IP), rate limit 10 pesan/jam/sesi, timeout 6 detik ke Gemini OpenAI-compatible API, fallback otomatis terstruktur, blokir kata klinis. |
-| **Autentikasi & Sesi** | `src/lib/auth.js` (`hashPassword`, `verifyPassword`, `setSessionCookie`, `getSession`, `requireStudent`, `requireAdmin`), `src/lib/session-token.js` (`signSessionToken`, `verifySessionToken`), `src/proxy.js` | Cookie `HttpOnly` bertanda tangan (`unipath_session`), TTL 7 hari, middleware proteksi rute `/admin`, `/dashboard`, `/profil`, `/hasil`, `/portofolio`, `/simulasi`, `/pengaturan`. |
+| **Layanan AI & Privasi F7** (`src/lib/ai/`) | `config.js`, `providers.js`, `quota-guard.js`, `context-builder.js` (`SYSTEM_PROMPT`, `buildAiContext`), `pii-filter.js` (`stripPii`), `fallback.js` (`buildFallbackAnswer`, `sanitizeDiagnosisWords`), `index.js` (`jawabKonsulAi`) | Menyusun konteks anonim tanpa PII, Smart Routing + multi-provider failover (`Google AI Studio -> Groq -> OpenRouter`), kuota **25 pesan/jam/user**, fallback otomatis, dan blokir kata klinis. |
+| **Avatar & Media CDN** (`src/lib/avatar.js`, `src/lib/imagekit.js`) | `pickRandomAvatar()`, `buildInkfolkAvatarUrl()`, `normalizeInkfolkAvatarUrl()`, `uploadAvatarToImageKit()`, `destroyImageKitAsset()`, `buildOptimizedAvatarUrl()` | Avatar dinamis Inkfolk (`style=folk`, `background=F7FAFD`, `gender=masculine/feminine`) dan unggah foto profil JPG/PNG/WebP maks 2 MB ke **ImageKit CDN** (`?tr=w-256,h-256,fo-face,q-auto,f-auto`) tanpa dependensi npm baru. |
+| **Autentikasi & Sesi** | `src/lib/auth.js` (`hashPassword`, `verifyPassword`, `setSessionCookie`, `getSession`, `requireStudent`, `requireAdmin`), `src/lib/session-token.js` (`signSessionToken`, `verifySessionToken`), `src/proxy.js` | Cookie `HttpOnly` bertanda tangan (`unipath_session`), TTL 7 hari, middleware proteksi rute `/admin`, `/dashboard`, `/profil`, `/hasil`, `/portofolio`, `/simulasi`, `/pengaturan`, `/profil-akun`. |
 | **Skema Database (MongoDB)** (`src/lib/models/`) | `User`, `Profile`, `Portfolio`, `Checkin`, `ShareLink`, `Prodi`, `MapelPendukungTka`, `AturanJalur`, `RoadmapLangkah`, `AiUsageAggregate` | Terhubung via `connectDB()` (`src/lib/db.js`). Data privat terikat `user_id`; admin hanya mengakses `AiUsageAggregate` + hasil `$group`. |
 | **Validasi Zod** (`src/lib/validasi/`) | `auth.js`, `profile.js`, `portfolio.js`, `preview.js`, `checkin.js`, `konsul.js`, `share.js`, `admin.js` | Validasi payload ketat di seluruh API route. |
-| **Route Handlers** (`src/app/api/`) | `/api/auth/{daftar,masuk,keluar}`, `/api/account`, `/api/profile`, `/api/prodi`, `/api/zone/{calculate,preview}`, `/api/checkin`, `/api/ai/konsul`, `/api/share-parent`, `/api/share-parent/[token]`, `/api/admin/{aggregates,public-data}` | REST JSON endpoint memakai helper `jsonOk()`, `jsonError()`, `jsonZodError()`, `handleRouteError()` (`src/lib/http.js`). |
+| **Route Handlers** (`src/app/api/`) | `/api/auth/{daftar,masuk,keluar}`, `/api/account`, `/api/account/avatar`, `/api/profile`, `/api/prodi`, `/api/zone/{calculate,preview}`, `/api/checkin`, `/api/ai/konsul`, `/api/share-parent`, `/api/share-parent/[token]`, `/api/admin/{aggregates,public-data}` | REST JSON endpoint memakai helper `jsonOk()`, `jsonError()`, `jsonZodError()`, `handleRouteError()` (`src/lib/http.js`). |
 
 ---
 
@@ -314,7 +314,7 @@ Bagian ini mendokumentasikan 5 temuan audit terhadap aplikasi serta status tinda
 ### 3. Loading Lama Saat Pindah Halaman Siswa (Next.js App Router)
 - **Status:** **Selesai diperbaiki** ([`src/components/siswa/SiswaDataProvider.jsx`](../src/components/siswa/SiswaDataProvider.jsx), [`src/app/(siswa)/layout.js`](../src/app/(siswa)/layout.js))
 - **Fakta Kode:** Sebelumnya ke-12 komponen siswa masing-masing melakukan `fetch('/api/profile')` (dan `/api/checkin`) dari awal lewat `useEffect` di tiap perpindahan tab.
-- **Perbaikan Diterapkan:** Menambahkan `SiswaDataProvider` (`useSiswaData()`) di `(siswa)/layout.js` untuk meng-cache `user`, `profile`, `portfolio`, dan `checkins` secara terpusat di level layout siswa. Terverifikasi live tanpa skeleton & tanpa *re-fetch* API saat berpindah `/dashboard` -> `/hasil` -> `/portofolio` -> `/simulasi` -> `/pengaturan`.
+- **Perbaikan Diterapkan:** Menambahkan `SiswaDataProvider` (`useSiswaData()`) di `(siswa)/layout.js` untuk meng-cache `user`, `profile`, `portfolio`, `checkins`, serta `ensureProdi()` dan `ensureRoadmap()` secara terpusat di level layout siswa, dan memadatkan durasi transisi `.ux-fade-up`/`.ux-scale-in`/`.ux-drawer-in` di `src/app/globals.css` menjadi 120–160ms. Terverifikasi live tanpa skeleton & tanpa *re-fetch* API saat berpindah `/dashboard` -> `/hasil` -> `/portofolio` -> `/roadmap` -> `/simulasi` -> `/profil-akun`.
 
 ### 4. Footer Lengkap Hanya Muncul di Home (`/`)
 - **Status:** **Selesai diperbaiki** ([`src/components/publik/PublikFooter.jsx`](../src/components/publik/PublikFooter.jsx), [`src/components/siswa/SiswaNav.jsx`](../src/components/siswa/SiswaNav.jsx))
