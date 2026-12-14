@@ -159,8 +159,8 @@ export default function LandingPage() {
             characters=" =+xX0S8#@"
             cellSize={18}
             density={0.78}
-            glyphOpacity={0.55}
-            gradientOpacity={0.42}
+            glyphOpacity={0.42}
+            gradientOpacity={0.36}
             glow={0.18}
             flicker={0.18}
             softness={0.6}
@@ -176,10 +176,18 @@ export default function LandingPage() {
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1]"
+          className="pointer-events-none absolute inset-0 z-[1] md:hidden"
           style={{
             background:
-              'radial-gradient(ellipse 68% 62% at 26% 50%, rgba(247,250,253,0.78) 0%, rgba(247,250,253,0.42) 52%, rgba(247,250,253,0.06) 100%)',
+              'radial-gradient(ellipse 96% 46% at 50% 24%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.72) 55%, rgba(247,250,253,0.12) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 62% at 26% 50%, rgba(247,250,253,0.82) 0%, rgba(247,250,253,0.46) 52%, rgba(247,250,253,0.06) 100%)',
           }}
         />
         <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-12 pb-14 md:grid-cols-12 md:px-8 md:py-16 xl:px-0">
