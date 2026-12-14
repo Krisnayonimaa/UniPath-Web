@@ -120,8 +120,12 @@ export default function HasilZonaView() {
               </div>
             </div>
 
-              {/* Tab Jalur underline */}
-              <div className="flex w-full" role="tablist" aria-label="Pilih jalur hasil zona">
+              {/* Tab Jalur Segmented Pill */}
+              <div
+                className="flex w-full gap-1 rounded-[12px] bg-[#E8F1FA] p-1"
+                role="tablist"
+                aria-label="Pilih jalur hasil zona"
+              >
                 {TABS.map((t) => {
                   const aktif = tabAktif === t.id;
                   return (
@@ -132,10 +136,10 @@ export default function HasilZonaView() {
                       aria-selected={aktif}
                       onClick={() => setTabAktif(t.id)}
                       className={cn(
-                        'flex-1 cursor-pointer px-2 py-3 text-center text-[15px] transition-colors',
+                        'flex-1 cursor-pointer rounded-[9px] px-3 py-2 text-center text-[14px] transition-all',
                         aktif
-                          ? 'border-b-[3px] border-[#0277CF] font-semibold text-[#0266B0]'
-                          : 'border-b border-[#D5DEE9] font-normal text-[#6B6B6B] hover:text-[#123B70]'
+                          ? 'bg-white font-semibold text-[#123B70] shadow-xs'
+                          : 'font-medium text-[#475569] hover:text-[#123B70]'
                       )}
                     >
                       {t.label}
@@ -145,10 +149,10 @@ export default function HasilZonaView() {
               </div>
 
               {/* Slate Catatan Banner */}
-              <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+              <div className="flex items-start gap-3 rounded-[12px] bg-[#E8F1FA] px-3.5 py-2.5 text-[13px] leading-[19px] text-[#123B70]">
                 <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
                 <span>
-                  Ini perkiraan kasar dari data tahun lalu, bukan kepastian. Gunakan untuk menyusun strategi.
+                  Angka ini perkiraan dari data seleksi tahun lalu, bukan kepastian lolos. Pakai sebagai bahan menyusun strategi.
                 </span>
               </div>
 
@@ -157,7 +161,7 @@ export default function HasilZonaView() {
                 <div key={tabAktif} className="ux-fade-up space-y-4">
                   <div className="grid gap-4 xl:grid-cols-2">
                     {(tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).length === 0 ? (
-                      <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B] md:col-span-2">
+                      <div className="rounded-[16px] border border-[#DCE6F2] bg-white p-5 text-[14px] text-[#6B6B6B] md:col-span-2">
                         Belum ada prodi dipilih untuk jalur {tabAktif.toUpperCase()}.{' '}
                         <Link href="/pilih-prodi" className="font-medium text-[#0277CF] underline">
                           Pilih prodi sekarang
@@ -168,12 +172,11 @@ export default function HasilZonaView() {
                       (tabAktif === 'snbp' ? daftarSnbp : daftarSnbt).map((item, idx) => {
                         const labelZona = item.zona || item.status_jalur;
                         const accentCls = getZoneAccentClass(labelZona);
-                        const estLabel = tabAktif === 'snbt' && isEstimasiTryout ? ' · memakai estimasi' : '';
 
                         return (
                           <article
                             key={`${tabAktif}-${item.nama_prodi}-${idx}`}
-                            className="ux-hover-lift relative flex flex-col gap-2 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6"
+                            className="ux-hover-lift relative flex flex-col gap-2.5 overflow-hidden rounded-[16px] border border-[#DCE6F2] bg-white p-5 pl-6"
                           >
                             <div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', accentCls)} />
 
@@ -181,12 +184,19 @@ export default function HasilZonaView() {
                               {item.nama_prodi} · {item.ptn}
                             </h2>
 
-                            <ZoneBadge zona={labelZona} label={item.label} />
+                            <div className="flex flex-wrap items-center gap-2">
+                              <ZoneBadge zona={labelZona} label={item.label} />
+                              {tabAktif === 'snbt' && isEstimasiTryout && (
+                                <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-medium text-[#0266B0]">
+                                  Pakai skor tryout
+                                </span>
+                              )}
+                            </div>
 
                             <p className="text-[13px] leading-[18px] text-[#6B6B6B] tabular-nums">
                               {item.keketatan?.rasio != null
-                                ? `Daya tampung ${item.keketatan.daya_tampung_2026} · peminat ${item.keketatan.peminat_2025}${estLabel}`
-                                : `Data peminat belum tersedia, zona tidak dihitung`}
+                                ? `Kursi ${item.keketatan.daya_tampung_2026} · Peminat ${item.keketatan.peminat_2025}`
+                                : 'Data peminat belum tersedia, zona tidak dihitung'}
                             </p>
 
                             {item.alasan_tertutup && (
@@ -209,8 +219,8 @@ export default function HasilZonaView() {
                               pitaInfo={hasilZona?.pita?.[tabAktif]}
                             />
 
-                            <p className="mt-auto pt-1 text-[13px] leading-[18px] text-[#6B6B6B]">
-                              Perkiraan kasar · Sumber: {item.sumber || 'SNPMB 2025'} · referensi seleksi {item.tahun_data || 2026}
+                            <p className="mt-auto pt-1 text-[12.5px] leading-[18px] text-[#6B6B6B]">
+                              Perkiraan · Sumber: {item.sumber || 'SNPMB 2025'} ({item.tahun_data || 2026})
                             </p>
                           </article>
                         );
@@ -307,17 +317,17 @@ export default function HasilZonaView() {
 
             {/* Samping */}
             <aside className="flex flex-col gap-4">
-              <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
+              <div className="rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5 text-[#123B70]">
                 <h2 className="text-[17px] leading-[24px] font-bold">
                   {tabMeta.aturanJudul}
                 </h2>
-                <p className="mt-2 text-[15px] leading-[22px]">{tabMeta.aturanIsi}</p>
-                <p className="mt-2 text-[13px] leading-[18px] text-[#6B6B6B]">
-                  referensi seleksi 2026
+                <p className="mt-2 text-[14.5px] leading-[22px]">{tabMeta.aturanIsi}</p>
+                <p className="mt-2 text-[12.5px] leading-[18px] text-[#6B6B6B]">
+                  Referensi seleksi 2026
                 </p>
               </div>
 
-              <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[#123B70]">
+              <div className="rounded-[16px] border border-[#DCE6F2] bg-white p-5 text-[#123B70]">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-[17px] leading-[24px] font-bold">
                     Portofolio pilihan
@@ -329,7 +339,7 @@ export default function HasilZonaView() {
                 {portofolioAktif.length === 0 ? (
                   <p className="mt-2 text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
                 ) : (
-                  <ol className="mt-2 space-y-1 text-[15px] leading-[22px]">
+                  <ol className="mt-2 space-y-1 text-[14.5px] leading-[22px]">
                     {portofolioAktif.map((p, idx) => (
                       <li key={`${p.ptn}-${p.nama_prodi}-${idx}`}>
                         {idx + 1}. {p.nama_prodi} · {p.ptn}
@@ -339,10 +349,10 @@ export default function HasilZonaView() {
                 )}
               </div>
 
-              <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+              <div className="flex items-start gap-3 rounded-[12px] bg-[#E8F1FA] px-3.5 py-2.5 text-[13px] leading-[18px] text-[#123B70]">
                 <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
                 <span>
-                  Tab Mandiri: pilih skema tiap PTN dulu. PNB: &quot;data belum tersedia&quot;.
+                  Untuk Mandiri, cek skema resmi tiap kampus dulu. Khusus PNB, data peminat belum tersedia.
                 </span>
               </div>
 

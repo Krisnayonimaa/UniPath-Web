@@ -5,8 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, HeartHandshake, Info } from 'lucide-react';
+import { Slider } from '@/components/ui/slider';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
-import { cn } from '@/lib/utils';
 
 const PERTANYAAN = [
   {
@@ -14,18 +14,39 @@ const PERTANYAAN = [
     label: 'Seberapa bingung kamu memilih jalur?',
     kiri: 'Sedikit',
     kanan: 'Sangat',
+    skalaLabel: {
+      1: 'Sudah cukup jelas',
+      2: 'Sedikit bingung',
+      3: 'Masih ragu-ragu',
+      4: 'Cukup bingung',
+      5: 'Sangat bingung',
+    },
   },
   {
     key: 'tekanan_lingkungan',
     label: 'Seberapa berat tekanan soal pilihan prodi saat ini?',
     kiri: 'Sedikit',
     kanan: 'Sangat',
+    skalaLabel: {
+      1: 'Santai',
+      2: 'Ringan',
+      3: 'Sedang',
+      4: 'Cukup berat',
+      5: 'Sangat berat',
+    },
   },
   {
     key: 'kesiapan_memutuskan',
     label: 'Seberapa yakin kamu tahu langkah berikutnya?',
     kiri: 'Sedikit',
     kanan: 'Sangat',
+    skalaLabel: {
+      1: 'Belum yakin',
+      2: 'Mulai ada gambaran',
+      3: 'Cukup yakin',
+      4: 'Yakin',
+      5: 'Sangat siap',
+    },
   },
 ];
 
@@ -35,9 +56,9 @@ export default function CheckinAwal() {
   const router = useRouter();
   const { addCheckin } = useSiswaData();
   const [skor, setSkor] = useState({
-    kejelasan_arah: null,
-    tekanan_lingkungan: null,
-    kesiapan_memutuskan: null,
+    kejelasan_arah: 3,
+    tekanan_lingkungan: 3,
+    kesiapan_memutuskan: 3,
   });
   const [sedangKirim, setSedangKirim] = useState(false);
   const [pesanError, setPesanError] = useState('');
@@ -132,36 +153,47 @@ export default function CheckinAwal() {
         <form onSubmit={handleSubmit} className="ux-stagger space-y-5">
           {PERTANYAAN.map((item) => {
             const aktif = skor[item.key];
+            const labelAktif = item.skalaLabel[aktif] || '';
+            const inputId = `checkin-${item.key}`;
             return (
               <fieldset
                 key={item.key}
-                className="rounded-[10px] border border-[#D5DEE9] bg-white p-5"
+                className="rounded-[16px] border border-[#DCE6F2] bg-white p-5"
               >
-                <legend className="float-left mb-3 w-full text-[15px] text-[#123B70]">
-                  {item.label}
-                </legend>
-                <div className="clear-both grid grid-cols-5 gap-2">
-                  {SKALA.map((n) => {
-                    const dipilih = aktif === n;
-                    return (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={dipilih}
-                        onClick={() => pilihSkor(item.key, n)}
-                        className={cn(
-                          'h-[50px] cursor-pointer rounded-[10px] border text-[15px] font-bold tabular-nums transition-colors',
-                          dipilih
-                            ? 'border-[#0277CF] bg-[#0277CF] text-white'
-                            : 'border-[#8E8E8E] bg-white text-[#123B70] hover:border-[#028DEE] hover:bg-[#E8F4FF]'
-                        )}
-                      >
-                        {n}
-                      </button>
-                    );
-                  })}
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor={inputId} className="text-[15px] font-medium text-[#123B70]">
+                    {item.label}
+                  </label>
+                  <span className="inline-flex items-center rounded-full bg-[#E8F4FF] px-3 py-1 text-[12px] font-semibold text-[#0266B0]">
+                    {labelAktif}
+                  </span>
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[12px] text-[#6B6B6B]">
+
+                <div className="px-1">
+                  <Slider
+                    id={inputId}
+                    min={1}
+                    max={5}
+                    step={1}
+                    value={aktif}
+                    onChange={(val) => pilihSkor(item.key, val)}
+                    ariaLabel={item.label}
+                    ariaValueText={`${aktif} dari 5: ${labelAktif}`}
+                  />
+                </div>
+
+                <div className="mt-2 flex items-center justify-between px-0.5 text-[11px] font-medium text-[#94A3B8] tabular-nums" aria-hidden>
+                  {SKALA.map((n) => (
+                    <span
+                      key={n}
+                      className={n === aktif ? 'font-bold text-[#0277CF]' : undefined}
+                    >
+                      {n}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-1 flex items-center justify-between text-[12px] text-[#6B6B6B]">
                   <span>{item.kiri}</span>
                   <span>{item.kanan}</span>
                 </div>
