@@ -72,6 +72,14 @@ export default function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 border-b border-[#E6EEF6] bg-white/95 backdrop-blur">
         <style>{`
+          @keyframes rbBackdropIn {
+            from {
+              opacity: 0;
+            }
+            to {
+              opacity: 1;
+            }
+          }
           @keyframes rbDrawerSlideIn {
             from {
               transform: translateX(100%);
@@ -90,13 +98,17 @@ export default function SiteHeader() {
               transform: translateX(0px);
             }
           }
+          .rb-backdrop {
+            animation: rbBackdropIn 360ms ease-out both;
+          }
           .rb-drawer-panel {
-            animation: rbDrawerSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: rbDrawerSlideIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           .rb-stagger-link {
-            animation: rbStaggerLink 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: rbStaggerLink 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           @media (prefers-reduced-motion: reduce) {
+            .rb-backdrop,
             .rb-drawer-panel,
             .rb-stagger-link {
               animation: none !important;
@@ -200,7 +212,7 @@ export default function SiteHeader() {
           <div
             aria-hidden
             onClick={() => setMenuTerbuka(false)}
-            className="fixed inset-0 bg-[#123B70]/30 backdrop-blur-[2px]"
+            className="rb-backdrop fixed inset-0 bg-[#123B70]/30 backdrop-blur-[2px]"
           />
 
           {/* 2 Lapisan Aksen Bertingkat */}
@@ -211,7 +223,7 @@ export default function SiteHeader() {
           />
           <div
             aria-hidden
-            style={{ animationDelay: '55ms' }}
+            style={{ animationDelay: '90ms' }}
             className="rb-drawer-panel pointer-events-none fixed inset-y-0 right-0 z-20 w-full max-w-[360px] bg-[#E8F4FF]"
           />
 
@@ -221,7 +233,7 @@ export default function SiteHeader() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu navigasi UniPath"
-            style={{ animationDelay: '110ms' }}
+            style={{ animationDelay: '180ms' }}
             className="rb-drawer-panel relative z-30 ml-auto flex h-dvh w-full max-w-[360px] flex-col justify-between bg-white p-6 shadow-2xl"
           >
             <div>
@@ -247,7 +259,7 @@ export default function SiteHeader() {
                       href={item.href}
                       onClick={() => setMenuTerbuka(false)}
                       aria-current={aktif ? 'page' : undefined}
-                      style={{ animationDelay: `${150 + idx * 45}ms` }}
+                      style={{ animationDelay: `${240 + idx * 70}ms` }}
                       className={cn(
                         'rb-stagger-link group flex items-baseline gap-3.5 rounded-[12px] px-3.5 py-3 transition-colors',
                         aktif
