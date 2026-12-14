@@ -250,7 +250,7 @@ export default function PengaturanAkun() {
                     {user?.username || 'Siswa UniPath'}
                   </p>
                   <p className="text-[13px] text-[#6B6B6B]">
-                    {user?.avatar_source === 'cloudinary'
+                    {user?.avatar_source === 'imagekit'
                       ? 'Foto profil custom'
                       : user?.jenis_kelamin === 'L'
                         ? 'Laki-laki · avatar maskulin'
@@ -259,8 +259,8 @@ export default function PengaturanAkun() {
                           : 'Gender belum dipilih · avatar acak'}
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#6B6B6B]">
-                    {user?.avatar_source === 'cloudinary'
-                      ? 'Foto profil tersimpan di Cloudinary CDN.'
+                    {user?.avatar_source === 'imagekit'
+                      ? 'Foto profil tersimpan di ImageKit CDN.'
                       : 'Ilustrasi avatar Inkfolk mode Folk · lisensi MIT.'}
                   </p>
                 </div>

@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { clearSessionCookie, requireSession } from "@/lib/auth";
 import { buildInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
-import { destroyCloudinaryAsset } from "@/lib/cloudinary";
+import { destroyImageKitAsset } from "@/lib/imagekit";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import {
   Checkin,
@@ -64,7 +64,7 @@ export async function PATCH(request) {
     await user.save();
 
     if (switchedToInkfolk && oldPublicId) {
-      await destroyCloudinaryAsset(oldPublicId);
+      await destroyImageKitAsset(oldPublicId);
     }
 
     return jsonOk({
@@ -98,7 +98,7 @@ export async function DELETE() {
       .select("avatar_public_id")
       .lean();
     if (existingUser?.avatar_public_id) {
-      await destroyCloudinaryAsset(existingUser.avatar_public_id);
+      await destroyImageKitAsset(existingUser.avatar_public_id);
     }
 
     await Promise.all([
