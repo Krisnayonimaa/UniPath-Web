@@ -1,6 +1,21 @@
 const DIAGNOSIS_TERMS_REGEX =
   /\b(diagnosis|mendiagnosis|gangguan\s*(mental|jiwa|kecemasan|psikologis)?|depresi|skizofrenia|bipolar|psikosis|psikiatri|kelainan\s*jiwa|patologis)\b/gi;
 
+const PTN_KEYWORDS_REGEX =
+  /\b(ptn|snbp|snbt|utbk|mandiri|smbjm|unud|undiksha|pnb|prodi|jurusan|kampus|kuliah|zona|keketatan|daya\s*tampung|peminat|rapor|tka|mapel|eligible|lockout|terkunci|rencana\s*b|portofolio|siswa|sma|smk|lulus|lolos|daftar|seleksi|snpmb|strategi|pilihan|unipath|skor|nilai|tryout|bingung|stres|tekanan|lampiran|foto|gambar|dokumen|file)\b/i;
+
+const OFF_TOPIC_KEYWORDS_REGEX =
+  /\b(python|css|html|javascript|java|php|c\+\+|coding|ngoding|kode|program|resep|masak|bola|film|game|musik|politik|presiden|cuaca|saham|kripto|crypto|pacar|cinta|puisi|cerpen|translate|terjemahkan)\b/i;
+
+/**
+ * Mendeteksi pertanyaan yang jelas berada di luar topik seleksi PTN UniPath.
+ */
+export function isOffTopicQuestion(pertanyaan = "") {
+  const q = String(pertanyaan || "").trim();
+  if (!q) return false;
+  return !PTN_KEYWORDS_REGEX.test(q) && OFF_TOPIC_KEYWORDS_REGEX.test(q);
+}
+
 /**
  * Memastikan tidak ada istilah diagnosis atau klaim klinis pada teks jawaban.
  */
@@ -13,18 +28,35 @@ export function sanitizeDiagnosisWords(text) {
 
 /**
  * Menyusun jawaban template deterministik saat kuota AI habis, timeout,
- * kunci API kosong, seluruh model cadangan limit, atau batas pesan/jam tercapai.
+ * kunci API kosong, seluruh model cadangan limit, pertanyaan off-topic, atau batas pesan/jam tercapai.
  */
 export function buildFallbackAnswer({
   pertanyaan = "",
   konteks = {},
   alasan = "unavailable",
   limitInfo = null,
+  lampiran = null,
 }) {
   const snbpList = konteks?.snbp || [];
   const snbtList = konteks?.snbt || [];
   const mandiriList = konteks?.mandiri || [];
   const rencanaB = konteks?.rencana_b || [];
+  const qLower = String(pertanyaan || "").toLowerCase();
+
+  if (alasan !== "rate_limit" && isOffTopicQuestion(pertanyaan) && !lampiran) {
+    return {
+      jawaban: sanitizeDiagnosisWords(
+        [
+          "Maaf, aku Pathy — asisten khusus strategi jalur masuk PTN (SNBP, SNBT, Mandiri) untuk UNUD, Undiksha, dan PNB di UniPath, sehingga aku belum bisa menjawab topik di luar seleksi PTN seperti pertanyaan tersebut.",
+          "Kalau kamu ingin membahas prodi pilihanmu (termasuk rumpun informatika/teknik), posisi zona perkiraan, kecocokan mapel TKA, aturan lockout SNBP, atau Rencana B, silakan tanyakan di sini ya!",
+        ].join("\n\n")
+      ),
+      mode: "panduan_cepat",
+      badge: "Mode panduan cepat",
+      alasan_fallback: "off_topic",
+      sumber: "API Resmi SNPMB 2026",
+    };
+  }
 
   const bagian = [];
 
@@ -43,8 +75,54 @@ export function buildFallbackAnswer({
     );
   }
 
+  if (lampiran?.is_image) {
+    bagian.push(
+      `Lampiran gambar "${lampiran.nama}" diterima sementara di memori, namun pembacaan visual (Computer Vision) membutuhkan koneksi model AI Vision aktif saat server tidak limit.`
+    );
+  } else if (lampiran?.nama) {
+    bagian.push(
+      `Lampiran "${lampiran.nama}" diterima sementara di memori. Untuk analisis isi dokumen secara mendalam, pastikan model AI aktif di server.`
+    );
+  }
+
   const semuaHasil = [...snbpList, ...snbtList];
-  if (semuaHasil.length > 0) {
+  const tanyaTka = /\b(tka|mapel|pendukung|sinkron|cocok)\b/i.test(qLower);
+  const tanyaLockout = /\b(lockout|terkunci|kunci|lolos\s*snbp)\b/i.test(qLower);
+  const tanyaMandiri = /\b(mandiri|smbjm|cbt)\b/i.test(qLower);
+  const tanyaRencanaB = /\b(rencana\s*b|cadangan|alternatif|serumpun)\b/i.test(qLower);
+
+  if (tanyaTka && semuaHasil.length > 0) {
+    const barisTka = semuaHasil.slice(0, 4).map((item) => {
+      const saran =
+        Array.isArray(item.tka_mapel_disarankan) && item.tka_mapel_disarankan.length > 0
+          ? ` (disarankan: ${item.tka_mapel_disarankan.join(", ")})`
+          : "";
+      return `- ${item.jalur} · ${item.ptn} ${item.nama_prodi}: kecocokan mapel TKA ${item.tka_cocok || "Data terbatas"}${saran}.`;
+    });
+    bagian.push(barisTka.join("\n"));
+  } else if (tanyaLockout) {
+    bagian.push(
+      konteks?.aturan_lockout ||
+        "Peserta yang dinyatakan lolos SNBP tidak dapat mendaftar jalur SNBT dan Mandiri."
+    );
+    bagian.push(
+      "Kamu dapat melihat simulasi skenario SNBP → SNBT → Mandiri secara lengkap di halaman Simulasi Strategi (/simulasi)."
+    );
+  } else if (tanyaMandiri && mandiriList.length > 0) {
+    const barisMandiri = mandiriList.slice(0, 4).map((m) => {
+      const skema =
+        Array.isArray(m.skema_aktif) && m.skema_aktif.length > 0
+          ? m.skema_aktif.join(", ")
+          : "Lihat juknis resmi PTN";
+      return `- ${m.ptn} ${m.nama_prodi}: skema aktif ${skema}${m.wajib_smbjm_cbt ? " (Wajib tes SMBJM CBT)" : ""}.`;
+    });
+    bagian.push(barisMandiri.join("\n"));
+  } else if (tanyaRencanaB && rencanaB.length > 0) {
+    const barisRb = rencanaB
+      .slice(0, 3)
+      .map((r) => `- ${r.ptn} ${r.nama_prodi} (${r.jenjang}): Zona ${r.zona} (perkiraan).`);
+    bagian.push(`Opsi Rencana B serumpun yang lebih longgar:\n${barisRb.join("\n")}`);
+  } else if (semuaHasil.length > 0) {
     const barisProdi = semuaHasil.slice(0, 4).map((item) => {
       const angka =
         item.keketatan_persen !== null && item.keketatan_persen !== undefined
@@ -60,13 +138,13 @@ export function buildFallbackAnswer({
     );
   }
 
-  if (konteks?.status_eligible === "TIDAK_ELIGIBLE") {
+  if (konteks?.status_eligible === "TIDAK_ELIGIBLE" && !tanyaLockout) {
     bagian.push(
       "Karena status saat ini tidak eligible SNBP, fokus langkah berikutnya dapat diarahkan ke persiapan SNBT dan jalur Mandiri PTN."
     );
   }
 
-  if (mandiriList.length > 0) {
+  if (!tanyaMandiri && mandiriList.length > 0) {
     const wajibCbt = mandiriList.find((m) => m.wajib_smbjm_cbt);
     if (wajibCbt) {
       bagian.push(
@@ -75,7 +153,7 @@ export function buildFallbackAnswer({
     }
   }
 
-  if (rencanaB.length > 0) {
+  if (!tanyaRencanaB && rencanaB.length > 0) {
     const saran = rencanaB
       .slice(0, 2)
       .map((r) => `${r.ptn} ${r.nama_prodi} (Zona ${r.zona}, perkiraan)`)
@@ -83,7 +161,7 @@ export function buildFallbackAnswer({
     bagian.push(`Opsi Rencana B serumpun yang lebih longgar: ${saran}.`);
   }
 
-  if (String(pertanyaan).toLowerCase().includes("bingung") || String(pertanyaan).toLowerCase().includes("stres")) {
+  if (qLower.includes("bingung") || qLower.includes("stres")) {
     bagian.push(
       "Jika terasa berat mengambil keputusan sendiri, kamu bisa berdiskusi dengan guru BK atau orang tua menggunakan tautan ringkasan yang tersedia."
     );

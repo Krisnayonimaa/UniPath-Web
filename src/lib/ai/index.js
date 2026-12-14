@@ -5,7 +5,7 @@ import {
   resolveAiTiers,
 } from "./config.js";
 import { buildAiContext, SYSTEM_PROMPT } from "./context-builder.js";
-import { buildFallbackAnswer, sanitizeDiagnosisWords } from "./fallback.js";
+import { buildFallbackAnswer, isOffTopicQuestion, sanitizeDiagnosisWords } from "./fallback.js";
 import { stripPii, stripPiiText } from "./pii-filter.js";
 import { callProviderTierKey, cleanModelOutput } from "./providers.js";
 import {
@@ -25,6 +25,7 @@ export {
   stripPiiText,
   buildAiContext,
   buildFallbackAnswer,
+  isOffTopicQuestion,
   sanitizeDiagnosisWords,
   resolveAiTiers,
   getAiConfigSummary,
@@ -73,28 +74,58 @@ function sanitizeHistory(riwayat = []) {
     .filter((item) => item.content.length > 0);
 }
 
-function orderTiersForRouting(tiers, complexity, smartRouting) {
-  if (!smartRouting || tiers.length <= 1) {
-    return tiers;
+function sanitizeAttachment(lampiran) {
+  if (!lampiran || typeof lampiran !== "object") return null;
+  const nama = stripPiiText(String(lampiran.nama || "")).slice(0, 160);
+  if (!nama) return null;
+  const isImage = Boolean(
+    lampiran.is_image &&
+      typeof lampiran.data_url === "string" &&
+      lampiran.data_url.startsWith("data:image/")
+  );
+  const teksEkstrak =
+    typeof lampiran.teks_ekstrak === "string"
+      ? stripPiiText(lampiran.teks_ekstrak).slice(0, 3000)
+      : "";
+
+  return {
+    nama,
+    tipe: String(lampiran.tipe || "application/octet-stream").slice(0, 120),
+    ukuran: Number(lampiran.ukuran || 0),
+    is_image: isImage,
+    data_url: isImage ? lampiran.data_url : undefined,
+    teks_ekstrak: teksEkstrak || undefined,
+  };
+}
+
+function orderTiersForRouting(tiers, complexity, smartRouting, { hasImage = false } = {}) {
+  let ordered = tiers;
+  if (smartRouting && tiers.length > 1 && complexity !== "complex") {
+    // Pertanyaan standar: mulai dari Tier 2 (Gemma 4 31B -> Groq -> OpenRouter),
+    // simpan Tier 1 (Hydrogen) di paling akhir sebagai cadangan darurat.
+    const regular = tiers.filter((t) => t.role !== "smart_complex");
+    const complexOnly = tiers.filter((t) => t.role === "smart_complex");
+    ordered = [...regular, ...complexOnly];
   }
-  if (complexity === "complex") {
-    return tiers;
+
+  if (hasImage) {
+    const visionTiers = ordered.filter((t) => t.supportsVision);
+    const nonVisionTiers = ordered.filter((t) => !t.supportsVision);
+    return [...visionTiers, ...nonVisionTiers];
   }
-  // Pertanyaan standar: mulai dari Tier 2 (Gemma 4 31B -> Groq -> OpenRouter),
-  // simpan Tier 1 (Hydrogen) di paling akhir sebagai cadangan darurat.
-  const regular = tiers.filter((t) => t.role !== "smart_complex");
-  const complexOnly = tiers.filter((t) => t.role === "smart_complex");
-  return [...regular, ...complexOnly];
+
+  return ordered;
 }
 
 /**
  * Menjawab pertanyaan konsultasi jalur PTN dengan filter PII, batas 25 pesan/jam per user,
- * Smart Routing 6-tier multi-provider failover, circuit breaker, dan fallback template.
+ * Smart Routing 6-tier multi-provider failover, Computer Vision, circuit breaker, dan fallback template.
  */
 export async function jawabKonsulAi({
   pertanyaan,
   konteks = {},
   riwayat = [],
+  lampiran = null,
   sessionId = "anon",
   userId = null,
   fetchImpl = globalThis.fetch,
@@ -105,6 +136,7 @@ export async function jawabKonsulAi({
   const cleanPertanyaan = stripPiiText(pertanyaan);
   const cleanKonteks = stripPii(konteks);
   const cleanRiwayat = sanitizeHistory(riwayat);
+  const cleanLampiran = sanitizeAttachment(lampiran);
   const userKey = userId ? `user:${userId}` : `session:${sessionId}`;
 
   const limitKey = userId ? `ai_konsul_user:${userId}` : `ai_konsul:${sessionId}`;
@@ -119,6 +151,7 @@ export async function jawabKonsulAi({
       konteks: cleanKonteks,
       alasan: "rate_limit",
       limitInfo: { limit: runtime.userHourlyLimit },
+      lampiran: cleanLampiran,
     });
     return {
       ...fb,
@@ -131,15 +164,25 @@ export async function jawabKonsulAi({
     };
   }
 
+  const userPayloadObj = {
+    pertanyaan: cleanPertanyaan,
+    konteks_perkiraan: cleanKonteks,
+  };
+  if (cleanLampiran) {
+    userPayloadObj.lampiran = {
+      nama: cleanLampiran.nama,
+      tipe: cleanLampiran.tipe,
+      jenis: cleanLampiran.is_image ? "gambar_vision" : "dokumen",
+      ...(cleanLampiran.teks_ekstrak ? { isi_teks: cleanLampiran.teks_ekstrak } : {}),
+    };
+  }
+
   const messages = [
     { role: "system", content: SYSTEM_PROMPT },
     ...cleanRiwayat,
     {
       role: "user",
-      content: JSON.stringify({
-        pertanyaan: cleanPertanyaan,
-        konteks_perkiraan: cleanKonteks,
-      }),
+      content: JSON.stringify(userPayloadObj),
     },
   ];
 
@@ -157,6 +200,7 @@ export async function jawabKonsulAi({
       konteks: cleanKonteks,
       alasan: "no_api_key",
       limitInfo: { limit: runtime.userHourlyLimit },
+      lampiran: cleanLampiran,
     });
     return {
       ...fb,
@@ -169,8 +213,8 @@ export async function jawabKonsulAi({
     };
   }
 
-  // Cek cache Quick Prompt jika percakapan baru (tanpa riwayat)
-  const canCache = cleanRiwayat.length === 0 && runtime.cacheTtlMs > 0;
+  // Cek cache Quick Prompt jika percakapan baru (tanpa riwayat & tanpa lampiran)
+  const canCache = cleanRiwayat.length === 0 && !cleanLampiran && runtime.cacheTtlMs > 0;
   const cacheKey = canCache ? buildQuickPromptCacheKey(cleanPertanyaan, cleanKonteks) : null;
   if (cacheKey) {
     const cached = getCachedAiReply(cacheKey, runtime.cacheTtlMs);
@@ -185,8 +229,12 @@ export async function jawabKonsulAi({
     }
   }
 
-  const kompleksitas = classifyQuestionComplexity(cleanPertanyaan, { riwayat: cleanRiwayat });
-  const orderedTiers = orderTiersForRouting(configuredTiers, kompleksitas, runtime.smartRouting);
+  const kompleksitas = cleanLampiran?.is_image
+    ? "complex"
+    : classifyQuestionComplexity(cleanPertanyaan, { riwayat: cleanRiwayat });
+  const orderedTiers = orderTiersForRouting(configuredTiers, kompleksitas, runtime.smartRouting, {
+    hasImage: Boolean(cleanLampiran?.is_image),
+  });
   const primaryTierNumber = orderedTiers[0]?.tier ?? 1;
 
   let percobaanJaringan = 0;
@@ -223,6 +271,7 @@ export async function jawabKonsulAi({
         tier,
         apiKey: tier.apiKeys[keyIndex],
         messages,
+        lampiran: cleanLampiran,
         timeoutMs: attemptTimeoutMs,
         fetchImpl,
       });
@@ -293,6 +342,7 @@ export async function jawabKonsulAi({
     konteks: cleanKonteks,
     alasan: percobaanJaringan === 0 ? "all_models_limited" : alasanTerakhir,
     limitInfo: { limit: runtime.userHourlyLimit },
+    lampiran: cleanLampiran,
   });
 
   return {

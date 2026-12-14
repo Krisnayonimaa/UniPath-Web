@@ -31,6 +31,7 @@ export async function POST(request) {
       pertanyaan: parsed.data.pertanyaan,
       konteks: konteksAnonim,
       riwayat: parsed.data.riwayat,
+      lampiran: parsed.data.lampiran || null,
       sessionId: sessionKey,
       userId: session.uid,
     });

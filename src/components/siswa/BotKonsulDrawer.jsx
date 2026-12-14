@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bot, Link2, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { Bot, Camera, FileText, Link2, Paperclip, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,93 @@ const QUICK_PROMPTS = [
   'Apakah lebih aman mengejar SNBT karena kuotanya lebih banyak?',
   'Bagaimana strategi Rencana B jika aku takut terkunci di SNBP?',
 ];
+
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
+function formatBytes(bytes) {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      try {
+        const maxDim = 1280;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas tidak tersedia.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        resolve(dataUrl);
+      } catch (err) {
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Gagal membaca gambar.'));
+    };
+    img.src = objectUrl;
+  });
+}
+
+async function prepareAttachment(file) {
+  if (!file) return null;
+  if (file.size > MAX_ATTACHMENT_BYTES) {
+    throw new Error('Ukuran lampiran maksimal 5 MB agar tetap cepat diproses.');
+  }
+  const nama = file.name || 'lampiran';
+  const tipe = file.type || 'application/octet-stream';
+
+  if (tipe.startsWith('image/')) {
+    const dataUrl = await compressImageFile(file);
+    return {
+      nama,
+      tipe: 'image/jpeg',
+      ukuran: file.size,
+      is_image: true,
+      data_url: dataUrl,
+    };
+  }
+
+  const isTextLike =
+    tipe.startsWith('text/') || /\.(txt|csv|md|json|log)$/i.test(nama);
+  if (isTextLike) {
+    const rawText = await file.text();
+    return {
+      nama,
+      tipe: tipe || 'text/plain',
+      ukuran: file.size,
+      is_image: false,
+      teks_ekstrak: rawText.slice(0, 3500),
+    };
+  }
+
+  return {
+    nama,
+    tipe,
+    ukuran: file.size,
+    is_image: false,
+    teks_ekstrak: `Dokumen "${nama}" (${formatBytes(file.size)}) dilampirkan di memori sementara. Jika dokumen berisi tabel/foto nilai, kamu juga dapat memfotonya langsung dengan tombol kamera.`,
+  };
+}
 
 function renderBoldSegments(line, keyPrefix) {
   const parts = String(line).split(/(\*\*[^*]+\*\*)/g);
@@ -61,6 +148,10 @@ export default function BotKonsulDrawer({ inline = false }) {
   const [kirim, setKirim] = useState(false);
   const [pesan, setPesan] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
+  const [lampiran, setLampiran] = useState(null);
+  const [membacaFile, setMembacaFile] = useState(false);
+  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
   // Konteks (jalur, prodi, zona) hanya ditampilkan di halaman penuh /konsul
   const konteks = useMemo(() => {
@@ -80,10 +171,34 @@ export default function BotKonsulDrawer({ inline = false }) {
     return null;
   }
 
+  async function handlePilihFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setErrorMsg('');
+    setMembacaFile(true);
+    try {
+      const prepared = await prepareAttachment(file);
+      if (prepared) setLampiran(prepared);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Gagal menyiapkan lampiran.');
+    } finally {
+      setMembacaFile(false);
+    }
+  }
+
   async function kirimPertanyaan(teks) {
-    const q = teks.trim();
-    if (q.length < 2 || kirim) {
-      if (q.length < 2) setErrorMsg('Tulis pertanyaan minimal 2 karakter.');
+    const rawQ = teks.trim();
+    const lampiranAktif = lampiran;
+    const q =
+      rawQ.length >= 2
+        ? rawQ
+        : lampiranAktif
+          ? 'Bantu analisis lampiran ini terkait strategi jalur masuk PTN.'
+          : '';
+
+    if (q.length < 2 || kirim || membacaFile) {
+      if (q.length < 2) setErrorMsg('Tulis pertanyaan minimal 2 karakter atau lampirkan file.');
       return;
     }
     const riwayatSingkat = pesan
@@ -96,14 +211,33 @@ export default function BotKonsulDrawer({ inline = false }) {
 
     setErrorMsg('');
     setInput('');
-    setPesan((prev) => [...prev, { role: 'user', text: q }]);
+    setLampiran(null);
+    setPesan((prev) => [
+      ...prev,
+      {
+        role: 'user',
+        text: q,
+        attachment: lampiranAktif
+          ? {
+              nama: lampiranAktif.nama,
+              isImage: lampiranAktif.is_image,
+              dataUrl: lampiranAktif.data_url || '',
+              ukuran: lampiranAktif.ukuran,
+            }
+          : null,
+      },
+    ]);
     setKirim(true);
 
     try {
       const res = await fetch('/api/ai/konsul', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pertanyaan: q, riwayat: riwayatSingkat }),
+        body: JSON.stringify({
+          pertanyaan: q,
+          riwayat: riwayatSingkat,
+          ...(lampiranAktif ? { lampiran: lampiranAktif } : {}),
+        }),
       });
 
       if (res.status === 401) {
@@ -236,7 +370,26 @@ export default function BotKonsulDrawer({ inline = false }) {
                 {m.role === 'bot' ? (
                   renderFormattedText(m.text)
                 ) : (
-                  <p className="whitespace-pre-line">{m.text}</p>
+                  <div className="space-y-1.5">
+                    {m.attachment && (
+                      <div className="flex items-center gap-2 rounded-[8px] bg-white/15 px-2 py-1.5 text-[11px]">
+                        {m.attachment.isImage && m.attachment.dataUrl ? (
+                          <Image
+                            src={m.attachment.dataUrl}
+                            alt={m.attachment.nama}
+                            width={32}
+                            height={32}
+                            unoptimized
+                            className="size-8 shrink-0 rounded object-cover"
+                          />
+                        ) : (
+                          <FileText className="size-4 shrink-0" aria-hidden />
+                        )}
+                        <span className="truncate font-medium">{m.attachment.nama}</span>
+                      </div>
+                    )}
+                    <p className="whitespace-pre-line">{m.text}</p>
+                  </div>
                 )}
                 {m.sumber && (
                   <p className="mt-1.5 text-[11px] text-[#6B6B6B]">
@@ -255,33 +408,102 @@ export default function BotKonsulDrawer({ inline = false }) {
         </p>
       )}
 
+      {lampiran && (
+        <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#BDE0FE] bg-[#E8F4FF] px-3 py-2 text-[12px] text-[#123B70]">
+          <div className="flex min-w-0 items-center gap-2">
+            {lampiran.is_image && lampiran.data_url ? (
+              <Image
+                src={lampiran.data_url}
+                alt={lampiran.nama}
+                width={32}
+                height={32}
+                unoptimized
+                className="size-8 shrink-0 rounded object-cover"
+              />
+            ) : (
+              <FileText className="size-4 shrink-0 text-[#0277CF]" aria-hidden />
+            )}
+            <div className="min-w-0">
+              <p className="truncate font-semibold">{lampiran.nama}</p>
+              <p className="text-[11px] text-[#6B6B6B]">
+                {lampiran.is_image ? 'Gambar siap untuk Vision AI' : 'Dokumen sementara'} · {formatBytes(lampiran.ukuran)}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Hapus lampiran"
+            onClick={() => setLampiran(null)}
+            className="cursor-pointer rounded p-1 text-[#6B6B6B] hover:bg-white hover:text-[#123B70]"
+          >
+            <X className="size-3.5" aria-hidden />
+          </button>
+        </div>
+      )}
+
       {/* Input Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           kirimPertanyaan(input);
         }}
-        className="flex gap-2"
+        className="flex items-center gap-2"
       >
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={handlePilihFile}
+          className="hidden"
+          aria-hidden="true"
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          onChange={handlePilihFile}
+          className="hidden"
+          aria-hidden="true"
+        />
+        <button
+          type="button"
+          disabled={kirim || membacaFile}
+          onClick={() => cameraInputRef.current?.click()}
+          title="Foto dengan kamera HP (Vision AI)"
+          aria-label="Foto dengan kamera HP untuk dianalisis AI"
+          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-50"
+        >
+          <Camera className="size-4" aria-hidden />
+        </button>
+        <button
+          type="button"
+          disabled={kirim || membacaFile}
+          onClick={() => fileInputRef.current?.click()}
+          title="Lampirkan gambar atau dokumen"
+          aria-label="Lampirkan gambar atau dokumen"
+          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-50"
+        >
+          <Paperclip className="size-4" aria-hidden />
+        </button>
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Tulis pertanyaanmu…"
+          placeholder={lampiran ? 'Tambah catatan atau langsung kirim…' : 'Tulis pertanyaanmu…'}
           maxLength={500}
-          className="h-11 flex-1 rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 text-[14px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
+          className="h-11 min-w-0 flex-1 rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 text-[14px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
         />
         <button
           type="submit"
-          disabled={kirim}
-          className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60"
+          disabled={kirim || membacaFile}
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:opacity-60"
         >
-          <span>{kirim ? '…' : 'Kirim'}</span>
+          <span>{kirim || membacaFile ? '…' : 'Kirim'}</span>
           <Send className="size-3.5" aria-hidden />
         </button>
       </form>
       <p className="text-[11px] text-[#6B6B6B]">
-        Jangan tulis nama, NISN, atau nama sekolah. Bot tidak memberi diagnosis medis.
+        Lampiran diproses sementara di memori AI (tidak disimpan ke server/project). Jangan kirim nama, NISN, atau data sensitif.
       </p>
     </div>
   );

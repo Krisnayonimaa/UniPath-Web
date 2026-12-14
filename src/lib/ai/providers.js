@@ -40,14 +40,35 @@ export function parseRetryAfterMs(headers) {
 }
 
 /**
- * Menyusun payload OpenAI-compatible untuk provider target.
+ * Menyusun payload OpenAI-compatible untuk provider target (mendukung Vision multimodal).
  */
-export function buildProviderPayload(tier, messages, { includeReasoning = true } = {}) {
+export function buildProviderPayload(
+  tier,
+  messages,
+  { includeReasoning = true, lampiran = null } = {}
+) {
+  let finalMessages = messages;
+
+  if (lampiran?.is_image && lampiran?.data_url && tier?.supportsVision) {
+    finalMessages = messages.map((msg, idx) => {
+      if (idx === messages.length - 1 && msg.role === "user" && typeof msg.content === "string") {
+        return {
+          role: "user",
+          content: [
+            { type: "text", text: msg.content },
+            { type: "image_url", image_url: { url: lampiran.data_url } },
+          ],
+        };
+      }
+      return msg;
+    });
+  }
+
   const payload = {
     model: tier.model,
     temperature: 0.3,
     max_tokens: tier.maxTokens || 650,
-    messages,
+    messages: finalMessages,
   };
 
   if (includeReasoning) {
@@ -83,11 +104,15 @@ export async function callProviderTierKey({
   tier,
   apiKey,
   messages,
+  lampiran = null,
   timeoutMs,
   fetchImpl = globalThis.fetch,
 }) {
   const startAt = Date.now();
-  let payload = buildProviderPayload(tier, messages, { includeReasoning: true });
+  let payload = buildProviderPayload(tier, messages, {
+    includeReasoning: true,
+    lampiran,
+  });
   const hasOptionalReasoning = Boolean(tier.reasoningEffort || tier.openrouterReasoning);
 
   try {
@@ -104,7 +129,10 @@ export async function callProviderTierKey({
       const elapsed = Date.now() - startAt;
       const remainingMs = timeoutMs - elapsed;
       if (remainingMs > 300) {
-        payload = buildProviderPayload(tier, messages, { includeReasoning: false });
+        payload = buildProviderPayload(tier, messages, {
+          includeReasoning: false,
+          lampiran,
+        });
         response = await postChatCompletion({
           endpoint: tier.endpoint,
           apiKey,
