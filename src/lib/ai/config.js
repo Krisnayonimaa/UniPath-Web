@@ -67,11 +67,16 @@ export function resolveAiRuntimeConfig(env = process.env) {
     60 * 60 * 1000
   );
 
-  // Hormati AI_TIMEOUT_MS bila diset langsung tanpa AI_TOTAL_TIMEOUT_MS (menjaga kompatibilitas tes A2).
-  let totalTimeoutMs = 12000;
+  const hasMultiProviderKeys =
+    collectProviderKeys(env, "GOOGLE_AI").length > 0 ||
+    collectProviderKeys(env, "GROQ").length > 0 ||
+    collectProviderKeys(env, "OPENROUTER").length > 0;
+
+  // Beri budget total 20s untuk rantai multi-provider; hormati AI_TIMEOUT_MS jika mode single-key lama.
+  let totalTimeoutMs = 20000;
   if (env.AI_TOTAL_TIMEOUT_MS !== undefined && env.AI_TOTAL_TIMEOUT_MS !== "") {
-    totalTimeoutMs = parsePositiveInt(env.AI_TOTAL_TIMEOUT_MS, 12000);
-  } else if (env.AI_TIMEOUT_MS !== undefined && env.AI_TIMEOUT_MS !== "") {
+    totalTimeoutMs = parsePositiveInt(env.AI_TOTAL_TIMEOUT_MS, 20000);
+  } else if (!hasMultiProviderKeys && env.AI_TIMEOUT_MS !== undefined && env.AI_TIMEOUT_MS !== "") {
     totalTimeoutMs = parsePositiveInt(env.AI_TIMEOUT_MS, 6000);
   }
 
@@ -158,7 +163,7 @@ export function resolveAiTiers(env = process.env) {
       poolKey: null,
       poolRpm: 0,
       poolRpd: 0,
-      timeoutMs: parsePositiveInt(env.AI_TIER1_TIMEOUT_MS, 4000),
+      timeoutMs: parsePositiveInt(env.AI_TIER1_TIMEOUT_MS, 6000),
       maxTokens: maxOut,
       role: "smart_complex",
       reasoningEffort: "low",
@@ -179,10 +184,10 @@ export function resolveAiTiers(env = process.env) {
       poolKey: null,
       poolRpm: 0,
       poolRpd: 0,
-      timeoutMs: parsePositiveInt(env.AI_TIER2_TIMEOUT_MS, 4000),
+      timeoutMs: parsePositiveInt(env.AI_TIER2_TIMEOUT_MS, 7000),
       maxTokens: maxOut,
       role: "primary",
-      reasoningEffort: "low",
+      reasoningEffort: null,
       openrouterReasoning: null,
       extraHeaders: {},
     },
@@ -200,7 +205,7 @@ export function resolveAiTiers(env = process.env) {
       poolKey: null,
       poolRpm: 0,
       poolRpd: 0,
-      timeoutMs: parsePositiveInt(env.AI_TIER3_TIMEOUT_MS, 2500),
+      timeoutMs: parsePositiveInt(env.AI_TIER3_TIMEOUT_MS, 5000),
       maxTokens: Math.min(maxOut, 550),
       role: "fast_backup",
       reasoningEffort: "low",
@@ -221,7 +226,7 @@ export function resolveAiTiers(env = process.env) {
       poolKey: null,
       poolRpm: 0,
       poolRpd: 0,
-      timeoutMs: parsePositiveInt(env.AI_TIER4_TIMEOUT_MS, 2500),
+      timeoutMs: parsePositiveInt(env.AI_TIER4_TIMEOUT_MS, 5000),
       maxTokens: Math.min(maxOut, 550),
       role: "fast_backup_2",
       reasoningEffort: null,
@@ -242,7 +247,7 @@ export function resolveAiTiers(env = process.env) {
       poolKey: "openrouter_free",
       poolRpm: openrouterPoolRpm,
       poolRpd: openrouterPoolRpd,
-      timeoutMs: parsePositiveInt(env.AI_TIER5_TIMEOUT_MS, 7000),
+      timeoutMs: parsePositiveInt(env.AI_TIER5_TIMEOUT_MS, 8000),
       maxTokens: Math.min(maxOut, 550),
       role: "smart_backup",
       reasoningEffort: null,
@@ -263,7 +268,7 @@ export function resolveAiTiers(env = process.env) {
       poolKey: "openrouter_free",
       poolRpm: openrouterPoolRpm,
       poolRpd: openrouterPoolRpd,
-      timeoutMs: parsePositiveInt(env.AI_TIER6_TIMEOUT_MS, 4000),
+      timeoutMs: parsePositiveInt(env.AI_TIER6_TIMEOUT_MS, 6000),
       maxTokens: Math.min(maxOut, 550),
       role: "rescue",
       reasoningEffort: null,
