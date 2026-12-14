@@ -151,7 +151,7 @@ export default function SiswaNav({ children }) {
                   alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
                   width={36}
                   height={36}
-                  className="size-9 shrink-0 rounded-full border border-white/25 bg-white object-cover"
+                  className="size-9 shrink-0 rounded-full border border-white/25 bg-[#F7FAFD] object-cover"
                 />
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-semibold text-white">
@@ -195,7 +195,7 @@ export default function SiswaNav({ children }) {
                 alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
                 width={38}
                 height={38}
-                className="size-9.5 shrink-0 rounded-full border border-white/25 bg-white object-cover"
+                className="size-9.5 shrink-0 rounded-full border border-white/25 bg-[#F7FAFD] object-cover"
               />
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-semibold text-white">

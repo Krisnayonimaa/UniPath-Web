@@ -8,7 +8,16 @@ import {
   stripPii,
 } from "../src/lib/ai/index.js";
 import { resetRateLimit } from "../src/lib/rate-limit.js";
-import { buildInkfolkAvatarUrl, pickRandomAvatar } from "../src/lib/avatar.js";
+import {
+  buildInkfolkAvatarUrl,
+  normalizeInkfolkAvatarUrl,
+  pickRandomAvatar,
+} from "../src/lib/avatar.js";
+import {
+  buildOptimizedAvatarUrl,
+  signCloudinaryParams,
+  validateAvatarFile,
+} from "../src/lib/cloudinary.js";
 import {
   signSessionToken,
   verifySessionToken,
@@ -252,16 +261,41 @@ test("Auth token HMAC & bcryptjs hash/verify bekerja tanpa membocorkan rahasia",
   assert.equal(await bcrypt.compare("Salah", hash), false);
 });
 
-test("Avatar Inkfolk acak menghormati gender L (masculine) & P (feminine)", () => {
+test("Avatar Inkfolk acak memakai mode Folk, latar #F7FAFD, dan gender L/P", () => {
   const cowok = pickRandomAvatar("L", "Arya");
   assert.ok(cowok.avatar_url.startsWith("https://ink-folk.vercel.app/api/v1/folk/svg?"));
+  assert.ok(cowok.avatar_url.includes("style=folk"));
+  assert.ok(cowok.avatar_url.includes("background=F7FAFD"));
   assert.ok(cowok.avatar_url.includes("gender=masculine"));
   assert.ok(cowok.avatar_url.includes("shape=circle"));
 
   const cewek = pickRandomAvatar("P", "Ayu");
   assert.ok(cewek.avatar_url.includes("gender=feminine"));
+  assert.ok(cewek.avatar_url.includes("style=folk"));
   assert.notEqual(cowok.avatar_seed, cewek.avatar_seed);
 
   const netral = buildInkfolkAvatarUrl("test-seed", "");
   assert.ok(!netral.includes("gender="));
+
+  const legacyUrl = "https://ink-folk.vercel.app/api/v1/folk/svg?seed=old&shape=circle&gender=masculine";
+  const upgraded = normalizeInkfolkAvatarUrl(legacyUrl, "old", "L");
+  assert.ok(upgraded.includes("style=folk"));
+  assert.ok(upgraded.includes("background=F7FAFD"));
+
+  const customUrl = "https://res.cloudinary.com/demo/image/upload/v1/unipath/avatars/foto.jpg";
+  assert.equal(normalizeInkfolkAvatarUrl(customUrl, "old", "L"), customUrl);
+});
+
+test("Helper Cloudinary validasi file, signature SHA-1, dan optimasi URL CDN", () => {
+  assert.equal(validateAvatarFile({ type: "image/png", size: 1024 }).ok, true);
+  assert.equal(validateAvatarFile({ type: "image/gif", size: 1024 }).ok, false);
+  assert.equal(validateAvatarFile({ type: "image/jpeg", size: 3 * 1024 * 1024 }).ok, false);
+
+  const optimized = buildOptimizedAvatarUrl(
+    "https://res.cloudinary.com/demo/image/upload/v1700000000/unipath/avatars/test.png"
+  );
+  assert.ok(optimized.includes("/image/upload/c_fill,g_face,w_256,h_256,q_auto,f_auto/"));
+
+  const sig = signCloudinaryParams({ folder: "unipath/avatars", timestamp: 1700000000 }, "secret");
+  assert.equal(sig.length, 40);
 });
