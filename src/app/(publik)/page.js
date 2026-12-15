@@ -19,8 +19,6 @@ import {
 import { GradientASCII } from '@/components/ui/GradientASCII';
 import { getPublikStats } from '@/lib/publik-stats';
 
-export const revalidate = 300;
-
 const HERO_REVIEWERS = [
   { src: '/images/hero/reviewer-1.webp', nama: 'Putu', tag: 'Putu · SNBP UNUD' },
   { src: '/images/hero/reviewer-2.webp', nama: 'Kadek', tag: 'Kadek · SNBT Undiksha' },

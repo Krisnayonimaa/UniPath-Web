@@ -1,26 +1,16 @@
+import { cacheLife } from 'next/cache';
 import { connectDB } from './db.js';
 import { User } from './models/index.js';
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
 const QUERY_TIMEOUT_MS = 1500;
 
-function getCacheStore() {
-  if (!globalThis._unipathPublikStats) {
-    globalThis._unipathPublikStats = { value: null, expiresAt: 0 };
-  }
-  return globalThis._unipathPublikStats;
-}
-
 /**
- * Mengambil hitungan agregat non-PII jumlah siswa terdaftar dengan cache 5 menit,
+ * Mengambil hitungan agregat non-PII jumlah siswa terdaftar dengan cache Next.js,
  * batas tunggu keras 1.5 detik, dan fallback null jika database tidak terjangkau.
  */
 export async function getPublikStats() {
-  const store = getCacheStore();
-  const now = Date.now();
-  if (store.value && now < store.expiresAt) {
-    return store.value;
-  }
+  'use cache';
+  cacheLife('minutes');
 
   if (!process.env.MONGODB_URI) {
     return { totalSiswa: null };
@@ -36,10 +26,7 @@ export async function getPublikStats() {
     });
 
     const count = await Promise.race([queryPromise, timeoutPromise]);
-    const result = { totalSiswa: Number.isFinite(Number(count)) ? Number(count) : null };
-    store.value = result;
-    store.expiresAt = now + CACHE_TTL_MS;
-    return result;
+    return { totalSiswa: Number.isFinite(Number(count)) ? Number(count) : null };
   } catch {
     return { totalSiswa: null };
   } finally {
