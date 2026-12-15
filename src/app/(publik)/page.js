@@ -312,10 +312,18 @@ export default async function LandingPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] hidden dark:block"
+          className="pointer-events-none absolute inset-0 z-[1] hidden dark:block md:hidden"
           style={{
             background:
-              'radial-gradient(ellipse 52% 58% at 24% 60%, rgba(11,25,46,0.78) 0%, rgba(11,25,46,0.46) 48%, rgba(11,25,46,0) 84%)',
+              'radial-gradient(ellipse 96% 36% at 50% 27%, rgba(11,25,46,0.90) 0%, rgba(11,25,46,0.72) 52%, rgba(11,25,46,0) 88%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] hidden md:dark:block"
+          style={{
+            background:
+              'radial-gradient(ellipse 54% 56% at 24% 56%, rgba(11,25,46,0.86) 0%, rgba(11,25,46,0.56) 50%, rgba(11,25,46,0) 86%)',
           }}
         />
         <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-[96px] pb-14 md:grid-cols-12 md:px-8 md:pt-[116px] md:pb-16 xl:px-0">
@@ -329,7 +337,7 @@ export default async function LandingPage() {
                 text="kepala dingin."
                 delay={210}
                 stepMs={55}
-                className="text-[#028DEE]"
+                className="text-[#028DEE] dark:text-[#7CC8FF]"
               />
             </h1>
 
