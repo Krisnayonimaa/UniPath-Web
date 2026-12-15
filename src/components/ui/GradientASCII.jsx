@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import './GradientASCII.css';
 
 const MAX_COLORS = 8;
@@ -976,12 +977,14 @@ export const GradientASCII = ({
       style={style}
       {...rest}
     >
-      <div
-        className="gradient-ascii-canvas gradient-ascii-poster"
+      <Image
+        src={lightMode ? '/images/hero/ascii-poster-light.jpg' : '/images/hero/ascii-poster-dark.jpg'}
+        alt=""
+        fill
+        preload
+        sizes="100vw"
         aria-hidden="true"
-        style={{
-          backgroundImage: `url(${lightMode ? '/images/hero/ascii-poster-light.jpg' : '/images/hero/ascii-poster-dark.jpg'})`
-        }}
+        className="gradient-ascii-canvas gradient-ascii-poster object-cover"
       />
       <canvas ref={canvasRef} className="gradient-ascii-canvas gradient-ascii-live" aria-hidden="true" />
     </div>

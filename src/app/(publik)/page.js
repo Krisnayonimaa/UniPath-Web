@@ -237,23 +237,6 @@ export default async function LandingPage() {
   const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
   return (
     <div className="bg-white transition-colors dark:bg-[#0B192E]">
-      {/* Poster adalah tampilan awal hero di semua perangkat (animasi hanya saat interaksi). background-image baru di-fetch setelah CSS
-          terapan, jadi perlu <link preload> agar unduhan dimulai bersama dokumen.
-          React 19 mengangkat tag <link> ini ke <head>. */}
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero/ascii-poster-light.jpg"
-        media="(prefers-color-scheme: light)"
-        fetchPriority="high"
-      />
-      <link
-        rel="preload"
-        as="image"
-        href="/images/hero/ascii-poster-dark.jpg"
-        media="(prefers-color-scheme: dark)"
-        fetchPriority="high"
-      />
       {/* 1. Hero dengan GradientASCII Palet UniPath */}
       <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]">
         <div
