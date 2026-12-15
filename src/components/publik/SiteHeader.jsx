@@ -25,6 +25,10 @@ export function Wordmark({
       <img
         src={src}
         alt="UniPath"
+        width={110}
+        height={34}
+        fetchPriority="high"
+        decoding="async"
         className={cn('h-[34px] w-auto object-contain xl:h-[42px]', imgClassName)}
       />
     </Link>

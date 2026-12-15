@@ -375,7 +375,7 @@ export default async function LandingPage() {
                         alt={r.tag}
                         width={44}
                         height={44}
-                        unoptimized
+                        sizes="40px"
                         className="size-10 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:z-10 group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transition-none dark:border-[#0B192E]"
                       />
                       <span
@@ -416,7 +416,7 @@ export default async function LandingPage() {
                     alt="Siswa SMA Indonesia sedang mempertimbangkan pilihan PTN"
                     width={540}
                     height={900}
-                    unoptimized
+                    sizes="(max-width: 640px) 110px, 144px"
                     className="size-full object-cover object-center"
                   />
                 </div>
@@ -430,7 +430,7 @@ export default async function LandingPage() {
                     alt="Pelajar sedang memikirkan strategi jurusan dan jalur masuk kuliah"
                     width={540}
                     height={900}
-                    unoptimized
+                    sizes="(max-width: 640px) 110px, 144px"
                     className="size-full object-cover object-center"
                   />
                 </div>
@@ -444,7 +444,7 @@ export default async function LandingPage() {
                     alt="Siswa Indonesia fokus belajar di kelas persiapan PTN Bali"
                     width={540}
                     height={900}
-                    unoptimized
+                    sizes="(max-width: 640px) 110px, 144px"
                     className="size-full object-cover object-center"
                   />
                 </div>
