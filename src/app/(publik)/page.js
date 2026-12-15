@@ -12,7 +12,7 @@ import {
   BlurText,
   CountUp,
   FadeContent,
-  FaqAccordion,
+  FaqFilterSection,
   LogoLoop,
   SpotlightCard,
 } from '@/components/ui/reactbits';
@@ -20,10 +20,10 @@ import { GradientASCII } from '@/components/ui/GradientASCII';
 import { getPublikStats } from '@/lib/publik-stats';
 
 const HERO_REVIEWERS = [
-  { src: '/images/hero/reviewer-1.webp', nama: 'Putu', tag: 'Putu · SNBP UNUD' },
-  { src: '/images/hero/reviewer-2.webp', nama: 'Kadek', tag: 'Kadek · SNBT Undiksha' },
-  { src: '/images/hero/reviewer-3.webp', nama: 'Komang', tag: 'Komang · Mandiri PNB' },
-  { src: '/images/hero/reviewer-4.webp', nama: 'Made', tag: 'Made · Kelas XII Bali' },
+  { src: '/images/hero/indo-reviewer-1.jpg', nama: 'Putu', tag: 'Putu · SNBP UNUD' },
+  { src: '/images/hero/indo-reviewer-2.jpg', nama: 'Kadek', tag: 'Kadek · SNBT Undiksha' },
+  { src: '/images/hero/indo-reviewer-3.jpg', nama: 'Komang', tag: 'Komang · Mandiri PNB' },
+  { src: '/images/hero/indo-reviewer-4.jpg', nama: 'Made', tag: 'Made · Kelas XII Bali' },
 ];
 
 const METRIK = [
@@ -75,33 +75,33 @@ const LANGKAH = [
 const TINGKAT_PELUANG = [
   {
     judul: 'Peluang besar',
-    isi: 'Nilaimu lebih tinggi dari rata-rata siswa yang diterima tahun lalu.',
+    isi: 'Nilaimu sudah di atas rata-rata siswa yang diterima tahun lalu.',
+    saran: 'Cocok dijadikan pilihan utama, lalu siapkan berkas lebih awal.',
     pillCls: 'bg-[#E4F3EA] text-[#1D7347]',
-    barCls: 'w-[82%] bg-[#1D7347]',
     Icon: ShieldCheck,
     spotlight: 'rgba(29, 115, 71, 0.10)',
   },
   {
     judul: 'Peluang sedang',
-    isi: 'Nilaimu setara dengan rata-rata siswa yang diterima tahun lalu.',
+    isi: 'Nilaimu berada di kisaran rata-rata siswa yang lolos tahun lalu.',
+    saran: 'Pertimbangkan sebagai Rencana A sambil menaikkan skor tryout.',
     pillCls: 'bg-[#E8F4FF] text-[#0266B0]',
-    barCls: 'w-[56%] bg-[#0277CF]',
     Icon: Scale,
     spotlight: 'rgba(2, 119, 207, 0.10)',
   },
   {
     judul: 'Peluang kecil',
-    isi: 'Nilaimu di bawah rata-rata siswa yang diterima. Siapkan pilihan cadangan.',
+    isi: 'Nilaimu masih di bawah rata-rata pendaftar yang diterima.',
+    saran: 'Tetap boleh dipilih, tetapi siapkan prodi cadangan di Rencana B.',
     pillCls: 'bg-[#FFF4D6] text-[#9A5B13]',
-    barCls: 'w-[32%] bg-[#9A5B13]',
     Icon: AlertTriangle,
     spotlight: 'rgba(154, 91, 19, 0.10)',
   },
   {
     judul: 'Belum bisa dihitung',
-    isi: 'Data peminat prodi ini tahun lalu belum terbit.',
+    isi: 'Data peminat atau daya tampung prodi ini tahun lalu belum terbit.',
+    saran: 'Cek langsung aturan jalurnya di situs kampus atau tanya Bot Konsul.',
     pillCls: 'bg-[#F1F5F9] text-[#64748B]',
-    barCls: null,
     Icon: HelpCircle,
     spotlight: 'rgba(100, 116, 139, 0.08)',
   },
@@ -146,39 +146,67 @@ const SUMBER_DATA_LOOP = [
   },
 ];
 
-const FAQ = [
-  [
-    'Kalau hasilnya peluang besar, berarti pasti diterima?',
-    'Belum tentu. Angka di UniPath adalah perkiraan dari keketatan dan daya tampung tahun sebelumnya, sedangkan keputusan lulus tetap di tangan panitia SNPMB dan PTN.',
-  ],
-  [
-    'Kampus dan prodi apa saja yang ada di UniPath?',
-    'Semua program studi S1, D4, dan D3 di Universitas Udayana (UNUD), Universitas Pendidikan Ganesha (Undiksha), dan Politeknik Negeri Bali (PNB).',
-  ],
-  [
-    'Data apa saja yang perlu diisi di awal?',
-    'Cukup rata-rata nilai rapor semester 1 sampai 5, nilai TKA kalau sudah ikut, dan perkiraan skor UTBK. Kamu bebas melengkapi sisanya belakangan dari dashboard.',
-  ],
-  [
-    'Belum punya nilai TKA atau skor tryout UTBK, masih bisa dipakai?',
-    'Masih bisa. Kamu tinggal masukkan angka perkiraanmu dulu, dan sistem memberi tanda bahwa hitungan masih memakai estimasi agar kamu tahu bagian mana yang perlu diperbarui.',
-  ],
-  [
-    'Aman tidak kalau memasukkan nilai rapor di sini?',
-    'Aman. Biodata, nilai rapor, dan catatan check-in hanya bisa dibuka oleh pemilik akun, dan identitas seperti nama, email, atau asal sekolah tidak pernah dikirim ke layanan AI.',
-  ],
-  [
-    'Pilihan prodi bisa diubah lagi setelah melihat hasilnya?',
-    'Bisa kapan saja. Kamu dapat membandingkan sampai 6 target prodi sekaligus dan menggeser simulasi nilai untuk menyiapkan Rencana A maupun Rencana B.',
-  ],
-  [
-    'Apa bedanya halaman cek peluang dengan Bot Konsul?',
-    'Peluang dihitung memakai rumus tetap dari data resmi supaya angkanya konsisten. Bot Konsul membantumu memahami arti angka itu dan menyiapkan berkas dengan bahasa yang mudah diikuti.',
-  ],
-  [
-    'Apakah orang tua bisa ikut melihat rencana prodi saya?',
-    'Bisa lewat tautan khusus halaman orang tua yang bisa kamu bagikan atau matikan sendiri dari akunmu, tanpa perlu memberi kata sandi akun.',
-  ],
+const FAQ_ITEMS = [
+  {
+    kategori: 'umum',
+    q: 'UniPath itu apa dan siapa saja yang bisa memakainya?',
+    a: 'UniPath adalah web pemandu gratis untuk siswa SMA/SMK kelas XII di Bali agar bisa memilih jalur SNBP, SNBT, dan Mandiri dengan data yang jelas.',
+  },
+  {
+    kategori: 'umum',
+    q: 'Kampus dan program studi apa saja yang tersedia?',
+    a: 'Seluruh prodi S1, D4, dan D3 di Universitas Udayana (UNUD), Universitas Pendidikan Ganesha (Undiksha), dan Politeknik Negeri Bali (PNB).',
+  },
+  {
+    kategori: 'umum',
+    q: 'Apakah UniPath resmi dari panitia SNPMB atau berbayar?',
+    a: 'Tidak berbayar alias 100% gratis, dan UniPath bersifat independen sebagai alat bantu persiapan, bukan situs pendaftaran resmi SNPMB.',
+  },
+  {
+    kategori: 'jalur',
+    q: 'Kalau hasilnya peluang besar, berarti pasti diterima?',
+    a: 'Belum tentu. Angka di UniPath adalah perkiraan dari keketatan dan daya tampung tahun lalu. Keputusan akhir tetap berada di panitia SNPMB dan PTN.',
+  },
+  {
+    kategori: 'jalur',
+    q: 'Belum punya nilai TKA atau skor tryout UTBK, masih bisa dipakai?',
+    a: 'Masih bisa. Kamu dapat mengisi angka perkiraan dulu, dan sistem akan memberi tanda bahwa hitungan masih memakai estimasi agar mudah diperbarui nanti.',
+  },
+  {
+    kategori: 'jalur',
+    q: 'Bagaimana kalau mau menyiapkan Rencana A dan Rencana B?',
+    a: 'Kamu bisa menaruh sampai 6 target prodi sekaligus di jalur SNBP, SNBT, maupun Mandiri agar selalu punya pilihan aman dan pilihan cadangan.',
+  },
+  {
+    kategori: 'fitur',
+    q: 'Bisa simulasi naik-turun nilai sebelum menentukan pilihan?',
+    a: 'Bisa. Di halaman hasil tersedia simulasi What-If untuk melihat perubahan peluang saat nilai rapor atau subtes UTBK naik, tanpa merusak data aslimu.',
+  },
+  {
+    kategori: 'fitur',
+    q: 'Apa fungsi Bot Konsul AI dan apakah ngikutin data nilaiku?',
+    a: 'Bot Konsul membantumu membaca arti angka peluang, mengecek syarat mapel, dan menyiapkan berkas memakai bahasa sehari-hari yang gampang diikuti.',
+  },
+  {
+    kategori: 'fitur',
+    q: 'Roadmap berkas dan check-in mingguan dipakai untuk apa?',
+    a: 'Roadmap merangkum jadwal dan syarat dokumen tiap jalur agar tidak ada yang terlewat, sementara check-in membantu menjaga fokus belajarmu tanpa stres.',
+  },
+  {
+    kategori: 'akun',
+    q: 'Apakah nilai rapor dan data pribadiku aman?',
+    a: 'Aman. Biodata, nilai rapor, dan check-in hanya bisa dibuka pemilik akun. Nama, email, NISN, sekolah, maupun IP tidak pernah dikirim ke layanan AI.',
+  },
+  {
+    kategori: 'akun',
+    q: 'Apakah orang tua bisa ikut melihat rencana prodi saya?',
+    a: 'Bisa lewat tautan khusus halaman orang tua yang dapat kamu buat atau cabut sendiri kapan saja dari menu akun, tanpa membagikan kata sandi.',
+  },
+  {
+    kategori: 'akun',
+    q: 'Bisa mencoba hitung peluang dulu tanpa membuat akun?',
+    a: 'Bisa langsung lewat menu Data prodi dengan tab Coba Cepat, lalu daftar akun gratis kalau ingin menyimpan 6 prodi dan membuka roadmap lengkap.',
+  },
 ];
 
 const GALERI_KEGIATAN = [
@@ -265,7 +293,11 @@ export default async function LandingPage() {
               'radial-gradient(ellipse 75% 65% at 32% 45%, rgba(11,25,46,0.86) 0%, rgba(11,25,46,0.68) 55%, rgba(11,25,46,0.28) 100%)',
           }}
         />
-        <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-12 pb-14 md:grid-cols-12 md:px-8 md:py-16 xl:px-0">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-28 bg-gradient-to-b from-[#F7FAFD]/80 via-[#F7FAFD]/35 to-transparent dark:from-[#0B192E]/85 dark:via-[#0B192E]/40"
+        />
+        <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-[96px] pb-14 md:grid-cols-12 md:px-8 md:pt-[116px] md:pb-16 xl:px-0">
           {/* Hero Kiri */}
           <div className="flex flex-col gap-4 md:col-span-6">
             <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] dark:text-[#F7FAFD] md:text-[50px]">
@@ -344,19 +376,19 @@ export default async function LandingPage() {
             </FadeContent>
           </div>
 
-          {/* Hero Kanan: 3 Kapsul Foto Asli WebP (Bebas Overlap) + Kartu 3 PTN Negeri di Bali */}
+          {/* Hero Kanan: 3 Kapsul Foto Asli Siswa Indonesia + Maskot Pathy + Kartu 3 PTN */}
           <div className="relative mx-auto w-full max-w-[470px] md:col-span-6">
             <div className="flex items-end justify-center gap-3 pt-2 sm:gap-4 md:justify-end">
               {/* Kapsul Kiri */}
               <FadeContent delay={120} y={14}>
                 <div className="h-[215px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[275px] sm:w-[130px]">
                   <Image
-                    src="/images/hero/student-1.webp"
-                    alt="Siswa persiapan jalur SNBP dan SNBT"
-                    width={520}
+                    src="/images/hero/indo-student-1.jpg"
+                    alt="Siswa SMA Indonesia sedang mempertimbangkan pilihan PTN"
+                    width={540}
                     height={900}
                     unoptimized
-                    className="size-full object-cover object-top"
+                    className="size-full object-cover object-center"
                   />
                 </div>
               </FadeContent>
@@ -365,12 +397,12 @@ export default async function LandingPage() {
               <FadeContent delay={200} y={18}>
                 <div className="h-[260px] w-[110px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#EDF0F3] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[330px] sm:w-[144px]">
                   <Image
-                    src="/images/hero/student-2.webp"
-                    alt="Calon mahasiswa PTN negeri di Bali"
-                    width={520}
+                    src="/images/hero/indo-student-2.jpg"
+                    alt="Pelajar sedang memikirkan strategi jurusan dan jalur masuk kuliah"
+                    width={540}
                     height={900}
                     unoptimized
-                    className="size-full object-cover object-top"
+                    className="size-full object-cover object-center"
                   />
                 </div>
               </FadeContent>
@@ -379,28 +411,40 @@ export default async function LandingPage() {
               <FadeContent delay={280} y={14}>
                 <div className="h-[205px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[260px] sm:w-[130px]">
                   <Image
-                    src="/images/hero/student-3.webp"
-                    alt="Siswa kelas XII siap menyusun rencana prodi"
-                    width={520}
+                    src="/images/hero/indo-student-3.jpg"
+                    alt="Siswa Indonesia fokus belajar di kelas persiapan PTN Bali"
+                    width={540}
                     height={900}
                     unoptimized
-                    className="size-full object-cover object-top"
+                    className="size-full object-cover object-center"
                   />
                 </div>
               </FadeContent>
             </div>
 
-            {/* Kartu Bersih 3 PTN Negeri di Bali (Di bawah kapsul, tidak menutup wajah) */}
+            {/* Kartu Bersih 3 PTN Negeri di Bali + Maskot Pathy */}
             <FadeContent delay={340} y={12}>
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs dark:border-[#1E3A63] dark:bg-[#0F2647]/95">
+              <div className="relative mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs dark:border-[#1E3A63] dark:bg-[#0F2647]/95">
                 <div className="flex items-center gap-3.5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] font-heading text-[24px] leading-none font-bold text-[#0277CF] dark:bg-[#123B70] dark:text-[#028DEE]">
-                    <CountUp to={3} duration={700} />
-                  </span>
+                  <div className="relative grid size-12 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] dark:bg-[#123B70]">
+                    <Image
+                      src="/images/maskot-burung.svg"
+                      alt="Maskot Pathy UniPath"
+                      width={38}
+                      height={38}
+                      unoptimized
+                      className="size-9 object-contain"
+                    />
+                  </div>
                   <div className="space-y-1">
-                    <p className="text-[14px] leading-tight font-semibold text-[#123B70] dark:text-[#F7FAFD]">
-                      3 PTN Negeri di Bali
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[14px] leading-tight font-semibold text-[#123B70] dark:text-[#F7FAFD]">
+                        3 PTN Negeri di Bali
+                      </p>
+                      <span className="rounded-full bg-[#FFF0CF] px-2 py-0.5 text-[10.5px] font-semibold text-[#85520F] dark:bg-[#3B2B0D] dark:text-[#FBBF24]">
+                        Pathy siap bantu
+                      </span>
+                    </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {['UNUD', 'Undiksha', 'PNB'].map((kampus) => (
                         <span
@@ -426,7 +470,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 2. Strip 4 Metrik Utama Ringkas */}
+      {/* 2. Strip 4 Metrik Utama Ringkas (Semua angka memakai CountUp) */}
       <section className="border-b border-[#EDF2F7] bg-white transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F]">
         <div className="mx-auto grid w-full max-w-[1120px] grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0 dark:md:divide-[#1E3A63]">
           {METRIK.map((m, idx) => (
@@ -437,7 +481,7 @@ export default async function LandingPage() {
               className="flex flex-col items-center text-center md:px-6"
             >
               <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums dark:text-[#F7FAFD] md:text-[46px]">
-                <CountUp to={m.to} suffix={m.suffix} duration={850} />
+                <CountUp to={m.to} suffix={m.suffix} duration={1100} delay={idx * 120} />
               </p>
               <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B] dark:text-[#9BB5D6]">
                 {m.label}
@@ -507,7 +551,7 @@ export default async function LandingPage() {
         </ol>
       </section>
 
-      {/* 4. Empat tingkat peluang, bukan jaminan lulus. */}
+      {/* 4. Cara membaca 4 label peluangmu */}
       <section
         id="peluang"
         className="scroll-mt-20 border-y border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]"
@@ -515,11 +559,16 @@ export default async function LandingPage() {
         <div className="mx-auto w-full max-w-[1120px] space-y-8 px-4 py-14 md:px-8 xl:px-0">
           <FadeContent y={12}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="max-w-[440px] font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
-                Empat tingkat peluang, bukan jaminan lulus.
-              </h2>
-              <p className="max-w-[340px] text-[13px] leading-[19px] text-[#64748B] dark:text-[#9BB5D6]">
-                Kami membandingkan nilaimu dengan nilai siswa yang diterima selama 3 tahun terakhir. Cek ulang hasilnya di situs resmi SNPMB dan PTN.
+              <div className="max-w-[480px] space-y-1.5">
+                <p className="text-[11.5px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
+                  Panduan Hasil Zona
+                </p>
+                <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
+                  Cara membaca 4 label peluangmu
+                </h2>
+              </div>
+              <p className="max-w-[380px] text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+                Setelah kamu mengisi nilai, tiap prodi mendapat satu label berikut dari data 3 tahun terakhir. Anggap ini gambaran awal, bukan jaminan lulus.
               </p>
             </div>
           </FadeContent>
@@ -531,9 +580,9 @@ export default async function LandingPage() {
                 <FadeContent key={item.judul} delay={idx * 75} y={14} className="h-full">
                   <SpotlightCard
                     spotlightColor={item.spotlight}
-                    className="h-full rounded-[12px] border border-[#E6EEF6] bg-white transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
+                    className="h-full rounded-[14px] border border-[#D5DEE9] bg-white transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
                   >
-                    <article className="flex h-full flex-col justify-between gap-5 p-5">
+                    <article className="flex h-full flex-col justify-between gap-4 p-5">
                       <div className="space-y-3">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${item.pillCls}`}
@@ -541,16 +590,19 @@ export default async function LandingPage() {
                           <Icon className="size-3.5 shrink-0" aria-hidden />
                           {item.judul}
                         </span>
-                        <p className="text-[13px] leading-[19px] text-[#475569] dark:text-[#C9D8EA]">{item.isi}</p>
+                        <p className="text-[13.5px] leading-[20px] font-medium text-[#123B70] dark:text-[#F7FAFD]">
+                          {item.isi}
+                        </p>
                       </div>
 
-                      {item.barCls ? (
-                        <div className="h-[3px] w-full overflow-hidden rounded-full bg-[#EDF2F7] dark:bg-[#1E3A63]">
-                          <div className={`h-full rounded-full ${item.barCls}`} />
-                        </div>
-                      ) : (
-                        <p className="text-[11px] font-medium text-[#94A3B8]">Belum tersedia</p>
-                      )}
+                      <div className="border-t border-[#EDF0F3] pt-3 dark:border-[#1E3A63]">
+                        <p className="text-[11px] font-bold tracking-wide text-[#0277CF] uppercase dark:text-[#028DEE]">
+                          Saran langkah
+                        </p>
+                        <p className="mt-1 text-[12.5px] leading-[18px] text-[#4A5A6B] dark:text-[#9BB5D6]">
+                          {item.saran}
+                        </p>
+                      </div>
                     </article>
                   </SpotlightCard>
                 </FadeContent>
@@ -570,35 +622,13 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 5. FAQ — Yang sering ditanyakan (Single-Open Accordion) */}
+      {/* 5. FAQ — Search + 4 Kartu Filter Kategori + Single-Open Accordion */}
       <section
         id="faq"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-4">
-              <p className="text-[11.5px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
-                FAQ
-              </p>
-              <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[34px]">
-                Yang sering ditanyakan
-              </h2>
-              <p className="text-[13.5px] leading-[20px] text-[#6B6B6B] dark:text-[#9BB5D6]">
-                Masih ada yang bikin ragu? Kamu bisa langsung ngobrol dengan Bot Konsul setelah masuk.
-              </p>
-              <div className="pt-2">
-                <Link
-                  href="/masuk?next=/konsul"
-                  className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]"
-                >
-                  Tanya Bot Konsul
-                </Link>
-              </div>
-            </div>
-
-            <FaqAccordion items={FAQ} className="lg:col-span-8" />
-          </div>
+          <FaqFilterSection items={FAQ_ITEMS} />
         </FadeContent>
       </section>
 

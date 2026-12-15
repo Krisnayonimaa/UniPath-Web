@@ -3,7 +3,7 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
 export const metadata = {
   title: 'Kebijakan Privasi — UniPath',
-  description: 'Ringkasan aturan privasi F7 UniPath untuk data siswa kelas XII di Bali.',
+  description: 'Ringkasan aturan privasi dan keamanan data siswa UniPath di Bali.',
 };
 
 const POIN_PRIVASI = [
@@ -40,7 +40,7 @@ export default function PrivasiPage() {
         <div className="mt-6 rounded-[18px] border border-[#D5DEE9] bg-white p-6 transition-colors md:p-8 dark:border-[#1E3A63] dark:bg-[#0F2647]">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#E2F3E9] px-3 py-1 text-[12px] font-semibold text-[#216947] dark:bg-[#143D29] dark:text-[#4ADE80]">
             <ShieldCheck className="size-4" aria-hidden />
-            <span>Standar Privasi F7 UniPath</span>
+            <span>Keamanan &amp; Privasi Data</span>
           </div>
 
           <h1 className="mt-4 font-heading text-[30px] leading-tight text-[#123B70] md:text-[36px] dark:text-[#F7FAFD]">
