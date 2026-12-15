@@ -77,6 +77,35 @@ Bagian A dijalankan sebagai tes otomatis. Bagian B–F diuji manual sebelum beku
 
 ## G. Catatan hasil
 
+Pengujian regresi 15 Des 2026 oleh Satria, terhadap produksi `https://unipath-gules.vercel.app` (deploy `unipath-gglgjvhtc`, commit sesudah `05d6fec`) kecuali butir yang ditandai.
+
 | Tanggal | Penguji | ID | Hasil | Catatan |
 |---|---|---|---|---|
-| | | | | |
+| 15 Des | Satria | Z1–Z13, V1–V6 | Lulus | `node --test tests/` → 25/25 lulus (zona, pita, validator, preview, rate limit, PII fallback). |
+| 15 Des | Satria | P1 | Lulus | `/api/profile` memakai `session.uid`; tidak ada parameter `user_id` dari klien sehingga sesi lain tidak bisa dibaca. |
+| 15 Des | Satria | P2 | Lulus | Tanpa sesi: `/api/profile`, `/api/checkin`, `/api/admin/*` → 401. |
+| 15 Des | Satria | P3 | Lulus | Sesi siswa ke `/api/admin/aggregates` dan `POST /api/admin/public-data` → 403. |
+| 15 Des | Satria | P4 | Lulus sebagian | Siswa 403; respons admin tidak diuji (tidak ada akun admin di lingkungan uji). Agregasi hanya menghitung angka. |
+| 15 Des | Satria | P5 | Lulus | `buildAiContext` atas profil berisi nama, email, NISN, sekolah, alamat, IP → keluaran 967 karakter tanpa satu pun nilai itu. `tests/pii-fallback.test.js` ikut lulus. |
+| 15 Des | Satria | P6 | Lulus | Akun uji `uji.hapus.<stempel>@example.com`: daftar 201 → profil 200 → hapus 200 → login 401. |
+| 15 Des | Satria | P7 | Lulus | `/api/share-parent/ngawur` → 404 "sudah tidak aktif atas permintaan pemilik akun", tanpa data. |
+| 15 Des | Satria | P8 | Lulus | Lima login salah → 401; percobaan ke-6 sampai ke-12 → 429. |
+| 15 Des | Satria | P9 | Lulus | Respons `/api/profile` dan `/api/auth/masuk` tidak memuat `password_hash`. |
+| 15 Des | Satria | A1 | Lulus | Semua kunci AI dikosongkan → `mode panduan_cepat`, `is_fallback true`, alasan `no_api_key`, jawaban template 326 karakter, tanpa pesan galat merah. |
+| 15 Des | Satria | A2 | Lulus | Batas waktu tier dipaksa 10 ms → rantai berhenti, fallback template, alasan `timeout`, tidak ada jejak galat ke pengguna. |
+| 15 Des | Satria | A3 | **Menyimpang** | Batas nyata 25 pesan/jam (`sisa_pesan` 24, `batas_per_jam` 25), bukan "pesan ke-11 per sesi" seperti tertulis di bagian D. Perlu keputusan: ubah kode atau ubah dokumen ini. |
+| 15 Des | Satria | A4 | Lulus | Jawaban memakai angka mesin zona ("Realistis", "Aman", SNBP tertutup untuk akun demo), label `Perkiraan`, tanpa kata diagnosis/gangguan/klinis. |
+| 15 Des | Satria | U1 | Lulus | 12 rute pada 390 px: `scrollWidth - innerWidth = 0` di semua rute. Target ketuk lolos SC 2.5.8 (24×24 atau jarak ≥24 px). |
+| 15 Des | Satria | U2 | Lulus | 834 px dan 1440 px: tanpa scroll horizontal di 5 rute publik. |
+| 15 Des | Satria | U3 | Lulus | Rapor 120 → `role="alert"` "Rata-rata rapor harus di antara 0 dan 100." di bawah formulir. |
+| 15 Des | Satria | U4 | Lulus | `ZoneBadge` membedakan zona dengan ikon berbeda (Check, Compass, AlertTriangle, Info, Lock) + label teks, bukan warna saja. |
+| 15 Des | Satria | U5 | Lulus setelah perbaikan | axe-core 4.13 (tag WCAG 2.2 AA) bersih di 8 rute. Tiga pelanggaran diperbaiki: `opacity-90` pada kartu terkunci `/simulasi` (4,24–4,46:1), teks `#0277CF` di `/privasi` (4,41:1), tombol aktif grafik `#5B7CFA` di `/dashboard` (3,68:1). |
+| 15 Des | Satria | U6 | Lulus | Layar hasil memuat tahun 2026, sumber data, dan label "perkiraan". |
+| 15 Des | Satria | K1 | Lulus | PageSpeed Insights produksi: Performance 100 (ambang 80). |
+| 15 Des | Satria | K2 | Lulus | Produksi memakai keluaran `next build` + `next start` di Vercel, bukan `next dev`. |
+| 15 Des | Satria | K3 | Lulus | `http://unipath-gules.vercel.app/` → 308 ke HTTPS, sertifikat valid. |
+| 15 Des | Satria | K4 | Belum | Butuh perangkat dan jaringan lain; dijalankan manual oleh Dika/Satria sebelum pengumpulan. |
+| 15 Des | Satria | K5 | Lulus | Login `juri.demo@unipath.id` lewat UI → `/dashboard` dengan profil, portofolio, dan check-in contoh. |
+| 15 Des | Satria | Kinerja (throttle 6×) | Lulus | Chrome CPU throttle 6×, viewport 390 px: siap diketuk 468 ms, ketukan → pindah halaman 689 ms, LCP 300 ms, 0 long task, heap JS 5,7 MiB. Belum diuji pada HP Android fisik. |
+
+Catatan metode: axe dijalankan setelah semua animasi masuk selesai (tidak ada elemen ber-`opacity` < 1). Pengukuran saat animasi berjalan menghasilkan rasio kontras palsu (mis. 1,07:1) dan sudah dibuang.

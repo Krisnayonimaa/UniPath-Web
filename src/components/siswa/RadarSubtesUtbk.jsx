@@ -161,7 +161,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
             className={cn(
               'cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors',
               mode === 'range'
-                ? 'bg-[#5B7CFA] text-white shadow-xs'
+                ? 'bg-[#4462D6] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#123B70]'
             )}
           >
@@ -173,7 +173,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
             className={cn(
               'cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors',
               mode === 'radar'
-                ? 'bg-[#5B7CFA] text-white shadow-xs'
+                ? 'bg-[#4462D6] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#123B70]'
             )}
           >
