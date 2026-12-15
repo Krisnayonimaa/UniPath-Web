@@ -18,7 +18,7 @@ export default function PersetujuanData() {
         Sebelum mulai, soal <span className="text-primary">datamu</span>
       </h1>
       <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-        Baca sebentar. Kamu bisa menolak, tapi akun tidak dibuat tanpa persetujuan.
+        Baca sebentar. Kalau berubah pikiran, kamu bisa menghapus akun dan semua datamu kapan saja.
       </p>
 
       <div className="ux-stagger mt-6 grid gap-4 md:grid-cols-2">
@@ -57,17 +57,17 @@ export default function PersetujuanData() {
             <Info className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <div>
               <p className="font-heading text-base font-semibold text-foreground">
-                Akun tidak dibuat
+                Akunmu sudah dibuat
               </p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Tidak masalah. Kamu tetap bisa melihat data daya tampung 133 prodi resmi SNPMB 2026 tanpa menyimpan data pribadi.
+                Tidak masalah. Kalau tidak ingin datamu disimpan, hapus akun di Pengaturan. Data daya tampung 133 prodi resmi SNPMB 2026 tetap bisa dilihat tanpa akun.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
-                  href="/"
+                  href="/pengaturan"
                   className={cn(buttonVariants(), 'h-10 px-4 hover:bg-primary-hover')}
                 >
-                  Kembali ke beranda
+                  Hapus akun di Pengaturan
                 </Link>
                 <Link
                   href="/prodi"
