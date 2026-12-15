@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, X } from 'lucide-react';
@@ -49,7 +49,55 @@ const NAV_MOBILE = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const [menutup, setMenutup] = useState(false);
+  const navRef = useRef(null);
+  const itemRefs = useRef({});
+  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
+  const closeTimerRef = useRef(null);
   const polos = RUTE_AUTH.includes(pathname);
+
+  const syncPillToHref = useCallback((href) => {
+    const el = href ? itemRefs.current[href] : null;
+    if (!el) {
+      setPillStyle((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }));
+      return;
+    }
+    setPillStyle({
+      left: el.offsetLeft,
+      width: el.offsetWidth,
+      opacity: 1,
+    });
+  }, []);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      const activeNav = NAV.find((item) => item.href === pathname);
+      syncPillToHref(activeNav?.href ?? null);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [pathname, syncPillToHref]);
+
+  const tutupMenu = useCallback(() => {
+    if (!menuTerbuka || menutup) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setMenuTerbuka(false);
+      return;
+    }
+    setMenutup(true);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setMenutup(false);
+      setMenuTerbuka(false);
+      closeTimerRef.current = null;
+    }, 260);
+  }, [menuTerbuka, menutup]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuTerbuka) return undefined;
@@ -58,7 +106,7 @@ export default function SiteHeader() {
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
-        setMenuTerbuka(false);
+        tutupMenu();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -66,7 +114,7 @@ export default function SiteHeader() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [menuTerbuka]);
+  }, [menuTerbuka, tutupMenu]);
 
   return (
     <>
@@ -80,12 +128,28 @@ export default function SiteHeader() {
               opacity: 1;
             }
           }
+          @keyframes rbBackdropOut {
+            from {
+              opacity: 1;
+            }
+            to {
+              opacity: 0;
+            }
+          }
           @keyframes rbDrawerSlideIn {
             from {
               transform: translateX(100%);
             }
             to {
               transform: translateX(0%);
+            }
+          }
+          @keyframes rbDrawerSlideOut {
+            from {
+              transform: translateX(0%);
+            }
+            to {
+              transform: translateX(100%);
             }
           }
           @keyframes rbStaggerLink {
@@ -101,15 +165,23 @@ export default function SiteHeader() {
           .rb-backdrop {
             animation: rbBackdropIn 360ms ease-out both;
           }
+          .rb-backdrop-out {
+            animation: rbBackdropOut 240ms ease-in both;
+          }
           .rb-drawer-panel {
             animation: rbDrawerSlideIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
+          .rb-drawer-panel-out {
+            animation: rbDrawerSlideOut 260ms cubic-bezier(0.4, 0, 1, 1) both;
           }
           .rb-stagger-link {
             animation: rbStaggerLink 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           @media (prefers-reduced-motion: reduce) {
             .rb-backdrop,
+            .rb-backdrop-out,
             .rb-drawer-panel,
+            .rb-drawer-panel-out,
             .rb-stagger-link {
               animation: none !important;
             }
@@ -119,29 +191,58 @@ export default function SiteHeader() {
         <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 px-4 py-3.5 md:px-8 xl:px-0">
           <Wordmark />
 
-          {/* Desktop PillNav (>= 1024px) */}
+          {/* Desktop ReactBits PillNav (>= 1024px) */}
           <nav
+            ref={navRef}
             aria-label="Navigasi utama"
+            onMouseLeave={() => {
+              const activeNav = NAV.find((item) => item.href === pathname);
+              syncPillToHref(activeNav?.href ?? null);
+            }}
             className={cn(
-              'hidden items-center gap-1 rounded-full border border-[#DCE6F2] bg-[#F3F8FE] p-1',
+              'relative hidden items-center gap-1 rounded-full border border-[#D5DEE9] bg-[#E8F4FF]/70 p-1',
               !polos && 'lg:flex'
             )}
           >
+            <span
+              aria-hidden
+              style={{
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.opacity,
+              }}
+              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-xs transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
+            />
             {NAV.map((item) => {
               const aktif = pathname === item.href;
               return (
                 <Link
                   key={item.href}
+                  ref={(el) => {
+                    itemRefs.current[item.href] = el;
+                  }}
                   href={item.href}
                   aria-current={aktif ? 'page' : undefined}
+                  onMouseEnter={() => syncPillToHref(item.href)}
+                  onFocus={() => syncPillToHref(item.href)}
+                  onBlur={() => {
+                    const activeNav = NAV.find((n) => n.href === pathname);
+                    syncPillToHref(activeNav?.href ?? null);
+                  }}
                   className={cn(
-                    'rounded-full px-4 py-1.5 text-[13.5px] leading-[20px] transition-all',
+                    'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] leading-[20px] transition-colors',
                     aktif
-                      ? 'bg-white font-semibold text-[#123B70] shadow-xs'
-                      : 'font-medium text-[#475569] hover:text-[#123B70]'
+                      ? 'font-semibold text-[#123B70]'
+                      : 'font-medium text-[#4A5A6B] hover:text-[#123B70]'
                   )}
                 >
-                  {item.label}
+                  {aktif && (
+                    <span
+                      aria-hidden
+                      className="size-1.5 rounded-full bg-[#D2A24E]"
+                    />
+                  )}
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
@@ -173,7 +274,14 @@ export default function SiteHeader() {
               aria-expanded={menuTerbuka}
               aria-controls="nav-mobile-drawer"
               aria-label={menuTerbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              onClick={() => setMenuTerbuka((v) => !v)}
+              onClick={() => {
+                if (menuTerbuka) {
+                  tutupMenu();
+                } else {
+                  setMenutup(false);
+                  setMenuTerbuka(true);
+                }
+              }}
               className={cn(
                 'h-10 cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-[#DCE6F2] bg-white px-3.5 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.97] lg:hidden',
                 polos ? 'hidden' : 'inline-flex'
@@ -211,20 +319,29 @@ export default function SiteHeader() {
           {/* Backdrop */}
           <div
             aria-hidden
-            onClick={() => setMenuTerbuka(false)}
-            className="rb-backdrop fixed inset-0 bg-[#123B70]/30 backdrop-blur-[2px]"
+            onClick={tutupMenu}
+            className={cn(
+              'fixed inset-0 bg-[#123B70]/30 backdrop-blur-[2px]',
+              menutup ? 'rb-backdrop-out' : 'rb-backdrop'
+            )}
           />
 
           {/* 2 Lapisan Aksen Bertingkat */}
           <div
             aria-hidden
-            style={{ animationDelay: '0ms' }}
-            className="rb-drawer-panel pointer-events-none fixed inset-y-0 right-0 z-10 w-full max-w-[360px] bg-[#028DEE]"
+            style={{ animationDelay: menutup ? '60ms' : '0ms' }}
+            className={cn(
+              'pointer-events-none fixed inset-y-0 right-0 z-10 w-full max-w-[360px] bg-[#028DEE]',
+              menutup ? 'rb-drawer-panel-out' : 'rb-drawer-panel'
+            )}
           />
           <div
             aria-hidden
-            style={{ animationDelay: '90ms' }}
-            className="rb-drawer-panel pointer-events-none fixed inset-y-0 right-0 z-20 w-full max-w-[360px] bg-[#E8F4FF]"
+            style={{ animationDelay: menutup ? '30ms' : '90ms' }}
+            className={cn(
+              'pointer-events-none fixed inset-y-0 right-0 z-20 w-full max-w-[360px] bg-[#E8F4FF]',
+              menutup ? 'rb-drawer-panel-out' : 'rb-drawer-panel'
+            )}
           />
 
           {/* Panel Utama */}
@@ -233,8 +350,11 @@ export default function SiteHeader() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu navigasi UniPath"
-            style={{ animationDelay: '180ms' }}
-            className="rb-drawer-panel relative z-30 ml-auto flex h-dvh w-full max-w-[360px] flex-col justify-between bg-white p-6 shadow-2xl"
+            style={{ animationDelay: menutup ? '0ms' : '180ms' }}
+            className={cn(
+              'relative z-30 ml-auto flex h-dvh w-full max-w-[360px] flex-col justify-between bg-white p-6 shadow-2xl',
+              menutup ? 'rb-drawer-panel-out' : 'rb-drawer-panel'
+            )}
           >
             <div>
               <div className="flex items-center justify-between border-b border-[#E6EEF6] pb-4">
@@ -242,7 +362,7 @@ export default function SiteHeader() {
                 <button
                   type="button"
                   aria-label="Tutup menu"
-                  onClick={() => setMenuTerbuka(false)}
+                  onClick={tutupMenu}
                   className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
                 >
                   <X className="size-4" aria-hidden />
@@ -257,7 +377,7 @@ export default function SiteHeader() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setMenuTerbuka(false)}
+                      onClick={tutupMenu}
                       aria-current={aktif ? 'page' : undefined}
                       style={{ animationDelay: `${240 + idx * 70}ms` }}
                       className={cn(
@@ -283,14 +403,14 @@ export default function SiteHeader() {
               <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   href="/masuk"
-                  onClick={() => setMenuTerbuka(false)}
+                  onClick={tutupMenu}
                   className="inline-flex items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/daftar"
-                  onClick={() => setMenuTerbuka(false)}
+                  onClick={tutupMenu}
                   className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
                 >
                   <span>Daftar gratis</span>
