@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 
 export const metadata = { title: 'Verifikasi email · UniPath' };
 
@@ -28,13 +27,6 @@ export default function VerifikasiPage() {
         className="mt-8 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
       >
         <span>Kembali ke daftar</span>
-      </Link>
-      <Link
-        href="/daftar"
-        className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0266B0] underline underline-offset-2 hover:opacity-80"
-      >
-        <ArrowLeft className="size-3.5 stroke-[2.2]" aria-hidden />
-        <span>Ganti email</span>
       </Link>
     </div>
   );

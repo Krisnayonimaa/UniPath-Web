@@ -6,7 +6,6 @@ import { User } from "./models/index.js";
 import {
   SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
-  revokeSessionToken,
   signSessionToken,
   verifySessionToken,
 } from "./session-token.js";
@@ -39,7 +38,16 @@ export async function setSessionCookie(sessionData) {
 
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
-  revokeSessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+  // Logout menaikkan sesi_versi di DB: semua token lama user ini mati di instance mana pun.
+  const parsed = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+  if (parsed?.uid) {
+    try {
+      await connectDB();
+      await User.updateOne({ _id: parsed.uid }, { $inc: { sesi_versi: 1 } });
+    } catch {
+      // Cookie tetap dihapus; token lama terburuk berlaku sampai kedaluwarsa.
+    }
+  }
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
@@ -61,13 +69,20 @@ export async function requireSession() {
   if (!session) {
     return sesiDitolak;
   }
-  // Token akun yang sudah dihapus harus ikut mati, bukan hanya tanda tangan yang diperiksa.
+  // Akun terhapus dan token pra-logout (sesi_versi lama) harus ikut mati, bukan hanya tanda tangan.
   try {
     await connectDB();
-    if (!(await User.exists({ _id: session.uid }))) {
+    const user = await User.findById(session.uid).select("sesi_versi").lean();
+    if (!user || (session.sv ?? 0) !== (user.sesi_versi ?? 0)) {
       return sesiDitolak;
     }
-  } catch {
+  } catch (err) {
+    if (err?.name !== "CastError") {
+      return {
+        session: null,
+        errorResponse: jsonError("Layanan sedang bermasalah. Coba lagi sebentar.", 500),
+      };
+    }
     return sesiDitolak;
   }
   return { session, errorResponse: null };

@@ -18,8 +18,12 @@ export async function POST(request) {
     }
 
     const email = parsed.data.email.toLowerCase();
-    // Sengaja per email saja: header IP dari klien bisa dipalsukan saat port aplikasi terekspos langsung.
-    const rate = checkRateLimit(`login:${email}`, {
+    // IP hanya dari header yang dipasang platform (Vercel), bukan XFF pertama dari klien.
+    const ipKey =
+      request.headers.get("x-real-ip") ||
+      request.headers.get("x-vercel-forwarded-for")?.split(",").pop()?.trim() ||
+      "global";
+    const rate = checkRateLimit(`login:${ipKey}:${email}`, {
       limit: LOGIN_LIMIT,
       windowMs: LOGIN_WINDOW_MS,
     });
@@ -61,7 +65,7 @@ export async function POST(request) {
       }
     }
 
-    await setSessionCookie({ uid: user._id.toString(), role: user.role });
+    await setSessionCookie({ uid: user._id.toString(), role: user.role, sv: user.sesi_versi ?? 0 });
 
     let next_step = "/admin";
     let onboarding_complete = true;
