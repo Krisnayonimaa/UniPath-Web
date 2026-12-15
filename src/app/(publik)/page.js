@@ -20,16 +20,18 @@ import {
 } from '@/components/ui/reactbits';
 import { GradientASCII } from '@/components/ui/GradientASCII';
 
-const HERO_AVATARS = [
-  '/images/hero/avatar-1.jpg',
-  '/images/hero/avatar-2.jpg',
-  '/images/hero/avatar-3.jpg',
+const HERO_REVIEWERS = [
+  { src: '/images/hero/reviewer-1.webp', nama: 'Putu', tag: 'Putu · SNBP UNUD' },
+  { src: '/images/hero/reviewer-2.webp', nama: 'Kadek', tag: 'Kadek · SNBT Undiksha' },
+  { src: '/images/hero/reviewer-3.webp', nama: 'Komang', tag: 'Komang · Mandiri PNB' },
+  { src: '/images/hero/reviewer-4.webp', nama: 'Made', tag: 'Made · Kelas XII Bali' },
 ];
 
 const METRIK = [
-  { to: 3, suffix: '', ket: 'Kampus negeri: UNUD, Undiksha, dan PNB' },
-  { to: 6, suffix: '', ket: 'Prodi target yang bisa kamu bandingkan sekaligus' },
-  { to: 3, suffix: ' thn', ket: 'Data keketatan yang dipakai untuk menghitung peluang' },
+  { to: 3, suffix: '', label: 'PTN Negeri Bali' },
+  { to: 6, suffix: '', label: 'Prodi Target' },
+  { to: 3, suffix: ' thn', label: 'Data Keketatan' },
+  { to: 3, suffix: '', label: 'Jalur Seleksi' },
 ];
 
 const LANGKAH = [
@@ -154,13 +156,13 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-0 z-0 select-none"
         >
           <GradientASCII
-            colors={['#123B70', '#0277CF', '#028DEE', '#D2A24E']}
+            colors={['#E8F4FF', '#028DEE', '#0277CF', '#123B70']}
             shape="horizon"
             characters=" =+xX0S8#@"
             cellSize={18}
             density={0.78}
-            glyphOpacity={0.42}
-            gradientOpacity={0.36}
+            glyphOpacity={0.38}
+            gradientOpacity={0.32}
             glow={0.18}
             flicker={0.18}
             softness={0.6}
@@ -230,134 +232,140 @@ export default function LandingPage() {
             </FadeContent>
 
             <FadeContent delay={280} y={8}>
-              <div className="flex items-center gap-3 pt-2">
-                <div className="flex -space-x-2.5">
-                  {HERO_AVATARS.map((src, idx) => (
-                    <Image
-                      key={src}
-                      src={src}
-                      alt={`Siswa UniPath ${idx + 1}`}
-                      width={40}
-                      height={40}
-                      unoptimized
-                      className="size-9 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover sm:size-10"
-                    />
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <div className="flex items-center -space-x-2.5">
+                  {HERO_REVIEWERS.map((r) => (
+                    <div key={r.src} className="group relative">
+                      <Image
+                        src={r.src}
+                        alt={r.tag}
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className="size-10 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:z-10 group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transition-none"
+                      />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[#123B70] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
+                      >
+                        {r.tag}
+                      </span>
+                    </div>
                   ))}
                 </div>
-                <p className="text-[12.5px] font-medium text-[#64748B]">
-                  Dibuat untuk siswa kelas XII di Bali
-                </p>
+                <div className="text-[12.5px] leading-[1.35]">
+                  <p className="font-semibold text-[#123B70]">
+                    Dipakai siswa SMA/SMK Bali cek peluang
+                  </p>
+                  <p className="text-[#6B6B6B]">
+                    SNBP, SNBT, dan Mandiri · 100% gratis
+                  </p>
+                </div>
               </div>
             </FadeContent>
           </div>
 
-          {/* Hero Kanan: 3 Kapsul Bertingkat + Badge 3 PTN + Kartu Contoh Hasil */}
-          <FadeContent delay={150} y={16} className="relative mx-auto w-full max-w-[470px] md:col-span-6">
-            <div className="relative flex items-start justify-end gap-3 pt-4 pb-24 sm:gap-4 sm:pb-16">
+          {/* Hero Kanan: 3 Kapsul Foto Asli WebP (Bebas Overlap) + Kartu 3 PTN Negeri di Bali */}
+          <div className="relative mx-auto w-full max-w-[470px] md:col-span-6">
+            <div className="flex items-end justify-center gap-3 pt-2 sm:gap-4 md:justify-end">
               {/* Kapsul Kiri */}
-              <div className="mt-14 h-[230px] w-[102px] shrink-0 overflow-hidden rounded-full bg-[#E8F4FF] shadow-xs transition-transform duration-500 hover:-translate-y-1 sm:h-[310px] sm:w-[130px]">
-                <Image
-                  src="/images/hero/arch-1.jpg"
-                  alt="Siswa SMA persiapan masuk PTN"
-                  width={400}
-                  height={900}
-                  unoptimized
-                  className="size-full object-cover object-center"
-                />
-              </div>
+              <FadeContent delay={120} y={14}>
+                <div className="h-[215px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none sm:h-[275px] sm:w-[130px]">
+                  <Image
+                    src="/images/hero/student-1.webp"
+                    alt="Siswa persiapan jalur SNBP dan SNBT"
+                    width={520}
+                    height={900}
+                    unoptimized
+                    className="size-full object-cover object-top"
+                  />
+                </div>
+              </FadeContent>
 
               {/* Kapsul Tengah (Paling Tinggi) */}
-              <div className="h-[280px] w-[112px] shrink-0 overflow-hidden rounded-full bg-[#EDF0F3] shadow-sm transition-transform duration-500 hover:-translate-y-1 sm:h-[360px] sm:w-[140px]">
-                <Image
-                  src="/images/hero/arch-2.jpg"
-                  alt="Mahasiswa di lingkungan kampus PTN Bali"
-                  width={400}
-                  height={900}
-                  unoptimized
-                  className="size-full object-cover object-center"
-                />
-              </div>
+              <FadeContent delay={200} y={18}>
+                <div className="h-[260px] w-[110px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#EDF0F3] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none sm:h-[330px] sm:w-[144px]">
+                  <Image
+                    src="/images/hero/student-2.webp"
+                    alt="Calon mahasiswa PTN negeri di Bali"
+                    width={520}
+                    height={900}
+                    unoptimized
+                    className="size-full object-cover object-top"
+                  />
+                </div>
+              </FadeContent>
 
               {/* Kapsul Kanan */}
-              <div className="mt-8 h-[220px] w-[102px] shrink-0 overflow-hidden rounded-full bg-[#E8F4FF] shadow-xs transition-transform duration-500 hover:-translate-y-1 sm:h-[290px] sm:w-[130px]">
-                <Image
-                  src="/images/hero/arch-3.jpg"
-                  alt="Siswa tersenyum siap memilih prodi"
-                  width={400}
-                  height={900}
-                  unoptimized
-                  className="size-full object-cover object-center"
-                />
-              </div>
-
-              {/* Floating Pill Kiri Atas: 3 PTN negeri di Bali */}
-              <div className="absolute top-2 left-0 z-10 flex items-center gap-3 rounded-[16px] border border-[#DCE6F2] bg-white py-2.5 pr-4 pl-3 shadow-[0_12px_24px_rgba(18,59,112,0.12)] sm:top-4">
-                <span className="grid size-10 place-items-center rounded-[10px] bg-[#E8F4FF] font-heading text-[22px] leading-none font-semibold text-[#0266B0]">
-                  <CountUp to={3} duration={700} />
-                </span>
-                <div className="text-[12px] leading-[1.3] font-semibold text-[#123B70]">
-                  <p>PTN negeri</p>
-                  <p>di Bali</p>
+              <FadeContent delay={280} y={14}>
+                <div className="h-[205px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none sm:h-[260px] sm:w-[130px]">
+                  <Image
+                    src="/images/hero/student-3.webp"
+                    alt="Siswa kelas XII siap menyusun rencana prodi"
+                    width={520}
+                    height={900}
+                    unoptimized
+                    className="size-full object-cover object-top"
+                  />
                 </div>
-              </div>
-
-              {/* Floating Card Bawah Bertab: CONTOH HASIL */}
-              <div className="absolute bottom-0 left-0 z-10 w-[285px] drop-shadow-[0_12px_24px_rgba(18,59,112,0.12)] sm:w-[325px]">
-                <div className="flex h-7 w-[132px] items-center rounded-t-[14px] bg-white px-4">
-                  <span className="text-[10.5px] font-semibold tracking-[1px] text-[#6B6B6B] uppercase">
-                    CONTOH HASIL
-                  </span>
-                </div>
-                <div className="rounded-[16px] rounded-tl-none bg-white p-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <p className="text-[12px] text-[#4A5A6B]">SNBP · Undiksha</p>
-                      <p className="text-[18px] leading-[1.2] font-semibold text-[#123B70]">
-                        Pendidikan Teknik Informatika
-                      </p>
-                    </div>
-                    <Link
-                      href="/prodi"
-                      aria-label="Lihat data prodi"
-                      className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#123B70] transition-colors hover:bg-[#0277CF] hover:text-white"
-                    >
-                      <ArrowUpRight className="size-4" aria-hidden />
-                    </Link>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#DCE6F2] pt-3.5 text-[12px]">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E4F3EA] px-2.5 py-0.5 font-semibold text-[#1D7347]">
-                      <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
-                      Peluang besar
-                    </span>
-                    <span className="text-[#4A5A6B] tabular-nums">48 kursi · 612 peminat</span>
-                  </div>
-                </div>
-              </div>
+              </FadeContent>
             </div>
-          </FadeContent>
+
+            {/* Kartu Bersih 3 PTN Negeri di Bali (Di bawah kapsul, tidak menutup wajah) */}
+            <FadeContent delay={340} y={12}>
+              <div className="mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs">
+                <div className="flex items-center gap-3.5">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] font-heading text-[24px] leading-none font-bold text-[#0277CF]">
+                    <CountUp to={3} duration={700} />
+                  </span>
+                  <div className="space-y-1">
+                    <p className="text-[14px] leading-tight font-semibold text-[#123B70]">
+                      3 PTN Negeri di Bali
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {['UNUD', 'Undiksha', 'PNB'].map((kampus) => (
+                        <span
+                          key={kampus}
+                          className="rounded-full bg-[#EDF0F3] px-2.5 py-0.5 text-[11px] font-semibold text-[#4A5A6B]"
+                        >
+                          {kampus}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <Link
+                  href="/prodi"
+                  aria-label="Lihat data 3 PTN di Bali"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#0277CF] transition-colors hover:bg-[#0277CF] hover:text-white"
+                >
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+            </FadeContent>
+          </div>
         </div>
       </section>
 
-      {/* 2. Strip 3 Metrik Utama */}
+      {/* 2. Strip 4 Metrik Utama Ringkas */}
       <section className="border-b border-[#EDF2F7] bg-white">
-        <FadeContent y={10}>
-          <div className="mx-auto grid w-full max-w-[1120px] gap-6 px-4 py-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0">
-            {METRIK.map((m, idx) => (
-              <div
-                key={m.ket}
-                className={`flex items-center gap-4 ${idx > 0 ? 'md:pl-8' : ''} ${idx < 2 ? 'md:pr-8' : ''}`}
-              >
-                <p className="shrink-0 font-heading text-[40px] leading-none text-[#123B70] tabular-nums">
-                  <CountUp to={m.to} suffix={m.suffix} duration={850} />
-                </p>
-                <p className="max-w-[210px] text-[13px] leading-[19px] text-[#64748B]">
-                  {m.ket}
-                </p>
-              </div>
-            ))}
-          </div>
-        </FadeContent>
+        <div className="mx-auto grid w-full max-w-[1120px] grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0">
+          {METRIK.map((m, idx) => (
+            <FadeContent
+              key={m.label}
+              delay={idx * 70}
+              y={10}
+              className="flex flex-col items-center text-center md:px-6"
+            >
+              <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums md:text-[46px]">
+                <CountUp to={m.to} suffix={m.suffix} duration={850} />
+              </p>
+              <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B]">
+                {m.label}
+              </p>
+            </FadeContent>
+          ))}
+        </div>
       </section>
 
       {/* 3. Tiga langkah, lima menit. */}
