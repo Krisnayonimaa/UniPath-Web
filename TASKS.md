@@ -63,7 +63,7 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Pasang key produksi (ImageKit + 3 provider multi-key AI) di Vercel Environment Variables + uji live upload & AI lulus (Satria, 14 Des)
 - [x] Akun demo dengan data contoh (`juri.demo@unipath.id`) (Satria)
 - [ ] Video demo (Dika, sebelum 17 Des)
-- [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB)
+- [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB) — cek dari laptop/jaringan lain lulus 15 Des (lihat `docs/TEST_PLAN.md` K4), tinggal kumpulkan karya
 
 ## Performa beranda (Satria, 15 Des · branch satria/performa-beranda-100)
 

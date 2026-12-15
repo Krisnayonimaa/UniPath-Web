@@ -104,7 +104,7 @@ Pengujian regresi 15 Des 2026 oleh Satria, terhadap produksi `https://unipath-gu
 | 15 Des | Satria | K1 | Lulus | PageSpeed Insights produksi: Performance 100 (ambang 80). |
 | 15 Des | Satria | K2 | Lulus | Produksi memakai keluaran `next build` + `next start` di Vercel, bukan `next dev`. |
 | 15 Des | Satria | K3 | Lulus | `http://unipath-gules.vercel.app/` → 308 ke HTTPS, sertifikat valid. |
-| 15 Des | Satria | K4 | Belum | Butuh perangkat dan jaringan lain; dijalankan manual oleh Dika/Satria sebelum pengumpulan. |
+| 15 Des | Satria | K4 | Lulus sebagian | Dari laptop di jaringan lain (bukan jaringan uji Satria): semua rute publik `/`, `/prodi`, `/masuk`, `/daftar`, `/lupa-sandi`, `/verifikasi`, `/konfirmasi`, `/privasi` → 200; `/dashboard` & `/admin` → 307 ke login; `/api/prodi` → 200 `total:133`. Hit pertama lambat (cold start, `/` 10 dtk) lalu hangat cepat (`/` 0,38 dtk, `/prodi` 0,25 dtk). Emulasi mobile 412px (Chrome headless): beranda & `/prodi` tampil benar. **Belum** terpenuhi: HP Android fisik & jaringan seluler nyata — tetap dijalankan manual oleh Dika/Satria. |
 | 15 Des | Satria | K5 | Lulus | Login `juri.demo@unipath.id` lewat UI → `/dashboard` dengan profil, portofolio, dan check-in contoh. |
 | 15 Des | Satria | Kinerja (throttle 6×) | Lulus | Chrome CPU throttle 6×, viewport 390 px: siap diketuk 468 ms, ketukan → pindah halaman 689 ms, LCP 300 ms, 0 long task, heap JS 5,7 MiB. Belum diuji pada HP Android fisik. |
 
