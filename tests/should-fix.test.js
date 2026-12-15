@@ -44,3 +44,11 @@ test("compose tidak membuka port app langsung dan panel NPM hanya loopback", () 
   assert.ok(!/^\s*-\s*"3000:3000"/m.test(c));
   assert.ok(c.includes('"127.0.0.1:81:81"'));
 });
+
+test("hapus akun wajib kata sandi; Dockerfile tidak jalan sebagai root; seed membuat index", () => {
+  const akun = readFileSync("src/app/api/account/route.js", "utf8");
+  assert.ok(akun.includes("verifyPassword(password, pemilik.password_hash)"));
+  assert.ok(readFileSync("src/components/siswa/PengaturanAkun.jsx", "utf8").includes("password: sandiHapus"));
+  assert.ok(/^USER node$/m.test(readFileSync("Dockerfile", "utf8")));
+  assert.ok(readFileSync("scripts/seed.js", "utf8").includes("model.createIndexes()"));
+});
