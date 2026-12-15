@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · perbaikan-navigasi
+
+- **Perbaiki:** siswa yang sudah punya hasil zona tidak lagi kehilangan sidebar saat membuka `/profil`, `/pilih-prodi`, atau `/check-in` dari Dashboard (`SiswaNav.jsx`); header onboarding hanya untuk siswa baru.
+- **Perbaiki:** `src/proxy.js` kini juga melindungi `/persetujuan`, `/check-in`, `/pilih-prodi`, `/roadmap`, `/bandingkan`, `/rencana-b`, `/konsul`, sehingga halaman tidak sempat tampil sebelum dialihkan ke `/masuk`.
+- **Ubah:** menu siswa dikelompokkan (Utama, Strategi, Bantuan) dan mendapat item "Pilih prodi"; Dashboard menampilkan satu tombol "Langkah berikutnya" dari daftar progres.
+
 ## 2026-12-14 · main
 
 - **Ubah:** `/roadmap` (`RoadmapView.jsx`) kini memakai timeline stepper vertikal bergaya shadcn, segmented pill tabs, progress bar langkah & checklist berkas tersimpan di `localStorage`, serta filter `Hanya yang belum selesai`.
