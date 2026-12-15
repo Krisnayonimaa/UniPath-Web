@@ -8,8 +8,8 @@ import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "@/lib/zona";
 export async function POST(request) {
   try {
     const ipHeader =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
+      request.headers.get("x-vercel-forwarded-for")?.split(",").pop()?.trim() ||
       "anon";
 
     const rl = checkRateLimit(`zone-preview:${ipHeader}`, {

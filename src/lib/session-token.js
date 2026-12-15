@@ -6,8 +6,6 @@ export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 const DEV_FALLBACK_SECRET = "unipath-dev-only-session-secret-min-32-chars";
 let warnedDevSecret = false;
 
-// shortcut: daftar sid tercabut in-memory per proses (1 proses VPS); pindah ke DB bila scale-out.
-const revokedSids = new Map();
 
 function getSessionSecret() {
   const secret = process.env.SESSION_SECRET;
@@ -46,12 +44,13 @@ function signData(encodedPayload, secret) {
 /**
  * Membuat token sesi bertanda tangan HMAC-SHA256.
  */
-export function signSessionToken({ uid, role, sid }) {
+export function signSessionToken({ uid, role, sid, sv = 0 }) {
   const nowSec = Math.floor(Date.now() / 1000);
   const payload = {
     uid: String(uid),
     role: role === "admin" ? "admin" : "student",
     sid: sid || crypto.randomBytes(12).toString("hex"),
+    sv: Number.isFinite(Number(sv)) ? Number(sv) : 0,
     iat: nowSec,
     exp: nowSec + SESSION_TTL_SECONDS,
   };
@@ -93,27 +92,9 @@ export function verifySessionToken(token) {
     if (!parsed?.uid || !parsed?.exp || parsed.exp < nowSec) {
       return null;
     }
-    const revokedExp = parsed.sid ? revokedSids.get(parsed.sid) : null;
-    if (revokedExp) {
-      if (revokedExp > nowSec) return null;
-      revokedSids.delete(parsed.sid);
-    }
     return parsed;
   } catch {
     return null;
   }
 }
 
-/** Mencabut satu sesi (logout): sid-nya ditolak verifySessionToken sampai token kedaluwarsa. */
-export function revokeSessionToken(token) {
-  const parsed = verifySessionToken(token);
-  if (!parsed?.sid) return false;
-  if (revokedSids.size > 1000) {
-    const nowSec = Math.floor(Date.now() / 1000);
-    for (const [sid, exp] of revokedSids) {
-      if (exp <= nowSec) revokedSids.delete(sid);
-    }
-  }
-  revokedSids.set(parsed.sid, parsed.exp);
-  return true;
-}

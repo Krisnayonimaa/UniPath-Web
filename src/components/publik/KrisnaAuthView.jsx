@@ -285,7 +285,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 disabled={sedangKirim}
                 className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0] disabled:opacity-60"
               >
-                <span>Kirim tautan</span>
+                <span>Minta bantuan masuk</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />
               </button>
 

@@ -57,7 +57,7 @@ export async function POST(request) {
       avatar_source: "inkfolk",
     });
 
-    await setSessionCookie({ uid: created._id.toString(), role: created.role });
+    await setSessionCookie({ uid: created._id.toString(), role: created.role, sv: created.sesi_versi ?? 0 });
 
     return jsonOk(
       {

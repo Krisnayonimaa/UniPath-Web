@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  revokeSessionToken,
   signSessionToken,
   verifySessionToken,
 } from "../src/lib/session-token.js";
@@ -13,11 +12,14 @@ test("Must 1: statistik publik menghitung role student, bukan siswa", () => {
   assert.ok(!sumber.includes("role: 'siswa'"));
 });
 
-test("Must 2: token yang sudah dicabut (logout) tidak lagi lolos verifikasi", () => {
-  const token = signSessionToken({ uid: "user-revoke-test", role: "student", sid: "sid-revoke-1" });
-  assert.ok(verifySessionToken(token));
-  revokeSessionToken(token);
-  assert.equal(verifySessionToken(token), null);
+test("Must 2: token membawa sesi_versi; logout menaikkannya di DB (cek di requireSession)", () => {
+  const token = signSessionToken({ uid: "user-revoke-test", role: "student", sid: "sid-revoke-1", sv: 2 });
+  assert.equal(verifySessionToken(token).sv, 2);
+  const tokenLama = signSessionToken({ uid: "user-revoke-test", role: "student", sid: "sid-revoke-2" });
+  assert.equal(verifySessionToken(tokenLama).sv, 0);
+  const auth = readFileSync("src/lib/auth.js", "utf8");
+  assert.ok(auth.includes("$inc: { sesi_versi: 1 }"));
+  assert.ok(auth.includes("sesi_versi"));
 });
 
 test("Must 3: seed tanpa kredensial hardcoded di repo", () => {
@@ -29,11 +31,22 @@ test("Must 3: seed tanpa kredensial hardcoded di repo", () => {
   }
 });
 
-test("Must 4: login tidak memakai x-forwarded-for; daftar memakai rate limit", () => {
+test("Must 4: login pakai IP tepercaya platform + email; daftar memakai rate limit; preview tak percaya XFF pertama", () => {
   const masuk = readFileSync("src/app/api/auth/masuk/route.js", "utf8");
   const daftar = readFileSync("src/app/api/auth/daftar/route.js", "utf8");
-  assert.ok(!masuk.includes("x-forwarded-for"));
+  const preview = readFileSync("src/app/api/zone/preview/route.js", "utf8");
+  assert.ok(masuk.includes("x-real-ip"));
+  assert.ok(masuk.includes("`login:${ipKey}:${email}`"));
   assert.ok(daftar.includes("checkRateLimit(`daftar:${email}`"));
+  assert.ok(preview.includes("x-real-ip"));
+  assert.ok(!preview.includes('split(",")[0]'));
+});
+
+test("Review2: tombol lupa sandi tak menjanjikan tautan; seed juri cabut tautan lama; verifikasi satu tautan daftar", () => {
+  assert.ok(!readFileSync("src/components/publik/KrisnaAuthView.jsx", "utf8").includes("Kirim tautan"));
+  assert.ok(readFileSync("scripts/seed-juri.js", "utf8").includes("ShareLink.updateMany({ user_id: user._id }"));
+  const verif = readFileSync("src/app/(publik)/verifikasi/page.js", "utf8");
+  assert.equal((verif.match(/href="\/daftar"/g) || []).length, 1);
 });
 
 test("Nice 10: komponen auth mati sudah dihapus", () => {

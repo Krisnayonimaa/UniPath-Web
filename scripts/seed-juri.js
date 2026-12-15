@@ -190,6 +190,7 @@ async function main() {
   ]);
 
   const expiredAt = new Date(now + 90 * 24 * 60 * 60 * 1000);
+  await ShareLink.updateMany({ user_id: user._id }, { $set: { is_revoked: true } });
   await ShareLink.findOneAndUpdate(
     { token_acak: JURI_TOKEN_ORTU },
     {
