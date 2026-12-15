@@ -1,17 +1,13 @@
 import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { getCachedZoneData } from "@/lib/zone-data";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { buildPreviewProfil, zonePreviewSchema } from "@/lib/validasi/preview";
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "@/lib/zona";
 
 export async function POST(request) {
   try {
-    const ipHeader =
-      request.headers.get("x-real-ip") ||
-      request.headers.get("x-vercel-forwarded-for")?.split(",").pop()?.trim() ||
-      "anon";
-
-    const rl = checkRateLimit(`zone-preview:${ipHeader}`, {
+    const ipHeader = getClientIp(request);
+    const rl = await checkRateLimit(`zone-preview:${ipHeader}`, {
       limit: 60,
       windowMs: 60_000,
     });

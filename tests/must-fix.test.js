@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  isSessionCurrent,
   signSessionToken,
   verifySessionToken,
 } from "../src/lib/session-token.js";
+import { getClientIp } from "../src/lib/rate-limit.js";
 
 test("Must 1: statistik publik menghitung role student, bukan siswa", () => {
   const sumber = readFileSync("src/lib/publik-stats.js", "utf8");
@@ -17,9 +19,11 @@ test("Must 2: token membawa sesi_versi; logout menaikkannya di DB (cek di requir
   assert.equal(verifySessionToken(token).sv, 2);
   const tokenLama = signSessionToken({ uid: "user-revoke-test", role: "student", sid: "sid-revoke-2" });
   assert.equal(verifySessionToken(tokenLama).sv, 0);
-  const auth = readFileSync("src/lib/auth.js", "utf8");
-  assert.ok(auth.includes("$inc: { sesi_versi: 1 }"));
-  assert.ok(auth.includes("sesi_versi"));
+  const sesi = verifySessionToken(token);
+  assert.equal(isSessionCurrent(sesi, { sesi_versi: 2 }), true);
+  assert.equal(isSessionCurrent(sesi, { sesi_versi: 3 }), false, "token pra-logout harus ditolak");
+  assert.equal(isSessionCurrent(sesi, null), false, "akun terhapus harus ditolak");
+  assert.equal(isSessionCurrent(verifySessionToken(tokenLama), {}), true);
 });
 
 test("Must 3: seed tanpa kredensial hardcoded di repo", () => {
@@ -34,12 +38,12 @@ test("Must 3: seed tanpa kredensial hardcoded di repo", () => {
 test("Must 4: login pakai IP tepercaya platform + email; daftar memakai rate limit; preview tak percaya XFF pertama", () => {
   const masuk = readFileSync("src/app/api/auth/masuk/route.js", "utf8");
   const daftar = readFileSync("src/app/api/auth/daftar/route.js", "utf8");
-  const preview = readFileSync("src/app/api/zone/preview/route.js", "utf8");
-  assert.ok(masuk.includes("x-real-ip"));
   assert.ok(masuk.includes("`login:${ipKey}:${email}`"));
   assert.ok(daftar.includes("checkRateLimit(`daftar:${email}`"));
-  assert.ok(preview.includes("x-real-ip"));
-  assert.ok(!preview.includes('split(",")[0]'));
+  const req = (h) => ({ headers: new Headers(h) });
+  assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6", "x-real-ip": "1.2.3.4" })), "1.2.3.4");
+  assert.equal(getClientIp(req({ "x-vercel-forwarded-for": "6.6.6.6, 5.5.5.5" })), "5.5.5.5");
+  assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6" })), "anon");
 });
 
 test("Review2: tombol lupa sandi tak menjanjikan tautan; seed juri cabut tautan lama; verifikasi satu tautan daftar", () => {

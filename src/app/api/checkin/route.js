@@ -18,6 +18,13 @@ export async function GET() {
       .sort({ created_at: -1 })
       .limit(200)
       .lean();
+    // Grafik tren butuh check-in SEBELUM pertama sebagai titik awal, walau sudah terpotong batas 200.
+    if (list.length === 200 && !list.some((c) => c.tahap === "SEBELUM")) {
+      const awal = await Checkin.findOne({ user_id: session.uid, tahap: "SEBELUM" })
+        .sort({ created_at: 1 })
+        .lean();
+      if (awal) list.push(awal);
+    }
 
     const terakhir = list[0] || null;
     return jsonOk({

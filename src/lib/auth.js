@@ -6,6 +6,7 @@ import { User } from "./models/index.js";
 import {
   SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
+  isSessionCurrent,
   signSessionToken,
   verifySessionToken,
 } from "./session-token.js";
@@ -21,6 +22,23 @@ export async function verifyPassword(plainPassword, passwordHash) {
     return false;
   }
   return bcrypt.compare(plainPassword, passwordHash);
+}
+
+/**
+ * Bentuk data akun yang aman dikirim ke klien (tanpa password_hash dan sesi_versi).
+ */
+export function toUserJson(user) {
+  return {
+    id: user._id.toString(),
+    email: user.email,
+    username: user.username,
+    role: user.role,
+    consent_f7_at: user.consent_f7_at,
+    jenis_kelamin: user.jenis_kelamin || "",
+    avatar_seed: user.avatar_seed || "",
+    avatar_url: user.avatar_url || "",
+    avatar_source: user.avatar_source || "inkfolk",
+  };
 }
 
 export async function setSessionCookie(sessionData) {
@@ -73,7 +91,7 @@ export async function requireSession() {
   try {
     await connectDB();
     const user = await User.findById(session.uid).select("-password_hash").lean();
-    if (!user || (session.sv ?? 0) !== (user.sesi_versi ?? 0)) {
+    if (!isSessionCurrent(session, user)) {
       return sesiDitolak;
     }
   } catch (err) {
@@ -93,7 +111,7 @@ export async function requireStudent() {
   if (errorResponse) {
     return { session: null, user: null, errorResponse };
   }
-  if (session.role !== "student") {
+  if (user.role !== "student") {
     return {
       session: null,
       user: null,
@@ -111,7 +129,7 @@ export async function requireAdmin() {
   if (errorResponse) {
     return { session: null, user: null, errorResponse };
   }
-  if (session.role !== "admin") {
+  if (user.role !== "admin") {
     return {
       session: null,
       user: null,

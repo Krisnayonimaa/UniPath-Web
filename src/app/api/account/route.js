@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import { clearSessionCookie, requireSession } from "@/lib/auth";
+import { clearSessionCookie, requireSession, toUserJson } from "@/lib/auth";
 import { buildInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
 import { destroyImageKitAsset } from "@/lib/imagekit";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
@@ -68,17 +68,7 @@ export async function PATCH(request) {
     }
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: user.avatar_url || "",
-        avatar_source: user.avatar_source || "inkfolk",
-      },
+      user: toUserJson(user),
     });
   } catch (err) {
     console.error("[API /account PATCH]", err);
@@ -101,13 +91,14 @@ export async function DELETE() {
       await destroyImageKitAsset(existingUser.avatar_public_id);
     }
 
+    // User dihapus terakhir: bila satu penghapusan gagal, siswa masih bisa login dan mengulang.
     await Promise.all([
       Profile.deleteMany({ user_id: userId }),
       Portfolio.deleteMany({ user_id: userId }),
       Checkin.deleteMany({ user_id: userId }),
       ShareLink.deleteMany({ user_id: userId }),
-      User.deleteOne({ _id: userId }),
     ]);
+    await User.deleteOne({ _id: userId });
 
     await clearSessionCookie();
 
