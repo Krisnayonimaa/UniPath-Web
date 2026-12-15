@@ -558,17 +558,12 @@ export default async function LandingPage() {
             })}
           </div>
 
-          {/* Sumber Data Resmi (LogoLoop SVG tanpa bento kotak) */}
+          {/* Sumber Data Resmi (LogoLoop SVG tanpa bento kotak & kalimat tambahan) */}
           <FadeContent delay={120} y={12}>
             <div className="pt-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
-                  Sumber Data Resmi
-                </h3>
-                <p className="text-[12.5px] text-[#4A5A6B] dark:text-[#9BB5D6]">
-                  Data publik resmi berikut diolah sebagai perkiraan, bukan situs pendaftaran SNPMB atau pengganti Guru BK.
-                </p>
-              </div>
+              <h3 className="text-center text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
+                Sumber Data Resmi
+              </h3>
               <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />
             </div>
           </FadeContent>
@@ -607,14 +602,13 @@ export default async function LandingPage() {
         </FadeContent>
       </section>
 
-      {/* 6. CTA & Galeri Siswa — Siap menyusun Rencana A dan B? */}
+      {/* 6. CTA & Galeri Siswa — Terbuka tanpa kotak pembungkus */}
       <section
         id="tentang"
-        className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 pb-16 md:px-8 xl:px-0"
+        className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 pt-4 pb-16 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <div className="rounded-[20px] border border-[#D5DEE9] bg-[#F7FAFD] p-6 transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F] md:p-10">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-[500px] space-y-2.5">
                 <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
                   Gratis untuk siswa Bali
@@ -737,7 +731,6 @@ export default async function LandingPage() {
                 </FadeContent>
               </div>
             </div>
-          </div>
         </FadeContent>
       </section>
     </div>
