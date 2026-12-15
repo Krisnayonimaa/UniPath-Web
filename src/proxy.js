@@ -26,5 +26,12 @@ export const config = {
     "/halaman-orang-tua/:path*",
     "/pengaturan/:path*",
     "/profil-akun/:path*",
+    "/persetujuan/:path*",
+    "/check-in/:path*",
+    "/pilih-prodi/:path*",
+    "/roadmap/:path*",
+    "/bandingkan/:path*",
+    "/rencana-b/:path*",
+    "/konsul/:path*",
   ],
 };
