@@ -72,7 +72,7 @@ export async function requireSession() {
   // Akun terhapus dan token pra-logout (sesi_versi lama) harus ikut mati, bukan hanya tanda tangan.
   try {
     await connectDB();
-    const user = await User.findById(session.uid).select("sesi_versi").lean();
+    const user = await User.findById(session.uid).select("-password_hash").lean();
     if (!user || (session.sv ?? 0) !== (user.sesi_versi ?? 0)) {
       return sesiDitolak;
     }
@@ -85,39 +85,41 @@ export async function requireSession() {
     }
     return sesiDitolak;
   }
-  return { session, errorResponse: null };
+  return { session, user, errorResponse: null };
 }
 
 export async function requireStudent() {
-  const { session, errorResponse } = await requireSession();
+  const { session, user, errorResponse } = await requireSession();
   if (errorResponse) {
-    return { session: null, errorResponse };
+    return { session: null, user: null, errorResponse };
   }
   if (session.role !== "student") {
     return {
       session: null,
+      user: null,
       errorResponse: jsonError(
         "Halaman atau data ini hanya dapat diakses oleh siswa.",
         403
       ),
     };
   }
-  return { session, errorResponse: null };
+  return { session, user, errorResponse: null };
 }
 
 export async function requireAdmin() {
-  const { session, errorResponse } = await requireSession();
+  const { session, user, errorResponse } = await requireSession();
   if (errorResponse) {
-    return { session: null, errorResponse };
+    return { session: null, user: null, errorResponse };
   }
   if (session.role !== "admin") {
     return {
       session: null,
+      user: null,
       errorResponse: jsonError(
         "Halaman atau data ini hanya dapat diakses oleh admin.",
         403
       ),
     };
   }
-  return { session, errorResponse: null };
+  return { session, user, errorResponse: null };
 }

@@ -16,6 +16,7 @@ export async function GET() {
 
     const list = await Checkin.find({ user_id: session.uid })
       .sort({ created_at: -1 })
+      .limit(200)
       .lean();
 
     const terakhir = list[0] || null;
