@@ -246,19 +246,19 @@ export default async function LandingPage() {
       <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 select-none"
+          className="pointer-events-none absolute inset-0 z-0 select-none dark:hidden"
         >
           <GradientASCII
-            colors={['#E8F4FF', '#028DEE', '#0277CF', '#123B70']}
+            colors={['#0277CF', '#028DEE', '#0277CF', '#123B70']}
             shape="horizon"
             characters=" =+xX0S8#@"
             cellSize={18}
-            density={0.78}
-            glyphOpacity={0.38}
-            gradientOpacity={0.32}
-            glow={0.18}
+            density={0.82}
+            glyphOpacity={0.8}
+            gradientOpacity={0.9}
+            glow={0.28}
             flicker={0.18}
-            softness={0.6}
+            softness={0.55}
             scale={1.05}
             flow={0.45}
             speed={0.75}
@@ -271,10 +271,35 @@ export default async function LandingPage() {
         </div>
         <div
           aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 hidden select-none dark:block"
+        >
+          <GradientASCII
+            colors={['#123B70', '#0277CF', '#028DEE', '#56B8FF']}
+            shape="horizon"
+            characters=" =+xX0S8#@"
+            cellSize={18}
+            density={0.82}
+            glyphOpacity={0.85}
+            gradientOpacity={0.92}
+            glow={0.45}
+            flicker={0.18}
+            softness={0.55}
+            scale={1.05}
+            flow={0.45}
+            speed={0.75}
+            grain={0.04}
+            lightMode={false}
+            mouseInteraction={true}
+            clickEffect="wave"
+            intro={true}
+          />
+        </div>
+        <div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1] dark:hidden md:hidden"
           style={{
             background:
-              'radial-gradient(ellipse 96% 46% at 50% 24%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.72) 55%, rgba(247,250,253,0.12) 100%)',
+              'radial-gradient(ellipse 92% 38% at 50% 42%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.70) 48%, rgba(247,250,253,0) 86%)',
           }}
         />
         <div
@@ -282,7 +307,7 @@ export default async function LandingPage() {
           className="pointer-events-none absolute inset-0 z-[1] hidden md:block dark:hidden"
           style={{
             background:
-              'radial-gradient(ellipse 68% 62% at 26% 50%, rgba(247,250,253,0.82) 0%, rgba(247,250,253,0.46) 52%, rgba(247,250,253,0.06) 100%)',
+              'radial-gradient(ellipse 50% 56% at 24% 62%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.72) 48%, rgba(247,250,253,0) 84%)',
           }}
         />
         <div
@@ -290,12 +315,8 @@ export default async function LandingPage() {
           className="pointer-events-none absolute inset-0 z-[1] hidden dark:block"
           style={{
             background:
-              'radial-gradient(ellipse 75% 65% at 32% 45%, rgba(11,25,46,0.86) 0%, rgba(11,25,46,0.68) 55%, rgba(11,25,46,0.28) 100%)',
+              'radial-gradient(ellipse 52% 58% at 24% 60%, rgba(11,25,46,0.78) 0%, rgba(11,25,46,0.46) 48%, rgba(11,25,46,0) 84%)',
           }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-28 bg-gradient-to-b from-[#F7FAFD]/80 via-[#F7FAFD]/35 to-transparent dark:from-[#0B192E]/85 dark:via-[#0B192E]/40"
         />
         <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-[96px] pb-14 md:grid-cols-12 md:px-8 md:pt-[116px] md:pb-16 xl:px-0">
           {/* Hero Kiri */}

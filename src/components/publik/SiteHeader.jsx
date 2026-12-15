@@ -58,6 +58,7 @@ export default function SiteHeader() {
   const closeTimerRef = useRef(null);
   const polos = RUTE_AUTH.includes(pathname);
   const isHome = pathname === '/';
+  const onHeroTop = isHome && !scrolled;
 
   useEffect(() => {
     const onScroll = () => {
@@ -260,7 +261,7 @@ export default function SiteHeader() {
         `}</style>
 
         <div className="mx-auto flex h-[68px] w-full max-w-[1120px] items-center justify-between gap-4 px-4 md:px-8 xl:px-0">
-          <Wordmark variant={isDark ? 'dark' : 'light'} />
+          <Wordmark variant={onHeroTop || isDark ? 'dark' : 'light'} />
 
           {/* Desktop Clean Minimalist Nav ala Image #1 (>= 1024px) */}
           <nav
@@ -282,7 +283,10 @@ export default function SiteHeader() {
                 width: `${pillStyle.width}px`,
                 opacity: pillStyle.opacity,
               }}
-              className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[#E8F4FF]/80 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none dark:bg-[#123B70]/70"
+              className={cn(
+                'pointer-events-none absolute top-0 bottom-0 left-0 rounded-full transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
+                onHeroTop ? 'bg-white/15' : 'bg-[#E8F4FF]/80 dark:bg-[#123B70]/70'
+              )}
             />
             {NAV.map((item) => {
               const aktif = pathname === item.href;
@@ -302,9 +306,13 @@ export default function SiteHeader() {
                   }}
                   className={cn(
                     'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] leading-[20px] transition-colors',
-                    aktif
-                      ? 'font-semibold text-[#123B70] dark:text-white'
-                      : 'font-semibold text-[#123B70]/85 hover:text-[#123B70] dark:text-[#E8F4FF]/90 dark:hover:text-white'
+                    onHeroTop
+                      ? aktif
+                        ? 'font-semibold text-white'
+                        : 'font-semibold text-white/95 hover:text-white'
+                      : aktif
+                        ? 'font-semibold text-[#123B70] dark:text-white'
+                        : 'font-semibold text-[#123B70]/85 hover:text-[#123B70] dark:text-[#E8F4FF]/90 dark:hover:text-white'
                   )}
                 >
                   {aktif && (
@@ -326,7 +334,12 @@ export default function SiteHeader() {
               data-testid="theme-toggle"
               aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
               onClick={toggleTheme}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/70 text-[#123B70] backdrop-blur-xs transition-colors hover:bg-[#E8F4FF] active:scale-[0.95] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80"
+              className={cn(
+                'inline-flex size-9 cursor-pointer items-center justify-center rounded-full backdrop-blur-xs transition-colors active:scale-[0.95]',
+                onHeroTop
+                  ? 'bg-white/15 text-white hover:bg-white/25 dark:bg-[#0D213F]/55 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
+                  : 'bg-white/70 text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
+              )}
             >
               {isDark ? (
                 <Sun className="size-4" aria-hidden />
@@ -338,7 +351,10 @@ export default function SiteHeader() {
             <Link
               href="/masuk"
               className={cn(
-                'hidden items-center justify-center px-2 py-2 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]',
+                'hidden items-center justify-center px-2 py-2 font-sans text-[14px] font-semibold transition-colors',
+                onHeroTop
+                  ? 'text-white/95 hover:text-white'
+                  : 'text-[#123B70] hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -347,7 +363,10 @@ export default function SiteHeader() {
             <Link
               href="/daftar"
               className={cn(
-                'hidden items-center justify-center rounded-full bg-[#0277CF] px-5 py-2.5 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]',
+                'hidden items-center justify-center rounded-full px-5 py-2.5 font-sans text-[14px] font-semibold transition-all active:scale-[0.98]',
+                onHeroTop
+                  ? 'bg-white text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0277CF] dark:text-white dark:hover:bg-[#028DEE]'
+                  : 'bg-[#0277CF] text-white hover:bg-[#0266B0]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -368,7 +387,10 @@ export default function SiteHeader() {
                 }
               }}
               className={cn(
-                'h-9 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D5DEE9] bg-white px-3.5 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.97] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] lg:hidden',
+                'h-9 cursor-pointer items-center justify-center gap-2 rounded-full border px-3.5 font-sans text-[13.5px] font-semibold transition-all active:scale-[0.97] lg:hidden',
+                onHeroTop
+                  ? 'border-white/30 bg-white/15 text-white hover:bg-white/25'
+                  : 'border-[#D5DEE9] bg-white text-[#123B70] hover:bg-[#F7FAFD] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD]',
                 polos ? 'hidden' : 'inline-flex'
               )}
             >
