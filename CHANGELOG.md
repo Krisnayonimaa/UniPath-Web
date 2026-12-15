@@ -5,7 +5,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 ## 2026-12-15 · perbaikan review PR #6
 
 - **Perbaiki:** `PilihTargetProdi.jsx` tidak lagi menimpa pilihan SNBP/SNBT/Mandiri yang sudah tersimpan; pilihan lama tetap di jalurnya dan prodi baru mengisi slot kosong.
-- **Perbaiki:** `POST /api/zone/calculate` tidak menyimpan hasil simulasi "lolos SNBP" (F3) sebagai hasil zona asli, sehingga `/hasil` dan tautan orang tua tetap menampilkan hasil nyata.
+- **Perbaiki:** `POST /api/zone/calculate` tidak menyimpan hasil simulasi "lolos SNBP" (F3) sebagai hasil zona asli, sehingga `/hasil` dan tautan orang tua tetap menampilkan hasil nyata. `SimulasiStrategiView.jsx` juga menyimpan hasil skenario di state halamannya sendiri, bukan di `SiswaDataProvider`.
 - **Perbaiki:** `docker-compose.yml` mengikat panel admin Nginx Proxy Manager (port 81) ke `127.0.0.1` saja.
 - **Perbaiki:** teks "Tidak sekarang" di `/persetujuan` tidak lagi menyebut akun tidak dibuat; siswa diarahkan ke Pengaturan untuk menghapus akun.
 

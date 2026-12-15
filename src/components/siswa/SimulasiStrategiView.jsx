@@ -19,7 +19,9 @@ import { cn } from '@/lib/utils';
 
 export default function SimulasiStrategiView() {
   const router = useRouter();
-  const { loading, unauthorized, portfolio, setPortfolio } = useSiswaData();
+  const { loading, unauthorized, portfolio } = useSiswaData();
+  // Hasil skenario hanya untuk halaman ini; portfolio bersama tetap memegang hasil zona asli.
+  const [hasilSimulasi, setHasilSimulasi] = useState(null);
   const [simulasiLolosSnbp, setSimulasiLolosSnbp] = useState(true);
   const [simulasiLolosSnbt, setSimulasiLolosSnbt] = useState(false);
 
@@ -54,13 +56,7 @@ export default function SimulasiStrategiView() {
 
     if (res?.ok) {
       const hasil = await res.json().catch(() => null);
-      if (hasil) {
-        setPortfolio((prev) => ({
-          ...prev,
-          hasil_zona: hasil,
-          skenario_f3: hasil.skenario_f3,
-        }));
-      }
+      if (hasil) setHasilSimulasi(hasil);
     }
   }
 
@@ -85,8 +81,9 @@ export default function SimulasiStrategiView() {
   const snbpUtama = portfolio?.pilihan_snbp?.[0];
   const snbtUtama = portfolio?.pilihan_snbt?.[0];
   const mandiriUtama = portfolio?.pilihan_mandiri?.[0];
-  const snbpZona = portfolio?.hasil_zona?.hasil?.snbp?.[0]?.zona || 'Aman';
-  const snbtZona = portfolio?.hasil_zona?.hasil?.snbt?.[0]?.zona || 'Menantang';
+  const hasilZona = hasilSimulasi || portfolio?.hasil_zona;
+  const snbpZona = hasilZona?.hasil?.snbp?.[0]?.zona || 'Aman';
+  const snbtZona = hasilZona?.hasil?.snbt?.[0]?.zona || 'Menantang';
 
   const snbtTerkunci = simulasiLolosSnbp;
   const mandiriTerkunci = simulasiLolosSnbp || simulasiLolosSnbt;
