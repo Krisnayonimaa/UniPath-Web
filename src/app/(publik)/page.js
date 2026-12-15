@@ -52,10 +52,10 @@ const LANGKAH = [
     judul: 'Pilih prodi',
     isi: 'Sampai 6 prodi di UNUD, Undiksha, dan PNB. Ubah kapan saja.',
     href: '/prodi',
-    cardCls: 'bg-[#EBF4FC] text-[#123B70]',
-    tabCls: 'bg-[#EBF4FC]',
-    metaCls: 'text-[#475569]',
-    isiCls: 'text-[#475569]',
+    cardCls: 'bg-[#EBF4FC] text-[#123B70] dark:bg-[#0F2647] dark:text-[#F7FAFD]',
+    tabCls: 'bg-[#EBF4FC] dark:bg-[#0F2647]',
+    metaCls: 'text-[#475569] dark:text-[#9BB5D6]',
+    isiCls: 'text-[#475569] dark:text-[#C9D8EA]',
     spotlight: 'rgba(2, 119, 207, 0.10)',
   },
   {
@@ -64,10 +64,10 @@ const LANGKAH = [
     judul: 'Lihat peluang dan langkah',
     isi: 'Perkiraan per jalur, aturan yang berlaku, dan roadmap berkas.',
     href: '/daftar',
-    cardCls: 'bg-[#EFF3F7] text-[#123B70]',
-    tabCls: 'bg-[#EFF3F7]',
-    metaCls: 'text-[#475569]',
-    isiCls: 'text-[#475569]',
+    cardCls: 'bg-[#EFF3F7] text-[#123B70] dark:bg-[#123B70] dark:text-[#F7FAFD]',
+    tabCls: 'bg-[#EFF3F7] dark:bg-[#123B70]',
+    metaCls: 'text-[#475569] dark:text-[#9BB5D6]',
+    isiCls: 'text-[#475569] dark:text-[#C9D8EA]',
     spotlight: 'rgba(2, 119, 207, 0.08)',
   },
 ];
@@ -109,39 +109,39 @@ const TINGKAT_PELUANG = [
 
 const SUMBER_DATA_LOOP = [
   {
-    kode: 'SNPMB',
+    logo: '/images/sumber/snpmb.svg',
     nama: 'Portal SNPMB Nasional',
     host: 'snpmb.id',
     href: 'https://snpmb.id',
   },
   {
-    kode: 'UNUD',
+    logo: '/images/sumber/unud.svg',
     nama: 'Universitas Udayana',
     host: 'pmb.unud.ac.id',
     href: 'https://pmb.unud.ac.id',
   },
   {
-    kode: 'UNDIKSHA',
+    logo: '/images/sumber/undiksha.svg',
     nama: 'Universitas Pendidikan Ganesha',
     host: 'penerimaan.undiksha.ac.id',
     href: 'https://penerimaan.undiksha.ac.id',
   },
   {
-    kode: 'PNB',
+    logo: '/images/sumber/pnb.svg',
     nama: 'Politeknik Negeri Bali',
     host: 'sion.pnb.ac.id',
     href: 'https://sion.pnb.ac.id',
   },
   {
-    kode: 'PDDIKTI',
+    logo: '/images/sumber/pddikti.svg',
     nama: 'Pangkalan Data Pendidikan Tinggi',
     host: 'pddikti.kemdiktisaintek.go.id',
     href: 'https://pddikti.kemdiktisaintek.go.id',
   },
   {
-    kode: 'DIKTI',
+    logo: '/images/sumber/kemendikbud.svg',
     nama: 'Kemendikbudristek',
-    host: 'dikti.kemdikbud.go.id',
+    host: 'kemdikbud.go.id',
     href: 'https://www.kemdikbud.go.id',
   },
 ];
@@ -213,9 +213,9 @@ export default async function LandingPage() {
   const { totalSiswa } = await getPublikStats();
   const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
   return (
-    <div className="bg-white">
-      {/* 1. Hero dengan Grid Halus */}
-      <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD]">
+    <div className="bg-white transition-colors dark:bg-[#0B192E]">
+      {/* 1. Hero dengan GradientASCII Palet UniPath */}
+      <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 select-none"
@@ -243,7 +243,7 @@ export default async function LandingPage() {
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] md:hidden"
+          className="pointer-events-none absolute inset-0 z-[1] dark:hidden md:hidden"
           style={{
             background:
               'radial-gradient(ellipse 96% 46% at 50% 24%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.72) 55%, rgba(247,250,253,0.12) 100%)',
@@ -251,16 +251,24 @@ export default async function LandingPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+          className="pointer-events-none absolute inset-0 z-[1] hidden md:block dark:hidden"
           style={{
             background:
               'radial-gradient(ellipse 68% 62% at 26% 50%, rgba(247,250,253,0.82) 0%, rgba(247,250,253,0.46) 52%, rgba(247,250,253,0.06) 100%)',
           }}
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] hidden dark:block"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 65% at 32% 45%, rgba(11,25,46,0.86) 0%, rgba(11,25,46,0.68) 55%, rgba(11,25,46,0.28) 100%)',
+          }}
+        />
         <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-12 pb-14 md:grid-cols-12 md:px-8 md:py-16 xl:px-0">
           {/* Hero Kiri */}
           <div className="flex flex-col gap-4 md:col-span-6">
-            <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] md:text-[50px]">
+            <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] dark:text-[#F7FAFD] md:text-[50px]">
               <BlurText text="Pilih jalur PTN" stepMs={55} />
               <br />
               <BlurText text="dengan" delay={140} stepMs={55} />{' '}
@@ -273,7 +281,7 @@ export default async function LandingPage() {
             </h1>
 
             <FadeContent delay={120} y={10}>
-              <p className="max-w-[460px] text-[15px] leading-[23px] text-[#64748B]">
+              <p className="max-w-[460px] text-[15px] leading-[23px] text-[#4A5A6B] dark:text-[#C9D8EA]">
                 Lihat perkiraan peluangmu di UNUD, Undiksha, dan PNB untuk jalur SNBP, SNBT, dan Mandiri, lengkap dengan aturan dan roadmap berkasnya.
               </p>
             </FadeContent>
@@ -289,7 +297,7 @@ export default async function LandingPage() {
                 </Link>
                 <Link
                   href="/prodi"
-                  className="inline-flex items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-5 py-3 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98]"
+                  className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-5 py-3 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]"
                 >
                   Lihat data prodi
                 </Link>
@@ -307,7 +315,7 @@ export default async function LandingPage() {
                         width={44}
                         height={44}
                         unoptimized
-                        className="size-10 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:z-10 group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transition-none"
+                        className="size-10 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:z-10 group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transition-none dark:border-[#0B192E]"
                       />
                       <span
                         role="tooltip"
@@ -319,7 +327,7 @@ export default async function LandingPage() {
                   ))}
                 </div>
                 <div className="text-[12.5px] leading-[1.35]">
-                  <p className="font-semibold text-[#123B70]">
+                  <p className="font-semibold text-[#123B70] dark:text-[#F7FAFD]">
                     {punyaStatSiswa ? (
                       <>
                         <CountUp to={totalSiswa} suffix="+" duration={800} /> siswa Bali sudah cek peluang
@@ -328,7 +336,7 @@ export default async function LandingPage() {
                       'Dipakai siswa SMA/SMK Bali cek peluang'
                     )}
                   </p>
-                  <p className="text-[#6B6B6B]">
+                  <p className="text-[#6B6B6B] dark:text-[#9BB5D6]">
                     SNBP, SNBT, dan Mandiri · 100% gratis
                   </p>
                 </div>
@@ -341,7 +349,7 @@ export default async function LandingPage() {
             <div className="flex items-end justify-center gap-3 pt-2 sm:gap-4 md:justify-end">
               {/* Kapsul Kiri */}
               <FadeContent delay={120} y={14}>
-                <div className="h-[215px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none sm:h-[275px] sm:w-[130px]">
+                <div className="h-[215px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[275px] sm:w-[130px]">
                   <Image
                     src="/images/hero/student-1.webp"
                     alt="Siswa persiapan jalur SNBP dan SNBT"
@@ -355,7 +363,7 @@ export default async function LandingPage() {
 
               {/* Kapsul Tengah (Paling Tinggi) */}
               <FadeContent delay={200} y={18}>
-                <div className="h-[260px] w-[110px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#EDF0F3] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none sm:h-[330px] sm:w-[144px]">
+                <div className="h-[260px] w-[110px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#EDF0F3] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[330px] sm:w-[144px]">
                   <Image
                     src="/images/hero/student-2.webp"
                     alt="Calon mahasiswa PTN negeri di Bali"
@@ -369,7 +377,7 @@ export default async function LandingPage() {
 
               {/* Kapsul Kanan */}
               <FadeContent delay={280} y={14}>
-                <div className="h-[205px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none sm:h-[260px] sm:w-[130px]">
+                <div className="h-[205px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[260px] sm:w-[130px]">
                   <Image
                     src="/images/hero/student-3.webp"
                     alt="Siswa kelas XII siap menyusun rencana prodi"
@@ -384,20 +392,20 @@ export default async function LandingPage() {
 
             {/* Kartu Bersih 3 PTN Negeri di Bali (Di bawah kapsul, tidak menutup wajah) */}
             <FadeContent delay={340} y={12}>
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs">
+              <div className="mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs dark:border-[#1E3A63] dark:bg-[#0F2647]/95">
                 <div className="flex items-center gap-3.5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] font-heading text-[24px] leading-none font-bold text-[#0277CF]">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] font-heading text-[24px] leading-none font-bold text-[#0277CF] dark:bg-[#123B70] dark:text-[#028DEE]">
                     <CountUp to={3} duration={700} />
                   </span>
                   <div className="space-y-1">
-                    <p className="text-[14px] leading-tight font-semibold text-[#123B70]">
+                    <p className="text-[14px] leading-tight font-semibold text-[#123B70] dark:text-[#F7FAFD]">
                       3 PTN Negeri di Bali
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {['UNUD', 'Undiksha', 'PNB'].map((kampus) => (
                         <span
                           key={kampus}
-                          className="rounded-full bg-[#EDF0F3] px-2.5 py-0.5 text-[11px] font-semibold text-[#4A5A6B]"
+                          className="rounded-full bg-[#EDF0F3] px-2.5 py-0.5 text-[11px] font-semibold text-[#4A5A6B] dark:bg-[#123B70] dark:text-[#C9D8EA]"
                         >
                           {kampus}
                         </span>
@@ -408,7 +416,7 @@ export default async function LandingPage() {
                 <Link
                   href="/prodi"
                   aria-label="Lihat data 3 PTN di Bali"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#0277CF] transition-colors hover:bg-[#0277CF] hover:text-white"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#0277CF] transition-colors hover:bg-[#0277CF] hover:text-white dark:bg-[#123B70] dark:text-[#028DEE]"
                 >
                   <ArrowUpRight className="size-4" aria-hidden />
                 </Link>
@@ -419,8 +427,8 @@ export default async function LandingPage() {
       </section>
 
       {/* 2. Strip 4 Metrik Utama Ringkas */}
-      <section className="border-b border-[#EDF2F7] bg-white">
-        <div className="mx-auto grid w-full max-w-[1120px] grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0">
+      <section className="border-b border-[#EDF2F7] bg-white transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F]">
+        <div className="mx-auto grid w-full max-w-[1120px] grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0 dark:md:divide-[#1E3A63]">
           {METRIK.map((m, idx) => (
             <FadeContent
               key={m.label}
@@ -428,10 +436,10 @@ export default async function LandingPage() {
               y={10}
               className="flex flex-col items-center text-center md:px-6"
             >
-              <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums md:text-[46px]">
+              <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums dark:text-[#F7FAFD] md:text-[46px]">
                 <CountUp to={m.to} suffix={m.suffix} duration={850} />
               </p>
-              <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B]">
+              <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B] dark:text-[#9BB5D6]">
                 {m.label}
               </p>
             </FadeContent>
@@ -446,10 +454,10 @@ export default async function LandingPage() {
       >
         <FadeContent y={12}>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[36px]">
+            <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
               Tiga langkah, lima menit.
             </h2>
-            <p className="max-w-[300px] text-[13px] leading-[19px] text-[#64748B]">
+            <p className="max-w-[300px] text-[13px] leading-[19px] text-[#64748B] dark:text-[#9BB5D6]">
               Isi yang kamu tahu dulu. Sisanya bisa menyusul dari dashboard.
             </p>
           </div>
@@ -502,15 +510,15 @@ export default async function LandingPage() {
       {/* 4. Empat tingkat peluang, bukan jaminan lulus. */}
       <section
         id="peluang"
-        className="scroll-mt-20 border-y border-[#E6EEF6] bg-[#F4F8FC]"
+        className="scroll-mt-20 border-y border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]"
       >
         <div className="mx-auto w-full max-w-[1120px] space-y-8 px-4 py-14 md:px-8 xl:px-0">
           <FadeContent y={12}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="max-w-[440px] font-heading text-[30px] leading-tight text-[#123B70] md:text-[36px]">
+              <h2 className="max-w-[440px] font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
                 Empat tingkat peluang, bukan jaminan lulus.
               </h2>
-              <p className="max-w-[340px] text-[13px] leading-[19px] text-[#64748B]">
+              <p className="max-w-[340px] text-[13px] leading-[19px] text-[#64748B] dark:text-[#9BB5D6]">
                 Kami membandingkan nilaimu dengan nilai siswa yang diterima selama 3 tahun terakhir. Cek ulang hasilnya di situs resmi SNPMB dan PTN.
               </p>
             </div>
@@ -523,7 +531,7 @@ export default async function LandingPage() {
                 <FadeContent key={item.judul} delay={idx * 75} y={14} className="h-full">
                   <SpotlightCard
                     spotlightColor={item.spotlight}
-                    className="h-full rounded-[12px] border border-[#E6EEF6] bg-white transition-transform duration-200 hover:-translate-y-0.5"
+                    className="h-full rounded-[12px] border border-[#E6EEF6] bg-white transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
                   >
                     <article className="flex h-full flex-col justify-between gap-5 p-5">
                       <div className="space-y-3">
@@ -533,11 +541,11 @@ export default async function LandingPage() {
                           <Icon className="size-3.5 shrink-0" aria-hidden />
                           {item.judul}
                         </span>
-                        <p className="text-[13px] leading-[19px] text-[#475569]">{item.isi}</p>
+                        <p className="text-[13px] leading-[19px] text-[#475569] dark:text-[#C9D8EA]">{item.isi}</p>
                       </div>
 
                       {item.barCls ? (
-                        <div className="h-[3px] w-full overflow-hidden rounded-full bg-[#EDF2F7]">
+                        <div className="h-[3px] w-full overflow-hidden rounded-full bg-[#EDF2F7] dark:bg-[#1E3A63]">
                           <div className={`h-full rounded-full ${item.barCls}`} />
                         </div>
                       ) : (
@@ -550,18 +558,18 @@ export default async function LandingPage() {
             })}
           </div>
 
-          {/* Sumber Data Resmi (LogoLoop) & Keterangan Non-Afiliasi */}
+          {/* Sumber Data Resmi (LogoLoop SVG tanpa bento kotak) */}
           <FadeContent delay={120} y={12}>
-            <div className="rounded-[16px] border border-[#D5DEE9] bg-[#F7FAFD] p-5 md:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
-                <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase">
-                  Sumber data resmi
-                </p>
-                <p className="text-[12.5px] text-[#4A5A6B]">
-                  UniPath mengolah data publik resmi berikut sebagai perkiraan, bukan situs pendaftaran SNPMB atau pengganti Guru BK.
+            <div className="pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
+                  Sumber Data Resmi
+                </h3>
+                <p className="text-[12.5px] text-[#4A5A6B] dark:text-[#9BB5D6]">
+                  Data publik resmi berikut diolah sebagai perkiraan, bukan situs pendaftaran SNPMB atau pengganti Guru BK.
                 </p>
               </div>
-              <LogoLoop items={SUMBER_DATA_LOOP} />
+              <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />
             </div>
           </FadeContent>
         </div>
@@ -575,19 +583,19 @@ export default async function LandingPage() {
         <FadeContent y={14}>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-4">
-              <p className="text-[11.5px] font-bold tracking-wider text-[#0277CF] uppercase">
+              <p className="text-[11.5px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
                 FAQ
               </p>
-              <h2 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
+              <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[34px]">
                 Yang sering ditanyakan
               </h2>
-              <p className="text-[13.5px] leading-[20px] text-[#6B6B6B]">
+              <p className="text-[13.5px] leading-[20px] text-[#6B6B6B] dark:text-[#9BB5D6]">
                 Masih ada yang bikin ragu? Kamu bisa langsung ngobrol dengan Bot Konsul setelah masuk.
               </p>
               <div className="pt-2">
                 <Link
                   href="/masuk?next=/konsul"
-                  className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98]"
+                  className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]"
                 >
                   Tanya Bot Konsul
                 </Link>
@@ -605,16 +613,16 @@ export default async function LandingPage() {
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 pb-16 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <div className="rounded-[20px] border border-[#D5DEE9] bg-[#F7FAFD] p-6 md:p-10">
+          <div className="rounded-[20px] border border-[#D5DEE9] bg-[#F7FAFD] p-6 transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F] md:p-10">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-[500px] space-y-2.5">
-                <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase">
+                <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
                   Gratis untuk siswa Bali
                 </p>
-                <h2 className="font-heading text-[28px] leading-tight text-[#123B70] md:text-[34px]">
-                  Susun <span className="text-[#0277CF]">Rencana A dan B</span> dari sekarang
+                <h2 className="font-heading text-[28px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[34px]">
+                  Susun <span className="text-[#0277CF] dark:text-[#028DEE]">Rencana A dan B</span> dari sekarang
                 </h2>
-                <p className="text-[13.5px] leading-[20px] text-[#4A5A6B]">
+                <p className="text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
                   Masukkan email untuk mulai memetakan peluang UNUD, Undiksha, dan PNB. Datamu tetap milikmu.
                 </p>
               </div>
@@ -629,7 +637,7 @@ export default async function LandingPage() {
                     name="email"
                     type="email"
                     placeholder="nama@email.com"
-                    className="h-11 flex-1 rounded-[8px] border border-[#D5DEE9] bg-white px-3.5 text-[14px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
+                    className="h-11 flex-1 rounded-[8px] border border-[#D5DEE9] bg-white px-3.5 text-[14px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:placeholder:text-[#9BB5D6]"
                   />
                   <button
                     type="submit"
@@ -639,9 +647,9 @@ export default async function LandingPage() {
                     <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
                   </button>
                 </form>
-                <p className="mt-2 text-[12px] text-[#6B6B6B]">
+                <p className="mt-2 text-[12px] text-[#6B6B6B] dark:text-[#9BB5D6]">
                   Sudah punya akun?{' '}
-                  <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline">
+                  <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]">
                     Masuk di sini
                   </Link>
                 </p>
@@ -652,7 +660,7 @@ export default async function LandingPage() {
             <div className="mt-8 grid gap-3.5 lg:grid-cols-12">
               <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-7">
                 <FadeContent delay={60} y={10} className="sm:col-span-2">
-                  <div className="group relative h-[210px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white sm:h-[230px]">
+                  <div className="group relative h-[210px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[230px]">
                     <Image
                       src={GALERI_KEGIATAN[0].src}
                       alt={GALERI_KEGIATAN[0].alt}
@@ -669,7 +677,7 @@ export default async function LandingPage() {
 
                 {GALERI_KEGIATAN.slice(1, 3).map((foto, idx) => (
                   <FadeContent key={foto.src} delay={120 + idx * 60} y={10}>
-                    <div className="group relative h-[180px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white">
+                    <div className="group relative h-[180px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0F2647]">
                       <Image
                         src={foto.src}
                         alt={foto.alt}
@@ -688,7 +696,7 @@ export default async function LandingPage() {
 
               <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-5">
                 <FadeContent delay={180} y={10}>
-                  <div className="group relative h-[260px] overflow-hidden rounded-[14px] border-2 border-[#028DEE] bg-white sm:h-full sm:min-h-[424px]">
+                  <div className="group relative h-[260px] overflow-hidden rounded-[14px] border-2 border-[#028DEE] bg-white dark:bg-[#0F2647] sm:h-full sm:min-h-[424px]">
                     <Image
                       src={GALERI_KEGIATAN[3].src}
                       alt={GALERI_KEGIATAN[3].alt}
@@ -704,7 +712,7 @@ export default async function LandingPage() {
                 </FadeContent>
 
                 <FadeContent delay={240} y={10} className="flex flex-col gap-3.5">
-                  <div className="group relative h-[220px] flex-1 overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white">
+                  <div className="group relative h-[220px] flex-1 overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0F2647]">
                     <Image
                       src={GALERI_KEGIATAN[4].src}
                       alt={GALERI_KEGIATAN[4].alt}
@@ -718,11 +726,11 @@ export default async function LandingPage() {
                     </span>
                   </div>
 
-                  <div className="flex flex-col justify-between rounded-[14px] border border-[#D5DEE9] bg-[#E8F4FF] p-4">
-                    <p className="text-[12px] font-semibold text-[#0277CF]">
+                  <div className="flex flex-col justify-between rounded-[14px] border border-[#D5DEE9] bg-[#E8F4FF] p-4 dark:border-[#1E3A63] dark:bg-[#123B70]">
+                    <p className="text-[12px] font-semibold text-[#0277CF] dark:text-[#028DEE]">
                       Data terbuka &amp; terstruktur
                     </p>
-                    <p className="mt-1 text-[13.5px] leading-[19px] font-semibold text-[#123B70]">
+                    <p className="mt-1 text-[13.5px] leading-[19px] font-semibold text-[#123B70] dark:text-[#F7FAFD]">
                       Rapor, TKA, tryout UTBK, dan roadmap berkas rapi di satu tempat.
                     </p>
                   </div>

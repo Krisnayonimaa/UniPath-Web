@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -256,18 +257,18 @@ export function LogoLoop({ items = [], className }) {
       `}</style>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#F7FAFD] to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#F7FAFD] to-transparent dark:from-[#0B192E]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#F7FAFD] to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#F7FAFD] to-transparent dark:from-[#0B192E]"
       />
-      <div className="rb-logo-track gap-3">
+      <div className="rb-logo-track gap-8">
         {[0, 1].map((dup) => (
           <div
             key={dup}
             aria-hidden={dup === 1 || undefined}
-            className={cn('flex shrink-0 items-center gap-3', dup === 1 && 'rb-logo-dup')}
+            className={cn('flex shrink-0 items-center gap-8', dup === 1 && 'rb-logo-dup')}
           >
             {items.map((item) => (
               <a
@@ -276,16 +277,21 @@ export function LogoLoop({ items = [], className }) {
                 target="_blank"
                 rel="noreferrer"
                 tabIndex={dup === 1 ? -1 : undefined}
-                className="group flex items-center gap-3 rounded-[12px] border border-[#D5DEE9] bg-white px-4 py-2.5 shadow-2xs transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]/40"
+                className="group inline-flex items-center gap-3 px-2 py-2 opacity-80 grayscale-[25%] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 hover:opacity-100 hover:grayscale-0 motion-reduce:transition-none"
               >
-                <span className="grid h-8 min-w-[44px] place-items-center rounded-[8px] bg-[#E8F4FF] px-2 font-heading text-[12px] font-bold tracking-wide text-[#0277CF]">
-                  {item.kode}
-                </span>
+                <Image
+                  src={item.logo}
+                  alt={item.nama}
+                  width={36}
+                  height={36}
+                  unoptimized
+                  className="size-9 shrink-0 object-contain transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none"
+                />
                 <span className="text-left">
-                  <span className="block text-[13px] leading-tight font-semibold text-[#123B70] group-hover:text-[#0277CF]">
+                  <span className="block text-[13.5px] leading-tight font-semibold text-[#123B70] transition-colors group-hover:text-[#0277CF] dark:text-[#F7FAFD] dark:group-hover:text-[#028DEE]">
                     {item.nama}
                   </span>
-                  <span className="block text-[11px] leading-tight text-[#6B6B6B]">
+                  <span className="block text-[11.5px] leading-tight text-[#6B6B6B] dark:text-[#9BB5D6]">
                     {item.host}
                   </span>
                 </span>
@@ -304,7 +310,7 @@ export function FaqAccordion({ items = [], className }) {
   return (
     <div
       className={cn(
-        'divide-y divide-[#EDF0F3] rounded-[16px] border border-[#D5DEE9] bg-white',
+        'divide-y divide-[#EDF0F3] rounded-[16px] border border-[#D5DEE9] bg-white dark:divide-[#1E3A63] dark:border-[#1E3A63] dark:bg-[#0F2647]',
         className
       )}
     >
@@ -325,7 +331,9 @@ export function FaqAccordion({ items = [], className }) {
               <span
                 className={cn(
                   'text-[15px] leading-[22px] font-semibold transition-colors',
-                  terbuka ? 'text-[#0277CF]' : 'text-[#123B70] hover:text-[#0277CF]'
+                  terbuka
+                    ? 'text-[#0277CF] dark:text-[#028DEE]'
+                    : 'text-[#123B70] hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]'
                 )}
               >
                 {q}
@@ -334,7 +342,7 @@ export function FaqAccordion({ items = [], className }) {
                 aria-hidden
                 className={cn(
                   'size-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
-                  terbuka ? 'rotate-180 text-[#0277CF]' : 'text-[#6B6B6B]'
+                  terbuka ? 'rotate-180 text-[#0277CF] dark:text-[#028DEE]' : 'text-[#6B6B6B] dark:text-[#9BB5D6]'
                 )}
               />
             </button>
@@ -348,7 +356,9 @@ export function FaqAccordion({ items = [], className }) {
               )}
             >
               <div className="overflow-hidden">
-                <p className="pt-2.5 text-[13.5px] leading-[21px] text-[#4A5A6B]">{a}</p>
+                <p className="pt-2.5 text-[13.5px] leading-[21px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+                  {a}
+                </p>
               </div>
             </div>
           </div>
