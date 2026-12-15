@@ -57,6 +57,7 @@ export default function SiteHeader() {
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
   const closeTimerRef = useRef(null);
   const polos = RUTE_AUTH.includes(pathname);
+  const isHome = pathname === '/';
 
   useEffect(() => {
     const onScroll = () => {
@@ -163,14 +164,16 @@ export default function SiteHeader() {
 
   return (
     <>
-      {scrolled && <div aria-hidden className="h-[68px]" />}
+      {scrolled && !isHome && <div aria-hidden className="h-[68px]" />}
       <header
         data-scrolled={scrolled ? 'true' : 'false'}
         className={cn(
           'z-40 transition-colors',
           scrolled
             ? 'rb-nav-drop fixed inset-x-0 top-0 border-b border-[#D5DEE9]/80 bg-white/90 shadow-[0_8px_24px_rgba(18,59,112,0.08)] backdrop-blur-md dark:border-[#1E3A63] dark:bg-[#0D213F]/90 dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]'
-            : 'relative border-b border-transparent bg-white dark:bg-[#0B192E]'
+            : isHome
+              ? 'fixed inset-x-0 top-0 border-b border-transparent bg-transparent'
+              : 'relative border-b border-transparent bg-white dark:bg-[#0B192E]'
         )}
       >
         <style>{`
@@ -301,7 +304,7 @@ export default function SiteHeader() {
                     'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] leading-[20px] transition-colors',
                     aktif
                       ? 'font-semibold text-[#123B70] dark:text-white'
-                      : 'font-medium text-[#4A5A6B] hover:text-[#123B70] dark:text-[#C9D8EA] dark:hover:text-white'
+                      : 'font-semibold text-[#123B70]/85 hover:text-[#123B70] dark:text-[#E8F4FF]/90 dark:hover:text-white'
                   )}
                 >
                   {aktif && (
@@ -323,7 +326,7 @@ export default function SiteHeader() {
               data-testid="theme-toggle"
               aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
               onClick={toggleTheme}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-[#4A5A6B] transition-colors hover:bg-[#E8F4FF] hover:text-[#123B70] active:scale-[0.95] dark:text-[#D2A24E] dark:hover:bg-[#123B70]/60"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/70 text-[#123B70] backdrop-blur-xs transition-colors hover:bg-[#E8F4FF] active:scale-[0.95] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80"
             >
               {isDark ? (
                 <Sun className="size-4" aria-hidden />
