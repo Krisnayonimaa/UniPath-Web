@@ -60,6 +60,7 @@ export function FadeContent({
   delay = 0,
   duration = 500,
   y = 14,
+  eager = false,
 }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -69,7 +70,7 @@ export function FadeContent({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || eager) return undefined;
 
     if (
       typeof window !== 'undefined' &&
@@ -100,7 +101,31 @@ export function FadeContent({
       observer.disconnect();
       clearTimeout(safety);
     };
-  }, [tunda]);
+  }, [tunda, eager]);
+
+  // Mode `eager` untuk konten di atas lipatan: reveal memakai animasi CSS murni sejak
+  // HTML diterima, bukan menunggu IntersectionObserver setelah hidrasi React. Pola lama
+  // membuat hero opacity 0 sampai JS selesai, yang menunda LCP sampai ±2 detik.
+  if (eager) {
+    return (
+      <div
+        ref={ref}
+        className={cn('motion-reduce:animate-none', className)}
+        style={{
+          animation: `rbFadeUp ${durasi}ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+          animationDelay: `${tunda}ms`,
+        }}
+      >
+        <style>{`
+          @keyframes rbFadeUp {
+            from { opacity: 0; transform: translate3d(0, ${y}px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+          }
+        `}</style>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div
