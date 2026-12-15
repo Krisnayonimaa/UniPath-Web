@@ -65,12 +65,9 @@ export function resetRateLimit(key) {
 }
 
 /**
- * IP klien hanya dari header yang dipasang platform (Vercel), bukan XFF pertama dari klien.
+ * IP klien dari x-real-ip yang ditimpa nginx-proxy-manager. Aman hanya selama app tidak
+ * terbuka langsung ke internet (compose memakai `expose`, bukan `ports`).
  */
 export function getClientIp(request, fallback = "anon") {
-  return (
-    request.headers.get("x-real-ip") ||
-    request.headers.get("x-vercel-forwarded-for")?.split(",").pop()?.trim() ||
-    fallback
-  );
+  return request.headers.get("x-real-ip") || fallback;
 }

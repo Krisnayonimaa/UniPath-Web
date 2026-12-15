@@ -1,6 +1,7 @@
 import { recordDailyAggregate } from "@/lib/aggregates";
 import { requireStudent } from "@/lib/auth";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { Portfolio, Profile } from "@/lib/models";
 import { getCachedZoneData } from "@/lib/zone-data";
 import { zoneCalculateSchema } from "@/lib/validasi/portfolio";
@@ -10,6 +11,11 @@ export async function POST(request) {
   try {
     const { session, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
+
+    const rate = await checkRateLimit(`zone-calc:${session.uid}`, { limit: 30, windowMs: 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = zoneCalculateSchema.safeParse(body);
@@ -43,27 +49,29 @@ export async function POST(request) {
       simulasi_lolos_snbp: parsed.data.simulasi_lolos_snbp,
     });
 
-    await Portfolio.findOneAndUpdate(
-      { user_id: session.uid },
-      {
-        $set: {
-          user_id: session.uid,
-          pilihan_snbp: pilihan.pilihan_snbp,
-          pilihan_snbt: pilihan.pilihan_snbt,
-          pilihan_mandiri: pilihan.pilihan_mandiri,
-          hasil_zona: hasilKalkulasi,
-          hasil_validasi: hasilKalkulasi.validasi,
-          skenario_f3: hasilKalkulasi.skenario_f3,
-        },
-      },
-      { upsert: true, returnDocument: "after" }
-    );
-
     const inc = { simulasi_f3: parsed.data.simulasi_lolos_snbp ? 1 : 0 };
     if (pilihan.pilihan_snbp.length > 0) inc.simulasi_snbp = 1;
     if (pilihan.pilihan_snbt.length > 0) inc.simulasi_snbt = 1;
     if (pilihan.pilihan_mandiri.length > 0) inc.simulasi_mandiri = 1;
-    await recordDailyAggregate(inc);
+    // Dua tulisan independen: jalankan bersamaan agar tidak menunggu dua round-trip ke Atlas.
+    await Promise.all([
+      Portfolio.findOneAndUpdate(
+        { user_id: session.uid },
+        {
+          $set: {
+            user_id: session.uid,
+            pilihan_snbp: pilihan.pilihan_snbp,
+            pilihan_snbt: pilihan.pilihan_snbt,
+            pilihan_mandiri: pilihan.pilihan_mandiri,
+            hasil_zona: hasilKalkulasi,
+            hasil_validasi: hasilKalkulasi.validasi,
+            skenario_f3: hasilKalkulasi.skenario_f3,
+          },
+        },
+        { upsert: true, returnDocument: "after" }
+      ),
+      recordDailyAggregate(inc),
+    ]);
 
     return jsonOk(hasilKalkulasi);
   } catch (err) {
