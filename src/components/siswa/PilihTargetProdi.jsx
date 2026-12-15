@@ -16,6 +16,8 @@ export default function PilihTargetProdi() {
   const [filterPtn, setFilterPtn] = useState('Semua');
   const [cari, setCari] = useState('');
   const [terpilih, setTerpilih] = useState([]);
+  // Pilihan per jalur yang sudah tersimpan, supaya tidak tertimpa saat disimpan ulang.
+  const [asal, setAsal] = useState({ snbp: [], snbt: [], mandiri: [] });
   const [menghitung, setMenghitung] = useState(false);
   const [pesanError, setPesanError] = useState('');
 
@@ -35,26 +37,27 @@ export default function PilihTargetProdi() {
         if (profRes.ok) {
           const profJson = await profRes.json().catch(() => ({}));
           const pf = profJson?.portfolio;
-          const gabungan = [
-            ...(pf?.pilihan_snbp || []),
-            ...(pf?.pilihan_snbt || []),
-            ...(pf?.pilihan_mandiri || []),
-          ];
-          const unik = [];
-          const seen = new Set();
-          for (const item of gabungan) {
-            const match = list.find(
+          const cocokkan = (item) =>
+            list.find(
               (p) =>
                 (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
                 (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-            );
-            const target = match || item;
-            const key = target.kode_prodi || `${target.ptn}-${target.nama_prodi}`;
-            if (!seen.has(key) && unik.length < MAKS_PILIHAN) {
+            ) || item;
+          const jalur = {
+            snbp: (pf?.pilihan_snbp || []).map(cocokkan),
+            snbt: (pf?.pilihan_snbt || []).map(cocokkan),
+            mandiri: (pf?.pilihan_mandiri || []).map(cocokkan),
+          };
+          const unik = [];
+          const seen = new Set();
+          for (const target of [...jalur.snbp, ...jalur.snbt, ...jalur.mandiri]) {
+            const key = getKey(target);
+            if (!seen.has(key)) {
               seen.add(key);
               unik.push(target);
             }
           }
+          setAsal(jalur);
           setTerpilih(unik);
         }
       } catch {
@@ -116,15 +119,30 @@ export default function PilihTargetProdi() {
       jenjang: p.jenjang || 'S1',
     });
 
+    // Pilihan lama yang masih dicentang tetap di jalurnya; prodi baru mengisi slot yang masih kosong.
+    const dipilih = new Set(terpilih.map(getKey));
+    const jalur = {
+      snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
+      snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
+      mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
+    };
+    const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
+    for (const p of terpilih) {
+      if (sudahAda.has(getKey(p))) continue;
+      if (jalur.snbp.length < 2) jalur.snbp.push(p);
+      if (jalur.snbt.length < 4) jalur.snbt.push(p);
+      if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
+    }
+
     setMenghitung(true);
     try {
       const res = await fetch('/api/zone/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pilihan_snbp: terpilih.slice(0, 2).map(keItem),
-          pilihan_snbt: terpilih.slice(0, 4).map(keItem),
-          pilihan_mandiri: terpilih.slice(0, 2).map(keItem),
+          pilihan_snbp: jalur.snbp.map(keItem),
+          pilihan_snbt: jalur.snbt.map(keItem),
+          pilihan_mandiri: jalur.mandiri.map(keItem),
         }),
       });
 
