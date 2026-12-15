@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
  * circuit breaker cooldown 429/error, dan cache Quick Prompt bebas PII.
  */
 
+// shortcut: kuota per API key in-memory per instance (produksi satu instance di VPS, jadi cukup; bila ditambah instance, tiap instance menghitung sendiri); 429 dari provider tetap jatuh ke fallback. Pindah ke MongoDB bila kuota sering habis. Batas per siswa sudah di MongoDB (rate-limit.js).
 function createEmptyState() {
   return {
     tierKeys: new Map(),
@@ -29,7 +30,12 @@ export function resetAiQuotaState() {
 }
 
 function todayKey(now = Date.now()) {
-  return new Date(now).toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Makassar",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(now));
 }
 
 function ensureBucket(map, key, now) {

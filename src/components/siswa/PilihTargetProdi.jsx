@@ -10,15 +10,12 @@ import { cn } from '@/lib/utils';
 const PTN_FILTERS = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
 const MAKS_PILIHAN = 6;
 
-export default function PilihTargetProdi() {
+export default function PilihTargetProdi({ prodiList }) {
   const router = useRouter();
   const {
     loading: dataLoading,
     portfolio,
     setPortfolio,
-    prodiList,
-    prodiLoading: loading,
-    ensureProdi,
   } = useSiswaData();
   const sudahInitRef = useRef(false);
   const [filterPtn, setFilterPtn] = useState('Semua');
@@ -30,11 +27,7 @@ export default function PilihTargetProdi() {
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    ensureProdi();
-  }, [ensureProdi]);
-
-  useEffect(() => {
-    if (loading || dataLoading || sudahInitRef.current) return;
+    if (dataLoading || sudahInitRef.current) return;
     sudahInitRef.current = true;
     const cocokkan = (item) =>
       prodiList.find(
@@ -58,7 +51,7 @@ export default function PilihTargetProdi() {
     }
     setAsal(jalur);
     setTerpilih(unik);
-  }, [loading, dataLoading, portfolio, prodiList]);
+  }, [dataLoading, portfolio, prodiList]);
 
   const hasilFilter = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -208,16 +201,7 @@ export default function PilihTargetProdi() {
             ))}
           </div>
 
-          {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
-              {[1, 2, 3, 4].map((n) => (
-                <div
-                  key={n}
-                  className="h-24 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white"
-                />
-              ))}
-            </div>
-          ) : hasilFilter.length === 0 ? (
+          {hasilFilter.length === 0 ? (
             <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-6 text-center text-[14px] text-[#6B6B6B]">
               Tidak ada prodi yang cocok dengan kata kunci tersebut.
             </div>
