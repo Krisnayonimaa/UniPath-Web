@@ -412,7 +412,7 @@ export default async function LandingPage() {
                     width={540}
                     height={900}
                     sizes="(max-width: 640px) 110px, 144px"
-                    loading="eager"
+                    loading="lazy"
                     className="size-full object-cover object-center"
                   />
                 </div>
@@ -443,7 +443,7 @@ export default async function LandingPage() {
                     width={540}
                     height={900}
                     sizes="(max-width: 640px) 110px, 144px"
-                    loading="eager"
+                    loading="lazy"
                     className="size-full object-cover object-center"
                   />
                 </div>

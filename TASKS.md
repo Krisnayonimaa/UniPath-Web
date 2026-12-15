@@ -64,3 +64,16 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Akun demo dengan data contoh (`juri.demo@unipath.id`) (Satria)
 - [ ] Video demo (Dika, sebelum 17 Des)
 - [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB)
+
+## Performa beranda (Satria, 15 Des · branch satria/performa-beranda-100)
+
+- [x] Ukur baseline PSI: Performance 61 mobile / 60 desktop, TBT 16.360 ms (`docs/PERFORMA.md`)
+- [x] Hentikan loop WebGL tak berujung dan inisialisasi ganda canvas di `GradientASCII.jsx`
+- [x] `CountUp`/`SpotlightCard` tanpa `setState` per frame; `FadeContent` dibatasi delay/durasi
+- [x] Optimasi gambar `next/image` + `localPatterns`, hapus `unoptimized` pada hero dan LogoLoop
+- [x] `BlurText`, `LogoLoop`, `Reveal` menjadi Server Component murni CSS (`reveal.jsx`)
+- [x] Poster statis ASCII untuk perangkat lemah; animasi hanya saat interaksi pointer
+- [x] Kontras label kecil lolos AA → Accessibility 100 di PSI
+- [ ] LCP ≤ 1,2 s dan median 3 run mobile + 3 run desktop = 100/100/100/100
+- [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion
+- [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional

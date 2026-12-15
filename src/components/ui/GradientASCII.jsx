@@ -982,6 +982,8 @@ export const GradientASCII = ({
         alt=""
         fill
         preload
+        quality={60}
+        fetchPriority="high"
         sizes="100vw"
         aria-hidden="true"
         className="gradient-ascii-canvas gradient-ascii-poster object-cover"
