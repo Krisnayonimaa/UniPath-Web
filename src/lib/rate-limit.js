@@ -38,7 +38,7 @@ async function checkMongo(key, windowMs, now) {
         },
       },
     ],
-    { upsert: true, new: true, updatePipeline: true }
+    { upsert: true, returnDocument: "after", updatePipeline: true }
   ).lean();
   return { count: doc.count, resetAt: new Date(doc.resetAt).getTime() };
 }
