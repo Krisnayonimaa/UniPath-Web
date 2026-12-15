@@ -3,7 +3,11 @@ import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { User } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { daftarSchema } from "@/lib/validasi/auth";
+
+const DAFTAR_LIMIT = 5;
+const DAFTAR_WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(request) {
   try {
@@ -13,9 +17,19 @@ export async function POST(request) {
       return jsonZodError(parsed.error);
     }
 
-    await connectDB();
-
     const email = parsed.data.email.toLowerCase();
+    const rate = checkRateLimit(`daftar:${email}`, {
+      limit: DAFTAR_LIMIT,
+      windowMs: DAFTAR_WINDOW_MS,
+    });
+    if (!rate.allowed) {
+      return jsonError(
+        "Terlalu banyak percobaan daftar. Tunggu beberapa menit lalu coba lagi.",
+        429
+      );
+    }
+
+    await connectDB();
     const existing = await User.findOne({ email }).lean();
     if (existing) {
       return jsonError(

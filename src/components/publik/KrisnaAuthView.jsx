@@ -262,7 +262,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               <BlurText text="sandi?" delay={90} stepMs={45} className="text-[#028DEE]" />
             </h1>
             <p className="mt-6 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
-              Masukkan email akunmu. Kami kirim tautan untuk mengatur ulang kata sandi.
+              Masukkan email akunmu. Catatan: reset sandi lewat email belum aktif.
             </p>
 
             <form onSubmit={handleSubmitLupaSandi} className="mt-6 w-full space-y-5 text-left">
@@ -716,10 +716,11 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               </button>
             </div>
             <h2 id="judul-alert-email" className="mt-5 font-heading text-[20px] font-bold tracking-[-0.02em] text-[#123B70]">
-              Cek email kamu
+              Reset sandi belum tersedia
             </h2>
             <p className="mt-2 text-[13px] leading-[20px] text-[#123B70]">
-              Jika emailmu terdaftar, kamu akan menerima tautan untuk mengatur ulang kata sandi. Cek juga folder spam.
+              Fitur reset kata sandi lewat email belum aktif. Hubungi guru BK atau
+              admin sekolah untuk bantuan masuk akunmu.
             </p>
             <button
               type="button"
