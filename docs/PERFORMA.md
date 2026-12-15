@@ -64,3 +64,18 @@ Tautan: [run 1](https://pagespeed.web.dev/analysis/https-unipath-gules-vercel-ap
 - [x] Deploy ke produksi (`unipath-gules.vercel.app`) + PR #28 ke `main`
 - [ ] Review dan merge PR #28
 - [ ] (Opsional) `useReportWebVitals` → `/api/rum` tanpa PII untuk data lapangan.
+
+## Lanjutan Fase 4–6 — logo, header, footer, splash (15 Des 2026)
+
+Belum diukur ulang di PSI; ini perubahan kode saja. Basis rollback: `HEAD` = `6aadb99` (perubahan belum di-commit).
+
+| File | Perubahan | Rollback |
+|---|---|---|
+| `public/images/logo-unipath.svg` | 66.140 → 11.457 B. PNG tertanam 501×169 diperkecil ke 334×112 (≈2× tampilan maks.) dan diubah ke WebP q90; atribut `<image>` dan `matrix` pada pattern disesuaikan. Render identik dengan yang lama (dibandingkan berdampingan di latar `#123B70`). | `git checkout HEAD -- public/images/logo-unipath.svg` |
+| `src/components/publik/SiteHeader.jsx` | `text-white/95` → `text-white` pada tautan nav (kontras, Fase 4). | `git checkout HEAD -- src/components/publik/SiteHeader.jsx` |
+| `src/components/publik/SiteFooter.jsx` | Logo: tambah `width/height`, `loading="lazy"`, `decoding="async"` (cegah CLS, tunda unduhan di bawah lipatan). | `git checkout HEAD -- src/components/publik/SiteFooter.jsx` |
+| `src/components/SplashScreen.jsx` | Logo: `width/height`, `fetchPriority="high"`, `decoding="async"`; teks footer `text-white/80` → `text-white` (kontras). | `git checkout HEAD -- src/components/SplashScreen.jsx` |
+
+Rollback semua: `git checkout HEAD -- public/images/logo-unipath.svg src/components/SplashScreen.jsx src/components/publik/SiteHeader.jsx src/components/publik/SiteFooter.jsx`
+
+Belum dikerjakan: Fase 5 (`/api/rum`, butuh file baru di luar lingkup ini), run PSI Fase 6, `logo-unipath3.svg` (40 KB, logo header mode terang, sama-sama PNG tertanam).
