@@ -150,7 +150,7 @@ export function LogoLoop({ items = [], className }) {
                   <span className="block text-[13.5px] leading-tight font-semibold text-[#123B70] transition-colors group-hover:text-[#0277CF] dark:text-[#F7FAFD] dark:group-hover:text-[#028DEE]">
                     {item.nama}
                   </span>
-                  <span className="block text-[11.5px] leading-tight text-[#6B6B6B] dark:text-[#9BB5D6]">
+                  <span className="block text-[11.5px] leading-tight text-[#475569] dark:text-[#9BB5D6]">
                     {item.host}
                   </span>
                 </span>

@@ -37,8 +37,8 @@ const LANGKAH = [
     href: '/daftar',
     cardCls: 'bg-[#0277CF] text-white',
     tabCls: 'bg-[#0277CF]',
-    metaCls: 'text-white/85',
-    isiCls: 'text-white/90',
+    metaCls: 'text-white',
+    isiCls: 'text-white',
     spotlight: 'rgba(255, 255, 255, 0.16)',
   },
   {
@@ -588,7 +588,7 @@ export default async function LandingPage() {
           <FadeContent y={12}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-[480px] space-y-1.5">
-                <p className="text-[11.5px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
+                <p className="text-[11.5px] font-bold tracking-wider text-[#0266B0] uppercase dark:text-[#028DEE]">
                   Panduan Hasil Zona
                 </p>
                 <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
@@ -624,7 +624,7 @@ export default async function LandingPage() {
                       </div>
 
                       <div className="border-t border-[#EDF0F3] pt-3 dark:border-[#1E3A63]">
-                        <p className="text-[11px] font-bold tracking-wide text-[#0277CF] uppercase dark:text-[#028DEE]">
+                        <p className="text-[11px] font-bold tracking-wide text-[#0266B0] uppercase dark:text-[#028DEE]">
                           Saran langkah
                         </p>
                         <p className="mt-1 text-[12.5px] leading-[18px] text-[#4A5A6B] dark:text-[#9BB5D6]">
@@ -641,7 +641,7 @@ export default async function LandingPage() {
           {/* Sumber Data Resmi (LogoLoop SVG tanpa bento kotak & kalimat tambahan) */}
           <FadeContent delay={120} y={12}>
             <div className="pt-4">
-              <h3 className="text-center text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
+              <h3 className="text-center text-[12px] font-bold tracking-wider text-[#0266B0] uppercase dark:text-[#028DEE]">
                 Sumber Data Resmi
               </h3>
               <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />
@@ -668,7 +668,7 @@ export default async function LandingPage() {
         <FadeContent y={14}>
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-[500px] space-y-2.5">
-                <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase dark:text-[#028DEE]">
+                <p className="text-[12px] font-bold tracking-wider text-[#0266B0] uppercase dark:text-[#028DEE]">
                   Gratis untuk siswa Bali
                 </p>
                 <h2 className="font-heading text-[28px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[34px]">

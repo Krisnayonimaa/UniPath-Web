@@ -489,33 +489,50 @@ export const GradientASCII = ({
   // disembunyikan lewat CSS (mis. `hidden dark:block`) berukuran 0, jadi dilewati:
   // shader tidak dikompilasi dan tidak ada context GL kedua yang membebani main thread.
   const [punyaUkuran, setPunyaUkuran] = useState(false);
+  const [modeStatis, setModeStatis] = useState(false);
+
+  // Perangkat lemah (layar kecil, CPU sedikit) dan preferensi reduced-motion memakai
+  // poster hasil render frame asli, bukan WebGL: tampilan sama, biaya main thread nol.
+  useEffect(() => {
+    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mqKecil = window.matchMedia('(max-width: 768px)');
+    const intiSedikit = (navigator.hardwareConcurrency || 8) <= 4;
+    const perbarui = () => setModeStatis(mqReduce.matches || mqKecil.matches || intiSedikit);
+    perbarui();
+    mqReduce.addEventListener('change', perbarui);
+    mqKecil.addEventListener('change', perbarui);
+    return () => {
+      mqReduce.removeEventListener('change', perbarui);
+      mqKecil.removeEventListener('change', perbarui);
+    };
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return undefined;
+    if (!el || modeStatis) return undefined;
     const ukur = () => setPunyaUkuran(el.clientWidth > 0 && el.clientHeight > 0);
     ukur();
     const observer = new ResizeObserver(ukur);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [modeStatis]);
 
   const [siapRender, setSiapRender] = useState(false);
 
   // Inisialisasi WebGL ditunda ke waktu idle: kompilasi shader adalah long task ratusan
   // ms, jadi tidak boleh berada di jalur kritis LCP. Latar section tetap tampil dari CSS.
   useEffect(() => {
-    if (!punyaUkuran) return undefined;
+    if (!punyaUkuran || modeStatis) return undefined;
     if (typeof window.requestIdleCallback !== 'function') {
       const id = window.setTimeout(() => setSiapRender(true), 600);
       return () => window.clearTimeout(id);
     }
     const id = window.requestIdleCallback(() => setSiapRender(true), { timeout: 1200 });
     return () => window.cancelIdleCallback(id);
-  }, [punyaUkuran]);
+  }, [punyaUkuran, modeStatis]);
 
   useEffect(() => {
-    if (!punyaUkuran || !siapRender) return undefined;
+    if (!punyaUkuran || !siapRender || modeStatis) return undefined;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -914,7 +931,7 @@ export const GradientASCII = ({
     };
 
     return dispose;
-  }, [punyaUkuran, siapRender]);
+  }, [punyaUkuran, siapRender, modeStatis]);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -928,7 +945,21 @@ export const GradientASCII = ({
       style={style}
       {...rest}
     >
-      <canvas ref={canvasRef} className="gradient-ascii-canvas" aria-hidden="true" />
+      {modeStatis ? (
+        <div
+          className="gradient-ascii-canvas"
+          aria-hidden="true"
+          style={{
+            backgroundImage: `url(${lightMode ? '/images/hero/ascii-poster-light.jpg' : '/images/hero/ascii-poster-dark.jpg'})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            width: '100%',
+            height: '100%'
+          }}
+        />
+      ) : (
+        <canvas ref={canvasRef} className="gradient-ascii-canvas" aria-hidden="true" />
+      )}
     </div>
   );
 };
