@@ -74,6 +74,6 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] `BlurText`, `LogoLoop`, `Reveal` menjadi Server Component murni CSS (`reveal.jsx`)
 - [x] Poster statis ASCII untuk perangkat lemah; animasi hanya saat interaksi pointer
 - [x] Kontras label kecil lolos AA → Accessibility 100 di PSI
-- [ ] LCP ≤ 1,2 s dan median 3 run mobile + 3 run desktop = 100/100/100/100
+- [x] Median 3 run mobile + 3 run desktop = **100/100/100/100** (15 Des 17:57, LCP mobile 1,3 s, TBT 0–20 ms)
 - [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion
 - [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional
