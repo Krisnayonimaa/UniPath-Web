@@ -1,0 +1,33 @@
+# Hasil Pengukuran Performa Beranda
+
+Branch: `satria/performa-beranda-100`. Rencana: `docs/PLAN-100-PSI.md`.
+Semua angka resmi dari **PageSpeed Insights** (Lighthouse 13.8, Moto G Power, Slow 4G), bukan Lighthouse lokal — hasil lokal terbukti menyesatkan untuk TBT karena GPU aktif.
+
+## Riwayat run (mobile)
+
+| Waktu (WITA) | Deploy | Perubahan utama | Perf | A11y | FCP | LCP | TBT | SI |
+|---|---|---|---|---|---|---|---|---|
+| 15 Des 14:44 | produksi (`unipath-gules`) | **Baseline** | **61** | 96 | 1,0 s | 1,4 s | **16.360 ms** | 10,7 s |
+| 15 Des 17:20 | `unipath-l6hd6x7qq` | Fase 1 (loop WebGL berhenti) + gambar `next/image` | 92 | 96 | 1,1 s | 2,0 s | 250 ms | 4,4 s |
+| 15 Des 17:27 | `unipath-bn3uyokof` | `BlurText`/`LogoLoop`/`Reveal` jadi Server Component, LCP image eager | 82 | 96 | 1,1 s | 1,3 s | 680 ms | 3,3 s |
+| 15 Des 17:38 | `unipath-f1vdu59fb` | Poster statis untuk perangkat lemah + kontras tahap 1 | **99** | 96 | 1,1 s | 2,3 s | **20 ms** | 1,6 s |
+| 15 Des 17:41 | `unipath-5w7ozo5xs` | Poster di HTML awal + kontras tahap 2 | **99** | **100** | 1,1 s | 2,2 s | **20 ms** | 2,3 s |
+
+Best Practices 100, SEO 100, Agentic Browsing 2/2 pada semua run. CrUX masih "No Data" (trafik belum cukup).
+
+Catatan variasi: TBT berayun 20–680 ms antar run pada kode yang hampir sama, jadi penilaian akhir memakai **median 3 run** (lihat protokol di plan).
+
+## Temuan kunci
+
+1. **Penyebab awal TBT 16 detik** adalah loop `requestAnimationFrame` GradientASCII yang tidak pernah berhenti (`busy = !reduce || …`), dipasang dua canvas (light + dark) yang sama-sama menginisialisasi WebGL. PSI mencatat main-thread 39,4 s dan 20 long task dari chunk GradientASCII.
+2. **LCP berpindah-pindah elemen**: logo SVG header → `indo-student-2.jpg` (lazy) → poster ASCII (background-image). Setiap perpindahan butuh penanganan berbeda: dimensi eksplisit + `fetchPriority`, `loading="eager"`, lalu `<link rel="preload">`.
+3. **`background-image` tidak di-fetch lebih awal hanya karena ada di HTML.** Browser menundanya sampai gaya diterapkan, jadi preload eksplisit tetap diperlukan.
+4. **`opacity-80` pada tautan LogoLoop** menurunkan kontras teks di bawah 4,5:1 walau warna aslinya sudah gelap — penyebab a11y gagal yang tidak terlihat dari kode warna saja.
+
+## Sisa pekerjaan
+
+- [ ] LCP ≤ 1,2 s (preload poster; bila perlu preload juga kapsul LCP).
+- [ ] Median 3 run mobile + 3 run desktop = 100/100/100/100.
+- [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion.
+- [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional.
+- [ ] (Opsional) `useReportWebVitals` → `/api/rum` tanpa PII untuk data lapangan.
