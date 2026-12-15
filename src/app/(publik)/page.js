@@ -690,11 +690,11 @@ export default async function LandingPage() {
                     name="email"
                     type="email"
                     placeholder="nama@email.com"
-                    className="h-11 flex-1 rounded-[8px] border border-[#D5DEE9] bg-white px-3.5 text-[14px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:placeholder:text-[#9BB5D6]"
+                    className="h-12 w-full min-w-0 shrink-0 rounded-[8px] border border-[#D5DEE9] bg-white px-4 text-[16px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none sm:h-11 sm:flex-1 sm:text-[14px] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:placeholder:text-[#9BB5D6]"
                   />
                   <button
                     type="submit"
-                    className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]"
+                    className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[15px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98] sm:h-11 sm:text-[14px]"
                   >
                     <span>Buat akun gratis</span>
                     <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
