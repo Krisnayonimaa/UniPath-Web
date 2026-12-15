@@ -1,3 +1,4 @@
+// shortcut: counter in-memory per proses, cukup untuk 1 proses VPS; pindah ke MongoDB bila scale-out.
 const buckets = globalThis._unipathRateLimits || new Map();
 globalThis._unipathRateLimits = buckets;
 

@@ -18,9 +18,8 @@ export async function POST(request) {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const forwarded = request.headers.get("x-forwarded-for") || "local";
-    const ip = forwarded.split(",")[0].trim();
-    const rate = checkRateLimit(`login:${ip}:${email}`, {
+    // Sengaja per email saja: header IP dari klien bisa dipalsukan saat port aplikasi terekspos langsung.
+    const rate = checkRateLimit(`login:${email}`, {
       limit: LOGIN_LIMIT,
       windowMs: LOGIN_WINDOW_MS,
     });

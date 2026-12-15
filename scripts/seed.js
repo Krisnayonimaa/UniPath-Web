@@ -304,7 +304,10 @@ async function seedMapelTkaDefault() {
 }
 
 async function seedDemoUsers() {
-  const demoPass = process.env.DEMO_USER_PASSWORD || "UniPathDemo2026!";
+  const demoPass = process.env.DEMO_USER_PASSWORD;
+  if (!demoPass) {
+    throw new Error("DEMO_USER_PASSWORD wajib diisi (set di .env.local) untuk seed akun demo.");
+  }
   const hash = await bcrypt.hash(demoPass, 10);
 
   await User.updateOne(

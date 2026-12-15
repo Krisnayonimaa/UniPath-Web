@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
@@ -16,8 +17,6 @@ import {
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "../src/lib/zona/index.js";
 
 const JURI_EMAIL = "juri.demo@unipath.id";
-const JURI_PASSWORD = process.env.JURI_DEMO_PASSWORD || "UniPathJuri2026!";
-const JURI_TOKEN_ORTU = "juri2026demo01unipath9876543210abcdef0123456789ab";
 
 function loadEnvIfPresent() {
   for (const file of [".env.local", ".env"]) {
@@ -40,6 +39,11 @@ function toPilihanItem(prodi) {
 
 async function main() {
   loadEnvIfPresent();
+  const JURI_PASSWORD = process.env.JURI_DEMO_PASSWORD;
+  if (!JURI_PASSWORD) {
+    throw new Error("JURI_DEMO_PASSWORD wajib diisi (set di .env.local) untuk seed akun juri.");
+  }
+  const JURI_TOKEN_ORTU = crypto.randomBytes(24).toString("hex");
   await connectDB();
 
   const passwordHash = await bcrypt.hash(JURI_PASSWORD, 10);
