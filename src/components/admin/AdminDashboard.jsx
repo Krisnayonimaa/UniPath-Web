@@ -2,14 +2,33 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ShieldAlert, Sliders } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
+import {
+  BarChart3,
+  Bot,
+  Calculator,
+  Database,
+  Info,
+  ListChecks,
+  LogOut,
+  Menu,
+  Pencil,
+  Route as RouteIcon,
+  ShieldAlert,
+  Users,
+  X,
+} from 'lucide-react';
+import { Wordmark } from '@/components/publik/SiteHeader';
+import SiteFooter from '@/components/publik/SiteFooter';
 import { cn } from '@/lib/utils';
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [tabAktif, setTabAktif] = useState('agregat');
+  const [menuTerbuka, setMenuTerbuka] = useState(false);
 
   // Form update ambang aturan_jalur
   const [raporKuat, setRaporKuat] = useState(90);
@@ -33,7 +52,9 @@ export default function AdminDashboard() {
         if (active) setData(json);
       })
       .catch((err) => {
-        if (active) setError(err?.message || 'Halaman ini hanya dapat diakses oleh admin.');
+        if (active) {
+          setError(err?.message || 'Halaman ini hanya dapat diakses oleh admin.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -71,129 +92,392 @@ export default function AdminDashboard() {
     }
   }
 
-  if (loading) {
-    return <div className="h-56 animate-pulse rounded-xl border border-border bg-card" aria-busy="true" />;
+  async function handleKeluar() {
+    await fetch('/api/auth/keluar', { method: 'POST' });
+    router.push('/masuk');
+    router.refresh();
   }
 
-  if (error || !data) {
+  const u = data?.pengguna || {};
+  const ci = data?.checkin_agregat || {};
+  const ai = data?.pemakaian_ai_dan_fitur || {};
+
+  const totalSimulasi = (ai.simulasi_snbp ?? 0) + (ai.simulasi_snbt ?? 0) + (ai.simulasi_f3 ?? 0);
+  const bars = [
+    { label: 'Siswa', val: u.total_siswa ?? 0 },
+    { label: 'F7', val: u.total_consent_f7 ?? 0 },
+    { label: 'Porto', val: u.total_portofolio ?? 0 },
+    { label: 'SNBP', val: ai.simulasi_snbp ?? 0 },
+    { label: 'SNBT', val: ai.simulasi_snbt ?? 0 },
+    { label: 'AI', val: ai.panggilan_ai ?? 0, active: true },
+    { label: 'Ortu', val: u.tautan_orang_tua_aktif ?? 0 },
+  ];
+  const maxBar = Math.max(1, ...bars.map((b) => b.val));
+
+  const NAV_ITEMS = [
+    { id: 'agregat', label: 'Dashboard agregat', Icon: BarChart3, type: 'tab' },
+    { id: 'prodi', label: 'Data prodi', Icon: Database, type: 'link', href: '/prodi' },
+    { id: 'aturan', label: 'Aturan jalur', Icon: ListChecks, type: 'tab' },
+    { id: 'roadmap', label: 'Langkah roadmap', Icon: RouteIcon, type: 'link', href: '/roadmap' },
+  ];
+
+  function renderSidebarNav(onSelect) {
     return (
-      <div role="alert" className="rounded-xl border border-danger-foreground/25 bg-danger p-6 text-danger-foreground">
-        <div className="flex items-center gap-2 font-heading font-semibold">
-          <ShieldAlert className="size-5" aria-hidden />
-          Akses Admin Diperlukan
-        </div>
-        <p className="mt-1 text-sm">{error}</p>
-        <Link href="/masuk" className={cn(buttonVariants({ variant: 'outline' }), 'mt-4 bg-card text-foreground')}>
-          Masuk dengan akun admin
-        </Link>
-      </div>
+      <>
+        {NAV_ITEMS.map((item) => {
+          const { Icon } = item;
+          if (item.type === 'link') {
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={onSelect}
+                className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-[15px] leading-[22px] text-[#C9D9EE] transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <Icon className="size-5 shrink-0" aria-hidden />
+                <span>{item.label}</span>
+              </Link>
+            );
+          }
+          const aktif = tabAktif === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setTabAktif(item.id);
+                onSelect?.();
+              }}
+              className={cn(
+                'flex w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 py-2 text-left text-[15px] leading-[22px] transition-colors',
+                aktif
+                  ? 'bg-[#0277CF] font-semibold text-white'
+                  : 'font-normal text-[#C9D9EE] hover:bg-white/10 hover:text-white'
+              )}
+            >
+              <Icon className="size-5 shrink-0" aria-hidden />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={handleKeluar}
+          className="flex w-full cursor-pointer items-center gap-3 rounded-[8px] px-3 py-2 text-left text-[15px] leading-[22px] text-[#C9D9EE] transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <LogOut className="size-5 shrink-0" aria-hidden />
+          <span>Keluar</span>
+        </button>
+      </>
     );
   }
 
-  const u = data.pengguna || {};
-  const ci = data.checkin_agregat || {};
-  const ai = data.pemakaian_ai_dan_fitur || {};
-
   return (
-    <div className="ux-fade-up space-y-6">
-      <p className="rounded-lg bg-secondary px-3.5 py-2 text-xs font-medium text-foreground">
-        {data.privasi}
-      </p>
-
-      {/* 4 Kartu metrik agregat */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ['Total siswa', u.total_siswa ?? 0],
-          ['Persetujuan F7', u.total_consent_f7 ?? 0],
-          ['Portofolio tersimpan', u.total_portofolio ?? 0],
-          ['Tautan ortu aktif', u.tautan_orang_tua_aktif ?? 0],
-        ].map(([label, val]) => (
-          <div key={label} className="rounded-xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="mt-1 font-heading text-2xl font-bold">{val}</p>
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD] lg:h-dvh lg:min-h-0 lg:flex-none lg:overflow-hidden">
+      {/* Mobile / Tablet Topbar */}
+      <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
+          <div className="flex items-center gap-2">
+            <Wordmark href="/admin" imgClassName="h-9" />
+            <span className="rounded-full bg-[#123B70] px-2.5 py-0.5 text-[11px] font-medium text-white">
+              Admin
+            </span>
           </div>
-        ))}
-      </div>
+          <button
+            type="button"
+            aria-expanded={menuTerbuka}
+            aria-label={menuTerbuka ? 'Tutup menu admin' : 'Buka menu admin'}
+            onClick={() => setMenuTerbuka((v) => !v)}
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF]"
+          >
+            {menuTerbuka ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
+            <span>Menu</span>
+          </button>
+        </div>
 
-      {/* Delta check-in & Pemakaian AI */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-heading text-base font-semibold">Delta Check-in Kebingungan (Sebelum vs Sesudah)</h2>
-          <div className="mt-3 space-y-2 text-sm">
-            <p className="text-xs text-muted-foreground">
-              Sebelum ({ci.sebelum?.jumlah ?? 0} entri): Arah {ci.sebelum?.avg_kejelasan_arah ?? '-'} · Tekanan{' '}
-              {ci.sebelum?.avg_tekanan_lingkungan ?? '-'} · Siap {ci.sebelum?.avg_kesiapan_memutuskan ?? '-'}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Sesudah ({ci.sesudah?.jumlah ?? 0} entri): Arah {ci.sesudah?.avg_kejelasan_arah ?? '-'} · Tekanan{' '}
-              {ci.sesudah?.avg_tekanan_lingkungan ?? '-'} · Siap {ci.sesudah?.avg_kesiapan_memutuskan ?? '-'}
-            </p>
-            {ci.delta ? (
-              <div className="mt-2 rounded-lg bg-success p-3 text-xs font-semibold text-success-foreground">
-                Delta: Kejelasan arah {ci.delta.kejelasan_arah >= 0 ? `+${ci.delta.kejelasan_arah}` : ci.delta.kejelasan_arah} · Tekanan{' '}
-                {ci.delta.tekanan_lingkungan >= 0 ? `+${ci.delta.tekanan_lingkungan}` : ci.delta.tekanan_lingkungan} · Kesiapan{' '}
-                {ci.delta.kesiapan_memutuskan >= 0 ? `+${ci.delta.kesiapan_memutuskan}` : ci.delta.kesiapan_memutuskan}
+        {menuTerbuka && (
+          <div className="ux-drawer-in border-t border-[#123B70]/20 bg-[#123B70] px-4 py-4 shadow-lg">
+            <nav aria-label="Navigasi admin mobile" className="grid gap-1">
+              {renderSidebarNav(() => setMenuTerbuka(false))}
+            </nav>
+          </div>
+        )}
+      </header>
+
+      {/* Desktop persistent Admin Sidebar + Main */}
+      <div className="flex flex-1 lg:h-full lg:min-h-0 lg:overflow-hidden">
+        <aside
+          aria-label="Sidebar admin"
+          className="hidden w-[240px] shrink-0 flex-col gap-1 bg-[#123B70] px-4 py-6 lg:flex lg:h-full lg:overflow-y-auto"
+        >
+          <div className="mb-5 flex items-center gap-2 px-2 py-1">
+            <Wordmark href="/admin" variant="dark" imgClassName="h-[33px]" />
+            <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-medium text-[#123B70]">
+              Admin
+            </span>
+          </div>
+          <nav aria-label="Navigasi admin" className="flex flex-col gap-1">
+            {renderSidebarNav()}
+          </nav>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD] lg:h-full lg:overflow-y-auto">
+          <main id="konten" className="flex flex-1 flex-col">
+            <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+            <div className="space-y-6">
+              <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
+                Dashboard <span className="text-[#028DEE]">agregat</span>
+              </h1>
+              <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+                Data agregat real-time · referensi seleksi 2026
+              </p>
+            </div>
+
+            {loading ? (
+              <div className="h-56 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" aria-busy="true" />
+            ) : error || !data ? (
+              <div role="alert" className="rounded-[10px] border border-danger-foreground/25 bg-danger p-6 text-danger-foreground">
+                <div className="flex items-center gap-2 font-heading font-semibold">
+                  <ShieldAlert className="size-5" aria-hidden />
+                  <span>Akses Admin Diperlukan</span>
+                </div>
+                <p className="mt-1 text-sm">{error}</p>
+                <Link
+                  href="/masuk"
+                  className="mt-4 inline-flex items-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-sm font-semibold tracking-[-0.01em] text-[#0277CF]"
+                >
+                  Masuk dengan akun admin
+                </Link>
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">Menunggu minimal 1 entri Sebelum &amp; Sesudah.</p>
+              <>
+                {/* Slate Privacy Banner */}
+                <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+                  <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+                  <span>
+                    {data.privasi || 'Data agregat saja. Admin tidak pernah melihat nilai, biodata, atau check-in per siswa.'}
+                  </span>
+                </div>
+
+                {tabAktif === 'agregat' ? (
+                  <>
+                    {/* Grid 4 KPI cards */}
+                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                      <div className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                        <div className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
+                          <Users className="size-4 text-[#0277CF]" aria-hidden />
+                          <span>Pengguna</span>
+                        </div>
+                        <p className="font-heading text-[28px] leading-none text-[#123B70] tabular-nums">
+                          {u.total_siswa ?? 0}
+                        </p>
+                        <p className="text-[13px] text-[#6B6B6B]">
+                          {u.total_consent_f7 ?? 0} setuju privasi F7
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                        <div className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
+                          <Calculator className="size-4 text-[#0277CF]" aria-hidden />
+                          <span>Simulasi</span>
+                        </div>
+                        <p className="font-heading text-[28px] leading-none text-[#123B70] tabular-nums">
+                          {totalSimulasi}
+                        </p>
+                        <p className="text-[13px] text-[#6B6B6B]">
+                          penggunaan fitur zona
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                        <div className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
+                          <Database className="size-4 text-[#0277CF]" aria-hidden />
+                          <span>Portofolio</span>
+                        </div>
+                        <p className="font-heading text-[28px] leading-none text-[#123B70] tabular-nums">
+                          {u.total_portofolio ?? 0}
+                        </p>
+                        <p className="text-[13px] text-[#6B6B6B]">
+                          {u.tautan_orang_tua_aktif ?? 0} tautan ortu aktif
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                        <div className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
+                          <Bot className="size-4 text-[#0277CF]" aria-hidden />
+                          <span>Model AI</span>
+                        </div>
+                        <p className="font-heading text-[28px] leading-none text-[#123B70] tabular-nums">
+                          {ai.panggilan_ai ?? 0}
+                        </p>
+                        <p className="text-[13px] text-[#6B6B6B]">
+                          fallback {ai.fallback_count ?? 0} · {ai.rata_latensi_ms ?? 0} ms
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 2 Kolom: Grafik batang & Perubahan skor check-in */}
+                    <div className="grid gap-4 lg:grid-cols-2">
+                      <section className="flex flex-col gap-4 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                        <div className="flex items-center gap-2 text-[#123B70]">
+                          <BarChart3 className="size-4 text-[#0277CF]" aria-hidden />
+                          <h2 className="text-[16px] font-bold">Ringkasan pemakaian fitur</h2>
+                        </div>
+                        <div className="flex h-40 items-end justify-between gap-2 pt-2">
+                          {bars.map((b) => {
+                            const pct = Math.max(14, Math.round((b.val / maxBar) * 100));
+                            return (
+                              <div key={b.label} className="flex flex-1 flex-col items-center gap-1.5">
+                                <span className="text-[11px] font-medium text-[#6B6B6B] tabular-nums">
+                                  {b.val}
+                                </span>
+                                <div className="flex h-28 w-full items-end">
+                                  <div
+                                    className={cn(
+                                      'w-full rounded-t-[6px] transition-all',
+                                      b.active ? 'bg-[#0277CF]' : 'bg-[#BDE0FE]'
+                                    )}
+                                    style={{ height: `${pct}%` }}
+                                  />
+                                </div>
+                                <span className="text-[11px] text-[#6B6B6B]">{b.label}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+
+                      <section className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                        <h2 className="text-[16px] font-bold text-[#123B70]">
+                          Perubahan skor check-in
+                        </h2>
+                        <p className="text-[13px] text-[#6B6B6B]">
+                          Rata-rata, skala 1–5 (Sebelum {ci.sebelum?.jumlah ?? 0} · Sesudah {ci.sesudah?.jumlah ?? 0})
+                        </p>
+                        <div className="space-y-1.5 text-[14px] leading-[22px] text-[#123B70]">
+                          <p>
+                            Rasa bingung (kejelasan arah): {ci.sebelum?.avg_kejelasan_arah ?? '—'} →{' '}
+                            <strong>{ci.sesudah?.avg_kejelasan_arah ?? '—'}</strong>
+                          </p>
+                          <p>
+                            Tekanan pilihan: {ci.sebelum?.avg_tekanan_lingkungan ?? '—'} →{' '}
+                            <strong>{ci.sesudah?.avg_tekanan_lingkungan ?? '—'}</strong>
+                          </p>
+                          <p>
+                            Yakin langkah berikutnya: {ci.sebelum?.avg_kesiapan_memutuskan ?? '—'} →{' '}
+                            <strong>{ci.sesudah?.avg_kesiapan_memutuskan ?? '—'}</strong>
+                          </p>
+                        </div>
+                        {ci.delta && (
+                          <div className="mt-auto rounded-[8px] bg-[#E4F3EA] px-3 py-2 text-[12px] font-semibold text-[#1D7347]">
+                            Delta kesiapan: {ci.delta.kesiapan_memutuskan >= 0 ? `+${ci.delta.kesiapan_memutuskan}` : ci.delta.kesiapan_memutuskan}
+                          </div>
+                        )}
+                      </section>
+                    </div>
+
+                    {/* Kelola data publik bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                      <div>
+                        <div className="flex items-center gap-2 text-[#123B70]">
+                          <Database className="size-4 text-[#0277CF]" aria-hidden />
+                          <h2 className="text-[16px] font-bold">Kelola data publik</h2>
+                        </div>
+                        <p className="mt-0.5 text-[13px] text-[#6B6B6B]">
+                          Prodi · aturan jalur · langkah roadmap
+                        </p>
+                      </div>
+                      <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setTabAktif('aturan')}
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF] sm:w-auto"
+                        >
+                          <Pencil className="size-4" aria-hidden />
+                          <span>Ubah aturan jalur</span>
+                        </button>
+                        <Link
+                          href="/prodi"
+                          className="inline-flex w-full items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] sm:w-auto"
+                        >
+                          Kelola data prodi
+                        </Link>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* Tab Aturan Jalur Editor */
+                  <section className="rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-[17px] font-bold text-[#123B70]">
+                        Kelola ambang aturan jalur (default_2026)
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setTabAktif('agregat')}
+                        className="cursor-pointer text-[13px] font-medium text-[#0277CF] hover:underline"
+                      >
+                        Kembali ke ringkasan agregat
+                      </button>
+                    </div>
+                    <form onSubmit={simpanAturan} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#123B70]">
+                        <span>Rapor pita Kuat ≥</span>
+                        <input
+                          type="number"
+                          value={raporKuat}
+                          onChange={(e) => setRaporKuat(e.target.value)}
+                          className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px]"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#123B70]">
+                        <span>Rapor pita Sedang ≥</span>
+                        <input
+                          type="number"
+                          value={raporSedang}
+                          onChange={(e) => setRaporSedang(e.target.value)}
+                          className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px]"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#123B70]">
+                        <span>UTBK pita Kuat ≥</span>
+                        <input
+                          type="number"
+                          value={utbkKuat}
+                          onChange={(e) => setUtbkKuat(e.target.value)}
+                          className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px]"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#123B70]">
+                        <span>UTBK pita Sedang ≥</span>
+                        <input
+                          type="number"
+                          value={utbkSedang}
+                          onChange={(e) => setUtbkSedang(e.target.value)}
+                          className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px]"
+                        />
+                      </label>
+                      <div className="sm:col-span-2 lg:col-span-4">
+                        {ruleMsg && <p className="mb-3 text-[13px] font-medium text-[#0266B0]">{ruleMsg}</p>}
+                        <button
+                          type="submit"
+                          disabled={savingRule}
+                          className="cursor-pointer rounded-[10px] bg-[#0277CF] px-5 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0] disabled:opacity-60"
+                        >
+                          {savingRule ? 'Menyimpan…' : 'Simpan aturan jalur'}
+                        </button>
+                      </div>
+                    </form>
+                  </section>
+                )}
+              </>
             )}
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-heading text-base font-semibold">Pemakaian AI &amp; Simulasi (Agregat)</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-lg bg-background p-2.5">
-              <dt className="text-muted-foreground">Panggilan AI / Fallback</dt>
-              <dd className="font-semibold text-foreground">{ai.panggilan_ai ?? 0} / {ai.fallback_count ?? 0}</dd>
-            </div>
-            <div className="rounded-lg bg-background p-2.5">
-              <dt className="text-muted-foreground">Rata latensi</dt>
-              <dd className="font-semibold text-foreground">{ai.rata_latensi_ms ?? 0} ms</dd>
-            </div>
-            <div className="rounded-lg bg-background p-2.5">
-              <dt className="text-muted-foreground">Simulasi SNBP / SNBT</dt>
-              <dd className="font-semibold text-foreground">{ai.simulasi_snbp ?? 0} / {ai.simulasi_snbt ?? 0}</dd>
-            </div>
-            <div className="rounded-lg bg-background p-2.5">
-              <dt className="text-muted-foreground">Simulasi F3 / Share Ortu</dt>
-              <dd className="font-semibold text-foreground">{ai.simulasi_f3 ?? 0} / {ai.share_parent_created ?? 0}</dd>
-            </div>
-          </dl>
-        </section>
+            </section>
+          </main>
+          <SiteFooter variant="dashboard" />
+        </div>
       </div>
-
-      {/* Kelola ambang aturan_jalur */}
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
-          <Sliders className="size-4 text-primary" aria-hidden />
-          Kelola ambang aturan jalur (`default_2026`)
-        </h2>
-        <form onSubmit={simpanAturan} className="mt-4 grid gap-3 sm:grid-cols-4">
-          <label className="space-y-1 text-xs">
-            <span>Rapor pita Kuat ≥</span>
-            <input type="number" value={raporKuat} onChange={(e) => setRaporKuat(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2" />
-          </label>
-          <label className="space-y-1 text-xs">
-            <span>Rapor pita Sedang ≥</span>
-            <input type="number" value={raporSedang} onChange={(e) => setRaporSedang(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2" />
-          </label>
-          <label className="space-y-1 text-xs">
-            <span>UTBK pita Kuat ≥</span>
-            <input type="number" value={utbkKuat} onChange={(e) => setUtbkKuat(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2" />
-          </label>
-          <label className="space-y-1 text-xs">
-            <span>UTBK pita Sedang ≥</span>
-            <input type="number" value={utbkSedang} onChange={(e) => setUtbkSedang(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2" />
-          </label>
-          <div className="sm:col-span-4">
-            {ruleMsg && <p className="mb-2 text-xs font-medium text-primary">{ruleMsg}</p>}
-            <button type="submit" disabled={savingRule} className={cn(buttonVariants(), 'h-9 px-4 text-xs hover:bg-primary-hover')}>
-              {savingRule ? 'Menyimpan...' : 'Simpan Aturan Jalur'}
-            </button>
-          </div>
-        </form>
-      </section>
     </div>
   );
 }

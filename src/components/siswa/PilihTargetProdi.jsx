@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, Plus, Search, Trash2 } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { ArrowRight, Check } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 const PTN_FILTERS = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
@@ -11,8 +12,15 @@ const MAKS_PILIHAN = 6;
 
 export default function PilihTargetProdi() {
   const router = useRouter();
-  const [prodiList, setProdiList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    loading: dataLoading,
+    portfolio,
+    setPortfolio,
+    prodiList,
+    prodiLoading: loading,
+    ensureProdi,
+  } = useSiswaData();
+  const sudahInitRef = useRef(false);
   const [filterPtn, setFilterPtn] = useState('Semua');
   const [cari, setCari] = useState('');
   const [terpilih, setTerpilih] = useState([]);
@@ -22,55 +30,35 @@ export default function PilihTargetProdi() {
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    let aktif = true;
-    async function muatData() {
-      try {
-        const [prodiRes, profRes] = await Promise.all([
-          fetch('/api/prodi'),
-          fetch('/api/profile'),
-        ]);
-        const prodiJson = await prodiRes.json().catch(() => ({}));
-        const list = prodiJson?.data || [];
-        if (!aktif) return;
-        setProdiList(list);
+    ensureProdi();
+  }, [ensureProdi]);
 
-        if (profRes.ok) {
-          const profJson = await profRes.json().catch(() => ({}));
-          const pf = profJson?.portfolio;
-          const cocokkan = (item) =>
-            list.find(
-              (p) =>
-                (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
-                (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-            ) || item;
-          const jalur = {
-            snbp: (pf?.pilihan_snbp || []).map(cocokkan),
-            snbt: (pf?.pilihan_snbt || []).map(cocokkan),
-            mandiri: (pf?.pilihan_mandiri || []).map(cocokkan),
-          };
-          const unik = [];
-          const seen = new Set();
-          for (const target of [...jalur.snbp, ...jalur.snbt, ...jalur.mandiri]) {
-            const key = getKey(target);
-            if (!seen.has(key)) {
-              seen.add(key);
-              unik.push(target);
-            }
-          }
-          setAsal(jalur);
-          setTerpilih(unik);
-        }
-      } catch {
-        if (aktif) setPesanError('Gagal memuat daftar 133 prodi.');
-      } finally {
-        if (aktif) setLoading(false);
+  useEffect(() => {
+    if (loading || dataLoading || sudahInitRef.current) return;
+    sudahInitRef.current = true;
+    const cocokkan = (item) =>
+      prodiList.find(
+        (p) =>
+          (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
+          (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
+      ) || item;
+    const jalur = {
+      snbp: (portfolio?.pilihan_snbp || []).map(cocokkan),
+      snbt: (portfolio?.pilihan_snbt || []).map(cocokkan),
+      mandiri: (portfolio?.pilihan_mandiri || []).map(cocokkan),
+    };
+    const unik = [];
+    const seen = new Set();
+    for (const target of [...jalur.snbp, ...jalur.snbt, ...jalur.mandiri]) {
+      const key = getKey(target);
+      if (!seen.has(key)) {
+        seen.add(key);
+        unik.push(target);
       }
     }
-    muatData();
-    return () => {
-      aktif = false;
-    };
-  }, []);
+    setAsal(jalur);
+    setTerpilih(unik);
+  }, [loading, dataLoading, portfolio, prodiList]);
 
   const hasilFilter = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -98,7 +86,9 @@ export default function PilihTargetProdi() {
         return prev.filter((x) => getKey(x) !== key);
       }
       if (prev.length >= MAKS_PILIHAN) {
-        setPesanError(`Maksimal ${MAKS_PILIHAN} prodi incaran. Hapus salah satu dulu jika ingin mengganti.`);
+        setPesanError(
+          `Maksimal ${MAKS_PILIHAN} prodi incaran. Hapus salah satu dulu jika ingin mengganti.`
+        );
         return prev;
       }
       return [...prev, prodi];
@@ -119,31 +109,32 @@ export default function PilihTargetProdi() {
       jenjang: p.jenjang || 'S1',
     });
 
-    // Pilihan lama yang masih dicentang tetap di jalurnya; prodi baru mengisi slot yang masih kosong.
-    const dipilih = new Set(terpilih.map(getKey));
-    const jalur = {
-      snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
-      snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
-      mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
-    };
-    const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
-    for (const p of terpilih) {
-      if (sudahAda.has(getKey(p))) continue;
-      if (jalur.snbp.length < 2) jalur.snbp.push(p);
-      if (jalur.snbt.length < 4) jalur.snbt.push(p);
-      if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
-    }
-
     setMenghitung(true);
     try {
+      // Pilihan lama yang masih dicentang tetap di jalurnya; prodi baru mengisi slot yang masih kosong.
+      const dipilih = new Set(terpilih.map(getKey));
+      const jalur = {
+        snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
+        snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
+        mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
+      };
+      const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
+      for (const p of terpilih) {
+        if (sudahAda.has(getKey(p))) continue;
+        if (jalur.snbp.length < 2) jalur.snbp.push(p);
+        if (jalur.snbt.length < 4) jalur.snbt.push(p);
+        if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
+      }
+      const payloadPilihan = {
+        pilihan_snbp: jalur.snbp.map(keItem),
+        pilihan_snbt: jalur.snbt.map(keItem),
+        pilihan_mandiri: jalur.mandiri.map(keItem),
+      };
+
       const res = await fetch('/api/zone/calculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          pilihan_snbp: jalur.snbp.map(keItem),
-          pilihan_snbt: jalur.snbt.map(keItem),
-          pilihan_mandiri: jalur.mandiri.map(keItem),
-        }),
+        body: JSON.stringify(payloadPilihan),
       });
 
       if (res.status === 401) {
@@ -157,6 +148,12 @@ export default function PilihTargetProdi() {
         return;
       }
 
+      setPortfolio({
+        ...payloadPilihan,
+        hasil_zona: data,
+        hasil_validasi: data.validasi,
+        skenario_f3: data.skenario_f3,
+      });
       router.push('/hasil');
     } catch {
       setPesanError('Gagal terhubung ke server saat menghitung zona.');
@@ -166,67 +163,66 @@ export default function PilihTargetProdi() {
   }
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-5xl px-4 py-8 md:px-8 md:py-10">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        Langkah 3 dari 3
-      </p>
-      <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-        Pilih prodi <span className="text-primary">incaranmu</span>
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-        Maksimal 6 prodi. Bisa diubah kapan saja dari dashboard.
-      </p>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="space-y-4">
-          {/* Pencarian & filter PTN */}
-          <div className="rounded-xl border border-border bg-card p-4">
-            <label htmlFor="cari-target-prodi" className="text-xs font-semibold text-foreground">
-              Cari prodi atau kampus
-            </label>
-            <div className="relative mt-2">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <input
-                id="cari-target-prodi"
-                type="search"
-                value={cari}
-                onChange={(e) => setCari(e.target.value)}
-                placeholder="Contoh: Informatika"
-                className="h-10 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-              />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter PTN">
-              {PTN_FILTERS.map((ptn) => (
-                <button
-                  key={ptn}
-                  type="button"
-                  onClick={() => setFilterPtn(ptn)}
-                  className={cn(
-                    'cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
-                    filterPtn === ptn
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-background text-foreground hover:bg-secondary'
-                  )}
-                >
-                  {ptn}
-                </button>
-              ))}
-            </div>
+    <section className="ux-fade-up mx-auto w-full max-w-[1020px] px-4 py-10 md:px-8 xl:px-0">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_320px]">
+        {/* Left column: Search + Filter chips + Prodi grid */}
+        <div className="flex flex-col gap-5">
+          <div className="space-y-6">
+            <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+              Pilih prodi <span className="text-[#028DEE]">incaranmu</span>
+            </h1>
+            <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
+              Maksimal 6 prodi. Bisa diubah kapan saja dari dashboard.
+            </p>
           </div>
 
-          {/* Daftar Prodi */}
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] leading-[18px] font-medium text-[#123B70]">
+              Cari prodi atau kampus
+            </span>
+            <input
+              id="cari-target-prodi"
+              type="search"
+              value={cari}
+              onChange={(e) => setCari(e.target.value)}
+              placeholder="Contoh: Informatika"
+              className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
+            />
+          </label>
+
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter PTN">
+            {PTN_FILTERS.map((ptn) => (
+              <button
+                key={ptn}
+                type="button"
+                onClick={() => setFilterPtn(ptn)}
+                className={cn(
+                  'cursor-pointer rounded-full border px-3.5 py-1 text-[13px] font-medium transition-colors',
+                  filterPtn === ptn
+                    ? 'border-[#0277CF] bg-[#E8F4FF] text-[#0266B0]'
+                    : 'border-[#8E8E8E] bg-white text-[#123B70] hover:bg-[#E8F4FF]'
+                )}
+              >
+                {ptn}
+              </button>
+            ))}
+          </div>
+
           {loading ? (
-            <div className="space-y-3" aria-busy="true">
-              <div className="h-20 animate-pulse rounded-xl border border-border bg-card" />
-              <div className="h-20 animate-pulse rounded-xl border border-border bg-card" />
-              <div className="h-20 animate-pulse rounded-xl border border-border bg-card" />
+            <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-24 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white"
+                />
+              ))}
             </div>
           ) : hasilFilter.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+            <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-6 text-center text-[14px] text-[#6B6B6B]">
               Tidak ada prodi yang cocok dengan kata kunci tersebut.
             </div>
           ) : (
-            <ul className="ux-stagger grid gap-3 sm:grid-cols-2">
+            <ul className="ux-stagger grid gap-4 sm:grid-cols-2">
               {hasilFilter.map((p) => {
                 const key = getKey(p);
                 const dipilih = terpilih.some((x) => getKey(x) === key);
@@ -239,43 +235,34 @@ export default function PilihTargetProdi() {
                       onClick={() => togglePilihan(p)}
                       aria-pressed={dipilih}
                       className={cn(
-                        'ux-hover-lift flex h-full w-full cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition-colors',
+                        'flex h-full w-full cursor-pointer items-start justify-between gap-3 rounded-[10px] bg-white p-5 text-left transition-colors',
                         dipilih
-                          ? 'border-primary bg-secondary/70'
-                          : 'border-border bg-card hover:border-primary/40'
+                          ? 'border-[1.5px] border-[#028DEE]'
+                          : 'border border-[#D5DEE9] hover:border-[#028DEE]'
                       )}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="font-heading text-sm font-bold text-foreground">
-                            {p.nama_prodi}
-                          </p>
-                          <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <p className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                          {p.nama_prodi}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-[13px] leading-[18px] text-[#6B6B6B]">
+                          <span>
                             {p.ptn} · {p.jenjang}
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            'grid size-7 shrink-0 place-items-center rounded-full border',
-                            dipilih
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : 'border-border bg-background text-muted-foreground'
-                          )}
-                        >
-                          {dipilih ? <Check className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
-                        </span>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                        <span className="tabular-nums">
-                          Kursi 2026: SNBP {p.daya_tampung_snbp_2026 ?? '-'} · SNBT {p.daya_tampung_snbt_2026 ?? '-'}
-                        </span>
-                        {tidakAdaPeminat && (
-                          <span className="rounded-full bg-neutral px-2 py-0.5 text-[10px] font-medium text-neutral-foreground">
-                            Data terbatas
                           </span>
-                        )}
+                          {tidakAdaPeminat && <ZoneBadge zona="Data terbatas" />}
+                        </div>
                       </div>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'mt-0.5 grid size-5 shrink-0 place-items-center rounded-[4px] border transition-colors',
+                          dipilih
+                            ? 'border-[#0277CF] bg-[#0277CF] text-white'
+                            : 'border-[#8E8E8E] bg-white'
+                        )}
+                      >
+                        {dipilih && <Check className="size-3.5 stroke-[3]" />}
+                      </span>
                     </button>
                   </li>
                 );
@@ -284,17 +271,17 @@ export default function PilihTargetProdi() {
           )}
         </div>
 
-        {/* Panel Pilihanmu */}
-        <aside className="rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-bold text-foreground">
+        {/* Right sticky summary card */}
+        <aside className="sticky bottom-3 z-10 rounded-[10px] border border-[#D5DEE9] bg-white p-5 shadow-lg lg:top-24 lg:bottom-auto lg:shadow-none">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
               Pilihanmu ({terpilih.length} dari {MAKS_PILIHAN})
             </h2>
             {terpilih.length > 0 && (
               <button
                 type="button"
                 onClick={() => setTerpilih([])}
-                className="cursor-pointer text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="cursor-pointer text-[12px] font-medium text-[#6B6B6B] underline-offset-2 hover:text-[#123B70] hover:underline"
               >
                 Reset
               </button>
@@ -302,37 +289,24 @@ export default function PilihTargetProdi() {
           </div>
 
           {terpilih.length === 0 ? (
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-[14px] leading-[21px] text-[#6B6B6B]">
               Klik prodi di sebelah kiri untuk memasukkannya ke daftar perhitungan zona.
             </p>
           ) : (
-            <ol className="mt-3 space-y-2">
-              {terpilih.map((p, idx) => {
-                const key = getKey(p);
-                return (
-                  <li
-                    key={key}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs"
-                  >
-                    <span className="min-w-0 truncate font-medium text-foreground">
-                      {idx + 1}. {p.nama_prodi} · {p.ptn}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Hapus ${p.nama_prodi}`}
-                      onClick={() => togglePilihan(p)}
-                      className="shrink-0 cursor-pointer text-muted-foreground hover:text-danger-foreground"
-                    >
-                      <Trash2 className="size-3.5" aria-hidden />
-                    </button>
-                  </li>
-                );
-              })}
+            <ol className="mt-2 space-y-1 text-[15px] leading-[22px] text-[#123B70]">
+              {terpilih.map((p, idx) => (
+                <li key={getKey(p)} className="truncate">
+                  {idx + 1}. {p.nama_prodi} · {p.ptn}
+                </li>
+              ))}
             </ol>
           )}
 
           {pesanError && (
-            <p role="alert" className="mt-3 rounded-lg bg-danger px-3 py-2 text-xs text-danger-foreground">
+            <p
+              role="alert"
+              className="mt-3 rounded-[8px] bg-danger px-3 py-2 text-[12px] text-danger-foreground"
+            >
               {pesanError}
             </p>
           )}
@@ -341,18 +315,11 @@ export default function PilihTargetProdi() {
             type="button"
             onClick={handleLihatHasil}
             disabled={menghitung || terpilih.length === 0}
-            className={cn(
-              buttonVariants(),
-              'mt-4 h-11 w-full cursor-pointer text-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60'
-            )}
+            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {menghitung ? 'Menghitung zona…' : 'Lihat hasil zona'}
-            <ArrowRight className="size-4" aria-hidden />
+            <span>{menghitung ? 'Menghitung zona…' : 'Lihat hasil zona'}</span>
+            <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
           </button>
-
-          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            Pilihan 1–2 otomatis disimulasikan ke SNBP &amp; Mandiri, dan maksimal 4 pilihan ke SNBT (dapat diatur terpisah di Portofolio).
-          </p>
         </aside>
       </div>
     </section>

@@ -3,44 +3,29 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, LifeBuoy, Plus } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
-import ZoneBadge from '@/components/siswa/ZoneBadge';
+import { ArrowRight, Bookmark, Check, Info, Lightbulb, Target } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 export default function RencanaBView() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const {
+    loading,
+    unauthorized,
+    error: dataError,
+    portfolio,
+    setPortfolio,
+  } = useSiswaData();
   const [savingKode, setSavingKode] = useState('');
-  const [portfolio, setPortfolio] = useState(null);
   const [pesanInfo, setPesanInfo] = useState('');
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/profile')
-      .then(async (r) => {
-        if (r.status === 401) {
-          router.push('/masuk?next=/rencana-b');
-          return null;
-        }
-        return r.json().catch(() => null);
-      })
-      .then((json) => {
-        if (aktif && json) {
-          setPortfolio(json.portfolio || null);
-        }
-      })
-      .catch(() => {
-        if (aktif) setPesanError('Gagal memuat saran Rencana B.');
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+    if (unauthorized) {
+      router.push('/masuk?next=/rencana-b');
+    }
+  }, [unauthorized, router]);
 
   async function simpanKePortofolio(item) {
     setPesanError('');
@@ -56,7 +41,9 @@ export default function RencanaBView() {
       return;
     }
     if (snbtNow.length >= 4) {
-      setPesanError('Slot SNBT sudah penuh (4 dari 4). Hapus satu pilihan di Portofolio terlebih dahulu.');
+      setPesanError(
+        'Slot SNBT sudah penuh (4 dari 4). Hapus satu pilihan di Portofolio terlebih dahulu.'
+      );
       return;
     }
 
@@ -105,9 +92,9 @@ export default function RencanaBView() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-4xl space-y-4 px-4 py-8 md:px-8" aria-busy="true">
-        <div className="h-32 animate-pulse rounded-xl border border-border bg-card" />
-        <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
+        <div className="h-32 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
+        <div className="h-48 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
       </section>
     );
   }
@@ -120,53 +107,61 @@ export default function RencanaBView() {
   const snbtSaved = portfolio?.pilihan_snbt || [];
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-4xl px-4 py-8 md:px-8 md:py-10">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
-        <LifeBuoy className="size-4" aria-hidden />
-        Strategi cadangan
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+      <div className="space-y-6">
+        <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+          Rencana <span className="text-[#028DEE]">B</span>
+        </h1>
+        <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
+          Prodi cadangan kalau pilihan utama terasa berat. Punya cadangan itu strategi, bukan tanda menyerah.
+        </p>
       </div>
-      <h1 className="mt-1 font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-        Rencana <span className="text-primary">B</span>
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-        Prodi cadangan kalau pilihan utama terasa berat. Punya cadangan itu strategi, bukan tanda menyerah.
-      </p>
 
-      {pesanError && (
-        <p role="alert" className="mt-4 rounded-xl bg-danger px-4 py-3 text-sm text-danger-foreground">
-          {pesanError}
+      {(pesanError || dataError) && (
+        <p role="alert" className="rounded-[10px] bg-danger px-4 py-3 text-sm text-danger-foreground">
+          {pesanError || dataError}
         </p>
       )}
       {pesanInfo && (
-        <p role="status" className="mt-4 rounded-xl bg-success px-4 py-3 text-sm text-success-foreground">
+        <p role="status" className="rounded-[10px] bg-success px-4 py-3 text-sm text-success-foreground">
           {pesanInfo}
         </p>
       )}
 
       {!portfolio?.hasil_zona ? (
-        <div className="mt-6 rounded-2xl border border-border bg-card p-6">
-          <p className="text-sm text-muted-foreground">
+        <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-6">
+          <p className="text-[14px] text-[#6B6B6B]">
             Pilih prodi targetmu terlebih dahulu agar sistem bisa mencarikan prodi cadangan serumpun di Bali.
           </p>
-          <Link href="/pilih-prodi" className={cn(buttonVariants(), 'mt-4 h-10 px-5 hover:bg-primary-hover')}>
-            Pilih target prodi <ArrowRight className="size-4" aria-hidden />
+          <Link
+            href="/pilih-prodi"
+            className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white hover:bg-[#0266B0]"
+          >
+            <span>Pilih target prodi</span>
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
       ) : (
-        <div className="mt-6 space-y-6">
-          {/* Pilihan Utama */}
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-muted-foreground">
-              Pilihan utama saat ini
-            </h2>
+        <div className="flex flex-col gap-6">
+          {/* Pilihan Utama Card (Soft Blue sesuai Figma) */}
+          <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5">
+            <div className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
+              <Target className="size-4 text-[#0277CF]" aria-hidden />
+              <span>Pilihan utama</span>
+            </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {pilihanUtama.slice(0, 4).map((p, idx) => (
-                <div key={`utama-${idx}`} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-4 py-3">
+                <div
+                  key={`utama-${idx}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#D5DEE9] bg-white px-4 py-3"
+                >
                   <div className="min-w-0">
-                    <p className="truncate font-heading text-sm font-semibold text-foreground">
+                    <p className="truncate text-[16px] font-bold text-[#123B70]">
                       {p.nama_prodi} · {p.ptn}
                     </p>
-                    <p className="text-xs text-muted-foreground">{p.jalur} ({p.jenjang})</p>
+                    <p className="text-[12px] text-[#6B6B6B]">
+                      {p.jalur} · {p.jenjang}
+                    </p>
                   </div>
                   <ZoneBadge zona={p.zona || p.status_jalur} label={p.label} />
                 </div>
@@ -175,16 +170,22 @@ export default function RencanaBView() {
           </div>
 
           {/* Saran Cadangan */}
-          <div>
-            <h2 className="font-heading text-lg font-bold text-foreground">
-              Saran cadangan serumpun
+          <div className="space-y-4">
+            <h2 className="flex items-center gap-2 text-[17px] leading-[24px] font-bold text-[#123B70]">
+              <Lightbulb className="size-4 text-[#0277CF]" aria-hidden />
+              <span>Saran cadangan</span>
             </h2>
+
             {saranCadangan.length === 0 ? (
-              <p className="mt-2 rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
-                Belum ada prodi cadangan tambahan yang lebih longgar untuk profil dan rumpun saat ini. Coba cek di <Link href="/prodi" className="font-medium text-primary underline">133 Prodi</Link>.
-              </p>
+              <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B]">
+                Belum ada prodi cadangan tambahan yang lebih longgar untuk profil dan rumpun saat ini. Coba cek di{' '}
+                <Link href="/prodi" className="font-medium text-[#0277CF] underline">
+                  Data 133 Prodi
+                </Link>
+                .
+              </div>
             ) : (
-              <div className="ux-stagger mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="ux-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {saranCadangan.map((r) => {
                   const key = r.kode_prodi || `${r.ptn}-${r.nama_prodi}`;
                   const sudahTersimpan = snbtSaved.some(
@@ -193,19 +194,29 @@ export default function RencanaBView() {
                       (s.ptn === r.ptn && s.nama_prodi === r.nama_prodi)
                   );
                   return (
-                    <article key={key} className="ux-hover-lift flex flex-col justify-between rounded-xl border border-border bg-card p-4">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-heading text-sm font-bold text-foreground">
-                              {r.nama_prodi} · {r.ptn}
-                            </h3>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                              {r.jenjang} · Rumpun sama · Keketatan {r.keketatan_rasio != null ? `${r.keketatan_rasio}%` : 'Data terbatas'}
-                            </p>
-                          </div>
-                          <ZoneBadge zona={r.zona} label={r.label} />
-                        </div>
+                    <article
+                      key={key}
+                      className="ux-hover-lift relative flex flex-col gap-3 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6"
+                    >
+                      <div
+                        aria-hidden
+                        className={cn(
+                          'absolute inset-y-0 left-0 w-1',
+                          getZoneAccentClass(r.zona)
+                        )}
+                      />
+
+                      <div className="space-y-2">
+                        <h3 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                          {r.nama_prodi} · {r.ptn}
+                        </h3>
+                        <ZoneBadge zona={r.zona} label={r.label} />
+                        <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+                          Rumpun ilmu sama · {r.jenjang} ·{' '}
+                          {r.keketatan_rasio != null
+                            ? `keketatan ${r.keketatan_rasio}%`
+                            : 'data terbatas'}
+                        </p>
                       </div>
 
                       <button
@@ -213,18 +224,23 @@ export default function RencanaBView() {
                         disabled={sudahTersimpan || savingKode === key}
                         onClick={() => simpanKePortofolio(r)}
                         className={cn(
-                          buttonVariants({ variant: sudahTersimpan ? 'secondary' : 'outline' }),
-                          'mt-4 h-9 w-full cursor-pointer gap-1.5 text-xs disabled:cursor-default'
+                          'mt-auto flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] transition-colors disabled:cursor-default',
+                          sudahTersimpan
+                            ? 'border border-[#D5DEE9] bg-[#E8F4FF] text-[#0266B0]'
+                            : 'border-[1.5px] border-[#028DEE] bg-white text-[#0277CF] hover:bg-[#E8F4FF]'
                         )}
                       >
                         {sudahTersimpan ? (
                           <>
-                            <Check className="size-3.5" aria-hidden /> Sudah di portofolio SNBT
+                            <Check className="size-4" aria-hidden />
+                            <span>Sudah di portofolio</span>
                           </>
                         ) : (
                           <>
-                            <Plus className="size-3.5" aria-hidden />
-                            {savingKode === key ? 'Menyimpan…' : 'Simpan ke portofolio'}
+                            <Bookmark className="size-4" aria-hidden />
+                            <span>
+                              {savingKode === key ? 'Menyimpan…' : 'Simpan ke portofolio'}
+                            </span>
                           </>
                         )}
                       </button>
@@ -235,8 +251,15 @@ export default function RencanaBView() {
             )}
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Saran diambil dari prodi serumpun dengan zona lebih longgar di jalur yang sama. Ini perkiraan kasar · Sumber: SNPMB 2026 · referensi seleksi 2026.
+          <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
+            <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+            <span>
+              Saran diambil dari prodi serumpun dengan zona lebih longgar di jalur yang sama. Ini perkiraan kasar.
+            </span>
+          </div>
+
+          <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+            Perkiraan kasar · Sumber: SNPMB 2025 · referensi seleksi 2026
           </p>
         </div>
       )}

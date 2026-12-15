@@ -1,59 +1,63 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowRight,
-  CheckCircle2,
-  ClipboardList,
-  Compass,
-  Settings,
-  Share2,
+  AlertTriangle,
+  CalendarClock,
+  ChevronRight,
+  GitCompareArrows,
+  Info,
+  Lightbulb,
+  Pencil,
+  Route as RouteIcon,
   ShieldCheck,
+  Sparkles,
+  Split,
+  TrendingUp,
+  Users,
 } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
+import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
+import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 
-const SKALA = [1, 2, 3, 4, 5];
+const LABEL_ARAH = {
+  1: 'Masih sangat bingung',
+  2: 'Belum yakin',
+  3: 'Cukup terarah',
+  4: 'Sudah jelas',
+  5: 'Sangat jelas',
+};
+
+const LABEL_TEKANAN = {
+  1: 'Santai',
+  2: 'Ringan',
+  3: 'Sedang',
+  4: 'Cukup berat',
+  5: 'Sangat berat',
+};
+
+const LABEL_KESIAPAN = {
+  1: 'Belum siap',
+  2: 'Mulai siap',
+  3: 'Cukup siap',
+  4: 'Siap',
+  5: 'Sangat siap',
+};
 
 export default function DashboardSiswa() {
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState(null);
-  const [profile, setProfile] = useState(null);
-  const [portfolio, setPortfolio] = useState(null);
-  const [checkins, setCheckins] = useState([]);
+  const { loading, user, profile, portfolio, checkins, addCheckin } = useSiswaData();
 
-  // Check-in SESUDAH cepat
+  const [bukaCheckin, setBukaCheckin] = useState(false);
   const [arah, setArah] = useState(4);
   const [tekanan, setTekanan] = useState(2);
   const [kesiapan, setKesiapan] = useState(4);
   const [savingCi, setSavingCi] = useState(false);
   const [ciMsg, setCiMsg] = useState('');
-
-  // Tautan orang tua cepat
-  const [shareUrl, setShareUrl] = useState('');
-  const [shareLoading, setShareLoading] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetch('/api/profile').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/checkin').then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([profRes, ciRes]) => {
-        if (!active) return;
-        if (profRes?.user) setUser(profRes.user);
-        if (profRes?.profile) setProfile(profRes.profile);
-        if (profRes?.portfolio) setPortfolio(profRes.portfolio);
-        if (Array.isArray(ciRes?.data)) setCheckins(ciRes.data);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function simpanCheckinSesudah(e) {
     e.preventDefault();
@@ -72,240 +76,547 @@ export default function DashboardSiswa() {
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.checkin) {
-        setCheckins((prev) => [json.checkin, ...prev]);
-        setCiMsg('Check-in sesudah berhasil dicatat.');
+        addCheckin(json.checkin);
+        setCiMsg('Refleksi barumu sudah tersimpan.');
       } else {
-        setCiMsg(json?.error || 'Gagal menyimpan check-in.');
+        setCiMsg(json?.error || 'Belum berhasil menyimpan refleksi. Coba lagi ya.');
       }
     } finally {
       setSavingCi(false);
     }
   }
 
-  async function buatTautanOrtu() {
-    setShareLoading(true);
-    try {
-      const res = await fetch('/api/share-parent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          bagian_dibagikan: ['zona', 'portofolio', 'skenario_f3', 'rencana_b', 'checkin'],
-          masa_aktif_hari: 14,
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.url) {
-        setShareUrl(json.url);
-      }
-    } finally {
-      setShareLoading(false);
-    }
-  }
-
   if (loading) {
     return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-28 animate-pulse rounded-xl border border-border bg-card" />
-        <div className="h-56 animate-pulse rounded-xl border border-border bg-card" />
-      </div>
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
+        <div className="h-20 animate-pulse rounded-[16px] bg-white" />
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-5" />
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-7" />
+        </div>
+      </section>
     );
   }
 
+  const namaSiswa = user?.username || 'Siswa';
   const hasilZona = portfolio?.hasil_zona || null;
-  const semuaPilihan = [
-    ...(hasilZona?.hasil?.snbp || []),
-    ...(hasilZona?.hasil?.snbt || []),
-  ];
-  const ciSebelum = checkins.find((c) => c.tahap === 'SEBELUM');
+  const snbpHasil = hasilZona?.hasil?.snbp || [];
+  const snbtHasil = hasilZona?.hasil?.snbt || [];
+  const mandiriHasil = hasilZona?.hasil?.mandiri || [];
+
+  const profilLengkap = Boolean(
+    profile?.rapor_snbp?.rata_sem_1_5 != null || profile?.utbk_snbt?.subtes_7?.pu != null
+  );
+  const targetCount = new Set([
+    ...(portfolio?.pilihan_snbp || []).map((p) => p.kode_prodi || p.nama_prodi),
+    ...(portfolio?.pilihan_snbt || []).map((p) => p.kode_prodi || p.nama_prodi),
+    ...(portfolio?.pilihan_mandiri || []).map((p) => p.kode_prodi || p.nama_prodi),
+  ]).size;
+  const portofolioSiap = Boolean(hasilZona);
   const ciSesudah = checkins.find((c) => c.tahap === 'SESUDAH');
 
+  const persenProgres =
+    (profilLengkap ? 25 : 0) +
+    (targetCount > 0 ? 25 : 0) +
+    (portofolioSiap ? 25 : 0) +
+    (checkins.length > 0 ? 25 : 0);
+  const ringRadius = 46;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCirc * (1 - persenProgres / 100);
+
+  const targetUtama =
+    snbpHasil[0] || snbtHasil[0] || portfolio?.pilihan_snbp?.[0] || portfolio?.pilihan_snbt?.[0];
+
+  const progresItems = [
+    {
+      label: 'Profil & nilai',
+      selesai: profilLengkap,
+      status: profilLengkap ? 'Lengkap' : 'Isi dulu',
+      href: '/profil',
+    },
+    {
+      label: 'Target prodi',
+      selesai: targetCount > 0,
+      status: targetCount > 0 ? `${targetCount} prodi` : 'Pilih dulu',
+      href: '/pilih-prodi',
+    },
+    {
+      label: 'Portofolio pilihan',
+      selesai: portofolioSiap,
+      status: portofolioSiap ? 'Tersimpan' : 'Belum dihitung',
+      href: '/portofolio',
+    },
+    {
+      label: 'Refleksi kesiapan',
+      selesai: checkins.length > 0,
+      status: checkins.length > 0 ? `${checkins.length}x` : 'Belum diisi',
+      href: '/check-in',
+    },
+  ];
+
+  const sliderRefleksi = [
+    {
+      id: 'dash-ci-arah',
+      label: 'Kejelasan arah',
+      value: arah,
+      onChange: setArah,
+      teks: LABEL_ARAH[arah],
+    },
+    {
+      id: 'dash-ci-tekanan',
+      label: 'Tekanan pilihan',
+      value: tekanan,
+      onChange: setTekanan,
+      teks: LABEL_TEKANAN[tekanan],
+    },
+    {
+      id: 'dash-ci-siap',
+      label: 'Kesiapan melangkah',
+      value: kesiapan,
+      onChange: setKesiapan,
+      teks: LABEL_KESIAPAN[kesiapan],
+    },
+  ];
+
+  const langkahBerikutnya = [
+    {
+      href: '/roadmap',
+      judul: 'Roadmap per jalur',
+      desc: 'Langkah dan berkas tiap jalur',
+      Icon: RouteIcon,
+    },
+    {
+      href: '/simulasi',
+      judul: 'Simulasi strategi jalur',
+      desc: '3 skenario SNBP, SNBT, Mandiri',
+      Icon: Split,
+    },
+    {
+      href: '/bandingkan',
+      judul: 'Bandingkan prodi',
+      desc: '2–3 prodi berdampingan',
+      Icon: GitCompareArrows,
+    },
+    {
+      href: '/rencana-b',
+      judul: 'Rencana B',
+      desc: 'Prodi cadangan',
+      Icon: Lightbulb,
+    },
+    {
+      href: '/halaman-orang-tua',
+      judul: 'Halaman orang tua',
+      desc: 'Bagikan tautan hanya-baca, bisa dicabut',
+      Icon: Users,
+    },
+  ];
+
+  const adaAnalitik =
+    Object.values(profile?.utbk_snbt?.subtes_7 || {}).some((v) => typeof v === 'number') ||
+    checkins.length > 0;
+
   return (
-    <div className="ux-fade-up space-y-6">
-      {/* Header sambutan & pintasan */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 pt-8 pb-12 md:px-8 xl:px-0">
+      {/* Header Bar + Aksi Cepat */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Ringkasan akun siswa</p>
-          <h2 className="font-heading text-xl font-bold text-foreground">
-            Halo, {user?.username || 'Siswa'}
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Status SNBP: <strong>{profile?.sekolah?.status_eligible || 'Belum diisi'}</strong> · Tahun lulus:{' '}
-            <strong>{profile?.sekolah?.tahun_lulus || 2026}</strong>
+          <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
+            Halo, {namaSiswa}
+          </h1>
+          <p className="mt-1 text-[15px] leading-[22px] text-[#6B6B6B]">
+            Ini ringkasan jalur dan kesiapanmu hari ini. Pelan-pelan saja.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/profil" className={cn(buttonVariants(), 'h-10 gap-1.5 px-4 hover:bg-primary-hover')}>
-            <Compass className="size-4" aria-hidden />
-            {hasilZona ? 'Perbarui Profil & Zona' : 'Isi Profil & Hitung Zona'}
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/profil"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DCE6F2] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+          >
+            <Pencil className="size-3.5 text-[#0277CF]" aria-hidden />
+            <span>Ubah profil</span>
+          </Link>
+          <Link
+            href="/pilih-prodi"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          >
+            <Pencil className="size-3.5" aria-hidden />
+            <span>Ubah target prodi</span>
           </Link>
           {user?.role === 'admin' && (
-            <Link href="/admin" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
-              <ShieldCheck className="size-4" aria-hidden />
-              Admin
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#123B70] px-3.5 py-2 font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#0D2E59]"
+            >
+              <ShieldCheck className="size-3.5" aria-hidden />
+              <span>Dashboard Admin</span>
             </Link>
           )}
         </div>
-      </section>
+      </div>
 
-      {/* Tabel perbandingan pilihan prodi (Layar 10 & 12) */}
-      <section className="rounded-xl border border-border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Bento Baris 1: Progres (5) + Arahan Pathy & Insight (7) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Kartu Progres Target PTN */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-5">
           <div>
-            <h2 className="font-heading text-lg font-semibold">Perbandingan target prodi &amp; zona tersimpan</h2>
-            <p className="text-xs text-muted-foreground">
-              Perkiraan berdasarkan data resmi SNPMB 2026, bukan penentu kelulusan.
+            <h2 className="text-[16px] font-semibold text-[#123B70]">
+              Progres target PTN
+            </h2>
+            <p className="mt-0.5 truncate text-[13px] text-[#475569]">
+              {targetUtama
+                ? `${targetUtama.nama_prodi} · ${targetUtama.ptn}`
+                : 'Belum ada target prodi dipilih'}
             </p>
           </div>
-          <Link href="/prodi" className="text-xs font-medium text-primary hover:underline">
-            Lihat 133 prodi →
-          </Link>
-        </div>
 
-        {semuaPilihan.length === 0 ? (
-          <div className="mt-4 rounded-lg border border-border bg-background p-5 text-sm text-muted-foreground">
-            Belum ada hasil simulasi zona tersimpan.{' '}
-            <Link href="/profil" className="font-medium text-primary underline">
-              Isi nilai dan pilih prodi di halaman Profil &amp; Zona
-            </Link>
-            .
-          </div>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[540px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Jalur</th>
-                  <th className="py-2 pr-3 font-medium">PTN &amp; Prodi</th>
-                  <th className="py-2 pr-3 font-medium">Kursi 2026</th>
-                  <th className="py-2 pr-3 font-medium">Peminat 2025</th>
-                  <th className="py-2 pr-3 font-medium">Keketatan</th>
-                  <th className="py-2 font-medium">Zona (Perkiraan)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {semuaPilihan.map((item, i) => (
-                  <tr key={`${item.jalur}-${item.nama_prodi}-${i}`} className="border-b border-border/60 last:border-0">
-                    <td className="py-2.5 pr-3 font-semibold text-primary">{item.jalur}</td>
-                    <td className="py-2.5 pr-3">
-                      <span className="font-medium text-foreground">{item.ptn}</span> · {item.nama_prodi} ({item.jenjang})
-                    </td>
-                    <td className="py-2.5 pr-3">{item.keketatan?.daya_tampung_2026 ?? '-'}</td>
-                    <td className="py-2.5 pr-3">{item.keketatan?.peminat_2025 ?? 'Terbatas'}</td>
-                    <td className="py-2.5 pr-3">
-                      {item.keketatan?.rasio != null ? `${item.keketatan.rasio}%` : '-'}
-                    </td>
-                    <td className="py-2.5 font-semibold">{item.zona || item.status_jalur}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {/* Check-in Sebelum vs Sesudah & Tautan Orang Tua */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-heading text-lg font-semibold">Check-in kebingungan (F6)</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">Bukan alat diagnosis.</p>
-
-          <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg bg-background p-3">
-              <p className="font-semibold text-foreground">Sebelum</p>
-              {ciSebelum ? (
-                <p className="mt-1 text-muted-foreground">
-                  Arah {ciSebelum.kejelasan_arah}/5 · Tekanan {ciSebelum.tekanan_lingkungan}/5 · Siap {ciSebelum.kesiapan_memutuskan}/5
-                </p>
-              ) : (
-                <p className="mt-1 text-muted-foreground">Belum diisi</p>
-              )}
-            </div>
-            <div className="rounded-lg bg-background p-3">
-              <p className="font-semibold text-foreground">Sesudah</p>
-              {ciSesudah ? (
-                <p className="mt-1 text-muted-foreground">
-                  Arah {ciSesudah.kejelasan_arah}/5 · Tekanan {ciSesudah.tekanan_lingkungan}/5 · Siap {ciSesudah.kesiapan_memutuskan}/5
-                </p>
-              ) : (
-                <p className="mt-1 text-muted-foreground">Belum diisi</p>
-              )}
-            </div>
-          </div>
-
-          <form onSubmit={simpanCheckinSesudah} className="mt-4 space-y-3 border-t border-border pt-4 text-xs">
-            <p className="font-medium text-foreground">Catat Check-in Sesudah memakai UniPath:</p>
-            <div className="grid grid-cols-3 gap-2">
-              <label className="space-y-1">
-                <span>Arah (1–5)</span>
-                <select value={arah} onChange={(e) => setArah(Number(e.target.value))} className="h-9 w-full rounded-md border border-input bg-background px-2">
-                  {SKALA.map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
-              <label className="space-y-1">
-                <span>Tekanan (1–5)</span>
-                <select value={tekanan} onChange={(e) => setTekanan(Number(e.target.value))} className="h-9 w-full rounded-md border border-input bg-background px-2">
-                  {SKALA.map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
-              <label className="space-y-1">
-                <span>Kesiapan (1–5)</span>
-                <select value={kesiapan} onChange={(e) => setKesiapan(Number(e.target.value))} className="h-9 w-full rounded-md border border-input bg-background px-2">
-                  {SKALA.map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
-            </div>
-            {ciMsg && <p className="text-success-foreground">{ciMsg}</p>}
-            <button type="submit" disabled={savingCi} className={cn(buttonVariants({ variant: 'outline' }), 'h-9 px-3 text-xs')}>
-              {savingCi ? 'Menyimpan...' : 'Simpan Check-in Sesudah'}
-            </button>
-          </form>
-        </section>
-
-        <section className="flex flex-col justify-between rounded-xl border border-border bg-card p-5">
-          <div>
-            <h2 className="font-heading text-lg font-semibold">Bagikan ke orang tua (hanya-baca)</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Orang tua atau guru BK bisa melihat ringkasan rencana jalurmu tanpa perlu membuat akun. Tautan dapat dicabut kapan saja.
-            </p>
-            {shareUrl && (
-              <div className="mt-3 rounded-lg border border-border bg-secondary p-3 text-xs">
-                <p className="flex items-center gap-1 font-semibold text-foreground">
-                  <CheckCircle2 className="size-4 text-success-foreground" aria-hidden /> Tautan aktif siap dibuka:
-                </p>
-                <Link href={shareUrl} className="mt-1 block break-all font-mono text-primary underline">
-                  {shareUrl}
-                </Link>
+          <div className="flex items-center gap-5">
+            <div className="relative size-[108px] shrink-0">
+              <svg className="size-full -rotate-90" viewBox="0 0 112 112" aria-hidden>
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#E8F4FF"
+                  strokeWidth="10"
+                />
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#0277CF"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCirc}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
+                <span className="text-[22px] font-bold text-[#123B70] tabular-nums">
+                  {persenProgres}%
+                </span>
+                <span className="text-[11px] font-medium text-[#475569]">
+                  siap daftar
+                </span>
               </div>
-            )}
+            </div>
+
+            <ul className="flex-1 space-y-2.5 text-[13px]">
+              {progresItems.map((item) => (
+                <li key={item.label} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-[#123B70]">
+                    <span
+                      className={cn(
+                        'size-2 shrink-0 rounded-full',
+                        item.selesai ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
+                      )}
+                    />
+                    {item.label}
+                  </span>
+                  {item.selesai ? (
+                    <span className="font-semibold text-[#0266B0]">{item.status}</span>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="font-semibold text-[#6B6B6B] underline decoration-[#CBD5E1] underline-offset-2 hover:text-[#0277CF]"
+                    >
+                      {item.status}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+
+        {/* Kartu Arahan Pathy & Insight */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Image
+                src="/images/maskot-burung.svg"
+                alt="Maskot Pathy UniPath"
+                width={52}
+                height={58}
+                unoptimized
+                className="h-12 w-auto shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold text-[#123B70]">
+                  Semangat, {namaSiswa}!
+                </p>
+                <p className="text-[13px] leading-[19px] text-[#475569]">
+                  {hasilZona
+                    ? 'Semua perkiraanmu sudah tersimpan rapi. Tinggal rapikan strategi di roadmap dan simulasi.'
+                    : 'Isi nilai dulu dan pilih hingga 6 prodi agar Pathy bisa memetakan zona SNBP, SNBT, dan Mandiri.'}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/konsul"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            >
+              <Sparkles className="size-3.5" aria-hidden />
+              <span>Tanya Bot Konsul</span>
+            </Link>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <ul className="space-y-2.5 text-[13.5px] leading-[20px] text-[#123B70]">
+            <li className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E6F4EC] text-[#1D7347]">
+                <TrendingUp className="size-3.5" aria-hidden />
+              </span>
+              <span>
+                {targetUtama
+                  ? `Fokus target utamamu saat ini: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Perbarui skor kalau ada hasil tryout baru.`
+                  : 'Pilih sampai 6 prodi incaran agar sistem menghitung zonamu berdasarkan data daya tampung dan peminat.'}
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#FDEEE4] text-[#A84B14]">
+                <AlertTriangle className="size-3.5" aria-hidden />
+              </span>
+              <span>
+                Sisipkan minimal 1 prodi zona Realistis atau Aman di Rencana B supaya kamu selalu punya cadangan tenang.
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E8F4FF] text-[#0277CF]">
+                <CalendarClock className="size-3.5" aria-hidden />
+              </span>
+              <span>
+                Cek jadwal resmi dan daftar berkas wajib tiap jalur di halaman Roadmap 71 langkah.
+              </span>
+            </li>
+          </ul>
+        </article>
+      </div>
+
+      {/* Bento Baris 2: Perkiraan Peluang Terakhir (8) + Refleksi Singkat (4) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Perkiraan Peluang Terakhir */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[16px] font-semibold text-[#123B70]">
+                Perkiraan peluang terakhir
+              </h2>
+              <p className="text-[12px] text-[#6B6B6B]">
+                Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
+              </p>
+            </div>
+            <Link
+              href="/hasil"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
+            >
+              <span>Lihat detail di /hasil</span>
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+
+          {!hasilZona ? (
+            <div className="rounded-[12px] border border-dashed border-[#DCE6F2] bg-[#F7FAFD] p-5 text-[14px] text-[#6B6B6B]">
+              Belum ada perkiraan tersimpan.{' '}
+              <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
+                Pilih prodi incaran sekarang
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-3">
+              {/* SNBP */}
+              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+                <div
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-y-0 left-0 w-1',
+                    getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
+                  )}
+                />
+                <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
+                {snbpHasil.length === 0 ? (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                ) : (
+                  snbpHasil.slice(0, 2).map((item, i) => (
+                    <div key={i} className="space-y-1">
+                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                        {item.nama_prodi} · {item.ptn}
+                      </p>
+                      <ZoneBadge zona={item.zona || item.status_jalur} />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* SNBT */}
+              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+                <div
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-y-0 left-0 w-1',
+                    getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
+                  )}
+                />
+                <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
+                {snbtHasil.length === 0 ? (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                ) : (
+                  snbtHasil.slice(0, 2).map((item, i) => (
+                    <div key={i} className="space-y-1">
+                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                        {item.nama_prodi} · {item.ptn}
+                      </p>
+                      <ZoneBadge zona={item.zona || item.status_jalur} />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Mandiri */}
+              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+                <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
+                <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
+                {mandiriHasil.length === 0 ? (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                ) : (
+                  mandiriHasil.slice(0, 2).map((m, i) => (
+                    <div key={i} className="space-y-1">
+                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                        {m.nama_prodi} · {m.ptn}
+                      </p>
+                      <ZoneBadge zona="Data terbatas" />
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
+            <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+            <span>
+              Pengingat aturan: siswa yang sudah lolos SNBP otomatis tidak bisa mengikuti SNBT dan Mandiri PTN.
+            </span>
+          </div>
+        </article>
+
+        {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5 lg:col-span-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[16px] font-semibold text-[#123B70]">
+                Refleksi singkat
+              </h2>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
+                Sesudah
+              </span>
+            </div>
+            <p className="text-[13px] leading-[19px] text-[#475569]">
+              {ciSesudah
+                ? `Tercatat: Arah ${ciSesudah.kejelasan_arah}/5 · Tekanan ${ciSesudah.tekanan_lingkungan}/5 · Siap ${ciSesudah.kesiapan_memutuskan}/5.`
+                : 'Setelah melihat peta zonamu, seberapa tenang kamu melangkah sekarang?'}
+            </p>
+          </div>
+
+          {bukaCheckin ? (
+            <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#DCE6F2] pt-3">
+              {sliderRefleksi.map((item) => (
+                <div key={item.id} className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <label htmlFor={item.id} className="font-medium text-[#123B70]">
+                      {item.label}
+                    </label>
+                    <span className="font-semibold text-[#0266B0]">
+                      {item.value}/5 · {item.teks}
+                    </span>
+                  </div>
+                  <Slider
+                    id={item.id}
+                    min={1}
+                    max={5}
+                    step={1}
+                    value={item.value}
+                    onChange={item.onChange}
+                    ariaLabel={item.label}
+                    ariaValueText={`${item.value} dari 5: ${item.teks}`}
+                  />
+                </div>
+              ))}
+              {ciMsg && <p className="text-[12px] font-medium text-[#1D7347]">{ciMsg}</p>}
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={savingCi}
+                  className="flex-1 cursor-pointer rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold text-white hover:bg-[#0266B0] disabled:opacity-60"
+                >
+                  {savingCi ? 'Menyimpan…' : 'Simpan refleksi'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBukaCheckin(false)}
+                  className="cursor-pointer rounded-[10px] border border-[#DCE6F2] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] hover:text-[#123B70]"
+                >
+                  Tutup
+                </button>
+              </div>
+            </form>
+          ) : (
             <button
               type="button"
-              onClick={buatTautanOrtu}
-              disabled={shareLoading}
-              className={cn(buttonVariants(), 'h-10 gap-1.5 px-4 hover:bg-primary-hover')}
+              onClick={() => setBukaCheckin(true)}
+              className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
             >
-              <Share2 className="size-4" aria-hidden />
-              {shareLoading ? 'Membuat...' : 'Buat Tautan Orang Tua'}
+              {ciSesudah ? 'Perbarui refleksi' : 'Isi refleksi sekarang'}
             </button>
-            <Link href="/hasil" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
-              Hasil Zona
-            </Link>
-            <Link href="/simulasi" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
-              Simulasi F3
-            </Link>
-            <Link href="/roadmap" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
-              <ClipboardList className="size-4" aria-hidden />
-              Roadmap 71 Langkah
-            </Link>
-            <Link href="/pengaturan" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 gap-1.5 px-4')}>
-              <Settings className="size-4" aria-hidden />
-              Pengaturan <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
-        </section>
+          )}
+        </article>
       </div>
-    </div>
+
+      {/* Bento Baris 3: Radar 7 Subtes (7) & Tren Check-in (5) */}
+      {adaAnalitik && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
+          </div>
+          <div className="lg:col-span-5">
+            <CheckinTrendChart checkins={checkins} />
+          </div>
+        </div>
+      )}
+
+      {/* Bento Baris 4: Langkah berikutnya */}
+      <div className="space-y-3">
+        <h2 className="text-[16px] font-semibold text-[#123B70]">
+          Langkah berikutnya
+        </h2>
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {langkahBerikutnya.map((item) => {
+            const { Icon } = item;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#DCE6F2] bg-white p-4 transition-colors hover:border-[#028DEE]"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#E8F4FF] text-[#0277CF]">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14.5px] leading-[20px] font-semibold text-[#123B70]">
+                    {item.judul}
+                  </p>
+                  <p className="mt-0.5 text-[12.5px] leading-[18px] text-[#6B6B6B]">
+                    {item.desc}
+                  </p>
+                </div>
+                <ChevronRight className="size-[18px] shrink-0 text-[#6B6B6B]" aria-hidden />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }

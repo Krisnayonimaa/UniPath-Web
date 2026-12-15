@@ -9,6 +9,38 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 - **Perbaiki:** `docker-compose.yml` mengikat panel admin Nginx Proxy Manager (port 81) ke `127.0.0.1` saja.
 - **Perbaiki:** teks "Tidak sekarang" di `/persetujuan` tidak lagi menyebut akun tidak dibuat; siswa diarahkan ke Pengaturan untuk menghapus akun.
 
+## 2026-12-14 · main
+
+- **Ubah:** `/roadmap` (`RoadmapView.jsx`) kini memakai timeline stepper vertikal bergaya shadcn, segmented pill tabs, progress bar langkah & checklist berkas tersimpan di `localStorage`, serta filter `Hanya yang belum selesai`.
+- **Ubah:** `/simulasi` (`SimulasiStrategiView.jsx`) didesain ulang menjadi papan permainan strategi 3 babak (SNBP → UTBK-SNBT → Mandiri) dengan penguncian cabang otomatis dan kartu hasil skenario langsung.
+- **Tambah:** komponen reusable `Slider` (`src/components/ui/slider.jsx`) bergaya shadcn/ui dengan bar progres aktif dan dukungan keyboard/touch.
+- **Ubah:** `/check-in` (`CheckinAwal.jsx`) dan form refleksi di `DashboardSiswa.jsx` kini memakai slider interaktif 1–5 beserta label bahasa manusiawi (bukan kotak angka atau `<select>`).
+- **Ubah:** tata letak `DashboardSiswa.jsx` didesain ulang menjadi Bento Grid 12 kolom dengan ring progres, panel Arahan Pathy & Insight, kartu peluang terakhir, refleksi singkat, serta grafik analitik.
+- **Ubah:** `/hasil` (`HasilZonaView.jsx`, `GlassBoxBreakdown.jsx`, `WhatIfSlider.jsx`) memakai segmented pill tabs, kartu Bento, dan penyegaran teks Humanizer tanpa jargon kaku.
+- **Tambah:** halaman khusus `/halaman-orang-tua` (`HalamanOrangTuaView.jsx`) agar menu **Halaman orang tua** tidak lagi mengarah ke `/pengaturan`.
+- **Ubah:** app-shell statis (`lg:h-dvh lg:overflow-hidden`) pada `SiswaNav.jsx` dan `AdminDashboard.jsx` agar sidebar tetap diam dan hanya area konten yang digulir.
+- **Ubah:** optimasi failover Bot Konsul AI (langsung pindah tier lebih cepat saat `503`/timeout) serta penyegaran gaya bahasa sehari-hari dan penanganan fallback intent spesifik.
+
+## 2026-12-14 · satria
+
+- **Tambah:** unggah foto profil custom via ImageKit CDN (`POST /api/account/avatar`, `src/lib/imagekit.js`) di `/profil-akun` & `/pengaturan`, sekaligus hapus foto lama saat ganti/hapus akun (privasi F7).
+- **Ubah:** selaraskan avatar acak Inkfolk ke mode `style=folk` latar `#F7FAFD`, serta hapus font lama `public/fonts/fredoka-one-latin.woff2`.
+- **Ubah:** seluruh tipografi situs (judul `<h1>`/`<h2>`, subjudul, paragraf, kalimat, tombol, dan FAB Bot Konsul) kini memakai **Google Sans** di `layout.js` dan `globals.css` tanpa `Fredoka One` agar lebih mudah dibaca.
+- **Ubah:** Bot Konsul AI (`src/lib/ai/index.js`, `src/app/api/ai/konsul/route.js`) memakai rantai fallback multi-provider (`gemma-4-31b-it` Google AI Studio -> `openai/gpt-oss-120b` & `qwen/qwen3.8-27b` Groq -> `nvidia/nemotron-3-ultra:free` & `openrouter/free` OpenRouter -> template deterministik) dan kuota dinaikkan menjadi 25 pesan/jam per `user:<uid>`.
+- **Ubah:** percepat durasi animasi UX (`src/app/globals.css`), cache daftar prodi dan roadmap di `SiswaDataProvider.jsx`, serta ganti tipografi tombol/CTA dari `font-heading` ke `font-sans` Google Sans agar bebas bayangan *faux-bold*.
+- **Tambah:** avatar profil dinamis Inkfolk (MIT) berbasis gender (`L`/`P`) pada `User`, registrasi `/daftar`, mini-card profil di bawah sidebar `SiswaNav.jsx` menggantikan item Pengaturan, dan halaman gabungan `/profil-akun` & `/pengaturan`.
+
+## 2026-12-13 · satria
+
+- **Ubah:** seluruh visualisasi grafik (`RadarSubtesUtbk.jsx`, `CheckinTrendChart.jsx`) kini memakai primitive **shadcn/ui Charts** (`src/components/ui/chart.jsx`) dengan mode default *Range Bar* modern, palet soft *Nordic Pastel*, dan perbaikan jarak label 390px; serta akordeon *Glass-Box* di tab *Cek Zona Cepat* (`CekZonaCepat.jsx`).
+- **Tambah:** skrip seed akun demo khusus juri `scripts/seed-juri.js` (`juri.demo@unipath.id` lengkap profil 7 subtes, portofolio SNBP/SNBT/Mandiri, 2 check-in, dan tautan `/ortu/...`).
+- **Ubah:** `GET /api/share-parent/[token]` dan `OrtuView.jsx` kini menampilkan badge Akreditasi, rentang UKT/semester, kartu *"3 Pertanyaan Diskusi Sehat untuk Orang Tua"*, serta tombol *"Cetak / Simpan PDF"* dengan `@media print` di `src/app/globals.css`.
+- **Tambah:** penjelasan *Glass-Box* matriks 3×3 (`GlassBoxBreakdown.jsx`) dan simulasi *What-If* server-side (`WhatIfSlider.jsx`) di `/hasil`; grafik nyata Recharts `RadarSubtesUtbk.jsx` (7 subtes UTBK) dan `CheckinTrendChart.jsx` (tren check-in F6) di `/dashboard` dan `/hasil`; serta input opsional 7 subtes UTBK di `/profil` (`ProfilWireframe.jsx`).
+- **Hapus:** komponen uji dummy `src/components/StressTrendChart.jsx` karena digantikan grafik nyata dari database.
+- **Tambah:** tab "Cek zona cepat (tanpa daftar)" di `/prodi` (`src/components/publik/CekZonaCepat.jsx`), skema validasi `src/lib/validasi/preview.js`, endpoint stateless `POST /api/zone/preview` dengan rate limit per IP tanpa simpan PII, dan unit test `tests/zone-preview.test.js`.
+- **Ubah:** `ProdiExplorer.jsx` kini menampilkan filter Rumpun/Fakultas, dropdown Urutkan, pill rasio keketatan (%), akreditasi, rentang UKT/semester, serta panel detail expandable (perbandingan kuota SNBP vs SNBT, syarat khusus, dan tautan portal PTN resmi).
+- **Ubah:** refactor penuh seluruh shell dan halaman agar sesuai desain Figma 1:1 (sidebar kiri `#123B70` di ruang siswa dan admin, logo UniPath resmi, footer landing 4 kolom & footer ringkas, `ZoneBadge` pil + aksen kiri kartu, tip Pathy, layar `01`–`18` lengkap) tanpa mengubah backend/API/database.
+
 ## 2026-12-12 · satria
 
 - **Tambah:** halaman siswa (`/profil`, `/dashboard`, `/roadmap`, `/pengaturan`), halaman orang tua hanya-baca (`/ortu/[token]`), dan dashboard admin agregat (`/admin`) yang seluruhnya terhubung ke MongoDB Atlas.

@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, ArrowRight, ExternalLink, Info, Lock } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { AlertTriangle, ArrowRight, ExternalLink, Lock } from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 const SKEMA_UNUD = [
@@ -29,210 +30,164 @@ const PRODI_WAJIB_CBT_UNDIKSHA = ['kedokteran', 'keperawatan', 'kebidanan'];
 
 export default function SkemaMandiriView() {
   const router = useRouter();
+  const { unauthorized, portfolio } = useSiswaData();
   const [skemaUnud, setSkemaUnud] = useState('unud-mandiri-utbk');
   const [skemaUndiksha, setSkemaUndiksha] = useState('undiksha-cbt');
-  const [wajibCbtUndiksha, setWajibCbtUndiksha] = useState(false);
 
   useEffect(() => {
-    let aktif = true;
-    async function cekTargetKesehatan() {
-      try {
-        const res = await fetch('/api/profile');
-        if (res.status === 401) {
-          router.push('/masuk?next=/hasil/mandiri');
-          return;
-        }
-        if (!res.ok) return;
-        const json = await res.json().catch(() => ({}));
-        const pf = json?.portfolio;
-        const gabungan = [
-          ...(pf?.pilihan_snbp || []),
-          ...(pf?.pilihan_snbt || []),
-          ...(pf?.pilihan_mandiri || []),
-        ];
-        const adaKesehatan = gabungan.some(
-          (p) =>
-            p.ptn === 'Undiksha' &&
-            PRODI_WAJIB_CBT_UNDIKSHA.some((k) => p.nama_prodi?.toLowerCase().includes(k))
-        );
-        if (aktif) {
-          setWajibCbtUndiksha(adaKesehatan);
-          if (adaKesehatan) setSkemaUndiksha('undiksha-cbt');
-        }
-      } catch {
-        // Biarkan nilai default tetap aman
-      }
+    if (unauthorized) {
+      router.push('/masuk?next=/hasil/mandiri');
     }
-    cekTargetKesehatan();
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+  }, [unauthorized, router]);
+
+  const gabungan = [
+    ...(portfolio?.pilihan_snbp || []),
+    ...(portfolio?.pilihan_snbt || []),
+    ...(portfolio?.pilihan_mandiri || []),
+  ];
+  const wajibCbtUndiksha = gabungan.some(
+    (p) =>
+      p.ptn === 'Undiksha' &&
+      PRODI_WAJIB_CBT_UNDIKSHA.some((k) => p.nama_prodi?.toLowerCase().includes(k))
+  );
+  const skemaUndikshaAktif = wajibCbtUndiksha ? 'undiksha-cbt' : skemaUndiksha;
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-5xl px-4 py-8 md:px-8 md:py-10">
-      <Link
-        href="/hasil?tab=mandiri"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-      >
-        <ArrowLeft className="size-3.5" aria-hidden /> Kembali ke Hasil zona
-      </Link>
-
-      <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-        Pilih skema Mandiri tiap <span className="text-primary">PTN</span>
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-        Tiap PTN punya skema Mandiri sendiri. Skema menentukan nilai yang dipakai dan batas pilihan.
-      </p>
-
-      <div className="ux-stagger mt-6 space-y-6">
-        {/* UNUD */}
-        <article className="rounded-2xl border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
-                UNUD · Seleksi Mandiri 2026
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Biaya pendaftaran Rp550.000 via VA · referensi seleksi 2026
-              </p>
-            </div>
-            <a
-              href="https://admission.unud.ac.id"
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants({ variant: 'outline' }), 'h-9 gap-1.5 px-3 text-xs')}
-            >
-              Portal admission.unud.ac.id <ExternalLink className="size-3.5" aria-hidden />
-            </a>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SKEMA_UNUD.map((s) => {
-              const aktif = skemaUnud === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSkemaUnud(s.id)}
-                  aria-pressed={aktif}
-                  className={cn(
-                    'ux-hover-lift cursor-pointer rounded-xl border p-3.5 text-left transition-colors',
-                    aktif ? 'border-primary bg-secondary/70' : 'border-border bg-background hover:border-primary/40'
-                  )}
-                >
-                  <p className="font-heading text-sm font-semibold text-foreground">{s.nama}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{s.detail}</p>
-                </button>
-              );
-            })}
-          </div>
-        </article>
-
-        {/* Undiksha */}
-        <article className="rounded-2xl border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
-                Undiksha · SMBJM 2026
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Maksimal 4 pilihan prodi (2 pilihan untuk Lulusan SMA Lab) · referensi seleksi 2026
-              </p>
-            </div>
-            <a
-              href="https://penerimaan.undiksha.ac.id"
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants({ variant: 'outline' }), 'h-9 gap-1.5 px-3 text-xs')}
-            >
-              Portal penerimaan.undiksha.ac.id <ExternalLink className="size-3.5" aria-hidden />
-            </a>
-          </div>
-
-          {wajibCbtUndiksha && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl bg-warning px-3.5 py-2.5 text-xs font-medium text-warning-foreground">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                Target prodimu mencakup Kedokteran / Keperawatan / Kebidanan Undiksha: wajib mengikuti tes offline SMBJM CBT sesuai Juknis Undiksha 2026. Skema Rapor, Talent Scouting, dan Skor UTBK dinonaktifkan.
-              </span>
-            </div>
-          )}
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SKEMA_UNDIKSHA.map((s) => {
-              const terkunci = wajibCbtUndiksha && s.nonaktifKesehatan;
-              const aktif = skemaUndiksha === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  disabled={terkunci}
-                  onClick={() => setSkemaUndiksha(s.id)}
-                  aria-pressed={aktif}
-                  className={cn(
-                    'rounded-xl border p-3.5 text-left transition-colors',
-                    terkunci
-                      ? 'cursor-not-allowed border-border bg-neutral/70 opacity-65'
-                      : aktif
-                        ? 'ux-hover-lift cursor-pointer border-primary bg-secondary/70'
-                        : 'ux-hover-lift cursor-pointer border-border bg-background hover:border-primary/40'
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-heading text-sm font-semibold text-foreground">{s.nama}</p>
-                    {terkunci && <Lock className="size-3.5 text-muted-foreground" aria-hidden />}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{s.detail}</p>
-                </button>
-              );
-            })}
-          </div>
-        </article>
-
-        {/* PNB */}
-        <article className="rounded-2xl border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-heading text-lg font-bold text-foreground">
-                PNB · Politeknik Negeri Bali
-              </h2>
-              <p className="text-xs text-muted-foreground">Status data seleksi Mandiri</p>
-            </div>
-            <a
-              href="https://info-camaba.pnb.ac.id/"
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants({ variant: 'outline' }), 'h-9 gap-1.5 px-3 text-xs')}
-            >
-              Portal info-camaba.pnb.ac.id <ExternalLink className="size-3.5" aria-hidden />
-            </a>
-          </div>
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-neutral px-4 py-3 text-xs leading-relaxed text-neutral-foreground">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              Data skema PNB belum tersedia. Yang terkonfirmasi: <strong>UMPN Mandiri dan UMPN Domisili Tahun 2026</strong>. Pantau portal resmi PNB untuk rincian jadwal dan biaya.
-            </span>
-          </div>
-        </article>
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
+      <div className="space-y-6">
+        <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
+          Pilih skema Mandiri tiap <span className="text-[#028DEE]">PTN</span>
+        </h1>
+        <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
+          Tiap PTN punya skema Mandiri sendiri. Skema menentukan nilai yang dipakai dan batas pilihan.
+        </p>
       </div>
 
-      {/* Aturan Mandiri + Simpan */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-secondary p-5">
-        <div className="max-w-xl">
-          <p className="font-heading text-sm font-bold text-foreground">Aturan Mandiri</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Tidak bisa mendaftar Mandiri bila sudah dinyatakan lulus SNBP 2026, atau lulus UTBK-SNBT 2026 dan melakukan registrasi ulang di UNUD/Undiksha.
-          </p>
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[1fr_320px]">
+        <div className="ux-stagger grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
+          {/* UNUD */}
+          <article className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">UNUD</h2>
+            <div role="radiogroup" aria-label="Skema Mandiri UNUD" className="flex flex-col gap-2">
+              {SKEMA_UNUD.map((s) => (
+                <OpsiSkema
+                  key={s.id}
+                  skema={s}
+                  aktif={skemaUnud === s.id}
+                  onPilih={() => setSkemaUnud(s.id)}
+                />
+              ))}
+            </div>
+            <p className="text-[13px] leading-[18px] text-[#6B6B6B]">referensi seleksi 2026</p>
+            <PortalResmi href="https://admission.unud.ac.id" label="admission.unud.ac.id" />
+          </article>
+
+          {/* Undiksha */}
+          <article className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">Undiksha</h2>
+            {wajibCbtUndiksha && (
+              <div className="flex items-start gap-2 rounded-[10px] bg-warning px-3 py-2 text-[12px] leading-[18px] font-medium text-warning-foreground">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  Target Kedokteran / Keperawatan / Kebidanan Undiksha wajib tes offline SMBJM CBT (Juknis 2026). Rapor, Talent Scouting, dan Skor UTBK dinonaktifkan.
+                </span>
+              </div>
+            )}
+            <div role="radiogroup" aria-label="Skema Mandiri Undiksha" className="flex flex-col gap-2">
+              {SKEMA_UNDIKSHA.map((s) => (
+                <OpsiSkema
+                  key={s.id}
+                  skema={s}
+                  aktif={skemaUndikshaAktif === s.id}
+                  terkunci={wajibCbtUndiksha && s.nonaktifKesehatan}
+                  onPilih={() => setSkemaUndiksha(s.id)}
+                />
+              ))}
+            </div>
+            <p className="text-[13px] leading-[18px] text-[#6B6B6B]">referensi seleksi 2026</p>
+            <PortalResmi href="https://penerimaan.undiksha.ac.id" label="penerimaan.undiksha.ac.id" />
+          </article>
+
+          {/* PNB */}
+          <article className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5">
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">PNB</h2>
+            <ZoneBadge zona="Data terbatas" label={null} />
+            <p className="text-[13px] leading-[18px] text-[#123B70]">
+              Data skema PNB belum tersedia. Yang terkonfirmasi: <strong>UMPN Mandiri dan UMPN Domisili Tahun 2026</strong>.
+            </p>
+            <p className="text-[13px] leading-[18px] text-[#6B6B6B]">referensi seleksi 2026</p>
+            <PortalResmi href="https://info-camaba.pnb.ac.id/" label="info-camaba.pnb.ac.id" />
+          </article>
         </div>
-        <Link
-          href="/hasil?tab=mandiri"
-          className={cn(buttonVariants(), 'h-11 gap-2 px-5 text-sm hover:bg-primary-hover')}
-        >
-          Simpan dan lihat tab Mandiri
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
+
+        {/* Aturan Mandiri + Simpan */}
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-6">
+          <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
+            <h2 className="text-[17px] leading-[24px] font-bold">Aturan Mandiri</h2>
+            <p className="mt-2 text-[15px] leading-[22px]">
+              Tidak bisa mendaftar bila sudah lulus SNBP, atau lulus SNBT dan registrasi.
+            </p>
+          </div>
+          <Link
+            href="/hasil?tab=mandiri"
+            className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
+          >
+            <span>Simpan dan lihat tab Mandiri</span>
+            <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
+          </Link>
+        </aside>
       </div>
     </section>
+  );
+}
+
+function PortalResmi({ href, label }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="text-[13px] font-medium break-words text-[#0277CF] hover:underline"
+    >
+      Portal {label}
+      <ExternalLink className="ml-1.5 inline size-3.5 align-[-2px]" aria-hidden />
+    </a>
+  );
+}
+
+function OpsiSkema({ skema, aktif, terkunci = false, onPilih }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={aktif}
+      disabled={terkunci}
+      onClick={onPilih}
+      className={cn(
+        'flex items-start gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-colors',
+        terkunci
+          ? 'cursor-not-allowed border-[#D5DEE9] bg-[#ECEEF2] opacity-65'
+          : aktif
+            ? 'cursor-pointer border-[#8E8E8E] bg-white'
+            : 'cursor-pointer border-[#D5DEE9] bg-white hover:border-[#028DEE]'
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-[1.5px]',
+          aktif ? 'border-[#0277CF] bg-[#0277CF]' : 'border-[#8E8E8E] bg-white'
+        )}
+      >
+        {aktif && <span className="size-2 rounded-full bg-white" />}
+      </span>
+      <span className="min-w-0">
+        <span className="flex items-center gap-2 text-[15px] leading-[20px] font-bold text-[#123B70]">
+          {skema.nama}
+          {terkunci && <Lock className="size-3.5 text-[#555D6B]" aria-hidden />}
+        </span>
+        <span className="mt-0.5 block text-[13px] leading-[18px] text-[#6B6B6B]">{skema.detail}</span>
+      </span>
+    </button>
   );
 }

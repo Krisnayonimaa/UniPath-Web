@@ -3,7 +3,11 @@ import test from "node:test";
 import bcrypt from "bcryptjs";
 import {
   buildAiContext,
+  classifyQuestionComplexity,
+  cleanModelOutput,
+  isOffTopicQuestion,
   jawabKonsulAi,
+  resetAiQuotaState,
   sanitizeDiagnosisWords,
   stripPii,
 } from "../src/lib/ai/index.js";
@@ -12,6 +16,16 @@ import {
   signSessionToken,
   verifySessionToken,
 } from "../src/lib/session-token.js";
+import {
+  buildInkfolkAvatarUrl,
+  normalizeInkfolkAvatarUrl,
+  pickRandomAvatar,
+} from "../src/lib/avatar.js";
+import {
+  buildImageKitAuthHeader,
+  buildOptimizedAvatarUrl,
+  validateAvatarFile,
+} from "../src/lib/imagekit.js";
 
 const SAMPLE_CONTEXT = buildAiContext({
   profil: {
@@ -28,6 +42,12 @@ const SAMPLE_CONTEXT = buildAiContext({
   portfolio: {
     hasil_zona: {
       pita: { snbp: { pita: "Sedang" }, snbt: { pita: "Sedang" } },
+      gerbang: {
+        snbp: { terbuka: true, status: "Terbuka", alasan: null },
+        snbt: { terbuka: true, status: "Terbuka", alasan: null },
+        mandiri: { terbuka: true, status: "Terbuka", alasan: null },
+        lockout_snbp: false,
+      },
       hasil: {
         snbp: [
           {
@@ -45,7 +65,8 @@ const SAMPLE_CONTEXT = buildAiContext({
               daya_tampung_2026: 40,
               peminat_2025: 476,
             },
-            tka: { label: "1/2" },
+            tka: { label: "1/2", mapel_disarankan: ["Matematika Lanjut", "Fisika"] },
+            catatan: ["Mapel TKA cocok 1/2 (Matematika Lanjut)."],
             badge_estimasi: false,
             sumber: "API Resmi SNPMB 2026",
             tahun_data: 2026,
@@ -60,6 +81,19 @@ const SAMPLE_CONTEXT = buildAiContext({
     },
   },
 });
+
+const MULTI_PROVIDER_ENV = {
+  GOOGLE_AI_API_KEY: "google-key-1",
+  GROQ_API_KEY: "groq-key-1",
+  OPENROUTER_API_KEY: "openrouter-key-1",
+  AI_MODEL_TIER1: "gemini-4-hydrogen",
+  AI_MODEL_TIER2: "gemma-4-31b-it",
+  AI_MODEL_TIER3: "openai/gpt-oss-120b",
+  AI_MODEL_TIER4: "qwen/qwen3.8-27b",
+  AI_MODEL_TIER5: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  AI_MODEL_TIER6: "openrouter/free",
+  AI_CACHE_TTL_MS: "0",
+};
 
 test("P5: Filter PII menghapus identitas, alamat, IP, NISN, dan angka rapor mentah", () => {
   const dirty = {
@@ -88,9 +122,11 @@ test("P5: Filter PII menghapus identitas, alamat, IP, NISN, dan angka rapor ment
   assert.ok(!contextStr.includes("made@contoh.id"));
   assert.ok(!contextStr.includes("0012345678"));
   assert.ok(!contextStr.includes("SMA Negeri 1 Denpasar"));
+  assert.ok(contextStr.includes("gerbang_jalur"));
 });
 
 test("A1: Kunci API AI kosong -> jawab dari template tanpa galat merah", async () => {
+  resetAiQuotaState();
   const sid = "test-a1-session";
   resetRateLimit(`ai_konsul:${sid}`);
 
@@ -106,12 +142,12 @@ test("A1: Kunci API AI kosong -> jawab dari template tanpa galat merah", async (
   assert.equal(res.badge, "Mode panduan cepat");
   assert.ok(res.jawaban.includes("8.4%"));
   assert.ok(res.jawaban.includes("Realistis"));
-  // PII di pertanyaan tersamarkan sebelum masuk payload
   const payloadStr = JSON.stringify(res.payload_terkirim);
   assert.ok(!payloadStr.includes("siswa@test.id"));
 });
 
 test("A2: Respons AI timeout / 429 -> fallback template", async () => {
+  resetAiQuotaState();
   const sid = "test-a2-session";
   resetRateLimit(`ai_konsul:${sid}`);
 
@@ -127,7 +163,7 @@ test("A2: Respons AI timeout / 429 -> fallback template", async () => {
     konteks: SAMPLE_CONTEXT,
     sessionId: sid,
     fetchImpl: slowFetch,
-    env: { AI_API_KEY: "dummy-key", AI_TIMEOUT_MS: "50" },
+    env: { AI_API_KEY: "dummy-key", AI_TIMEOUT_MS: "50", AI_CACHE_TTL_MS: "0" },
   });
 
   assert.equal(res.is_fallback, true);
@@ -135,33 +171,36 @@ test("A2: Respons AI timeout / 429 -> fallback template", async () => {
   assert.equal(res.badge, "Mode panduan cepat");
 });
 
-test("A3: Pesan ke-11 dalam satu sesi -> jawaban template dengan pesan batas", async () => {
-  const sid = "test-a3-session";
-  resetRateLimit(`ai_konsul:${sid}`);
+test("A3: Batas default 25 pesan/jam per user -> pesan ke-26 dijawab template batas", async () => {
+  resetAiQuotaState();
+  const uid = "test-a3-user-25";
+  resetRateLimit(`ai_konsul_user:${uid}`);
 
-  for (let i = 1; i <= 10; i += 1) {
+  for (let i = 1; i <= 25; i += 1) {
     const r = await jawabKonsulAi({
       pertanyaan: `Pertanyaan ke-${i}`,
       konteks: SAMPLE_CONTEXT,
-      sessionId: sid,
+      userId: uid,
       env: { AI_API_KEY: "" },
     });
-    assert.equal(r.sisa_pesan, 10 - i);
+    assert.equal(r.sisa_pesan, 25 - i);
+    assert.equal(r.batas_per_jam, 25);
   }
 
-  const ke11 = await jawabKonsulAi({
-    pertanyaan: "Pertanyaan ke-11",
+  const ke26 = await jawabKonsulAi({
+    pertanyaan: "Pertanyaan ke-26",
     konteks: SAMPLE_CONTEXT,
-    sessionId: sid,
+    userId: uid,
     env: { AI_API_KEY: "" },
   });
 
-  assert.equal(ke11.is_fallback, true);
-  assert.equal(ke11.alasan_fallback, "rate_limit");
-  assert.ok(ke11.jawaban.includes("Batas 10 pesan"));
+  assert.equal(ke26.is_fallback, true);
+  assert.equal(ke26.alasan_fallback, "rate_limit");
+  assert.ok(ke26.jawaban.includes("Batas 25 pesan"));
 });
 
 test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", async () => {
+  resetAiQuotaState();
   const sanitized = sanitizeDiagnosisWords(
     "Kamu mengalami gangguan mental dan depresi, butuh diagnosis."
   );
@@ -190,7 +229,7 @@ test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", 
     konteks: SAMPLE_CONTEXT,
     sessionId: sid,
     fetchImpl: mockOkFetch,
-    env: { AI_API_KEY: "dummy-key" },
+    env: { AI_API_KEY: "dummy-key", AI_CACHE_TTL_MS: "0" },
   });
 
   assert.equal(res.is_fallback, false);
@@ -199,16 +238,432 @@ test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", 
   assert.ok(!/diagnosis|gangguan|depresi/i.test(res.jawaban));
 });
 
+test("A5: Smart Routing (Opsi 2) mengarahkan pertanyaan standar ke Gemma 4 & kompleks ke Hydrogen (maks 2/hari)", async () => {
+  resetAiQuotaState();
+  const uid = "test-a5-smart-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+
+  const calledModels = [];
+  const mockSmartFetch = async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    calledModels.push(body.model);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: `Jawaban dari ${body.model} (perkiraan, API Resmi SNPMB 2026).` } }],
+      }),
+    };
+  };
+
+  assert.equal(classifyQuestionComplexity("Apa arti zona aman?"), "standard");
+  assert.equal(
+    classifyQuestionComplexity(
+      "Bandingkan strategi SNBP vs SNBT dan risiko lockout untuk pilihanku di UNUD?"
+    ),
+    "complex"
+  );
+
+  // 1) Pertanyaan ringan langsung ke Tier 2 (gemma-4-31b-it)
+  const rLight = await jawabKonsulAi({
+    pertanyaan: "Apa arti zona aman?",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockSmartFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+  assert.equal(rLight.model_digunakan, "gemma-4-31b-it");
+  assert.equal(rLight.rute_kompleksitas, "standard");
+
+  // 2) Dua pertanyaan kompleks memakai Hydrogen (batas userDailyLimit=2), ke-3 turun ke Gemma 4
+  const qComplex =
+    "Tolong analisis strategi kombinasi SNBP dan SNBT serta Rencana B agar tidak terkunci lockout?";
+  const rC1 = await jawabKonsulAi({
+    pertanyaan: `${qComplex} #1`,
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockSmartFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+  const rC2 = await jawabKonsulAi({
+    pertanyaan: `${qComplex} #2`,
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockSmartFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+  const rC3 = await jawabKonsulAi({
+    pertanyaan: `${qComplex} #3`,
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockSmartFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+
+  assert.equal(rC1.model_digunakan, "gemini-4-hydrogen");
+  assert.equal(rC2.model_digunakan, "gemini-4-hydrogen");
+  assert.equal(rC3.model_digunakan, "gemma-4-31b-it");
+  assert.deepEqual(calledModels, [
+    "gemma-4-31b-it",
+    "gemini-4-hydrogen",
+    "gemini-4-hydrogen",
+    "gemma-4-31b-it",
+  ]);
+});
+
+test("A6: Failover berantai Multi-Key & 3 Provider (Google -> Groq 1 -> Groq 2 -> OpenRouter Nemotron -> OpenRouter Free)", async () => {
+  resetAiQuotaState();
+  const uid = "test-a6-failover-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+
+  const attempts = [];
+  const mockChainFetch = async (url, opts) => {
+    const body = JSON.parse(opts.body);
+    const auth = opts.headers.Authorization;
+    attempts.push({ url, model: body.model, auth });
+
+    // Tolak semua kecuali Tier 6 (openrouter/free)
+    if (body.model !== "openrouter/free") {
+      return {
+        ok: false,
+        status: 429,
+        headers: new Headers(),
+        text: async () => "rate limit",
+      };
+    }
+
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: "Penyelamat openrouter/free aktif (perkiraan, API Resmi SNPMB 2026).",
+            },
+          },
+        ],
+      }),
+    };
+  };
+
+  const res = await jawabKonsulAi({
+    pertanyaan: "Apa arti zona ini?",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockChainFetch,
+    env: {
+      ...MULTI_PROVIDER_ENV,
+      GOOGLE_AI_API_KEY: "",
+      GOOGLE_AI_API_KEYS: "g-key-1,g-key-2",
+      AI_SMART_ROUTING: "false",
+    },
+  });
+
+  assert.equal(res.is_fallback, false);
+  assert.equal(res.model_digunakan, "openrouter/free");
+  assert.equal(res.failover_terjadi, true);
+  // Verifikasi multi-key Google dicoba dua-duanya lalu lewat semua tier berurutan
+  assert.deepEqual(
+    attempts.map((a) => `${a.model}:${a.auth}`),
+    [
+      "gemini-4-hydrogen:Bearer g-key-1",
+      "gemini-4-hydrogen:Bearer g-key-2",
+      "gemma-4-31b-it:Bearer g-key-1",
+      "gemma-4-31b-it:Bearer g-key-2",
+      "openai/gpt-oss-120b:Bearer groq-key-1",
+      "qwen/qwen3.8-27b:Bearer groq-key-1",
+      "nvidia/nemotron-3-ultra-550b-a55b:free:Bearer openrouter-key-1",
+      "openrouter/free:Bearer openrouter-key-1",
+    ]
+  );
+});
+
+test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan ulang & hormati OpenRouter pool cap", async () => {
+  resetAiQuotaState();
+  const uid = "test-a7-breaker-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+
+  let googleCalls = 0;
+  let groqCalls = 0;
+  const mockBreakerFetch = async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    if (body.model === "gemma-4-31b-it") {
+      googleCalls += 1;
+      return {
+        ok: false,
+        status: 429,
+        headers: new Headers(),
+        text: async () => "rpm limit",
+      };
+    }
+    groqCalls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: "Groq siap membantu (perkiraan, API Resmi SNPMB 2026)." } }],
+      }),
+    };
+  };
+
+  // Request 1: Gemma kena 429 -> failover ke Groq
+  const r1 = await jawabKonsulAi({
+    pertanyaan: "Cek zona SNBP saya",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockBreakerFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+  assert.equal(r1.model_digunakan, "openai/gpt-oss-120b");
+  assert.equal(googleCalls, 1);
+  assert.equal(groqCalls, 1);
+
+  // Request 2: Gemma masih cooldown -> langsung ke Groq tanpa menyentuh Google
+  const r2 = await jawabKonsulAi({
+    pertanyaan: "Cek zona SNBT saya",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockBreakerFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+  assert.equal(r2.model_digunakan, "openai/gpt-oss-120b");
+  assert.equal(googleCalls, 1);
+  assert.equal(groqCalls, 2);
+
+  // Shared pool OpenRouter: cap 1 RPD -> request ke-2 langsung fallback lokal
+  resetAiQuotaState();
+  const openrouterOnlyEnv = {
+    OPENROUTER_API_KEY: "or-key-1",
+    AI_OPENROUTER_POOL_RPD: "1",
+    AI_CACHE_TTL_MS: "0",
+  };
+  let orCalls = 0;
+  const mockOrFetch = async () => {
+    orCalls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: "Nemotron OK (perkiraan, API Resmi SNPMB 2026)." } }],
+      }),
+    };
+  };
+  const or1 = await jawabKonsulAi({
+    pertanyaan: "Cek zona SNBP 1",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockOrFetch,
+    env: openrouterOnlyEnv,
+  });
+  const or2 = await jawabKonsulAi({
+    pertanyaan: "Cek zona SNBT 2",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockOrFetch,
+    env: openrouterOnlyEnv,
+  });
+  assert.equal(or1.is_fallback, false);
+  assert.equal(or2.is_fallback, true);
+  assert.equal(or2.alasan_fallback, "all_models_limited");
+  assert.equal(orCalls, 1);
+});
+
+test("A8: Output Guard hapus <think>, sanitasi PII pada riwayat, dan dukung cache Quick Prompt", async () => {
+  resetAiQuotaState();
+  const uid = "test-a8-guard-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+
+  assert.equal(
+    cleanModelOutput("<think>analisis internal depresi</think>\n\nJawaban bersih perkiraan."),
+    "Jawaban bersih perkiraan."
+  );
+
+  let networkCalls = 0;
+  const mockFetch = async () => {
+    networkCalls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content:
+                "<think>chain of thought rahasia</think>Strategi perkiraan SNBP (API Resmi SNPMB 2026) tanpa gangguan depresi.",
+            },
+          },
+        ],
+      }),
+    };
+  };
+
+  const envWithCache = { ...MULTI_PROVIDER_ENV, AI_CACHE_TTL_MS: "60000" };
+
+  // Panggilan dengan riwayat berisi PII -> PII tersamarkan & <think> hilang
+  const rWithHistory = await jawabKonsulAi({
+    pertanyaan: "Lanjutkan saran tadi",
+    konteks: SAMPLE_CONTEXT,
+    riwayat: [
+      { role: "user", content: "Email saya rahasia@bali.sch.id dan NISN 0099887766" },
+      { role: "assistant", content: "Baik, fokus ke zona realistis." },
+    ],
+    userId: uid,
+    fetchImpl: mockFetch,
+    env: envWithCache,
+  });
+  const sentStr = JSON.stringify(rWithHistory.payload_terkirim);
+  assert.ok(!sentStr.includes("rahasia@bali.sch.id"));
+  assert.ok(!sentStr.includes("0099887766"));
+  assert.ok(!rWithHistory.jawaban.includes("chain of thought"));
+  assert.ok(!/depresi|gangguan/i.test(rWithHistory.jawaban));
+
+  // Quick Prompt tanpa riwayat -> panggilan ke-2 dari cache (0 network call tambahan)
+  const rQuick1 = await jawabKonsulAi({
+    pertanyaan: "Apakah aman kejar SNBT?",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockFetch,
+    env: envWithCache,
+  });
+  const rQuick2 = await jawabKonsulAi({
+    pertanyaan: "Apakah aman kejar SNBT?",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    fetchImpl: mockFetch,
+    env: envWithCache,
+  });
+  assert.equal(rQuick1.dari_cache, false);
+  assert.equal(rQuick2.dari_cache, true);
+  assert.equal(networkCalls, 2);
+});
+
 test("Auth token HMAC & bcryptjs hash/verify bekerja tanpa membocorkan rahasia", async () => {
   const token = signSessionToken({ uid: "user123", role: "student", sid: "s1" });
   const verified = verifySessionToken(token);
   assert.equal(verified.uid, "user123");
   assert.equal(verified.role, "student");
 
-  // Token diubah -> gagal verifikasi
   assert.equal(verifySessionToken(`${token}tampered`), null);
 
   const hash = await bcrypt.hash("Rahasia123!", 4);
   assert.equal(await bcrypt.compare("Rahasia123!", hash), true);
   assert.equal(await bcrypt.compare("Salah", hash), false);
+});
+
+test("Avatar Inkfolk acak memakai mode Folk, latar #F7FAFD, dan gender L/P", () => {
+  const cowok = pickRandomAvatar("L", "Arya");
+  assert.ok(cowok.avatar_url.startsWith("https://ink-folk.vercel.app/api/v1/folk/svg?"));
+  assert.ok(cowok.avatar_url.includes("style=folk"));
+  assert.ok(cowok.avatar_url.includes("background=F7FAFD"));
+  assert.ok(cowok.avatar_url.includes("gender=masculine"));
+  assert.ok(cowok.avatar_url.includes("shape=circle"));
+
+  const cewek = pickRandomAvatar("P", "Ayu");
+  assert.ok(cewek.avatar_url.includes("gender=feminine"));
+  assert.ok(cewek.avatar_url.includes("style=folk"));
+  assert.notEqual(cowok.avatar_seed, cewek.avatar_seed);
+
+  const netral = buildInkfolkAvatarUrl("test-seed", "");
+  assert.ok(!netral.includes("gender="));
+
+  const legacyUrl = "https://ink-folk.vercel.app/api/v1/folk/svg?seed=old&shape=circle&gender=masculine";
+  const upgraded = normalizeInkfolkAvatarUrl(legacyUrl, "old", "L");
+  assert.ok(upgraded.includes("style=folk"));
+  assert.ok(upgraded.includes("background=F7FAFD"));
+
+  const customUrl = "https://ik.imagekit.io/demo/unipath/avatars/foto.jpg";
+  assert.equal(normalizeInkfolkAvatarUrl(customUrl, "old", "L"), customUrl);
+});
+
+test("Helper ImageKit validasi file, Basic auth, dan optimasi URL CDN", () => {
+  assert.equal(validateAvatarFile({ type: "image/png", size: 1024 }).ok, true);
+  assert.equal(validateAvatarFile({ type: "image/gif", size: 1024 }).ok, false);
+  assert.equal(validateAvatarFile({ type: "image/jpeg", size: 3 * 1024 * 1024 }).ok, false);
+
+  const optimized = buildOptimizedAvatarUrl(
+    "https://ik.imagekit.io/demo/unipath/avatars/test.png"
+  );
+  assert.ok(optimized.includes("tr=w-256%2Ch-256%2Cfo-face%2Cq-auto%2Cf-auto"));
+
+  const auth = buildImageKitAuthHeader("private_test_123");
+  assert.ok(auth.startsWith("Basic "));
+});
+
+test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran gambar aktifkan Vision AI", async () => {
+  resetAiQuotaState();
+  const uid = "test-a9-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+
+  assert.equal(isOffTopicQuestion("kamu bisa bandingin python vs css ga?"), true);
+  assert.equal(isOffTopicQuestion("rekomendasi laptop murah dong"), true);
+  assert.equal(isOffTopicQuestion("halo"), false);
+  assert.equal(isOffTopicQuestion("bandingkan prodi TI UNUD dan Undiksha"), false);
+
+  // 0) Sapaan singkat -> balasan perkenalan Pathy (bukan daftar prodi)
+  const rGreeting = await jawabKonsulAi({
+    pertanyaan: "halo",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    env: { AI_API_KEY: "" },
+  });
+  assert.equal(rGreeting.is_fallback, true);
+  assert.equal(rGreeting.alasan_fallback, "greeting");
+  assert.ok(rGreeting.jawaban.includes("Pathy"));
+  assert.ok(!rGreeting.jawaban.includes("8.4%"));
+
+  // 1) Pertanyaan off-topic (umum maupun coding) pada mode fallback tidak membuang daftar prodi generik
+  const rOffTopic = await jawabKonsulAi({
+    pertanyaan: "rekomendasi laptop murah dong",
+    konteks: SAMPLE_CONTEXT,
+    userId: uid,
+    env: { AI_API_KEY: "" },
+  });
+  assert.equal(rOffTopic.is_fallback, true);
+  assert.equal(rOffTopic.alasan_fallback, "off_topic");
+  assert.ok(rOffTopic.jawaban.includes("di luar seleksi PTN"));
+  assert.ok(!rOffTopic.jawaban.includes("8.4%"));
+
+  // 2) Lampiran gambar otomatis memprioritaskan tier Vision (Hydrogen/Gemma) & mengirim image_url
+  let capturedPayload = null;
+  const mockVisionFetch = async (_url, opts) => {
+    capturedPayload = JSON.parse(opts.body);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content:
+                "Gambar sudah dianalisis (perkiraan, API Resmi SNPMB 2026). Fokuskan pilihan pada zona Aman dan Realistis.",
+            },
+          },
+        ],
+      }),
+    };
+  };
+
+  const rVision = await jawabKonsulAi({
+    pertanyaan: "Bantu analisis foto nilai tryout ini",
+    konteks: SAMPLE_CONTEXT,
+    lampiran: {
+      nama: "foto-tryout.jpg",
+      tipe: "image/jpeg",
+      ukuran: 1024,
+      is_image: true,
+      data_url: "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+    },
+    userId: uid,
+    fetchImpl: mockVisionFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+
+  assert.equal(rVision.is_fallback, false);
+  assert.equal(rVision.model_digunakan, "gemini-4-hydrogen");
+  const lastMsg = capturedPayload.messages[capturedPayload.messages.length - 1];
+  assert.ok(Array.isArray(lastMsg.content));
+  assert.equal(lastMsg.content[0].type, "text");
+  assert.equal(lastMsg.content[1].type, "image_url");
+  assert.equal(lastMsg.content[1].image_url.url, "data:image/jpeg;base64,/9j/4AAQSkZJRg==");
 });

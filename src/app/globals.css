@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-inter);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -62,25 +62,25 @@
 
 :root {
   /* Palet "Navy Kompas" dari Figma, paint style `Unipath / *` (Style Direction). */
-  --background: #F5F7FA; /* Canvas */
-  --foreground: #1E3A56; /* Navy */
-  --card: #FFFFFF; /* Surface */
-  --card-foreground: #1E3A56;
+  --background: #F7FAFD; /* UP / Canvas */
+  --foreground: #123B70; /* UP / Navy */
+  --card: #FFFFFF; /* UP / Surface */
+  --card-foreground: #123B70;
   --popover: #FFFFFF;
-  --popover-foreground: #1E3A56;
-  --primary: #2F5F94; /* Blue: tombol, link */
+  --popover-foreground: #123B70;
+  --primary: #0277CF; /* UP / Blue Strong */
   --primary-foreground: #FFFFFF;
-  --primary-hover: #264F7E; /* Blue Hover */
-  --secondary: #E6EEF7; /* Soft */
-  --secondary-foreground: #1E3A56;
+  --primary-hover: #0266B0;
+  --secondary: #E8F4FF; /* Soft blue */
+  --secondary-foreground: #123B70;
   --muted: #EDF0F3; /* Neutral BG */
-  --muted-foreground: #556579; /* Muted */
-  --accent: #E6EEF7; /* Soft */
-  --accent-foreground: #1E3A56;
+  --muted-foreground: #6B6B6B; /* UP / Gray */
+  --accent: #E8F4FF;
+  --accent-foreground: #123B70;
   --destructive: #934B3C; /* Danger FG */
-  --border: #D8E1EC; /* Border */
-  --input: #7F91A7; /* Input Border, kontras 3:1 */
-  --ring: #2F5F94;
+  --border: #D5DEE9; /* UP / Line */
+  --input: #D5DEE9;
+  --ring: #028DEE; /* UP / Blue */
   --disabled: #E6EAF0; /* Disabled BG */
   --gold: #D2A24E; /* Gold: nav aktif, teks di atasnya selalu navy */
   --gold-foreground: #8A6420; /* Gold Text */
@@ -92,19 +92,19 @@
   --danger-foreground: #934B3C;
   --neutral: #EDF0F3;
   --neutral-foreground: #4A5A6B;
-  --chart-1: #2F5F94; /* Blue */
-  --chart-2: #D2A24E; /* Gold */
+  --chart-1: #0277CF; /* Blue */
+  --chart-2: #028DEE; /* Light Blue */
   --chart-3: #216947; /* Success FG */
   --chart-4: #85520F; /* Warn FG */
-  --chart-5: #556579; /* Muted */
+  --chart-5: #6B6B6B; /* Gray */
   --radius: 0.625rem;
-  --sidebar: #1E3A56; /* Navy */
+  --sidebar: #123B70; /* UP / Navy */
   --sidebar-foreground: #C9D8EA; /* On Navy */
   --sidebar-primary: #D2A24E; /* Gold: nav aktif */
-  --sidebar-primary-foreground: #1E3A56;
-  --sidebar-accent: #264F7E; /* Blue Hover */
+  --sidebar-primary-foreground: #123B70;
+  --sidebar-accent: #0266B0;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #2F5F94;
+  --sidebar-border: #0277CF;
   --sidebar-ring: #D2A24E;
 }
 
@@ -152,12 +152,33 @@
   html {
     @apply font-sans;
   }
+  h1.font-heading,
+  h2.font-heading {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Panah dropdown seragam: ikon 1rem, jarak 0.75rem dari tepi, teks tidak menimpa ikon.
+   Di luar @layer agar tidak dikalahkan utilitas px-* pada tiap select. */
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23123B70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+}
+
+/* Tombol clear bawaan browser pada input pencarian disembunyikan agar tidak keluar kotak */
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 @keyframes uxFadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -168,7 +189,7 @@
 @keyframes uxScaleIn {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.985);
   }
   to {
     opacity: 1;
@@ -179,7 +200,7 @@
 @keyframes uxDrawerIn {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(10px);
   }
   to {
     opacity: 1;
@@ -188,46 +209,46 @@
 }
 
 .ux-fade-up {
-  animation: uxFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uxFadeUp 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ux-scale-in {
-  animation: uxScaleIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uxScaleIn 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ux-drawer-in {
-  animation: uxDrawerIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uxDrawerIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ux-hover-lift {
   transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ux-hover-lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(30, 58, 86, 0.08);
+  box-shadow: 0 8px 20px rgba(18, 59, 112, 0.08);
 }
 
 .ux-stagger > * {
-  animation: uxFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: uxFadeUp 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ux-stagger > *:nth-child(1) {
-  animation-delay: 40ms;
+  animation-delay: 15ms;
 }
 
 .ux-stagger > *:nth-child(2) {
-  animation-delay: 90ms;
+  animation-delay: 30ms;
 }
 
 .ux-stagger > *:nth-child(3) {
-  animation-delay: 140ms;
+  animation-delay: 45ms;
 }
 
 .ux-stagger > *:nth-child(4) {
-  animation-delay: 190ms;
+  animation-delay: 60ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -242,5 +263,34 @@
   .ux-hover-lift:hover {
     transform: none;
     transition: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #123b70 !important;
+  }
+
+  section,
+  article {
+    break-inside: avoid;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
   }
 }
