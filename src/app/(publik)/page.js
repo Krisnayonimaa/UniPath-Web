@@ -12,10 +12,10 @@ import {
   BlurText,
   CountUp,
   FadeContent,
-  FaqFilterSection,
   LogoLoop,
   SpotlightCard,
 } from '@/components/ui/reactbits';
+import ScrollFAQAccordion from '@/components/ui/scroll-faqaccordion';
 import { GradientASCII } from '@/components/ui/GradientASCII';
 import { getPublikStats } from '@/lib/publik-stats';
 
@@ -651,13 +651,13 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 5. FAQ — Search + 4 Kartu Filter Kategori + Single-Open Accordion */}
+      {/* 5. FAQ — ScrollFAQAccordion (Chat-Bubble + 4 Kartu Filter + Single-Open) */}
       <section
         id="faq"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <FaqFilterSection items={FAQ_ITEMS} />
+          <ScrollFAQAccordion items={FAQ_ITEMS} />
         </FadeContent>
       </section>
 
