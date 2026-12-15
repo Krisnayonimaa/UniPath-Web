@@ -445,6 +445,7 @@ export const GradientASCII = ({
   fontFamily = DEFAULT_FONT,
   dpr,
   idleAfterMs = 3000,
+  autoStart = false,
   fps = 30,
   maxDpr = 1.5,
   className = '',
@@ -490,6 +491,11 @@ export const GradientASCII = ({
   // shader tidak dikompilasi dan tidak ada context GL kedua yang membebani main thread.
   const [punyaUkuran, setPunyaUkuran] = useState(false);
   const [modeStatis, setModeStatis] = useState(false);
+  // Animasi tidak pernah berjalan otomatis saat halaman dibuka: biaya per frame pada
+  // perangkat tanpa GPU menjadi long task yang menurunkan TBT. Canvas baru dihidupkan
+  // saat pointer benar-benar masuk area hero; sisanya poster statis yang sama.
+  const [aktif, setAktif] = useState(autoStart);
+  const posterSaja = modeStatis || !aktif;
 
   // Perangkat lemah (layar kecil, CPU sedikit) dan preferensi reduced-motion memakai
   // poster hasil render frame asli, bukan WebGL: tampilan sama, biaya main thread nol.
@@ -507,32 +513,55 @@ export const GradientASCII = ({
     };
   }, []);
 
+  // Listener aktivasi harus berdiri sendiri: kalau dipasang di efek WebGL, ia ikut
+  // nonaktif saat poster tampil sehingga canvas tidak pernah bisa dibangunkan.
+  useEffect(() => {
+    if (aktif) return undefined;
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const aktifkan = event => {
+      const r = el.getBoundingClientRect();
+      const diDalam =
+        event.clientX >= r.left && event.clientX <= r.right &&
+        event.clientY >= r.top && event.clientY <= r.bottom;
+      if (diDalam && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setAktif(true);
+      }
+    };
+    window.addEventListener('pointermove', aktifkan, { passive: true });
+    window.addEventListener('pointerdown', aktifkan, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', aktifkan);
+      window.removeEventListener('pointerdown', aktifkan);
+    };
+  }, [aktif]);
+
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || modeStatis) return undefined;
+    if (!el || posterSaja) return undefined;
     const ukur = () => setPunyaUkuran(el.clientWidth > 0 && el.clientHeight > 0);
     ukur();
     const observer = new ResizeObserver(ukur);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [modeStatis]);
+  }, [posterSaja]);
 
   const [siapRender, setSiapRender] = useState(false);
 
   // Inisialisasi WebGL ditunda ke waktu idle: kompilasi shader adalah long task ratusan
   // ms, jadi tidak boleh berada di jalur kritis LCP. Latar section tetap tampil dari CSS.
   useEffect(() => {
-    if (!punyaUkuran || modeStatis) return undefined;
+    if (!punyaUkuran || posterSaja) return undefined;
     if (typeof window.requestIdleCallback !== 'function') {
       const id = window.setTimeout(() => setSiapRender(true), 600);
       return () => window.clearTimeout(id);
     }
     const id = window.requestIdleCallback(() => setSiapRender(true), { timeout: 1200 });
     return () => window.cancelIdleCallback(id);
-  }, [punyaUkuran, modeStatis]);
+  }, [punyaUkuran, posterSaja]);
 
   useEffect(() => {
-    if (!punyaUkuran || !siapRender || modeStatis) return undefined;
+    if (!punyaUkuran || !siapRender || posterSaja) return undefined;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -860,7 +889,9 @@ export const GradientASCII = ({
     const onPointerMove = event => {
       locate(event);
       const s = settingsRef.current;
-      if (!pointer.inside || !s.mouseInteraction || reduce) return;
+      if (!pointer.inside) return;
+      if (!reduce) setAktif(true);
+      if (!s.mouseInteraction || reduce) return;
       const head = trail[0];
       const gap = head ? Math.hypot(pointer.x - head.x, pointer.y - head.y) : Infinity;
       if (gap < TRAIL_STEP) return;
@@ -931,7 +962,7 @@ export const GradientASCII = ({
     };
 
     return dispose;
-  }, [punyaUkuran, siapRender, modeStatis]);
+  }, [punyaUkuran, siapRender, posterSaja]);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -941,7 +972,7 @@ export const GradientASCII = ({
   return (
     <div
       ref={containerRef}
-      className={`gradient-ascii-container${modeStatis ? ' mode-statis' : ''}${className ? ` ${className}` : ''}`}
+      className={`gradient-ascii-container${posterSaja ? ' mode-statis' : ''}${className ? ` ${className}` : ''}`}
       style={style}
       {...rest}
     >

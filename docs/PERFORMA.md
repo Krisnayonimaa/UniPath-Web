@@ -17,6 +17,10 @@ Best Practices 100, SEO 100, Agentic Browsing 2/2 pada semua run. CrUX masih "No
 
 Catatan variasi: TBT berayun 20–680 ms antar run pada kode yang hampir sama, jadi penilaian akhir memakai **median 3 run** (lihat protokol di plan).
 
+| 15 Des 17:45 | `unipath-5w7ozo5xs` (**desktop**) | Kode yang sama dengan run 17:41 | **64** | 100 | 0,3 s | 0,9 s | **3.770 ms** | 2,3 s |
+
+**Keputusan desain (ruling):** animasi WebGL tidak lagi berjalan otomatis saat halaman dibuka. Hero selalu menampilkan poster statis (frame asli) dan canvas baru dihidupkan ketika pointer masuk area hero, lalu berhenti setelah 3 detik tanpa interaksi. Alasannya: selama ada loop animasi, jendela TTI Lighthouse ikut memanjang sehingga TBT desktop tetap 3,7 detik meski loop sudah dibatasi idle. Biaya bila salah: intro animasi hilang, hero terlihat statis sampai pengguna menggerakkan pointer — diterima karena tampilan poster identik dengan frame akhir intro.
+
 ## Temuan kunci
 
 1. **Penyebab awal TBT 16 detik** adalah loop `requestAnimationFrame` GradientASCII yang tidak pernah berhenti (`busy = !reduce || …`), dipasang dua canvas (light + dark) yang sama-sama menginisialisasi WebGL. PSI mencatat main-thread 39,4 s dan 20 long task dari chunk GradientASCII.
