@@ -60,6 +60,13 @@ export function signSessionToken({ uid, role, sid, sv = 0 }) {
 }
 
 /**
+ * Token masih berlaku bila akun ada dan versi sesinya sama (logout menaikkan sesi_versi).
+ */
+export function isSessionCurrent(session, user) {
+  return Boolean(session && user) && (session.sv ?? 0) === (user.sesi_versi ?? 0);
+}
+
+/**
  * Memverifikasi tanda tangan HMAC-SHA256 dan masa berlaku token sesi.
  */
 export function verifySessionToken(token) {

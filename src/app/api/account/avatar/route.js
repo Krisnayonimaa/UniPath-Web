@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireSession, toUserJson } from "@/lib/auth";
 import {
   destroyImageKitAsset,
   isImageKitConfigured,
@@ -58,17 +58,7 @@ export async function POST(request) {
     }
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: user.avatar_url || "",
-        avatar_source: user.avatar_source || "imagekit",
-      },
+      user: toUserJson(user),
     });
   } catch (err) {
     console.error("[API /account/avatar POST]", err);

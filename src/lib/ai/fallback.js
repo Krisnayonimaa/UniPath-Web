@@ -104,7 +104,7 @@ export function buildFallbackAnswer({
 
   if (lampiran?.is_image) {
     bagian.push(
-      `Lampiran gambar "${lampiran.nama}" diterima sementara di memori, namun pembacaan visual (Computer Vision) membutuhkan koneksi model AI Vision aktif saat server tidak limit.`
+      `Lampiran gambar "${lampiran.nama}" tidak dibaca AI demi privasi. Ketik angka yang ingin dibahas (misal skor tryout) tanpa nama atau NISN.`
     );
   } else if (lampiran?.nama) {
     bagian.push(

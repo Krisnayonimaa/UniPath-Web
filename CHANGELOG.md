@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · audit/review (perbaikan ponytail-audit)
+
+- **Perbaiki (Fase 1 Must fix):** rate limit (login, daftar, preview zona, batas AI per siswa) kini disimpan di MongoDB (`rate_limits`, update atomik + TTL index) sehingga berlaku lintas instance Vercel; `PUT /api/profile` menolak simpan bila persetujuan F7 belum ada dan `consent_f7: true` tidak dikirim; isi gambar lampiran Bot Konsul tidak lagi dikirim ke AI (foto rapor/kartu memuat nama & NISN). Test A9 dan `getClientIp` diperbarui.
+- **Perbaiki (Fase 2 Should fix):** hapus akun menghapus data siswa dulu baru akun (tidak ada data yatim bila gagal di tengah); peran (`student`/`admin`) dibaca dari DB, bukan dari token; daftar ganda bersamaan membalas 409, bukan 500; `GET /api/checkin` menyertakan check-in SEBELUM pertama walau riwayat >200; satu `toUserJson` menggantikan 5 salinan; test sesi kini menguji perilaku (`isSessionCurrent`), `tests/fase3.test.js` (cek teks) dihapus; komponen FAQ mati di `reactbits.jsx` dihapus (−269 baris).
+- **Ubah (Fase 3 Nice to have):** tautan orang tua memakai data prodi dari cache `getCachedZoneData()`; satu `getClientIp` untuk login dan preview zona.
+
 ## 2026-12-15 · satria/performa-beranda-100
 
 - **Perbaiki (Fase 3 performa):** `GET /api/checkin` dibatasi 200 catatan terbaru; `requireSession`/`requireStudent`/`requireAdmin` kini meneruskan user ramping tanpa `password_hash`, sehingga `GET /api/profile` tidak query user yang sama dua kali. Rate-limit tetap keputusan `shortcut:` per proses. Test `tests/fase3.test.js`, total 37/37 lulus.
