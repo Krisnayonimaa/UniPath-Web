@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, Moon, Sun, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Wordmark({
@@ -50,11 +50,41 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [menutup, setMenutup] = useState(false);
+  const [isDark, setIsDark] = useState(false);
   const navRef = useRef(null);
   const itemRefs = useRef({});
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
   const closeTimerRef = useRef(null);
   const polos = RUTE_AUTH.includes(pathname);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem('unipath-theme');
+        const nextDark =
+          saved === 'dark' ||
+          (!saved && document.documentElement.classList.contains('dark'));
+        document.documentElement.classList.toggle('dark', nextDark);
+        setIsDark(nextDark);
+      } catch {
+        setIsDark(document.documentElement.classList.contains('dark'));
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setIsDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      try {
+        window.localStorage.setItem('unipath-theme', next ? 'dark' : 'light');
+      } catch {
+        // Abaikan bila storage diblokir
+      }
+      return next;
+    });
+  }, []);
 
   const syncPillToHref = useCallback((href) => {
     const el = href ? itemRefs.current[href] : null;
@@ -118,7 +148,7 @@ export default function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#E6EEF6] bg-white/95 backdrop-blur">
+      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 md:px-6">
         <style>{`
           @keyframes rbBackdropIn {
             from {
@@ -188,8 +218,8 @@ export default function SiteHeader() {
           }
         `}</style>
 
-        <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 px-4 py-3.5 md:px-8 xl:px-0">
-          <Wordmark />
+        <div className="pointer-events-auto mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3 rounded-2xl border border-[#D5DEE9]/85 bg-white/85 px-4 py-2.5 shadow-[0_8px_28px_rgba(18,59,112,0.07)] backdrop-blur-md transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F]/85 dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]">
+          <Wordmark variant={isDark ? 'dark' : 'light'} />
 
           {/* Desktop ReactBits PillNav (>= 1024px) */}
           <nav
@@ -200,7 +230,7 @@ export default function SiteHeader() {
               syncPillToHref(activeNav?.href ?? null);
             }}
             className={cn(
-              'relative hidden items-center gap-1 rounded-full border border-[#D5DEE9] bg-[#E8F4FF]/70 p-1',
+              'relative hidden items-center gap-1 rounded-full border border-[#D5DEE9] bg-[#E8F4FF]/70 p-1 transition-colors dark:border-[#1E3A63] dark:bg-[#123B70]/60',
               !polos && 'lg:flex'
             )}
           >
@@ -211,7 +241,7 @@ export default function SiteHeader() {
                 width: `${pillStyle.width}px`,
                 opacity: pillStyle.opacity,
               }}
-              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-xs transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
+              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-xs transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none dark:bg-[#0277CF]/35"
             />
             {NAV.map((item) => {
               const aktif = pathname === item.href;
@@ -232,8 +262,8 @@ export default function SiteHeader() {
                   className={cn(
                     'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] leading-[20px] transition-colors',
                     aktif
-                      ? 'font-semibold text-[#123B70]'
-                      : 'font-medium text-[#4A5A6B] hover:text-[#123B70]'
+                      ? 'font-semibold text-[#123B70] dark:text-white'
+                      : 'font-medium text-[#4A5A6B] hover:text-[#123B70] dark:text-[#C9D8EA] dark:hover:text-white'
                   )}
                 >
                   {aktif && (
@@ -248,12 +278,26 @@ export default function SiteHeader() {
             })}
           </nav>
 
-          {/* Desktop Actions + Mobile/Tablet Hamburger */}
-          <div className="flex items-center gap-2.5">
+          {/* Desktop Actions + Theme Toggle + Mobile/Tablet Hamburger */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="theme-toggle"
+              aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+              onClick={toggleTheme}
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#D5DEE9] bg-[#F7FAFD] text-[#123B70] transition-all hover:bg-[#E8F4FF] active:scale-[0.95] dark:border-[#1E3A63] dark:bg-[#123B70]/60 dark:text-[#D2A24E] dark:hover:bg-[#1A4B8C]"
+            >
+              {isDark ? (
+                <Sun className="size-4 transition-transform duration-300" aria-hidden />
+              ) : (
+                <Moon className="size-4 transition-transform duration-300" aria-hidden />
+              )}
+            </button>
+
             <Link
               href="/masuk"
               className={cn(
-                'hidden items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-4 py-2 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98]',
+                'hidden items-center justify-center rounded-full border border-[#D5DEE9] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -262,7 +306,7 @@ export default function SiteHeader() {
             <Link
               href="/daftar"
               className={cn(
-                'hidden items-center justify-center rounded-[8px] bg-[#0277CF] px-4 py-2 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]',
+                'hidden items-center justify-center rounded-full bg-[#0277CF] px-4 py-2 font-sans text-[13.5px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -283,26 +327,26 @@ export default function SiteHeader() {
                 }
               }}
               className={cn(
-                'h-10 cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-[#DCE6F2] bg-white px-3.5 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.97] lg:hidden',
+                'h-9 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D5DEE9] bg-white px-3.5 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.97] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] lg:hidden',
                 polos ? 'hidden' : 'inline-flex'
               )}
             >
               <span aria-hidden className="relative flex h-3.5 w-4 flex-col justify-between">
                 <span
                   className={cn(
-                    'block h-[2px] w-full origin-center rounded-full bg-[#123B70] transition-transform duration-200',
+                    'block h-[2px] w-full origin-center rounded-full bg-current transition-transform duration-200',
                     menuTerbuka && 'translate-y-[6px] rotate-45'
                   )}
                 />
                 <span
                   className={cn(
-                    'block h-[2px] w-full rounded-full bg-[#123B70] transition-opacity duration-150',
+                    'block h-[2px] w-full rounded-full bg-current transition-opacity duration-150',
                     menuTerbuka && 'opacity-0'
                   )}
                 />
                 <span
                   className={cn(
-                    'block h-[2px] w-full origin-center rounded-full bg-[#123B70] transition-transform duration-200',
+                    'block h-[2px] w-full origin-center rounded-full bg-current transition-transform duration-200',
                     menuTerbuka && '-translate-y-[6px] -rotate-45'
                   )}
                 />
@@ -352,18 +396,18 @@ export default function SiteHeader() {
             aria-label="Menu navigasi UniPath"
             style={{ animationDelay: menutup ? '0ms' : '180ms' }}
             className={cn(
-              'relative z-30 ml-auto flex h-dvh w-full max-w-[360px] flex-col justify-between bg-white p-6 shadow-2xl',
+              'relative z-30 ml-auto flex h-dvh w-full max-w-[360px] flex-col justify-between bg-white p-6 shadow-2xl dark:bg-[#0D213F]',
               menutup ? 'rb-drawer-panel-out' : 'rb-drawer-panel'
             )}
           >
             <div>
-              <div className="flex items-center justify-between border-b border-[#E6EEF6] pb-4">
-                <Wordmark imgClassName="h-8" />
+              <div className="flex items-center justify-between border-b border-[#E6EEF6] pb-4 dark:border-[#1E3A63]">
+                <Wordmark variant={isDark ? 'dark' : 'light'} imgClassName="h-8" />
                 <button
                   type="button"
                   aria-label="Tutup menu"
                   onClick={tutupMenu}
-                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
+                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white text-[#123B70] transition-colors hover:bg-[#F7FAFD] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD]"
                 >
                   <X className="size-4" aria-hidden />
                 </button>
@@ -383,8 +427,8 @@ export default function SiteHeader() {
                       className={cn(
                         'rb-stagger-link group flex items-baseline gap-3.5 rounded-[12px] px-3.5 py-3 transition-colors',
                         aktif
-                          ? 'bg-[#E8F4FF] text-[#0266B0]'
-                          : 'text-[#123B70] hover:bg-[#F7FAFD]'
+                          ? 'bg-[#E8F4FF] text-[#0266B0] dark:bg-[#123B70] dark:text-white'
+                          : 'text-[#123B70] hover:bg-[#F7FAFD] dark:text-[#C9D8EA] dark:hover:bg-[#123B70]/50'
                       )}
                     >
                       <span className="font-mono text-[12px] font-bold text-[#028DEE] tabular-nums">
@@ -399,12 +443,12 @@ export default function SiteHeader() {
               </nav>
             </div>
 
-            <div className="space-y-3 border-t border-[#E6EEF6] pt-4">
+            <div className="space-y-3 border-t border-[#E6EEF6] pt-4 dark:border-[#1E3A63]">
               <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   href="/masuk"
                   onClick={tutupMenu}
-                  className="inline-flex items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD]"
+                  className="inline-flex items-center justify-center rounded-[10px] border border-[#DCE6F2] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD]"
                 >
                   Masuk
                 </Link>
