@@ -58,7 +58,8 @@ Tautan: [run 1](https://pagespeed.web.dev/analysis/https-unipath-gules-vercel-ap
 
 ## Sisa pekerjaan
 
-- [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion.
+- [x] Mode gelap dan `prefers-reduced-motion` di produksi (15 Des 18:12): poster tampil, canvas tidak hidup walau pointer masuk area hero. Tangkapan layar mode gelap sesuai.
+- [ ] Uji HP Android nyata / throttle CPU 6×.
 - [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional.
 - [x] Deploy ke produksi (`unipath-gules.vercel.app`) + PR #28 ke `main`
 - [ ] Review dan merge PR #28
