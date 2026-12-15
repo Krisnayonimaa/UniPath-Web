@@ -237,21 +237,21 @@ export default async function LandingPage() {
   const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
   return (
     <div className="bg-white transition-colors dark:bg-[#0B192E]">
-      {/* Poster adalah elemen LCP di mobile. background-image baru di-fetch setelah CSS
+      {/* Poster adalah tampilan awal hero di semua perangkat (animasi hanya saat interaksi). background-image baru di-fetch setelah CSS
           terapan, jadi perlu <link preload> agar unduhan dimulai bersama dokumen.
           React 19 mengangkat tag <link> ini ke <head>. */}
       <link
         rel="preload"
         as="image"
         href="/images/hero/ascii-poster-light.jpg"
-        media="(max-width: 768px) and (prefers-color-scheme: light)"
+        media="(prefers-color-scheme: light)"
         fetchPriority="high"
       />
       <link
         rel="preload"
         as="image"
         href="/images/hero/ascii-poster-dark.jpg"
-        media="(max-width: 768px) and (prefers-color-scheme: dark)"
+        media="(prefers-color-scheme: dark)"
         fetchPriority="high"
       />
       {/* 1. Hero dengan GradientASCII Palet UniPath */}
