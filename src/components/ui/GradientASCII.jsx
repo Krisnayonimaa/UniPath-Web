@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './GradientASCII.css';
 
 const MAX_COLORS = 8;
@@ -444,6 +444,9 @@ export const GradientASCII = ({
   lightMode = false,
   fontFamily = DEFAULT_FONT,
   dpr,
+  idleAfterMs = 3000,
+  fps = 30,
+  maxDpr = 1.5,
   className = '',
   style,
   ...rest
@@ -475,11 +478,30 @@ export const GradientASCII = ({
     intro,
     lightMode,
     fontFamily: fontFamily || DEFAULT_FONT,
-    dpr
+    dpr,
+    idleAfterMs: Math.max(0, idleAfterMs),
+    fps: clamp(fps, 1, 60),
+    maxDpr: clamp(maxDpr, 1, 2)
   };
   const settingsRef = useRef(settings);
 
+  // Hanya canvas yang benar-benar terlihat yang menginisialisasi WebGL. Varian yang
+  // disembunyikan lewat CSS (mis. `hidden dark:block`) berukuran 0, jadi dilewati:
+  // shader tidak dikompilasi dan tidak ada context GL kedua yang membebani main thread.
+  const [punyaUkuran, setPunyaUkuran] = useState(false);
+
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const ukur = () => setPunyaUkuran(el.clientWidth > 0 && el.clientHeight > 0);
+    ukur();
+    const observer = new ResizeObserver(ukur);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!punyaUkuran) return undefined;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -527,6 +549,11 @@ export const GradientASCII = ({
     };
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    // Layar kecil dan CPU sedikit cukup mendapat satu frame statis: tampilan tetap sama,
+    // tetapi tidak ada loop render yang terus membebani main thread dan baterai.
+    const layarKecil = window.matchMedia?.('(max-width: 768px)').matches ?? false;
+    const intiSedikit = (navigator.hardwareConcurrency || 8) <= 4;
+    const hematDaya = reduce || layarKecil || intiSedikit;
     const view = { width: 1, height: 1, ratio: 1 };
     const ramp = new Float32Array(MAX_COLORS * 3);
     const clickData = new Float32Array(MAX_CLICKS * 4);
@@ -539,11 +566,12 @@ export const GradientASCII = ({
     let paletteKey = '';
     let time = 0;
     let glyphTime = 0;
-    let introClock = settingsRef.current.intro && !reduce ? 0 : 1;
+    let introClock = settingsRef.current.intro && !hematDaya ? 0 : 1;
     let frameSeed = 0;
     let grainClock = 0;
     let raf = 0;
     let last = 0;
+    let idleMs = 0;
     let visible = true;
     let disposed = false;
     let ready = !parallel;
@@ -590,7 +618,8 @@ export const GradientASCII = ({
       if (!atlas) return;
       const s = settingsRef.current;
       const u = program.uniforms;
-      const cellH = s.cellSize * view.ratio;
+      // Sel sedikit lebih besar di layar kecil: jumlah glyph turun, biaya per frame ikut turun.
+      const cellH = s.cellSize * (view.width < 768 ? 1.25 : 1) * view.ratio;
       const cellW = cellH * (ATLAS_CELL_W / ATLAS_CELL_H);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, fieldTarget.textures[0]);
@@ -692,7 +721,7 @@ export const GradientASCII = ({
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, s.maxDpr);
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
       sizeTarget(
@@ -754,21 +783,31 @@ export const GradientASCII = ({
         ready = true;
       }
       const s = settingsRef.current;
+      // Batasi jumlah draw per detik. Callback rAF tetap murah; yang dihemat adalah
+      // pekerjaan GPU/raster yang pada perangkat tanpa GPU menjadi long task.
+      if (last && now - last < 1000 / s.fps) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;
-      if (!reduce) {
+      if (!hematDaya) {
         time += dt * s.speed * 0.5;
         glyphTime += dt * Math.max(s.speed, 0.15);
       }
       if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
       grainClock += dt;
-      if (!reduce && grainClock > 1 / 24) {
+      if (!hematDaya && grainClock > 1 / 24) {
         grainClock = 0;
         frameSeed = (frameSeed + 1) % 97;
       }
       updateInput(dt);
       draw();
-      const busy = !reduce || introClock < 1 || clicks.length > 0 || trail.length > 0;
+      // Loop berhenti total setelah intro selesai dan tidak ada interaksi selama
+      // `idleAfterMs`. Sebelumnya `!reduce` membuat loop berjalan selamanya.
+      const interaksi = clicks.length > 0 || trail.length > 0;
+      idleMs = interaksi ? 0 : idleMs + dt * 1000;
+      const busy = !hematDaya && (introClock < 1 || interaksi || idleMs < s.idleAfterMs);
       if (busy) raf = requestAnimationFrame(frame);
       else last = 0;
     };
@@ -861,7 +900,7 @@ export const GradientASCII = ({
     };
 
     return dispose;
-  }, []);
+  }, [punyaUkuran]);
 
   useEffect(() => {
     settingsRef.current = settings;
