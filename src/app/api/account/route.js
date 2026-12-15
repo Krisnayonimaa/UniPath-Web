@@ -10,12 +10,18 @@ import {
   ShareLink,
   User,
 } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { accountUpdateSchema } from "@/lib/validasi/auth";
 
 export async function PATCH(request) {
   try {
     const { session, errorResponse } = await requireSession();
     if (errorResponse) return errorResponse;
+
+    const rate = await checkRateLimit(`account-patch:${session.uid}`, { limit: 30, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = accountUpdateSchema.safeParse(body);

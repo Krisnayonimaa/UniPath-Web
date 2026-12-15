@@ -35,14 +35,15 @@ test("Must 3: seed tanpa kredensial hardcoded di repo", () => {
   }
 });
 
-test("Must 4: login pakai IP tepercaya platform + email; daftar memakai rate limit; preview tak percaya XFF pertama", () => {
+test("Must 4: login pakai IP x-real-ip dari proxy + email; daftar memakai rate limit; preview tak percaya XFF pertama", () => {
   const masuk = readFileSync("src/app/api/auth/masuk/route.js", "utf8");
   const daftar = readFileSync("src/app/api/auth/daftar/route.js", "utf8");
   assert.ok(masuk.includes("`login:${ipKey}:${email}`"));
   assert.ok(daftar.includes("checkRateLimit(`daftar:${email}`"));
   const req = (h) => ({ headers: new Headers(h) });
   assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6", "x-real-ip": "1.2.3.4" })), "1.2.3.4");
-  assert.equal(getClientIp(req({ "x-vercel-forwarded-for": "6.6.6.6, 5.5.5.5" })), "5.5.5.5");
+  // Produksi di VPS: header Vercel bisa dipalsukan klien, jadi tidak dipercaya.
+  assert.equal(getClientIp(req({ "x-vercel-forwarded-for": "6.6.6.6, 5.5.5.5" })), "anon");
   assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6" })), "anon");
 });
 

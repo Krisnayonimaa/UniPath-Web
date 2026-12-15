@@ -31,3 +31,16 @@ test("halaman verifikasi & lupa sandi tidak menjanjikan email yang tidak dikirim
   assert.match(verifikasi, /belum aktif/i);
   assert.match(krisna, /belum (aktif|tersedia)/i);
 });
+
+test("getClientIp mengabaikan x-vercel-forwarded-for yang bisa dipalsukan", async () => {
+  const { getClientIp } = await import("../src/lib/rate-limit.js");
+  const req = (h) => ({ headers: new Headers(h) });
+  assert.equal(getClientIp(req({ "x-vercel-forwarded-for": "1.2.3.4" })), "anon");
+  assert.equal(getClientIp(req({ "x-real-ip": "5.6.7.8" })), "5.6.7.8");
+});
+
+test("compose tidak membuka port app langsung dan panel NPM hanya loopback", () => {
+  const c = readFileSync("docker-compose.yml", "utf8");
+  assert.ok(!/^\s*-\s*"3000:3000"/m.test(c));
+  assert.ok(c.includes('"127.0.0.1:81:81"'));
+});

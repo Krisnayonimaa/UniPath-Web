@@ -1,6 +1,7 @@
 import { requireStudent } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import { handleRouteError, jsonOk, jsonZodError } from "@/lib/http";
+import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { Checkin } from "@/lib/models";
 import { checkinSchema } from "@/lib/validasi/checkin";
 
@@ -51,6 +52,11 @@ export async function POST(request) {
   try {
     const { session, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
+
+    const rate = await checkRateLimit(`checkin:${session.uid}`, { limit: 20, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = checkinSchema.safeParse(body);
