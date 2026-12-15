@@ -4,6 +4,9 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-15 · satria/performa-beranda-100
 
+- **Perbaiki:** kontras WCAG 2.2 AA di tiga halaman (axe-core 4.13): hapus `opacity-90` pada kartu terkunci `/simulasi` (teks 4,24–4,46:1), `#0277CF` → `#0266B0` pada tautan `/privasi` (4,41:1), latar tombol aktif grafik `#5B7CFA` → `#4462D6` di `/dashboard` (3,68:1). Sekarang 8 rute bersih.
+- **Tambah:** hasil regresi `docs/TEST_PLAN.md` bagian G — 15 Des, diukur di produksi (Z/V 25/25 tes otomatis, P1–P9, A1–A2/A4, U1–U6, K1–K5). Dua butir terbuka: A3 (batas AI 25 pesan/jam, bukan pesan ke-11) dan K4 (perangkat/jaringan lain).
+
 - **Deploy:** produksi `unipath-gules.vercel.app` diperbarui; PSI produksi median 100/100/100/100 mobile dan desktop (3 run, satu run 98). PR #28 ke `main`.
 - **Tambah:** hasil akhir di `docs/PERFORMA.md` — **100/100/100/100 pada mobile dan desktop** (median 3 run), dari baseline 61/60. Kunci terakhir: poster LCP memakai aset 480 px (10–12 KiB) dengan `next/image preload`, dua kapsul samping kembali lazy, dan animasi WebGL hanya aktif saat pointer masuk hero.
 
