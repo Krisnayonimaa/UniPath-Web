@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · satria/performa-beranda-100
+
+- **Tambah:** `docs/PLAN-100-PSI.md`, rencana mencapai 100% PageSpeed Insights untuk beranda (baseline PSI 15 Des: Performance 61 mobile / 60 desktop, Accessibility 96, Best Practices 100, SEO 100).
+- **Perbaiki:** `GradientASCII.jsx` tidak lagi menjalankan loop WebGL selamanya. Loop berhenti setelah intro dan 3 detik tanpa interaksi (`idleAfterMs`), hanya canvas yang terlihat yang menginisialisasi WebGL (varian `display:none` dilewati), draw dibatasi 30 fps dengan DPR maksimal 1,5, serta layar kecil/CPU sedikit/`prefers-reduced-motion` cukup merender satu frame statis. Ini menangani penyebab utama TBT 16.360 ms di PSI (20 long task dari chunk GradientASCII).
+- **Ubah:** `CountUp` menulis angka langsung ke DOM dan `SpotlightCard` menggambar sorotan lewat style dengan throttle rAF, keduanya tanpa `setState` per frame/mousemove; `FadeContent` membatasi delay 150 ms dan durasi 350 ms. `BlurText` tidak diubah karena sudah berbasis animasi CSS.
+
 ## 2026-12-14 · main
 
 - **Ubah:** `/roadmap` (`RoadmapView.jsx`) kini memakai timeline stepper vertikal bergaya shadcn, segmented pill tabs, progress bar langkah & checklist berkas tersimpan di `localStorage`, serta filter `Hanya yang belum selesai`.

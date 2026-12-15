@@ -63,6 +63,9 @@ export function FadeContent({
 }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
+  // Batasi penundaan agar konten di atas lipatan cepat selesai digambar (LCP/Speed Index).
+  const tunda = Math.min(delay, 150);
+  const durasi = Math.min(duration, 350);
 
   useEffect(() => {
     const el = ref.current;
@@ -91,13 +94,13 @@ export function FadeContent({
     );
     observer.observe(el);
 
-    const safety = setTimeout(() => setVisible(true), 1400 + delay);
+    const safety = setTimeout(() => setVisible(true), 1400 + tunda);
 
     return () => {
       observer.disconnect();
       clearTimeout(safety);
     };
-  }, [delay]);
+  }, [tunda]);
 
   return (
     <div
@@ -107,8 +110,8 @@ export function FadeContent({
         opacity: visible ? 1 : 0,
         transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
         transitionProperty: 'opacity, transform',
-        transitionDuration: `${duration}ms`,
-        transitionDelay: `${delay}ms`,
+        transitionDuration: `${durasi}ms`,
+        transitionDelay: `${tunda}ms`,
         transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
@@ -126,19 +129,24 @@ export function CountUp({
   className,
 }) {
   const ref = useRef(null);
-  const [val, setVal] = useState(from);
   const hasPlayedRef = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
 
+    // Tulis angka langsung ke DOM, bukan setState per frame. Pola lama memicu re-render
+    // React pada setiap frame animasi, yang menambah beban main thread.
+    const tulis = (nilai) => {
+      el.textContent = `${nilai}${suffix}`;
+    };
+
     if (
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ||
         typeof IntersectionObserver === 'undefined')
     ) {
-      const id = requestAnimationFrame(() => setVal(to));
+      const id = requestAnimationFrame(() => tulis(to));
       return () => cancelAnimationFrame(id);
     }
 
@@ -153,9 +161,7 @@ export function CountUp({
         const tick = (now) => {
           const progress = Math.min(1, (now - startTime) / duration);
           const eased = 1 - Math.pow(1 - progress, 2);
-          const nextVal =
-            progress >= 1 ? to : Math.floor(from + (to - from) * eased);
-          setVal(nextVal);
+          tulis(progress >= 1 ? to : Math.floor(from + (to - from) * eased));
           if (progress < 1) {
             rafId = requestAnimationFrame(tick);
           }
@@ -188,11 +194,11 @@ export function CountUp({
       if (rafId) cancelAnimationFrame(rafId);
       clearTimeout(safety);
     };
-  }, [to, from, duration, delay]);
+  }, [to, from, suffix, duration, delay]);
 
   return (
     <span ref={ref} className={className}>
-      {val}
+      {from}
       {suffix}
     </span>
   );
@@ -204,15 +210,24 @@ export function SpotlightCard({
   spotlightColor = 'rgba(2, 141, 238, 0.12)',
 }) {
   const ref = useRef(null);
-  const [pos, setPos] = useState({ x: 0, y: 0, active: false });
+  const spotRef = useRef(null);
+  const rafRef = useRef(0);
+
+  // Sorotan digambar lewat style langsung + throttle rAF, bukan setState pada setiap
+  // mousemove. Menghilangkan re-render beruntun saat pointer bergerak di atas kartu.
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
   function handleMove(e) {
     const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    setPos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      active: true,
+    const spot = spotRef.current;
+    if (!rect || !spot) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      spot.style.background = `radial-gradient(320px circle at ${x}px ${y}px, ${spotlightColor}, transparent 75%)`;
+      spot.style.opacity = '1';
     });
   }
 
@@ -220,15 +235,17 @@ export function SpotlightCard({
     <div
       ref={ref}
       onMouseMove={handleMove}
-      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
+      onMouseLeave={() => {
+        if (spotRef.current) spotRef.current.style.opacity = '0';
+      }}
       className={cn('relative overflow-hidden', className)}
     >
       <div
+        ref={spotRef}
         aria-hidden
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
         style={{
-          opacity: pos.active ? 1 : 0,
-          background: `radial-gradient(320px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 75%)`,
+          background: `radial-gradient(320px circle at 50% 50%, ${spotlightColor}, transparent 75%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>
