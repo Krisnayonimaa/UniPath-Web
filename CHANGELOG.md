@@ -4,6 +4,11 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-15 · satria/performa-beranda-100
 
+- **Perbaiki:** LCP mobile 1,4 s → 2,3 s → dikejar ≤1,2 s dengan memindahkan poster ASCII ke HTML awal (`gradient-ascii-poster` + media query), karena sebelumnya poster baru dipasang setelah hidrasi. Elemen LCP sebelumnya `indo-student-2.jpg` yang `loading="lazy"` kini `loading="eager"` + `fetchPriority="high"`. Hasil PSI preview: **Performance 99, TBT 20 ms** (baseline 61 dan 16.360 ms).
+- **Ubah:** `BlurText`, `LogoLoop`, dan `Reveal` dipindah ke `src/components/ui/reveal.jsx` sebagai Server Component murni CSS (11 subtree tidak lagi ikut hidrasi); `reactbits.jsx` me-re-export agar konsumen lama tidak berubah.
+- **Tambah:** poster statis `public/images/hero/ascii-poster-{light,dark}.jpg` (720 px, ±35 KiB) hasil render frame asli, dipakai pada layar ≤768 px, CPU ≤4 inti, dan `prefers-reduced-motion` — tampilan ASCII tetap ada tanpa biaya WebGL.
+- **Perbaiki:** kontras teks kecil untuk target Accessibility 100: `text-white/85` dan `/90` menjadi putih penuh, label kecil `#0277CF` menjadi `#0266B0`, pill `Belum bisa dihitung` `#64748B` menjadi `#475569`, host LogoLoop menjadi `#475569`, dan `opacity-80` pada tautan LogoLoop dihapus.
+
 - **Tambah:** `docs/PLAN-100-PSI.md`, rencana mencapai 100% PageSpeed Insights untuk beranda (baseline PSI 15 Des: Performance 61 mobile / 60 desktop, Accessibility 96, Best Practices 100, SEO 100).
 - **Perbaiki:** `GradientASCII.jsx` tidak lagi menjalankan loop WebGL selamanya. Loop berhenti setelah intro dan 3 detik tanpa interaksi (`idleAfterMs`), hanya canvas yang terlihat yang menginisialisasi WebGL (varian `display:none` dilewati), draw dibatasi 30 fps dengan DPR maksimal 1,5, serta layar kecil/CPU sedikit/`prefers-reduced-motion` cukup merender satu frame statis. Ini menangani penyebab utama TBT 16.360 ms di PSI (20 long task dari chunk GradientASCII).
 - **Ubah:** `CountUp` menulis angka langsung ke DOM dan `SpotlightCard` menggambar sorotan lewat style dengan throttle rAF, keduanya tanpa `setState` per frame/mousemove; `FadeContent` membatasi delay 150 ms dan durasi 350 ms. `BlurText` tidak diubah karena sudah berbasis animasi CSS.

@@ -136,7 +136,7 @@ export function LogoLoop({ items = [], className }) {
                 target="_blank"
                 rel="noreferrer"
                 tabIndex={dup === 1 ? -1 : undefined}
-                className="group inline-flex items-center gap-3 px-2 py-2 opacity-80 grayscale-[25%] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 hover:opacity-100 hover:grayscale-0 motion-reduce:transition-none"
+                className="group inline-flex items-center gap-3 px-2 py-2 grayscale-[25%] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 hover:grayscale-0 motion-reduce:transition-none"
               >
                 <Image
                   src={item.logo}
