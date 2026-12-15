@@ -56,7 +56,7 @@ export async function POST(request) {
           skenario_f3: hasilKalkulasi.skenario_f3,
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
 
     const inc = { simulasi_f3: parsed.data.simulasi_lolos_snbp ? 1 : 0 };

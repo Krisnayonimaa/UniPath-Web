@@ -90,7 +90,7 @@ export async function PUT(request) {
     const profile = await Profile.findOneAndUpdate(
       { user_id: session.uid },
       { $set: updateDoc },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: "after", runValidators: true }
     ).lean();
 
     return jsonOk({
