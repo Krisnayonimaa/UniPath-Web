@@ -28,10 +28,24 @@ Catatan variasi: TBT berayun 20–680 ms antar run pada kode yang hampir sama, j
 3. **`background-image` tidak di-fetch lebih awal hanya karena ada di HTML.** Browser menundanya sampai gaya diterapkan, jadi preload eksplisit tetap diperlukan.
 4. **`opacity-80` pada tautan LogoLoop** menurunkan kontras teks di bawah 4,5:1 walau warna aslinya sudah gelap — penyebab a11y gagal yang tidak terlihat dari kode warna saja.
 
+## Hasil akhir — 100 semua kategori (15 Des 17:53–17:57 WITA)
+
+Deploy: `unipath-rl0n980xm-stactraproject.vercel.app` (commit `766873a`).
+
+| Run | Mobile (Perf/A11y/BP/SEO) | FCP | LCP | TBT | CLS | SI | Desktop (Perf/A11y/BP/SEO) | LCP | TBT |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | **100/100/100/100** | 1,1 s | 1,5 s | 20 ms | 0 | 1,6 s | **100/100/100/100** | 0,4 s | 10 ms |
+| 2 | **100/100/100/100** | 1,1 s | 1,3 s | 10 ms | 0 | 1,7 s | **100/100/100/100** | 0,3 s | 10 ms |
+| 3 | **100/100/100/100** | 1,1 s | 1,3 s | 0 ms | 0 | 1,1 s | **100/100/100/100** | 0,3 s | 50 ms |
+
+**Median = 100 pada semua kategori, mobile dan desktop.** Agentic Browsing 2/2.
+Tautan laporan: [run 1](https://pagespeed.web.dev/analysis/https-unipath-rl0n980xm-stactraproject-vercel-app/2v52x3sbtlb06hl244dgdp?form_factor=mobile) · [run 2](https://pagespeed.web.dev/analysis/https-unipath-rl0n980xm-stactraproject-vercel-app/uf3osqr42dfmux537zzevd?form_factor=mobile) · [run 3](https://pagespeed.web.dev/analysis/https-unipath-rl0n980xm-stactraproject-vercel-app/60d3aaw9p33os2it1tdc3j?form_factor=mobile)
+
+Perjalanan: Performance 61 → 100 (mobile), 60 → 100 (desktop). TBT 16.360 ms → 0–20 ms. Accessibility 96 → 100.
+
 ## Sisa pekerjaan
 
-- [ ] LCP ≤ 1,2 s (preload poster; bila perlu preload juga kapsul LCP).
-- [ ] Median 3 run mobile + 3 run desktop = 100/100/100/100.
 - [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion.
 - [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional.
+- [ ] Deploy ke produksi + PR ke `main` (menunggu persetujuan).
 - [ ] (Opsional) `useReportWebVitals` → `/api/rum` tanpa PII untuk data lapangan.

@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-15 · satria/performa-beranda-100
 
+- **Tambah:** hasil akhir di `docs/PERFORMA.md` — **100/100/100/100 pada mobile dan desktop** (median 3 run), dari baseline 61/60. Kunci terakhir: poster LCP memakai aset 480 px (10–12 KiB) dengan `next/image preload`, dua kapsul samping kembali lazy, dan animasi WebGL hanya aktif saat pointer masuk hero.
+
 - **Perbaiki:** LCP mobile 1,4 s → 2,3 s → dikejar ≤1,2 s dengan memindahkan poster ASCII ke HTML awal (`gradient-ascii-poster` + media query), karena sebelumnya poster baru dipasang setelah hidrasi. Elemen LCP sebelumnya `indo-student-2.jpg` yang `loading="lazy"` kini `loading="eager"` + `fetchPriority="high"`. Hasil PSI preview: **Performance 99, TBT 20 ms** (baseline 61 dan 16.360 ms).
 - **Ubah:** `BlurText`, `LogoLoop`, dan `Reveal` dipindah ke `src/components/ui/reveal.jsx` sebagai Server Component murni CSS (11 subtree tidak lagi ikut hidrasi); `reactbits.jsx` me-re-export agar konsumen lama tidak berubah.
 - **Tambah:** poster statis `public/images/hero/ascii-poster-{light,dark}.jpg` (720 px, ±35 KiB) hasil render frame asli, dipakai pada layar ≤768 px, CPU ≤4 inti, dan `prefers-reduced-motion` — tampilan ASCII tetap ada tanpa biaya WebGL.
