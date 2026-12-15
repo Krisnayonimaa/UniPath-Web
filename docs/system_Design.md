@@ -1,37 +1,97 @@
 # System Design & Component Gallery — UniPath
 
-Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **komponen UI**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
+Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **38 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
 
 ---
 
-## 1. Identitas Visual, Token Desain, Font, Ikon & Aset
+## 0. Indeks Cepat Rute & Bagian
 
-### A. Palet Warna
+| Rute | Layout / Bagian | Komponen Utama |
+|---|---|---|
+| `/` | [Layout 01](#layout-01--beranda-) | `LandingPage`, `SiteHeader`, `SiteFooter` |
+| `/prodi` | [Layout 02](#layout-02--eksplorasi-133-prodi--sandbox-coba-hitung-zona-prodi) | `ProdiExplorer`, `CekZonaCepat` |
+| `/masuk`, `/daftar`, `/lupa-sandi` | [Layout 03a–03c](#layout-03a--masuk-akun-masuk) | `KrisnaAuthView` |
+| `/verifikasi`, `/konfirmasi` | [Layout 03d–03e](#layout-03d--verifikasi-kode-otp-verifikasi) | `AuthShell`, `AuthForm`, `KodeOtp` |
+| `/persetujuan`, `/check-in` | [Layout 04a–04b](#layout-04a--persetujuan-privasi-f7-persetujuan) | `PersetujuanData`, `CheckinAwal` |
+| `/profil`, `/pilih-prodi` | [Layout 05–06](#layout-05--profil-akademik-berlabel-jalur-profil) | `ProfilWireframe`, `PilihTargetProdi` |
+| `/hasil`, `/hasil/mandiri` | [Layout 07a–07b](#layout-07a--hasil-zona-3-jalur-glass-box--what-if-hasil) | `HasilZonaView`, `GlassBoxBreakdown`, `WhatIfSlider`, `SkemaMandiriView` |
+| `/portofolio`, `/roadmap`, `/bandingkan`, `/rencana-b` | [Layout 08–11](#layout-08--portofolio-pilihan-per-jalur-portofolio) | `PortofolioView`, `RoadmapView`, `BandingkanProdiView`, `RencanaBView` |
+| `/dashboard`, `/simulasi`, `/konsul` | [Layout 12, 16, 18](#layout-12--dashboard-siswa-grafik-shadcnui--check-in-dashboard) | `DashboardSiswa`, `RadarSubtesUtbk`, `CheckinTrendChart`, `SimulasiStrategiView`, `BotKonsulDrawer` |
+| `/profil-akun`, `/pengaturan`, `/halaman-orang-tua` | [Layout 13](#layout-13--profil-akun-avatar-privasi-f7--tautan-orang-tua-profil-akun--pengaturan) | `PengaturanAkun`, `HalamanOrangTuaView` |
+| `/ortu/[token]`, `/admin` | [Layout 17 & 14](#layout-17--halaman-orang-tua-read-only--cetak-pdf-ortutoken) | `OrtuView`, `AdminDashboard` |
 
-1. **Navy Kompas (UI Utama — `src/app/globals.css`)**
-   - `--background`: `#F7FAFD` (kanvas lembut aplikasi)
-   - `--foreground`: `#123B70` (teks utama & sidebar siswa `#123B70`)
-   - `--primary`: `#0277CF` (`hover`: `#0266B0`) — tombol aksi utama, fokus, menu aktif
-   - `--secondary`: `#E8F4FF` — kartu ringkasan, banner informatif
-   - `--accent` / teks sorotan heading: `#028DEE`
-   - `--muted` / teks sekunder: `#6B6B6B` / `#4A6585`
-   - `--border`: `#D5DEE9` (garis kartu 1px `rounded-[10px]`)
-   - `--gold`: `#D2A24E` (aksen hangat)
-2. **Nordic Pastel (Visualisasi Data & Zona — `RadarSubtesUtbk.jsx`, `CheckinTrendChart.jsx`, `ZoneBadge.jsx`)**
-   - **Chart / Grafik (shadcn/ui Charts + Recharts):**
-     - Pita Kuat / Target (`>= 650` / Kejelasan & Kesiapan tinggi): Teal `#3D9A9B` / Indigo `#5B7CFA` / Rose Coral `#D67D6B`
-     - Ambang & garis grid lembut: `#D5DEE9`, pita bantu `#E8F4FF` / `#F7FAFD`
-   - **Badge Zona Deterministik (`ZoneBadge.jsx`):**
-     - `Aman`: `#E4F3EA` / teks `#1D7347`
-     - `Realistis`: `#EAF0FD` / teks `#2456D3`
-     - `Menantang`: `#FCEDE2` / teks `#A84B14`
-     - `Data terbatas`: netral abu-abu `#F1F5F9` / teks `#475569`
+---
 
-### B. Tipografi (`src/app/layout.js` & `src/app/globals.css`)
+## 1. Referensi Lengkap `src/app/globals.css`, Tipografi, Ikon & Aset
 
-- **Seluruh Teks (`font-heading`, `font-sans`, `--font-inter`):** 100% **Google Sans** (`next/font/google`, bobot `400`, `500`, `600`, `700`) untuk judul `<h1>`/`<h2>` (`font-bold tracking-[-0.02em]`), subjudul, paragraf, tombol, dan FAB `Tanya Bot Konsul` (aset `Fredoka One` lama sudah dihapus agar lebih mudah dibaca tanpa *faux-bold*).
+### A. Token Warna `src/app/globals.css` (`:root` ↔ Tailwind v4 Class)
 
-### C. Aset SVG (`public/images/`)
+Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada [`src/app/globals.css`](../src/app/globals.css). *(Catatan: blok `.dark` adalah bawaan shadcn dan belum diaktifkan — aplikasi berjalan di mode terang).*
+
+| Kelompok | CSS Variable (`:root`) | Hex | Tailwind Class Siap Panggil | Pemakaian |
+|---|---|---|---|---|
+| Kanvas & Teks | `--background` / `--foreground` | `#F7FAFD` / `#123B70` | `bg-background` / `text-foreground` | Kanvas lembut & teks utama Navy Kompas |
+| Kartu & Popover | `--card` / `--card-foreground` | `#FFFFFF` / `#123B70` | `bg-card` / `text-card-foreground` | Permukaan kartu & modal (`popover` identik) |
+| Aksi Utama | `--primary` / `--primary-foreground` | `#0277CF` / `#FFFFFF` | `bg-primary` / `text-primary` / `text-primary-foreground` | Tombol utama, link, garis aksen |
+| Hover Utama | `--primary-hover` | `#0266B0` | `hover:bg-primary-hover` | Hover tombol utama |
+| Sekunder & Aksen | `--secondary` / `--accent` | `#E8F4FF` / `#123B70` | `bg-secondary` / `bg-accent` / `text-secondary-foreground` | Kartu ringkasan & banner informatif |
+| Sekunder Netral | `--muted` / `--muted-foreground` | `#EDF0F3` / `#6B6B6B` | `bg-muted` / `text-muted-foreground` | Teks deskripsi & badge netral |
+| Garis & Fokus | `--border` / `--input` / `--ring` | `#D5DEE9` / `#028DEE` | `border-border` / `border-input` / `ring-ring` | Garis kartu 1px, border form, focus ring |
+| Nonaktif | `--disabled` | `#E6EAF0` | `bg-disabled` | Latar kontrol nonaktif |
+| Gold | `--gold` / `--gold-foreground` | `#D2A24E` / `#8A6420` | `bg-gold` / `text-gold-foreground` | Indikator nav aktif (teks di atasnya `#123B70`) |
+| Sukses / Aman | `--success` / `--success-foreground` | `#E2F3E9` / `#216947` | `bg-success` / `text-success-foreground` | Status berhasil & feedback positif |
+| Peringatan | `--warning` / `--warning-foreground` | `#FFF0CF` / `#85520F` | `bg-warning` / `text-warning-foreground` | Banner peringatan / lockout |
+| Bahaya | `--danger` / `--danger-foreground` / `--destructive` | `#F8E9E6` / `#934B3C` | `bg-danger` / `text-danger-foreground` / `bg-destructive` | Galat validasi & aksi hapus akun |
+| Netral | `--neutral` / `--neutral-foreground` | `#EDF0F3` / `#4A5A6B` | `bg-neutral` / `text-neutral-foreground` | Pill netral & metadata sekunder |
+| Sidebar Siswa | `--sidebar` / `--sidebar-foreground` | `#123B70` / `#C9D8EA` | `bg-sidebar` / `text-sidebar-foreground` | Latar & teks sidebar kiri `SiswaNav` |
+| Sidebar Aktif | `--sidebar-primary` / `--sidebar-primary-foreground` | `#D2A24E` / `#123B70` | `bg-sidebar-primary` / `text-sidebar-primary-foreground` | Item menu aktif di sidebar |
+| Sidebar Hover & Garis | `--sidebar-accent` / `--sidebar-border` / `--sidebar-ring` | `#0266B0` / `#0277CF` / `#D2A24E` | `bg-sidebar-accent` / `border-sidebar-border` / `ring-sidebar-ring` | Hover, divider, dan fokus sidebar |
+| Grafik (`:root` & Nordic Pastel) | `--chart-1..5` | `#0277CF`, `#028DEE`, `#216947`, `#85520F`, `#6B6B6B` | `var(--chart-1)` .. `var(--chart-5)` | Token grafik dasar; grafik UTBK/Check-in memakai Nordic Pastel (`#3D9A9B`, `#5B7CFA`, `#D67D6B`) |
+
+### B. Skala Radius & Tipografi (`src/app/layout.js` & `src/app/globals.css`)
+
+- **Font Utama (`--font-inter`, `font-sans`, `font-heading`):** 100% **Google Sans** (`Google_Sans` via `next/font/google`, bobot `400, 500, 600, 700`). Aturan dasar di `@layer base`: `html { @apply font-sans; }` dan `h1.font-heading, h2.font-heading { font-weight: 700; letter-spacing: -0.02em; }`.
+- **Font Monospace (`--font-geist-mono`, `font-mono`):** `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`.
+- **Skala Border Radius (`--radius: 0.625rem` = `10px`):**
+
+| Token | Rumus | Nilai | Class Tailwind |
+|---|---|---|---|
+| `--radius-sm` | `calc(var(--radius) * 0.6)` | `6px` | `rounded-sm` |
+| `--radius-md` | `calc(var(--radius) * 0.8)` | `8px` | `rounded-md` |
+| `--radius-lg` | `var(--radius)` | `10px` | `rounded-lg` (standar kartu `rounded-[10px]`) |
+| `--radius-xl` .. `--radius-4xl` | `* 1.4`, `* 1.8`, `* 2.2`, `* 2.6` | `14px`, `18px`, `22px`, `26px` | `rounded-xl`, `rounded-2xl`, `rounded-3xl`, `rounded-4xl` |
+
+### C. Kelas Utilitas, Animasi & Aturan Global (`src/app/globals.css`)
+
+| Selector / Class | Perilaku & Durasi | Cara Panggil / Catatan |
+|---|---|---|
+| `.ux-fade-up` | `uxFadeUp` 130ms (`translateY(4px) -> 0`, `opacity 0 -> 1`) | Pasang di `<section className="ux-fade-up ...">` pembungkus halaman |
+| `.ux-scale-in` | `uxScaleIn` 120ms (`scale(0.985) -> 1`, `opacity 0 -> 1`) | Untuk modal, dialog konfirmasi, banner alert, atau kartu kosong |
+| `.ux-drawer-in` | `uxDrawerIn` 150ms (`translateX(10px) -> 0`, `opacity 0 -> 1`) | Untuk mobile menu drawer & `BotKonsulDrawer` |
+| `.ux-hover-lift` | `translateY(-2px)` + `box-shadow: 0 8px 20px rgba(18,59,112,0.08)` (160ms) | Pasang di kartu interaktif (`RencanaBView`, `HasilZonaView`, `DashboardSiswa`) |
+| `.ux-stagger` | Anak ke-1..4 otomatis `uxFadeUp` delay `15ms / 30ms / 45ms / 60ms` | Pasang di parent grid/list (`<div className="ux-stagger grid ...">`) |
+| `.no-print` | Disembunyikan (`display: none !important`) saat `@media print` | Untuk tombol aksi cetak & elemen kontrol pada `OrtuView` |
+| `select` (global) | `appearance: none`, `padding-right: 2.5rem`, ikon panah `#123B70` di kanan `0.75rem` | Otomatis aktif di seluruh `<select>` (di luar `@layer` agar tidak tertimpa `px-*`) |
+| `input[type="search"]` | Menyembunyikan tombol clear bawaan WebKit (`-webkit-search-cancel-button`) | Otomatis aktif di kolom pencarian |
+| `@media (prefers-reduced-motion: reduce)` | Mematikan animasi `.ux-fade-up`, `.ux-scale-in`, `.ux-drawer-in`, `.ux-stagger`, `.ux-hover-lift` | Otomatis untuk aksesibilitas OS |
+| `@media print` | Margin `14mm`, sembunyikan `header/footer/nav/.no-print`, latar `#fff`, `break-inside: avoid` | Mendukung **Cetak / Simpan PDF** di `/ortu/[token]` |
+
+### D. Status `ZoneBadge.jsx` & Pola Aksen Garis Kiri Kartu
+
+Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.jsx) (`ZoneBadge` & helper `getZoneAccentClass(zona)`):
+
+| Status (`zona`) | Pill Latar (`pillCls`) | Pill Teks & Ikon (`iconBgCls`) | Aksen Kartu (`accentCls`) | Ikon Lucide |
+|---|---|---|---|---|
+| `Aman` | `#E4F3EA` | `#1D7347` | `bg-[#1D7347]` | `Check` |
+| `Realistis` | `#EAF0FD` | `#2456D3` | `bg-[#2456D3]` | `Compass` |
+| `Menantang` | `#FCEDE2` | `#A84B14` | `bg-[#A84B14]` | `AlertTriangle` |
+| `Tertutup` | `#F8E9E6` | `#934B3C` | `bg-[#934B3C]` | `Lock` |
+| `Jalur tertutup` | `#ECEEF2` | `#555D6B` | `bg-[#555D6B]` | `Lock` |
+| `Data terbatas` | `#ECEEF2` | `#555D6B` | `bg-[#555D6B]` | `Info` |
+
+**Pola standar kartu beraksen garis kiri** (dipakai di `RencanaBView`, `HasilZonaView`, `CekZonaCepat`, `DashboardSiswa`): parent memakai `relative overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6` dengan strip `<div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', getZoneAccentClass(zona))} />`. *(Catatan: `BandingkanProdiView.jsx` memakai variasi `border-l-4 border-l-[#0277CF]`).*
+
+### E. Aset SVG (`public/images/`)
 
 | Berkas | Fungsi / Pemakaian |
 |---|---|
@@ -43,7 +103,7 @@ Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**
 | `public/images/ilustrasi-verifikasi.svg` | Ilustrasi halaman OTP (`/verifikasi`) |
 | `public/images/ilustrasi-lupa-sandi.svg` | Ilustrasi halaman reset sandi (`KrisnaAuthView.jsx` / `/lupa-sandi`) |
 
-### D. Ikon (`lucide-react` v1.77.0)
+### F. Ikon (`lucide-react` v1.77.0)
 
 | Kelompok | Ikon yang Dipakai (`lucide-react`) | Lokasi Utama |
 |---|---|---|
@@ -262,24 +322,88 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 
 ---
 
-## 4. Galeri Komponen & Modul Backend
+## 4. Direktori Komponen Siap Panggil & Modul Backend
 
-### A. Komponen Grafik & Primitif UI (`src/components/`)
+### A. Direktori Lengkap 38 Komponen UI (`src/components/`)
 
-| Berkas | Ekspor / Fungsi | Peran di Sistem |
-|---|---|---|
-| `src/components/ui/chart.jsx` | `useChart()`, `ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent` | Primitif **shadcn/ui Charts** (JS murni berbasis Recharts v3.11) untuk container responsif, CSS variable `--color-*`, dan tooltip bergaya kartu putih. |
-| `src/components/ui/button.jsx` | `Button`, `buttonVariants` | Tombol dasar `@base-ui/react/button` + `cva`. |
-| `src/components/ui/card.jsx` | `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | Primitif kartu standar. |
-| `src/components/siswa/RadarSubtesUtbk.jsx` | `RadarSubtesUtbk()`, `getBarColor()`, `formatDelta()` | Visualisasi 7 subtes UTBK (`PU, PPU, PBM, PK, LBI, LBE, PM`) dengan switch mode **Range Bar** (default, membandingkan skor ke ambang 550 & 650) dan **Radar**. |
-| `src/components/siswa/CheckinTrendChart.jsx` | `CheckinTrendChart()`, `getRangeCapsuleColor()` | Visualisasi refleksi kesejahteraan digital skala 1–5 (`Kejelasan arah`, `Ketenangan`, `Kesiapan keputusan`) membandingkan `SEBELUM` -> `SESUDAH` lewat switch **Range Bar** / **Tren Garis**. |
-| `src/components/siswa/GlassBoxBreakdown.jsx` | `GlassBoxBreakdown()` | Accordion transparansi kalkulasi zona per prodi (membuktikan zona tidak berasal dari kotak hitam). |
-| `src/components/siswa/WhatIfSlider.jsx` | `WhatIfSlider()` | Slider interaktif lokal untuk eksperimen "bagaimana jika nilai rapor / UTBK naik/turun" sebelum mengubah data asli. |
-| `src/components/siswa/ZoneBadge.jsx` | `ZoneBadge()`, `getZoneAccentClass()` | Pill & warna aksen konsisten untuk status `Aman`, `Realistis`, `Menantang`, dan `Data terbatas`. |
-| `src/components/SplashScreen.jsx` | `SplashScreen()` | Layar pembuka animasi gradien `#04409A` -> `#0266B0` dengan progress bar dan transisi halus. |
-| `src/components/publik/SiteHeader.jsx` | `Wordmark`, `SiteHeader` | Header navigasi publik sticky + menu drawer mobile. |
-| `src/components/publik/SiteFooter.jsx` | `SiteFooter` (`variant="landing"` atau `"compact"`) | Footer 4 kolom penuh di beranda dan 1 baris ringkas di halaman sekunder/siswa. |
-| `src/components/publik/PublikFooter.jsx` | `PublikFooter` | Client wrapper yang memilih `variant="landing"` hanya bila `pathname === '/'`. |
+#### 1. Primitif UI (`src/components/ui/` — 4 berkas)
+
+| Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
+|---|---|---|---|
+| `@/components/ui/button` | `Button({ variant, size, className, ...props })`, `buttonVariants` | `bg-primary`, `text-primary-foreground`, `border-border`, `ring-ring` | Tombol `@base-ui/react/button` + `cva` (`default`, `outline`, `secondary`, `ghost`, `destructive`, `link`) |
+| `@/components/ui/card` | `Card({ size, className })`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `bg-card`, `text-card-foreground`, `font-heading`, `bg-muted/50` | Primitif kartu standar dengan slot terstruktur |
+| `@/components/ui/chart` | `useChart()`, `ChartContainer({ id, config, className, children })`, `ChartTooltip`, `ChartTooltipContent({ hideLabel, indicator, labelFormatter, formatter })`, `ChartLegend`, `ChartLegendContent` | `var(--color-*)`, `border-border/50`, `bg-background` | Primitif **shadcn/ui Charts** berbasis Recharts v3.11 |
+| `@/components/ui/slider` | `Slider({ id, min=0, max=100, step=1, value, onChange, ariaLabel, ariaValueText, disabled })` | — | Range slider aksesibel untuk simulasi What-If |
+
+#### 2. Komponen Publik & Autentikasi (`src/components/publik/` — 9 berkas)
+
+| Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
+|---|---|---|---|
+| `@/components/publik/SiteHeader` | `SiteHeader()`, `Wordmark({ href='/', variant='light', className, imgClassName })` | `ux-drawer-in` | Header navigasi publik sticky + menu drawer mobile |
+| `@/components/publik/SiteFooter` | `SiteFooter({ variant='compact' })` (`'landing'` \| `'compact'`) | — | Footer 4 kolom penuh atau 1 baris ringkas |
+| `@/components/publik/PublikFooter` | `PublikFooter()` | — | Client wrapper yang memilih `variant="landing"` di seluruh rute publik |
+| `@/components/publik/ProdiExplorer` | `ProdiExplorer()` | — | Tabel/grid 133 prodi publik + filter PTN, jenjang, sort, & tab Sandbox |
+| `@/components/publik/CekZonaCepat` | `CekZonaCepat({ prodiList=[] })` | `ux-fade-up` | Panel *Sandbox* coba hitung zona tanpa login (`POST /api/zone/preview`) |
+| `@/components/publik/KrisnaAuthView` | `KrisnaAuthView({ initialMode='login', showSplash=false })` | `ux-fade-up`, `ux-hover-lift`, `ux-scale-in` | Tampilan login, daftar (+ autocomplete sekolah Bali), & lupa kata sandi |
+| `@/components/publik/AuthShell` | `AuthShell({ title, accent, lead, center=false, children })`, `Field({ id, label, hint })`, `Divider()`, `btnPrimary`, `btnOutline` | — | Layout shell + tombol & field standar halaman auth sekunder |
+| `@/components/publik/AuthForm` | `AuthForm({ mode, next, children, className })` | — | Form wrapper submit autentikasi & redirect sesuai `mode` |
+| `@/components/publik/KodeOtp` | `KodeOtp()` | — | 6 kotak input digit OTP dengan auto-focus & paste |
+
+#### 3. Ruang Kerja & Visualisasi Siswa (`src/components/siswa/` — 22 berkas)
+
+| Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
+|---|---|---|---|
+| `@/components/siswa/SiswaDataProvider` | `SiswaDataProvider({ children })`, `useSiswaData()` | — | Context cache `user`, `profile`, `portfolio`, `checkins`, `ensureProdi()`, `ensureRoadmap()` |
+| `@/components/siswa/SiswaNav` | `SiswaNav({ children })` | `ux-drawer-in` | Shell sidebar sticky `#123B70` (9 menu + kartu avatar) & topbar mobile |
+| `@/components/siswa/ZoneBadge` | `ZoneBadge({ zona, label='Perkiraan', showEstimateText=false, className })`, `getZoneAccentClass(zona)` | — | Pill status zona + helper kelas warna aksen strip kiri kartu |
+| `@/components/siswa/RadarSubtesUtbk` | `RadarSubtesUtbk({ subtes7 })`, `getBarColor()`, `formatDelta()` | — | Grafik 7 subtes UTBK (`Range Bar` vs `Radar`, *Nordic Pastel*) |
+| `@/components/siswa/CheckinTrendChart` | `CheckinTrendChart({ checkins=[] })`, `getRangeCapsuleColor()` | — | Grafik check-in `SEBELUM` vs `SESUDAH` (`Range Bar` vs `Tren Garis`) |
+| `@/components/siswa/GlassBoxBreakdown` | `GlassBoxBreakdown({ item, jalur, pitaInfo })` | — | Accordion rincian transparan kalkulasi zona per prodi |
+| `@/components/siswa/WhatIfSlider` | `WhatIfSlider({ jalur, profile, daftarProdiHasil=[], pilihanAktif=[] })` | — | Simulator geser nilai rapor/UTBK lokal berbasis `Slider` |
+| `@/components/siswa/BotKonsulDrawer` | `BotKonsulDrawer({ inline=false })` | `ux-drawer-in`, `ux-fade-up`, `ux-hover-lift` | FAB + drawer chat AI (atau mode full-page `inline={true}` di `/konsul`) |
+| `@/components/siswa/DashboardSiswa` | `DashboardSiswa()` | `ux-fade-up`, `ux-hover-lift` | Ring progres 4 tonggak, Insight AI, check-in inline, grafik, & hasil zona |
+| `@/components/siswa/ProfilWireframe` | `ProfilWireframe()` | `ux-fade-up` | Form sekolah, rapor semester 1–5, mapel TKA, & 7 subtes UTBK |
+| `@/components/siswa/PilihTargetProdi` | `PilihTargetProdi()` | `ux-fade-up`, `ux-stagger` | Pemilihan maks 6 target prodi lintas UNUD/Undiksha/PNB |
+| `@/components/siswa/HasilZonaView` | `HasilZonaView()` | `ux-fade-up`, `ux-hover-lift`, `ux-scale-in` | Hasil zona 3 jalur + `GlassBoxBreakdown` + `WhatIfSlider` |
+| `@/components/siswa/SkemaMandiriView` | `SkemaMandiriView()` | `ux-fade-up`, `ux-stagger` | Pemilih skema Mandiri UNUD/Undiksha/PNB & aturan wajib CBT Undiksha |
+| `@/components/siswa/PortofolioView` | `PortofolioView()` | `ux-fade-up`, `ux-stagger` | Atur urutan prioritas pilihan 1–2 per jalur & validasi kuota |
+| `@/components/siswa/RoadmapView` | `RoadmapView()` | `ux-fade-up` | Checklist 71 langkah terfilter + unduh daftar berkas `.txt` |
+| `@/components/siswa/BandingkanProdiView` | `BandingkanProdiView()` | `ux-fade-up` | Tabel perbandingan 3 prodi sejajar (12 baris metrik) |
+| `@/components/siswa/RencanaBView` | `RencanaBView()` | `ux-fade-up`, `ux-hover-lift`, `ux-stagger` | Kartu saran prodi cadangan `Aman`/`Realistis` + simpan ke SNBT |
+| `@/components/siswa/SimulasiStrategiView` | `SimulasiStrategiView()` | `ux-fade-up` | Simulasi F3 efek *lockout* SNBP nasional terhadap SNBT/Mandiri |
+| `@/components/siswa/PengaturanAkun` | `PengaturanAkun()` | `ux-fade-up`, `ux-scale-in` | Kelola profil, avatar Inkfolk/ImageKit, tautan orang tua, & hapus akun |
+| `@/components/siswa/PersetujuanData` | `PersetujuanData()` | `ux-fade-up`, `ux-scale-in`, `ux-stagger` | Layar persetujuan privasi F7 sebelum pengisian profil nilai |
+| `@/components/siswa/CheckinAwal` | `CheckinAwal()` | `ux-fade-up`, `ux-scale-in`, `ux-stagger` | Check-in refleksi 3 skala awal (`SEBELUM`) |
+| `@/components/siswa/HalamanOrangTuaView` | `HalamanOrangTuaView()` | `ux-fade-up` | Pengelola tautan berbagi `/ortu/[token]` & kontrol 5 izin bagian |
+
+#### 4. Orang Tua, Admin & Splash Screen (3 berkas)
+
+| Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
+|---|---|---|---|
+| `@/components/ortu/OrtuView` | `OrtuView({ token })` | `no-print`, `ux-fade-up`, `ux-scale-in` | Ringkasan strategi read-only untuk orang tua + tombol cetak PDF |
+| `@/components/admin/AdminDashboard` | `AdminDashboard()` | `ux-drawer-in`, `ux-fade-up` | Dashboard metrik agregat tanpa PII & editor data publik |
+| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=2400, durasiKeluarMs=400, teksStatus, teksFooter })` | — | Layar pembuka animasi gradien `#04409A -> #0266B0` |
+
+#### Snippet Pemanggilan Cepat
+
+```jsx
+// 1. Data siswa terpusat (hanya di dalam subtree SiswaLayout)
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+const { user, profile, portfolio, checkins, ensureProdi, refreshAll } = useSiswaData();
+
+// 2. Kartu beraksen garis kiri + ZoneBadge
+import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
+<article className="ux-hover-lift relative flex flex-col gap-3 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white p-5 pl-6">
+  <div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', getZoneAccentClass(zona))} />
+  <ZoneBadge zona={zona} label="Perkiraan" />
+</article>
+
+// 3. Primitif UI (Button, Card, Slider, Chart)
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Slider } from '@/components/ui/slider';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+```
 
 ### B. Mesin Logika, AI, Keamanan & API (`src/lib/` & `src/app/api/`)
 
@@ -323,3 +447,7 @@ Bagian ini mendokumentasikan 5 temuan audit terhadap aplikasi serta status tinda
 ### 5. Mengapa Image #2 Langsung Menampilkan `100% siap daftar` dan Data Sudah Terisi Semua
 - **Status:** **Terjelaskan (Bukan Bug)** (`DashboardSiswa.jsx` & `scripts/seed-juri.js`)
 - **Fakta Kode & Penjelasan:** Persentase dihitung dari 4 tonggak × 25% (`profilLengkap` + `targetCount > 0` + `portofolioSiap` + `checkins.length > 0`). Tampilan **`100% siap daftar`**, **`Ilmu Komputer · Undiksha`**, **`Profil & nilai: Lengkap`**, **`Target prodi: 5 prodi`**, **`Portofolio pilihan: Tersimpan`**, dan **`Check-in refleksi: 2x`** muncul karena sesi uji coba tersebut login memakai akun **Demo Juri** (`juri.demo@unipath.id`) yang sengaja sudah di-*seed* penuh lewat `scripts/seed-juri.js`. Akun baru dari `/daftar` tetap memulai progres dari **0%**.
+
+### 6. Konsistensi Token CSS vs Hardcode Hex & Pola Garis Aksen Kartu
+- **Status:** **Catatan Audit (Belum Diubah di Kode)** (`src/app/globals.css`, `RencanaBView.jsx`, `HasilZonaView.jsx`, `BandingkanProdiView.jsx`)
+- **Fakta Kode:** Beberapa komponen masih memakai hex langsung (`#123B70`, `#D5DEE9`, `#0277CF`, `#E8F4FF`) alih-alih token `:root` (`text-foreground`, `border-border`, `bg-primary`, `bg-secondary`). Selain itu, kartu beraksen garis kiri di `RencanaBView.jsx`, `HasilZonaView.jsx`, dan `CekZonaCepat.jsx` memakai `<div className="absolute inset-y-0 left-0 w-1 ...">` di dalam `overflow-hidden rounded-[10px]` / `rounded-[16px]` (sehingga ujung garis ikut terpotong lengkung sudut), sedangkan `BandingkanProdiView.jsx` memakai `border-l-4 border-l-[#0277CF]`.
