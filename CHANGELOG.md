@@ -4,6 +4,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-15 · satria/performa-beranda-100
 
+- **Deploy:** produksi `unipath-gules.vercel.app` diperbarui; PSI produksi median 100/100/100/100 mobile dan desktop (3 run, satu run 98). PR #28 ke `main`.
 - **Tambah:** hasil akhir di `docs/PERFORMA.md` — **100/100/100/100 pada mobile dan desktop** (median 3 run), dari baseline 61/60. Kunci terakhir: poster LCP memakai aset 480 px (10–12 KiB) dengan `next/image preload`, dua kapsul samping kembali lazy, dan animasi WebGL hanya aktif saat pointer masuk hero.
 
 - **Perbaiki:** LCP mobile 1,4 s → 2,3 s → dikejar ≤1,2 s dengan memindahkan poster ASCII ke HTML awal (`gradient-ascii-poster` + media query), karena sebelumnya poster baru dipasang setelah hidrasi. Elemen LCP sebelumnya `indo-student-2.jpg` yang `loading="lazy"` kini `loading="eager"` + `fetchPriority="high"`. Hasil PSI preview: **Performance 99, TBT 20 ms** (baseline 61 dan 16.360 ms).
