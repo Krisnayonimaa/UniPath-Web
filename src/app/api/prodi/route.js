@@ -1,30 +1,5 @@
-import { cacheLife, cacheTag } from "next/cache";
-import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonOk } from "@/lib/http";
-import { Prodi, RoadmapLangkah } from "@/lib/models";
-
-async function getCachedProdiList() {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("prodi");
-
-  await connectDB();
-  const [prodi, roadmap] = await Promise.all([
-    Prodi.find({}).sort({ ptn: 1, nama_prodi: 1 }).lean(),
-    RoadmapLangkah.find({}).sort({ jalur: 1, ptn: 1, urutan: 1 }).lean(),
-  ]);
-
-  return {
-    prodi: prodi.map((item) => ({
-      ...item,
-      _id: item._id.toString(),
-    })),
-    roadmap: roadmap.map((item) => ({
-      ...item,
-      _id: item._id.toString(),
-    })),
-  };
-}
+import { getCachedProdiList } from "@/lib/prodi-data";
 
 export async function GET(request) {
   try {
@@ -36,6 +11,10 @@ export async function GET(request) {
     const includeRoadmap = searchParams.get("roadmap") === "1";
 
     const cached = await getCachedProdiList();
+    // RoadmapView hanya membaca roadmap; jangan ikut kirim 133 prodi.
+    if (includeRoadmap) {
+      return jsonOk({ roadmap: cached.roadmap });
+    }
     let list = cached.prodi;
 
     if (ptn) {
@@ -65,7 +44,6 @@ export async function GET(request) {
       sumber: "API Resmi SNPMB 2026",
       tahun: 2026,
       data: list,
-      ...(includeRoadmap ? { roadmap: cached.roadmap } : {}),
     });
   } catch (err) {
     return handleRouteError(

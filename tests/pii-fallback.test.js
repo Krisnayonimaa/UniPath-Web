@@ -590,7 +590,7 @@ test("Helper ImageKit validasi file, Basic auth, dan optimasi URL CDN", () => {
   assert.ok(auth.startsWith("Basic "));
 });
 
-test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran gambar aktifkan Vision AI", async () => {
+test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran gambar tidak dikirim ke AI", async () => {
   resetAiQuotaState();
   const uid = "test-a9-user";
   resetRateLimit(`ai_konsul_user:${uid}`);
@@ -624,27 +624,20 @@ test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran g
   assert.ok(rOffTopic.jawaban.includes("di luar seleksi PTN"));
   assert.ok(!rOffTopic.jawaban.includes("8.4%"));
 
-  // 2) Lampiran gambar otomatis memprioritaskan tier Vision (Hydrogen/Gemma) & mengirim image_url
-  let capturedPayload = null;
-  const mockVisionFetch = async (_url, opts) => {
-    capturedPayload = JSON.parse(opts.body);
+  // 2) Lampiran gambar tidak pernah dikirim ke AI (foto rapor/kartu memuat nama & NISN)
+  let capturedBody = "";
+  const mockFetch = async (_url, opts) => {
+    capturedBody = opts.body;
     return {
       ok: true,
       status: 200,
       json: async () => ({
-        choices: [
-          {
-            message: {
-              content:
-                "Gambar sudah dianalisis (perkiraan, API Resmi SNPMB 2026). Fokuskan pilihan pada zona Aman dan Realistis.",
-            },
-          },
-        ],
+        choices: [{ message: { content: "Ketik skor tryout-mu ya (perkiraan, API Resmi SNPMB 2026)." } }],
       }),
     };
   };
 
-  const rVision = await jawabKonsulAi({
+  const rGambar = await jawabKonsulAi({
     pertanyaan: "Bantu analisis foto nilai tryout ini",
     konteks: SAMPLE_CONTEXT,
     lampiran: {
@@ -655,15 +648,15 @@ test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran g
       data_url: "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
     },
     userId: uid,
-    fetchImpl: mockVisionFetch,
+    fetchImpl: mockFetch,
     env: MULTI_PROVIDER_ENV,
   });
 
-  assert.equal(rVision.is_fallback, false);
-  assert.equal(rVision.model_digunakan, "gemini-4-hydrogen");
-  const lastMsg = capturedPayload.messages[capturedPayload.messages.length - 1];
-  assert.ok(Array.isArray(lastMsg.content));
-  assert.equal(lastMsg.content[0].type, "text");
-  assert.equal(lastMsg.content[1].type, "image_url");
-  assert.equal(lastMsg.content[1].image_url.url, "data:image/jpeg;base64,/9j/4AAQSkZJRg==");
+  assert.equal(rGambar.is_fallback, false);
+  assert.ok(capturedBody.length > 0);
+  assert.ok(!capturedBody.includes("data:image"));
+  assert.ok(!capturedBody.includes("image_url"));
+  const lastMsg = JSON.parse(capturedBody).messages.at(-1);
+  assert.equal(typeof lastMsg.content, "string");
+  assert.ok(lastMsg.content.includes("gambar_tidak_dibaca"));
 });

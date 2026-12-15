@@ -63,19 +63,19 @@ export async function PUT(request) {
       updated = await Model.findByIdAndUpdate(
         id,
         { $set: data },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
     } else if (tipe === "aturan_jalur") {
       updated = await AturanJalur.findOneAndUpdate(
         { kode: data.kode || "default_2026" },
         { $set: data },
-        { upsert: true, new: true, runValidators: true }
+        { upsert: true, returnDocument: "after", runValidators: true }
       );
     } else if (tipe === "prodi" && data.kode_prodi) {
       updated = await Prodi.findOneAndUpdate(
         { kode_prodi: data.kode_prodi },
         { $set: data },
-        { upsert: true, new: true, runValidators: true }
+        { upsert: true, returnDocument: "after", runValidators: true }
       );
     } else {
       return jsonError(
