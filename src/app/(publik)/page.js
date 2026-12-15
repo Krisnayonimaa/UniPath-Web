@@ -8,13 +8,8 @@ import {
   Scale,
   ShieldCheck,
 } from 'lucide-react';
-import {
-  BlurText,
-  CountUp,
-  FadeContent,
-  LogoLoop,
-  SpotlightCard,
-} from '@/components/ui/reactbits';
+import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
+import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import ScrollFAQAccordion from '@/components/ui/scroll-faqaccordion';
 import { GradientASCII } from '@/components/ui/GradientASCII';
 import { getPublikStats } from '@/lib/publik-stats';
@@ -341,13 +336,13 @@ export default async function LandingPage() {
               />
             </h1>
 
-            <FadeContent eager delay={120} y={10}>
+            <Reveal delay={120} y={10}>
               <p className="max-w-[460px] text-[15px] leading-[23px] text-[#4A5A6B] dark:text-[#C9D8EA]">
                 Lihat perkiraan peluangmu di UNUD, Undiksha, dan PNB untuk jalur SNBP, SNBT, dan Mandiri, lengkap dengan aturan dan roadmap berkasnya.
               </p>
-            </FadeContent>
+            </Reveal>
 
-            <FadeContent eager delay={200} y={10}>
+            <Reveal delay={200} y={10}>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/daftar"
@@ -363,9 +358,9 @@ export default async function LandingPage() {
                   Lihat data prodi
                 </Link>
               </div>
-            </FadeContent>
+            </Reveal>
 
-            <FadeContent eager delay={280} y={8}>
+            <Reveal delay={280} y={8}>
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <div className="flex items-center -space-x-2.5">
                   {HERO_REVIEWERS.map((r) => (
@@ -402,14 +397,14 @@ export default async function LandingPage() {
                   </p>
                 </div>
               </div>
-            </FadeContent>
+            </Reveal>
           </div>
 
           {/* Hero Kanan: 3 Kapsul Foto Asli Siswa Indonesia + Maskot Pathy + Kartu 3 PTN */}
           <div className="relative mx-auto w-full max-w-[470px] md:col-span-6">
             <div className="flex items-end justify-center gap-3 pt-2 sm:gap-4 md:justify-end">
               {/* Kapsul Kiri */}
-              <FadeContent eager delay={120} y={14}>
+              <Reveal delay={120} y={14}>
                 <div className="h-[215px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[275px] sm:w-[130px]">
                   <Image
                     src="/images/hero/indo-student-1.jpg"
@@ -417,13 +412,14 @@ export default async function LandingPage() {
                     width={540}
                     height={900}
                     sizes="(max-width: 640px) 110px, 144px"
+                    loading="eager"
                     className="size-full object-cover object-center"
                   />
                 </div>
-              </FadeContent>
+              </Reveal>
 
               {/* Kapsul Tengah (Paling Tinggi) */}
-              <FadeContent eager delay={200} y={18}>
+              <Reveal delay={200} y={18}>
                 <div className="h-[260px] w-[110px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#EDF0F3] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[330px] sm:w-[144px]">
                   <Image
                     src="/images/hero/indo-student-2.jpg"
@@ -431,13 +427,15 @@ export default async function LandingPage() {
                     width={540}
                     height={900}
                     sizes="(max-width: 640px) 110px, 144px"
+                    loading="eager"
+                    fetchPriority="high"
                     className="size-full object-cover object-center"
                   />
                 </div>
-              </FadeContent>
+              </Reveal>
 
               {/* Kapsul Kanan */}
-              <FadeContent eager delay={280} y={14}>
+              <Reveal delay={280} y={14}>
                 <div className="h-[205px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[260px] sm:w-[130px]">
                   <Image
                     src="/images/hero/indo-student-3.jpg"
@@ -445,14 +443,15 @@ export default async function LandingPage() {
                     width={540}
                     height={900}
                     sizes="(max-width: 640px) 110px, 144px"
+                    loading="eager"
                     className="size-full object-cover object-center"
                   />
                 </div>
-              </FadeContent>
+              </Reveal>
             </div>
 
             {/* Kartu Bersih 3 PTN Negeri di Bali + Maskot Pathy */}
-            <FadeContent eager delay={340} y={12}>
+            <Reveal delay={340} y={12}>
               <div className="relative mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs dark:border-[#1E3A63] dark:bg-[#0F2647]/95">
                 <div className="flex items-center gap-3.5">
                   <div className="relative grid size-12 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] dark:bg-[#123B70]">
@@ -494,7 +493,7 @@ export default async function LandingPage() {
                   <ArrowUpRight className="size-4" aria-hidden />
                 </Link>
               </div>
-            </FadeContent>
+            </Reveal>
           </div>
         </div>
       </section>
