@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/http";
-import { Checkin, Portfolio, Prodi, ShareLink, User } from "@/lib/models";
+import { Checkin, Portfolio, ShareLink, User } from "@/lib/models";
+import { getCachedZoneData } from "@/lib/zone-data";
 
 const PESAN_TIDAK_AKTIF =
   "Tautan ringkasan ini sudah tidak aktif atas permintaan pemilik akun.";
@@ -34,9 +35,7 @@ export async function GET(_request, { params }) {
             .lean()
         : Promise.resolve([]),
       bagian.has("zona") || bagian.has("portofolio")
-        ? Prodi.find({})
-            .select("kode_prodi ptn nama_prodi ukt_rentang akreditasi")
-            .lean()
+        ? getCachedZoneData().then((d) => d.daftarProdi)
         : Promise.resolve([]),
     ]);
 

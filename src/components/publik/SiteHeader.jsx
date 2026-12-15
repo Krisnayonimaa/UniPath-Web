@@ -25,6 +25,10 @@ export function Wordmark({
       <img
         src={src}
         alt="UniPath"
+        width={110}
+        height={34}
+        fetchPriority="high"
+        decoding="async"
         className={cn('h-[34px] w-auto object-contain xl:h-[42px]', imgClassName)}
       />
     </Link>
@@ -309,7 +313,7 @@ export default function SiteHeader() {
                     onHeroTop
                       ? aktif
                         ? 'font-semibold text-white'
-                        : 'font-semibold text-white/95 hover:text-white'
+                        : 'font-semibold text-white hover:text-white'
                       : aktif
                         ? 'font-semibold text-[#123B70] dark:text-white'
                         : 'font-semibold text-[#123B70]/85 hover:text-[#123B70] dark:text-[#E8F4FF]/90 dark:hover:text-white'
@@ -353,7 +357,7 @@ export default function SiteHeader() {
               className={cn(
                 'hidden items-center justify-center px-2 py-2 font-sans text-[14px] font-semibold transition-colors',
                 onHeroTop
-                  ? 'text-white/95 hover:text-white'
+                  ? 'text-white hover:text-white'
                   : 'text-[#123B70] hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]',
                 !polos && 'lg:inline-flex'
               )}
