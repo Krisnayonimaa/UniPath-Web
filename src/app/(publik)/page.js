@@ -109,31 +109,31 @@ const TINGKAT_PELUANG = [
 
 const SUMBER_DATA_LOOP = [
   {
-    logo: '/images/sumber/snpmb.svg',
+    logo: '/images/sumber/snpmb.png',
     nama: 'Portal SNPMB Nasional',
     host: 'snpmb.id',
     href: 'https://snpmb.id',
   },
   {
-    logo: '/images/sumber/unud.svg',
+    logo: '/images/sumber/unud.png',
     nama: 'Universitas Udayana',
     host: 'pmb.unud.ac.id',
     href: 'https://pmb.unud.ac.id',
   },
   {
-    logo: '/images/sumber/undiksha.svg',
+    logo: '/images/sumber/undiksha.png',
     nama: 'Universitas Pendidikan Ganesha',
     host: 'penerimaan.undiksha.ac.id',
     href: 'https://penerimaan.undiksha.ac.id',
   },
   {
-    logo: '/images/sumber/pnb.svg',
+    logo: '/images/sumber/pnb.png',
     nama: 'Politeknik Negeri Bali',
     host: 'sion.pnb.ac.id',
     href: 'https://sion.pnb.ac.id',
   },
   {
-    logo: '/images/sumber/pddikti.svg',
+    logo: '/images/sumber/pddikti.png',
     nama: 'Pangkalan Data Pendidikan Tinggi',
     host: 'pddikti.kemdiktisaintek.go.id',
     href: 'https://pddikti.kemdiktisaintek.go.id',
