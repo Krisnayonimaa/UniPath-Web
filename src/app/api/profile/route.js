@@ -7,13 +7,12 @@ import { profileSchema } from "@/lib/validasi/profile";
 
 export async function GET() {
   try {
-    const { session, errorResponse } = await requireStudent();
+    const { session, user, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
 
     await connectDB();
 
-    const [user, profile, portfolio] = await Promise.all([
-      User.findById(session.uid).select("-password_hash").lean(),
+    const [profile, portfolio] = await Promise.all([
       Profile.findOne({ user_id: session.uid }).lean(),
       Portfolio.findOne({ user_id: session.uid }).lean(),
     ]);
