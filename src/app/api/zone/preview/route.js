@@ -1,6 +1,5 @@
-import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
-import { AturanJalur, MapelPendukungTka, Prodi } from "@/lib/models";
+import { getCachedZoneData } from "@/lib/zone-data";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { buildPreviewProfil, zonePreviewSchema } from "@/lib/validasi/preview";
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "@/lib/zona";
@@ -29,13 +28,7 @@ export async function POST(request) {
       return jsonZodError(parsed.error);
     }
 
-    await connectDB();
-
-    const [daftarProdi, petaMapelTka, aturanDb] = await Promise.all([
-      Prodi.find({}).lean(),
-      MapelPendukungTka.find({}).lean(),
-      AturanJalur.findOne({ kode: "default_2026" }).lean(),
-    ]);
+    const { daftarProdi, petaMapelTka, aturanDb } = await getCachedZoneData();
 
     const umum = parsed.data.pilihan_prodi || [];
     const pilihan = {

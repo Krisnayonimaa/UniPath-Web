@@ -1,14 +1,8 @@
 import { recordDailyAggregate } from "@/lib/aggregates";
 import { requireStudent } from "@/lib/auth";
-import { connectDB } from "@/lib/db";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
-import {
-  AturanJalur,
-  MapelPendukungTka,
-  Portfolio,
-  Prodi,
-  Profile,
-} from "@/lib/models";
+import { Portfolio, Profile } from "@/lib/models";
+import { getCachedZoneData } from "@/lib/zone-data";
 import { zoneCalculateSchema } from "@/lib/validasi/portfolio";
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "@/lib/zona";
 
@@ -23,14 +17,10 @@ export async function POST(request) {
       return jsonZodError(parsed.error);
     }
 
-    await connectDB();
-
-    const [savedProfile, daftarProdi, petaMapelTka, aturanDb] =
+    const [savedProfile, { daftarProdi, petaMapelTka, aturanDb }] =
       await Promise.all([
         Profile.findOne({ user_id: session.uid }).lean(),
-        Prodi.find({}).lean(),
-        MapelPendukungTka.find({}).lean(),
-        AturanJalur.findOne({ kode: "default_2026" }).lean(),
+        getCachedZoneData(),
       ]);
 
     const profilEfektif = parsed.data.profil_override
