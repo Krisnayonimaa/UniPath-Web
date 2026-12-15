@@ -76,4 +76,6 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Kontras label kecil lolos AA → Accessibility 100 di PSI
 - [x] Median 3 run mobile + 3 run desktop = **100/100/100/100** (15 Des 17:57, LCP mobile 1,3 s, TBT 0–20 ms)
 - [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion
+- [x] Verifikasi PSI di produksi `unipath-gules.vercel.app` — median 100 mobile & desktop
+- [x] PR #28 ke `main`
 - [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional

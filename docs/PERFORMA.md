@@ -43,9 +43,23 @@ Tautan laporan: [run 1](https://pagespeed.web.dev/analysis/https-unipath-rl0n980
 
 Perjalanan: Performance 61 → 100 (mobile), 60 → 100 (desktop). TBT 16.360 ms → 0–20 ms. Accessibility 96 → 100.
 
+## Verifikasi di produksi — 15 Des 18:05 WITA
+
+Deploy produksi: `unipath-qph5rqg7f-stactraproject.vercel.app`, alias `https://unipath-gules.vercel.app/` (commit `a67b6ed`).
+
+| Run | Mobile (Perf/A11y/BP/SEO) | FCP | LCP | TBT | CLS | SI | Desktop (Perf/A11y/BP/SEO) | LCP | TBT |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | **100/100/100/100** | 1,0 s | 1,2 s | 20 ms | 0 | 2,0 s | **100/100/100/100** | 0,3 s | 0 ms |
+| 2 | 98/100/100/100 | 1,0 s | 1,2 s | 0 ms | 0 | 3,8 s | 98/100/100/100 | 0,3 s | 0 ms |
+| 3 | **100/100/100/100** | 0,9 s | 1,7 s | 0 ms | 0 | 2,0 s | **100/100/100/100** | 0,3 s | 0 ms |
+
+**Median = 100** mobile dan desktop; tidak ada run di bawah 97. Run 2 turun ke 98 karena Speed Index 3,8 s — variasi lingkungan headless, bukan regresi kode (LCP dan TBT tetap 1,2 s / 0 ms pada run yang sama).
+Tautan: [run 1](https://pagespeed.web.dev/analysis/https-unipath-gules-vercel-app/l1ubl27y6pqdalybapaj46?form_factor=mobile) · [run 2](https://pagespeed.web.dev/analysis/https-unipath-gules-vercel-app/gov6nxd0zxu0wvz9ba9q03?form_factor=mobile) · [run 3](https://pagespeed.web.dev/analysis/https-unipath-gules-vercel-app/8ltiuorccojwf27cnvmtgx?form_factor=mobile)
+
 ## Sisa pekerjaan
 
 - [ ] Uji HP Android nyata/throttle 6×, mode gelap, reduced-motion.
 - [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional.
-- [ ] Deploy ke produksi + PR ke `main` (menunggu persetujuan).
+- [x] Deploy ke produksi (`unipath-gules.vercel.app`) + PR #28 ke `main`
+- [ ] Review dan merge PR #28
 - [ ] (Opsional) `useReportWebVitals` → `/api/rum` tanpa PII untuk data lapangan.
