@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function BlurText({
@@ -217,6 +218,142 @@ export function SpotlightCard({
         }}
       />
       <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
+}
+
+export function LogoLoop({ items = [], className }) {
+  return (
+    <div className={cn('relative overflow-hidden py-1', className)}>
+      <style>{`
+        @keyframes rbLogoLoop {
+          from {
+            transform: translateX(0);
+          }
+          to {
+            transform: translateX(-50%);
+          }
+        }
+        .rb-logo-track {
+          display: flex;
+          width: max-content;
+          animation: rbLogoLoop 30s linear infinite;
+        }
+        .rb-logo-track:hover {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rb-logo-track {
+            animation: none !important;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+          }
+          .rb-logo-dup {
+            display: none;
+          }
+        }
+      `}</style>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#F7FAFD] to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#F7FAFD] to-transparent"
+      />
+      <div className="rb-logo-track gap-3">
+        {[0, 1].map((dup) => (
+          <div
+            key={dup}
+            aria-hidden={dup === 1 || undefined}
+            className={cn('flex shrink-0 items-center gap-3', dup === 1 && 'rb-logo-dup')}
+          >
+            {items.map((item) => (
+              <a
+                key={`${dup}-${item.nama}`}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                tabIndex={dup === 1 ? -1 : undefined}
+                className="group flex items-center gap-3 rounded-[12px] border border-[#D5DEE9] bg-white px-4 py-2.5 shadow-2xs transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]/40"
+              >
+                <span className="grid h-8 min-w-[44px] place-items-center rounded-[8px] bg-[#E8F4FF] px-2 font-heading text-[12px] font-bold tracking-wide text-[#0277CF]">
+                  {item.kode}
+                </span>
+                <span className="text-left">
+                  <span className="block text-[13px] leading-tight font-semibold text-[#123B70] group-hover:text-[#0277CF]">
+                    {item.nama}
+                  </span>
+                  <span className="block text-[11px] leading-tight text-[#6B6B6B]">
+                    {item.host}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function FaqAccordion({ items = [], className }) {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  return (
+    <div
+      className={cn(
+        'divide-y divide-[#EDF0F3] rounded-[16px] border border-[#D5DEE9] bg-white',
+        className
+      )}
+    >
+      {items.map(([q, a], idx) => {
+        const terbuka = openIndex === idx;
+        const panelId = `faq-panel-${idx}`;
+        const buttonId = `faq-trigger-${idx}`;
+        return (
+          <div key={q} className="px-5 py-4">
+            <button
+              id={buttonId}
+              type="button"
+              aria-expanded={terbuka}
+              aria-controls={panelId}
+              onClick={() => setOpenIndex((prev) => (prev === idx ? -1 : idx))}
+              className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+            >
+              <span
+                className={cn(
+                  'text-[15px] leading-[22px] font-semibold transition-colors',
+                  terbuka ? 'text-[#0277CF]' : 'text-[#123B70] hover:text-[#0277CF]'
+                )}
+              >
+                {q}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  'size-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
+                  terbuka ? 'rotate-180 text-[#0277CF]' : 'text-[#6B6B6B]'
+                )}
+              />
+            </button>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={buttonId}
+              className={cn(
+                'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                terbuka ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              )}
+            >
+              <div className="overflow-hidden">
+                <p className="pt-2.5 text-[13.5px] leading-[21px] text-[#4A5A6B]">{a}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

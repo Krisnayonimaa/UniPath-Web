@@ -4,21 +4,22 @@ import {
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
-  Check,
-  CheckCircle2,
-  ChevronDown,
   HelpCircle,
   Scale,
   ShieldCheck,
-  X,
 } from 'lucide-react';
 import {
   BlurText,
   CountUp,
   FadeContent,
+  FaqAccordion,
+  LogoLoop,
   SpotlightCard,
 } from '@/components/ui/reactbits';
 import { GradientASCII } from '@/components/ui/GradientASCII';
+import { getPublikStats } from '@/lib/publik-stats';
+
+export const revalidate = 300;
 
 const HERO_REVIEWERS = [
   { src: '/images/hero/reviewer-1.webp', nama: 'Putu', tag: 'Putu · SNBP UNUD' },
@@ -108,45 +109,111 @@ const TINGKAT_PELUANG = [
   },
 ];
 
-const PERAN_BANTU = [
-  'Memahami aturan jalur SNBP, SNBT, dan Mandiri',
-  'Menyiapkan daftar berkas dan jadwal tiap jalur',
-  'Memetakan perkiraan peluang dari data tahun lalu',
-];
-
-const PERAN_BUKAN = [
-  'Bukan situs pendaftaran resmi SNPMB atau PTN',
-  'Bukan penjamin kelulusan di kampus mana pun',
-  'Bukan pengganti diskusi dengan Guru BK dan orang tua',
+const SUMBER_DATA_LOOP = [
+  {
+    kode: 'SNPMB',
+    nama: 'Portal SNPMB Nasional',
+    host: 'snpmb.id',
+    href: 'https://snpmb.id',
+  },
+  {
+    kode: 'UNUD',
+    nama: 'Universitas Udayana',
+    host: 'pmb.unud.ac.id',
+    href: 'https://pmb.unud.ac.id',
+  },
+  {
+    kode: 'UNDIKSHA',
+    nama: 'Universitas Pendidikan Ganesha',
+    host: 'penerimaan.undiksha.ac.id',
+    href: 'https://penerimaan.undiksha.ac.id',
+  },
+  {
+    kode: 'PNB',
+    nama: 'Politeknik Negeri Bali',
+    host: 'sion.pnb.ac.id',
+    href: 'https://sion.pnb.ac.id',
+  },
+  {
+    kode: 'PDDIKTI',
+    nama: 'Pangkalan Data Pendidikan Tinggi',
+    host: 'pddikti.kemdiktisaintek.go.id',
+    href: 'https://pddikti.kemdiktisaintek.go.id',
+  },
+  {
+    kode: 'DIKTI',
+    nama: 'Kemendikbudristek',
+    host: 'dikti.kemdikbud.go.id',
+    href: 'https://www.kemdikbud.go.id',
+  },
 ];
 
 const FAQ = [
   [
-    'Apakah hasilnya peluang pasti diterima?',
-    'Tidak. Tingkat peluang adalah perkiraan dari data seleksi tahun lalu. Keputusan akhir tetap di panitia SNPMB dan PTN.',
+    'Kalau hasilnya peluang besar, berarti pasti diterima?',
+    'Belum tentu. Angka di UniPath adalah perkiraan dari keketatan dan daya tampung tahun sebelumnya, sedangkan keputusan lulus tetap di tangan panitia SNPMB dan PTN.',
   ],
   [
-    'Kampus dan prodi apa yang tersedia?',
-    'Program studi di Universitas Udayana (UNUD), Universitas Pendidikan Ganesha (Undiksha), dan Politeknik Negeri Bali (PNB).',
+    'Kampus dan prodi apa saja yang ada di UniPath?',
+    'Semua program studi S1, D4, dan D3 di Universitas Udayana (UNUD), Universitas Pendidikan Ganesha (Undiksha), dan Politeknik Negeri Bali (PNB).',
   ],
   [
-    'Data apa yang perlu saya isi?',
-    'Nilai rapor, nilai TKA bila sudah ada, dan perkiraan skor UTBK. Semua data pribadimu hanya bisa dilihat olehmu.',
+    'Data apa saja yang perlu diisi di awal?',
+    'Cukup rata-rata nilai rapor semester 1 sampai 5, nilai TKA kalau sudah ikut, dan perkiraan skor UTBK. Kamu bebas melengkapi sisanya belakangan dari dashboard.',
   ],
   [
-    'Bagaimana kalau belum punya nilai TKA?',
-    'Kamu tetap bisa mengisi perkiraanmu. Hasil perhitungan otomatis diberi keterangan memakai estimasi dan bisa diperbarui kapan saja.',
+    'Belum punya nilai TKA atau skor tryout UTBK, masih bisa dipakai?',
+    'Masih bisa. Kamu tinggal masukkan angka perkiraanmu dulu, dan sistem memberi tanda bahwa hitungan masih memakai estimasi agar kamu tahu bagian mana yang perlu diperbarui.',
+  ],
+  [
+    'Aman tidak kalau memasukkan nilai rapor di sini?',
+    'Aman. Biodata, nilai rapor, dan catatan check-in hanya bisa dibuka oleh pemilik akun, dan identitas seperti nama, email, atau asal sekolah tidak pernah dikirim ke layanan AI.',
+  ],
+  [
+    'Pilihan prodi bisa diubah lagi setelah melihat hasilnya?',
+    'Bisa kapan saja. Kamu dapat membandingkan sampai 6 target prodi sekaligus dan menggeser simulasi nilai untuk menyiapkan Rencana A maupun Rencana B.',
+  ],
+  [
+    'Apa bedanya halaman cek peluang dengan Bot Konsul?',
+    'Peluang dihitung memakai rumus tetap dari data resmi supaya angkanya konsisten. Bot Konsul membantumu memahami arti angka itu dan menyiapkan berkas dengan bahasa yang mudah diikuti.',
+  ],
+  [
+    'Apakah orang tua bisa ikut melihat rencana prodi saya?',
+    'Bisa lewat tautan khusus halaman orang tua yang bisa kamu bagikan atau matikan sendiri dari akunmu, tanpa perlu memberi kata sandi akun.',
   ],
 ];
 
-const KEUNTUNGAN = [
-  'Perkiraan peluang untuk 6 prodi sekaligus',
-  'Aturan tiap jalur dalam bahasa sederhana',
-  'Roadmap berkas dan tanggal per jalur',
-  'Rencana A dan B yang bisa diubah kapan saja',
+const GALERI_KEGIATAN = [
+  {
+    src: '/images/gallery/activity-1.webp',
+    alt: 'Siswa berdiskusi bersama membandingkan pilihan prodi dan jalur masuk',
+    label: 'Diskusi pilih prodi',
+  },
+  {
+    src: '/images/gallery/activity-2.webp',
+    alt: 'Pelajar mengecek syarat jalur SNBP dan SNBT di laptop',
+    label: 'Cek syarat jalur',
+  },
+  {
+    src: '/images/gallery/activity-3.webp',
+    alt: 'Catatan jadwal pendaftaran dan strategi Rencana A dan B',
+    label: 'Susun Rencana A & B',
+  },
+  {
+    src: '/images/gallery/activity-4.webp',
+    alt: 'Mahasiswa di lingkungan kampus negeri setelah lolos seleksi',
+    label: 'Menuju kampus tujuan',
+  },
+  {
+    src: '/images/gallery/activity-5.webp',
+    alt: 'Siswa kelas XII berlatih persiapan UTBK secara bertahap',
+    label: 'Latihan UTBK bertahap',
+  },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const { totalSiswa } = await getPublikStats();
+  const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
   return (
     <div className="bg-white">
       {/* 1. Hero dengan Grid Halus */}
@@ -255,7 +322,13 @@ export default function LandingPage() {
                 </div>
                 <div className="text-[12.5px] leading-[1.35]">
                   <p className="font-semibold text-[#123B70]">
-                    Dipakai siswa SMA/SMK Bali cek peluang
+                    {punyaStatSiswa ? (
+                      <>
+                        <CountUp to={totalSiswa} suffix="+" duration={800} /> siswa Bali sudah cek peluang
+                      </>
+                    ) : (
+                      'Dipakai siswa SMA/SMK Bali cek peluang'
+                    )}
                   </p>
                   <p className="text-[#6B6B6B]">
                     SNBP, SNBT, dan Mandiri · 100% gratis
@@ -479,53 +552,24 @@ export default function LandingPage() {
             })}
           </div>
 
-          {/* Perbaikan Image #1: Kartu Batas Peran UniPath yang Jelas */}
+          {/* Sumber Data Resmi (LogoLoop) & Keterangan Non-Afiliasi */}
           <FadeContent delay={120} y={12}>
-            <div className="rounded-[16px] border border-[#DCE6F2] bg-white p-5 md:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EDF2F7] pb-3.5">
-                <h3 className="text-[15px] font-bold text-[#123B70]">
-                  Batas peran UniPath
-                </h3>
-                <p className="text-[12.5px] text-[#64748B]">
-                  Biar ekspektasimu pas sebelum mulai menyusun strategi.
+            <div className="rounded-[16px] border border-[#D5DEE9] bg-[#F7FAFD] p-5 md:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
+                <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase">
+                  Sumber data resmi
+                </p>
+                <p className="text-[12.5px] text-[#4A5A6B]">
+                  UniPath mengolah data publik resmi berikut sebagai perkiraan, bukan situs pendaftaran SNPMB atau pengganti Guru BK.
                 </p>
               </div>
-
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <div className="rounded-[12px] border border-[#CDE6D6] bg-[#F7FCF9] p-4">
-                  <p className="text-[13px] font-bold text-[#1D7347]">
-                    Yang UniPath bantu
-                  </p>
-                  <ul className="mt-2.5 space-y-2 text-[13px] leading-[19px] text-[#123B70]">
-                    {PERAN_BANTU.map((poin) => (
-                      <li key={poin} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-[#1D7347]" aria-hidden />
-                        <span>{poin}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-[12px] border border-[#E6EEF6] bg-[#F8FAFC] p-4">
-                  <p className="text-[13px] font-bold text-[#475569]">
-                    Bukan peran UniPath
-                  </p>
-                  <ul className="mt-2.5 space-y-2 text-[13px] leading-[19px] text-[#64748B]">
-                    {PERAN_BUKAN.map((poin) => (
-                      <li key={poin} className="flex items-start gap-2">
-                        <X className="mt-0.5 size-4 shrink-0 text-[#94A3B8]" aria-hidden />
-                        <span>{poin}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              <LogoLoop items={SUMBER_DATA_LOOP} />
             </div>
           </FadeContent>
         </div>
       </section>
 
-      {/* 5. FAQ — Yang sering ditanyakan */}
+      {/* 5. FAQ — Yang sering ditanyakan (Single-Open Accordion) */}
       <section
         id="faq"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
@@ -539,91 +583,153 @@ export default function LandingPage() {
               <h2 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
                 Yang sering ditanyakan
               </h2>
-              <p className="text-[13.5px] leading-[20px] text-[#64748B]">
-                Pertanyaanmu belum ada di sini? Tanyakan ke Bot Konsul setelah masuk.
+              <p className="text-[13.5px] leading-[20px] text-[#6B6B6B]">
+                Masih ada yang bikin ragu? Kamu bisa langsung ngobrol dengan Bot Konsul setelah masuk.
               </p>
               <div className="pt-2">
                 <Link
                   href="/masuk?next=/konsul"
-                  className="inline-flex items-center justify-center rounded-[8px] border border-[#DCE6F2] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98]"
+                  className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98]"
                 >
                   Tanya Bot Konsul
                 </Link>
               </div>
             </div>
 
-            <div className="divide-y divide-[#EDF2F7] rounded-[14px] border border-[#E6EEF6] bg-white lg:col-span-8">
-              {FAQ.map(([q, a], i) => (
-                <details key={q} open={i === 0} className="group px-5 py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] leading-[22px] font-bold text-[#123B70] transition-colors group-open:text-[#0277CF] [&::-webkit-details-marker]:hidden">
-                    <span>{q}</span>
-                    <ChevronDown
-                      className="size-4 shrink-0 text-[#64748B] transition-transform duration-200 group-open:rotate-180 group-open:text-[#0277CF]"
-                      aria-hidden
-                    />
-                  </summary>
-                  <p className="mt-2.5 text-[13.5px] leading-[21px] text-[#64748B]">{a}</p>
-                </details>
-              ))}
-            </div>
+            <FaqAccordion items={FAQ} className="lg:col-span-8" />
           </div>
         </FadeContent>
       </section>
 
-      {/* 6. CTA Bawah — Siap menyusun Rencana A dan B? */}
+      {/* 6. CTA & Galeri Siswa — Siap menyusun Rencana A dan B? */}
       <section
         id="tentang"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 pb-16 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <div className="grid items-center gap-8 rounded-[20px] border border-[#DCE6F2] bg-[#F3F8FE] p-6 md:p-10 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-6">
-              <p className="text-[12px] font-semibold text-[#0277CF]">Gratis untuk siswa</p>
-              <h2 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
-                Siap menyusun Rencana A dan B?
-              </h2>
-              <p className="max-w-[430px] text-[13.5px] leading-[20px] text-[#64748B]">
-                Masukkan email untuk membuat akun. Datamu tidak dibagikan ke pihak lain.
-              </p>
+          <div className="rounded-[20px] border border-[#D5DEE9] bg-[#F7FAFD] p-6 md:p-10">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-[500px] space-y-2.5">
+                <p className="text-[12px] font-bold tracking-wider text-[#0277CF] uppercase">
+                  Gratis untuk siswa Bali
+                </p>
+                <h2 className="font-heading text-[28px] leading-tight text-[#123B70] md:text-[34px]">
+                  Susun <span className="text-[#0277CF]">Rencana A dan B</span> dari sekarang
+                </h2>
+                <p className="text-[13.5px] leading-[20px] text-[#4A5A6B]">
+                  Masukkan email untuk mulai memetakan peluang UNUD, Undiksha, dan PNB. Datamu tetap milikmu.
+                </p>
+              </div>
 
-              <form action="/daftar" method="get" className="flex flex-col gap-2.5 pt-1 sm:flex-row">
-                <label htmlFor="cta-email" className="sr-only">
-                  Alamat email
-                </label>
-                <input
-                  id="cta-email"
-                  name="email"
-                  type="email"
-                  placeholder="nama@email.com"
-                  className="h-11 flex-1 rounded-[8px] border border-[#DCE6F2] bg-white px-3.5 text-[14px] text-[#123B70] transition-colors placeholder:text-[#94A3B8] focus:border-[#0277CF] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]"
-                >
-                  <span>Buat akun gratis</span>
-                  <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
-                </button>
-              </form>
-
-              <p className="text-[12px] text-[#64748B]">
-                Sudah punya akun?{' '}
-                <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline">
-                  Masuk
-                </Link>
-              </p>
+              <div className="w-full max-w-[440px]">
+                <form action="/daftar" method="get" className="flex flex-col gap-2.5 sm:flex-row">
+                  <label htmlFor="cta-email" className="sr-only">
+                    Alamat email
+                  </label>
+                  <input
+                    id="cta-email"
+                    name="email"
+                    type="email"
+                    placeholder="nama@email.com"
+                    className="h-11 flex-1 rounded-[8px] border border-[#D5DEE9] bg-white px-3.5 text-[14px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]"
+                  >
+                    <span>Buat akun gratis</span>
+                    <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
+                  </button>
+                </form>
+                <p className="mt-2 text-[12px] text-[#6B6B6B]">
+                  Sudah punya akun?{' '}
+                  <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline">
+                    Masuk di sini
+                  </Link>
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-[16px] border border-[#E6EEF6] bg-white p-6 lg:col-span-6">
-              <h3 className="text-[14px] font-bold text-[#123B70]">Yang kamu dapat</h3>
-              <ul className="mt-3 divide-y divide-[#EDF2F7] text-[13.5px] text-[#475569]">
-                {KEUNTUNGAN.map((teks) => (
-                  <li key={teks} className="flex items-center gap-2.5 py-3 first:pt-1 last:pb-1">
-                    <CheckCircle2 className="size-4 shrink-0 text-[#0277CF]" aria-hidden />
-                    <span>{teks}</span>
-                  </li>
+            {/* Bento Gallery 5 Foto Manusia Asli (.webp) */}
+            <div className="mt-8 grid gap-3.5 lg:grid-cols-12">
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-7">
+                <FadeContent delay={60} y={10} className="sm:col-span-2">
+                  <div className="group relative h-[210px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white sm:h-[230px]">
+                    <Image
+                      src={GALERI_KEGIATAN[0].src}
+                      alt={GALERI_KEGIATAN[0].alt}
+                      width={720}
+                      height={440}
+                      unoptimized
+                      className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11.5px] font-semibold text-[#123B70] shadow-xs backdrop-blur-xs">
+                      {GALERI_KEGIATAN[0].label}
+                    </span>
+                  </div>
+                </FadeContent>
+
+                {GALERI_KEGIATAN.slice(1, 3).map((foto, idx) => (
+                  <FadeContent key={foto.src} delay={120 + idx * 60} y={10}>
+                    <div className="group relative h-[180px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white">
+                      <Image
+                        src={foto.src}
+                        alt={foto.alt}
+                        width={440}
+                        height={360}
+                        unoptimized
+                        className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                      <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#123B70] shadow-xs backdrop-blur-xs">
+                        {foto.label}
+                      </span>
+                    </div>
+                  </FadeContent>
                 ))}
-              </ul>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-5">
+                <FadeContent delay={180} y={10}>
+                  <div className="group relative h-[260px] overflow-hidden rounded-[14px] border-2 border-[#028DEE] bg-white sm:h-full sm:min-h-[424px]">
+                    <Image
+                      src={GALERI_KEGIATAN[3].src}
+                      alt={GALERI_KEGIATAN[3].alt}
+                      width={460}
+                      height={780}
+                      unoptimized
+                      className="size-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                    <span className="absolute bottom-3 left-3 rounded-full bg-[#123B70]/90 px-3 py-1 text-[11.5px] font-semibold text-white backdrop-blur-xs">
+                      {GALERI_KEGIATAN[3].label}
+                    </span>
+                  </div>
+                </FadeContent>
+
+                <FadeContent delay={240} y={10} className="flex flex-col gap-3.5">
+                  <div className="group relative h-[220px] flex-1 overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white">
+                    <Image
+                      src={GALERI_KEGIATAN[4].src}
+                      alt={GALERI_KEGIATAN[4].alt}
+                      width={440}
+                      height={360}
+                      unoptimized
+                      className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                    <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#123B70] shadow-xs backdrop-blur-xs">
+                      {GALERI_KEGIATAN[4].label}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col justify-between rounded-[14px] border border-[#D5DEE9] bg-[#E8F4FF] p-4">
+                    <p className="text-[12px] font-semibold text-[#0277CF]">
+                      Data terbuka &amp; terstruktur
+                    </p>
+                    <p className="mt-1 text-[13.5px] leading-[19px] font-semibold text-[#123B70]">
+                      Rapor, TKA, tryout UTBK, dan roadmap berkas rapi di satu tempat.
+                    </p>
+                  </div>
+                </FadeContent>
+              </div>
             </div>
           </div>
         </FadeContent>
