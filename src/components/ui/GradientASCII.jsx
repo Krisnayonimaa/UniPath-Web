@@ -500,8 +500,22 @@ export const GradientASCII = ({
     return () => observer.disconnect();
   }, []);
 
+  const [siapRender, setSiapRender] = useState(false);
+
+  // Inisialisasi WebGL ditunda ke waktu idle: kompilasi shader adalah long task ratusan
+  // ms, jadi tidak boleh berada di jalur kritis LCP. Latar section tetap tampil dari CSS.
   useEffect(() => {
     if (!punyaUkuran) return undefined;
+    if (typeof window.requestIdleCallback !== 'function') {
+      const id = window.setTimeout(() => setSiapRender(true), 600);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.requestIdleCallback(() => setSiapRender(true), { timeout: 1200 });
+    return () => window.cancelIdleCallback(id);
+  }, [punyaUkuran]);
+
+  useEffect(() => {
+    if (!punyaUkuran || !siapRender) return undefined;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -900,7 +914,7 @@ export const GradientASCII = ({
     };
 
     return dispose;
-  }, [punyaUkuran]);
+  }, [punyaUkuran, siapRender]);
 
   useEffect(() => {
     settingsRef.current = settings;
