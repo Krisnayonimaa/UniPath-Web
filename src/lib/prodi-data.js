@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { connectDB } from "./db.js";
 import { Prodi, RoadmapLangkah } from "./models/index.js";
 
@@ -20,4 +21,18 @@ export async function getCachedProdiList() {
 
   const polos = (item) => ({ ...item, _id: item._id.toString() });
   return { prodi: prodi.map(polos), roadmap: roadmap.map(polos) };
+}
+
+/**
+ * Untuk halaman server: .env tidak ada saat `docker build`, jadi baca saat request
+ * (dilayani dari cache "prodi" di memori server). null jika DB gagal.
+ */
+export async function ambilProdiSaatRequest(asal) {
+  await connection();
+  try {
+    return (await getCachedProdiList()).prodi;
+  } catch (err) {
+    console.error(`[${asal}] Gagal memuat data prodi:`, err?.message);
+    return null;
+  }
 }
