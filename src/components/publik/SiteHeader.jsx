@@ -51,11 +51,26 @@ export default function SiteHeader() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [menutup, setMenutup] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
   const itemRefs = useRef({});
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
   const closeTimerRef = useRef(null);
   const polos = RUTE_AUTH.includes(pathname);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    const id = window.requestAnimationFrame(() => {
+      onScroll();
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
@@ -148,8 +163,27 @@ export default function SiteHeader() {
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 md:px-6">
+      {scrolled && <div aria-hidden className="h-[68px]" />}
+      <header
+        data-scrolled={scrolled ? 'true' : 'false'}
+        className={cn(
+          'z-40 transition-colors',
+          scrolled
+            ? 'rb-nav-drop fixed inset-x-0 top-0 border-b border-[#D5DEE9]/80 bg-white/90 shadow-[0_8px_24px_rgba(18,59,112,0.08)] backdrop-blur-md dark:border-[#1E3A63] dark:bg-[#0D213F]/90 dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]'
+            : 'relative border-b border-transparent bg-white dark:bg-[#0B192E]'
+        )}
+      >
         <style>{`
+          @keyframes rbNavDropIn {
+            from {
+              opacity: 0;
+              transform: translateY(-100%);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
           @keyframes rbBackdropIn {
             from {
               opacity: 0;
@@ -192,6 +226,9 @@ export default function SiteHeader() {
               transform: translateX(0px);
             }
           }
+          .rb-nav-drop {
+            animation: rbNavDropIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
           .rb-backdrop {
             animation: rbBackdropIn 360ms ease-out both;
           }
@@ -208,6 +245,7 @@ export default function SiteHeader() {
             animation: rbStaggerLink 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           @media (prefers-reduced-motion: reduce) {
+            .rb-nav-drop,
             .rb-backdrop,
             .rb-backdrop-out,
             .rb-drawer-panel,
@@ -218,10 +256,10 @@ export default function SiteHeader() {
           }
         `}</style>
 
-        <div className="pointer-events-auto mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3 rounded-2xl border border-[#D5DEE9]/85 bg-white/85 px-4 py-2.5 shadow-[0_8px_28px_rgba(18,59,112,0.07)] backdrop-blur-md transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F]/85 dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]">
+        <div className="mx-auto flex h-[68px] w-full max-w-[1120px] items-center justify-between gap-4 px-4 md:px-8 xl:px-0">
           <Wordmark variant={isDark ? 'dark' : 'light'} />
 
-          {/* Desktop ReactBits PillNav (>= 1024px) */}
+          {/* Desktop Clean Minimalist Nav ala Image #1 (>= 1024px) */}
           <nav
             ref={navRef}
             aria-label="Navigasi utama"
@@ -230,7 +268,7 @@ export default function SiteHeader() {
               syncPillToHref(activeNav?.href ?? null);
             }}
             className={cn(
-              'relative hidden items-center gap-1 rounded-full border border-[#D5DEE9] bg-[#E8F4FF]/70 p-1 transition-colors dark:border-[#1E3A63] dark:bg-[#123B70]/60',
+              'relative hidden items-center gap-1',
               !polos && 'lg:flex'
             )}
           >
@@ -241,7 +279,7 @@ export default function SiteHeader() {
                 width: `${pillStyle.width}px`,
                 opacity: pillStyle.opacity,
               }}
-              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-xs transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none dark:bg-[#0277CF]/35"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[#E8F4FF]/80 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none dark:bg-[#123B70]/70"
             />
             {NAV.map((item) => {
               const aktif = pathname === item.href;
@@ -260,7 +298,7 @@ export default function SiteHeader() {
                     syncPillToHref(activeNav?.href ?? null);
                   }}
                   className={cn(
-                    'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] leading-[20px] transition-colors',
+                    'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] leading-[20px] transition-colors',
                     aktif
                       ? 'font-semibold text-[#123B70] dark:text-white'
                       : 'font-medium text-[#4A5A6B] hover:text-[#123B70] dark:text-[#C9D8EA] dark:hover:text-white'
@@ -278,26 +316,26 @@ export default function SiteHeader() {
             })}
           </nav>
 
-          {/* Desktop Actions + Theme Toggle + Mobile/Tablet Hamburger */}
-          <div className="flex items-center gap-2">
+          {/* Desktop Actions (Masuk polos + Daftar gratis pil solid) + Theme Toggle + Mobile Hamburger */}
+          <div className="flex items-center gap-3">
             <button
               type="button"
               data-testid="theme-toggle"
               aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
               onClick={toggleTheme}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#D5DEE9] bg-[#F7FAFD] text-[#123B70] transition-all hover:bg-[#E8F4FF] active:scale-[0.95] dark:border-[#1E3A63] dark:bg-[#123B70]/60 dark:text-[#D2A24E] dark:hover:bg-[#1A4B8C]"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-[#4A5A6B] transition-colors hover:bg-[#E8F4FF] hover:text-[#123B70] active:scale-[0.95] dark:text-[#D2A24E] dark:hover:bg-[#123B70]/60"
             >
               {isDark ? (
-                <Sun className="size-4 transition-transform duration-300" aria-hidden />
+                <Sun className="size-4" aria-hidden />
               ) : (
-                <Moon className="size-4 transition-transform duration-300" aria-hidden />
+                <Moon className="size-4" aria-hidden />
               )}
             </button>
 
             <Link
               href="/masuk"
               className={cn(
-                'hidden items-center justify-center rounded-full border border-[#D5DEE9] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]',
+                'hidden items-center justify-center px-2 py-2 font-sans text-[14px] font-semibold text-[#123B70] transition-colors hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -306,7 +344,7 @@ export default function SiteHeader() {
             <Link
               href="/daftar"
               className={cn(
-                'hidden items-center justify-center rounded-full bg-[#0277CF] px-4 py-2 font-sans text-[13.5px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]',
+                'hidden items-center justify-center rounded-full bg-[#0277CF] px-5 py-2.5 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]',
                 !polos && 'lg:inline-flex'
               )}
             >

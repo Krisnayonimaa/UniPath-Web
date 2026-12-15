@@ -282,10 +282,10 @@ export function LogoLoop({ items = [], className }) {
                 <Image
                   src={item.logo}
                   alt={item.nama}
-                  width={36}
+                  width={120}
                   height={36}
                   unoptimized
-                  className="size-9 shrink-0 object-contain transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none"
+                  className="h-9 w-auto max-w-[118px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
                 />
                 <span className="text-left">
                   <span className="block text-[13.5px] leading-tight font-semibold text-[#123B70] transition-colors group-hover:text-[#0277CF] dark:text-[#F7FAFD] dark:group-hover:text-[#028DEE]">
