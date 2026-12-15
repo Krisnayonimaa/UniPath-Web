@@ -2,6 +2,10 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · perbaikan-rencana-b
+
+- **Perbaiki:** tombol "Simpan ke portofolio" di `/rencana-b` (`RencanaBView.jsx`) kini menampilkan pesan sukses/gagal langsung di kartu yang diklik (termasuk "Slot SNBT penuh" dengan tautan ke Portofolio), status "Menyimpan…" muncul benar, dan rasio keketatan saran cadangan tidak lagi selalu tertulis "data terbatas".
+
 ## 2026-12-14 · main
 
 - **Ubah:** `/roadmap` (`RoadmapView.jsx`) kini memakai timeline stepper vertikal bergaya shadcn, segmented pill tabs, progress bar langkah & checklist berkas tersimpan di `localStorage`, serta filter `Hanya yang belum selesai`.
