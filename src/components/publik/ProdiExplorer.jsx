@@ -1,11 +1,14 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, memo, useCallback, useDeferredValue, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
-import CekZonaCepat from '@/components/publik/CekZonaCepat';
 import { cn } from '@/lib/utils';
 import { hitungKeketatan } from '@/lib/zona/keketatan';
+
+// Hanya dipakai di tab "Cek zona cepat": jangan ikut bundle awal tab daftar.
+const CekZonaCepat = dynamic(() => import('@/components/publik/CekZonaCepat'));
 
 const PTN_LIST = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
 const JENJANG_LIST = ['Semua', 'S1', 'D4', 'D3'];
@@ -50,11 +53,41 @@ function getRowId(item) {
   return item._id || item.kode_prodi || `${item.ptn}-${item.jenjang}-${item.nama_prodi}`;
 }
 
-export default function ProdiExplorer() {
-  const [prodiList, setProdiList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
+/** Nilai yang tampil bergantung jalur aktif; keketatan sudah dihitung sekali di siapkanProdi. */
+function nilaiJalur(item, jalur) {
+  return jalur === 'SNBP'
+    ? { dt: item.daya_tampung_snbp_2026, peminat: item.peminat_snbp_2025, kek: item._kekSnbp }
+    : { dt: item.daya_tampung_snbt_2026, peminat: item.peminat_snbt_2025, kek: item._kekSnbt };
+}
+
+/** Format dan hitung semua nilai tampilan sekali per data, bukan tiap render atau ketikan. */
+function siapkanProdi(item) {
+  return {
+    ...item,
+    _kekSnbp: hitungKeketatan(item.daya_tampung_snbp_2026, item.peminat_snbp_2025),
+    _kekSnbt: hitungKeketatan(item.daya_tampung_snbt_2026, item.peminat_snbt_2025),
+    _rumpun: (item.rumpun || item.fakultas || '').trim(),
+    _ukt: formatUkt(item.ukt_rentang),
+    _akreditasi: formatAkreditasi(item.akreditasi),
+    _cari: [item.nama_prodi, item.ptn, item.fakultas, item.rumpun]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase(),
+  };
+}
+
+function bandingkanRasio(a, b, jalur, arah) {
+  const ra = nilaiJalur(a, jalur).kek.rasio;
+  const rb = nilaiJalur(b, jalur).kek.rasio;
+  if (ra === null && rb === null) return a.nama_prodi.localeCompare(b.nama_prodi, 'id');
+  if (ra === null) return 1;
+  if (rb === null) return -1;
+  return arah === 'longgar' ? rb - ra : ra - rb;
+}
+
+export default function ProdiExplorer({ initialData = [] }) {
+  const prodiList = initialData;
+  const prodiSiap = useMemo(() => prodiList.map(siapkanProdi), [prodiList]);
 
   const [tabAktif, setTabAktif] = useState('daftar');
   const [ptn, setPtn] = useState('Semua');
@@ -63,131 +96,42 @@ export default function ProdiExplorer() {
   const [jalur, setJalur] = useState('SNBP');
   const [sortBy, setSortBy] = useState('nama-asc');
   const [query, setQuery] = useState('');
+  // Input tetap responsif; filter berat menyusul saat browser senggang.
+  const queryTunda = useDeferredValue(query);
   const [expandedId, setExpandedId] = useState(null);
 
-  useEffect(() => {
-    let active = true;
-    fetch('/api/prodi')
-      .then(async (res) => {
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(json?.error || 'Gagal memuat data prodi.');
-        }
-        return Array.isArray(json.data) ? json.data : [];
-      })
-      .then((list) => {
-        if (active) setProdiList(list);
-      })
-      .catch((err) => {
-        if (active) {
-          setError(
-            err?.message || 'Koneksi terganggu saat memuat data prodi. Coba lagi.'
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [reloadKey]);
-
-  function handleRetry() {
-    setLoading(true);
-    setError('');
-    setReloadKey((k) => k + 1);
-  }
+  const toggleDetail = useCallback(
+    (rowId) => setExpandedId((prev) => (prev === rowId ? null : rowId)),
+    []
+  );
 
   const rumpunList = useMemo(() => {
     const set = new Set();
-    for (const item of prodiList) {
-      const label = (item.rumpun || item.fakultas || '').trim();
-      if (label) set.add(label);
+    for (const item of prodiSiap) {
+      if (item._rumpun) set.add(item._rumpun);
     }
     return ['Semua', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'id'))];
-  }, [prodiList]);
+  }, [prodiSiap]);
 
   const hasilFilter = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = prodiList
-      .filter((item) => {
-        if (ptn !== 'Semua' && item.ptn !== ptn) return false;
-        if (jenjang !== 'Semua' && item.jenjang !== jenjang) return false;
-        const itemRumpun = (item.rumpun || item.fakultas || '').trim();
-        if (rumpun !== 'Semua' && itemRumpun !== rumpun) return false;
-        if (!q) return true;
-        return (
-          item.nama_prodi?.toLowerCase().includes(q) ||
-          item.ptn?.toLowerCase().includes(q) ||
-          item.fakultas?.toLowerCase().includes(q) ||
-          item.rumpun?.toLowerCase().includes(q)
-        );
-      })
-      .map((item) => {
-        const dt =
-          jalur === 'SNBP'
-            ? item.daya_tampung_snbp_2026
-            : item.daya_tampung_snbt_2026;
-        const peminat =
-          jalur === 'SNBP' ? item.peminat_snbp_2025 : item.peminat_snbt_2025;
-        const keketatan = hitungKeketatan(dt, peminat);
-        return { ...item, _dt: dt, _peminat: peminat, _keketatan: keketatan };
-      });
+    const q = queryTunda.trim().toLowerCase();
+    const filtered = prodiSiap.filter((item) => {
+      if (ptn !== 'Semua' && item.ptn !== ptn) return false;
+      if (jenjang !== 'Semua' && item.jenjang !== jenjang) return false;
+      if (rumpun !== 'Semua' && item._rumpun !== rumpun) return false;
+      return !q || item._cari.includes(q);
+    });
 
     filtered.sort((a, b) => {
-      if (sortBy === 'longgar') {
-        const ra = a._keketatan.rasio;
-        const rb = b._keketatan.rasio;
-        if (ra === null && rb === null) return a.nama_prodi.localeCompare(b.nama_prodi, 'id');
-        if (ra === null) return 1;
-        if (rb === null) return -1;
-        return rb - ra;
-      }
-      if (sortBy === 'ketat') {
-        const ra = a._keketatan.rasio;
-        const rb = b._keketatan.rasio;
-        if (ra === null && rb === null) return a.nama_prodi.localeCompare(b.nama_prodi, 'id');
-        if (ra === null) return 1;
-        if (rb === null) return -1;
-        return ra - rb;
-      }
+      if (sortBy === 'longgar' || sortBy === 'ketat') return bandingkanRasio(a, b, jalur, sortBy);
       if (sortBy === 'kuota-desc') {
-        return (b._dt ?? -1) - (a._dt ?? -1);
+        return (nilaiJalur(b, jalur).dt ?? -1) - (nilaiJalur(a, jalur).dt ?? -1);
       }
       return a.nama_prodi.localeCompare(b.nama_prodi, 'id');
     });
 
     return filtered;
-  }, [prodiList, ptn, jenjang, rumpun, jalur, sortBy, query]);
-
-  if (loading) {
-    return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-12 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white" />
-        <div className="h-72 animate-pulse rounded-[12px] border border-[#D5DEE9] bg-white" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div
-        role="alert"
-        className="rounded-[10px] border border-danger-foreground/25 bg-danger p-6 text-danger-foreground"
-      >
-        <p className="font-heading font-semibold">Data belum berhasil dimuat</p>
-        <p className="mt-1 text-sm">{error}</p>
-        <button
-          type="button"
-          onClick={handleRetry}
-          className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-sm font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#E8F4FF]"
-        >
-          Coba lagi
-        </button>
-      </div>
-    );
-  }
+  }, [prodiSiap, ptn, jenjang, rumpun, jalur, sortBy, queryTunda]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -388,98 +332,15 @@ export default function ProdiExplorer() {
             <>
               {/* Layar sempit: kartu per prodi (390px) */}
               <ul className="flex flex-col gap-4 md:hidden">
-                {hasilFilter.map((item) => {
-                  const rowId = getRowId(item);
-                  const isOpen = expandedId === rowId;
-                  const kek = item._keketatan;
-                  const pillCls = KEKETATAN_PILL[kek.kategori] || KEKETATAN_PILL['Data terbatas'];
-                  const portalUrl = item.tautan_resmi || PTN_PORTAL_URL[item.ptn];
-                  const kekSnbp = hitungKeketatan(item.daya_tampung_snbp_2026, item.peminat_snbp_2025);
-                  const kekSnbt = hitungKeketatan(item.daya_tampung_snbt_2026, item.peminat_snbt_2025);
-
-                  return (
-                    <li
-                      key={rowId}
-                      className="rounded-[10px] border border-[#D5DEE9] bg-white p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-                          {item.nama_prodi} · {item.ptn}
-                        </h2>
-                        <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap', pillCls)}>
-                          {kek.rasio !== null ? `${kek.kategori} ${kek.rasio}%` : 'Data terbatas'}
-                        </span>
-                      </div>
-
-                      <p className="mt-1.5 text-[13px] leading-[19px] text-[#123B70]">
-                        {item.jenjang} · Akreditasi {formatAkreditasi(item.akreditasi)} · Kuota {item._dt ?? '—'} · Peminat {item._peminat ?? '—'}
-                      </p>
-                      <p className="mt-1 text-[13px] leading-[19px] text-[#6B6B6B]">
-                        UKT/smt: {formatUkt(item.ukt_rentang)}
-                      </p>
-
-                      {(item.wajib_smbjm_cbt || item.butuh_portofolio) && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {item.wajib_smbjm_cbt && (
-                            <span className="rounded bg-[#FFF0CF] px-1.5 py-0.5 text-[11px] font-medium text-[#85520F]">
-                              SMBJM CBT
-                            </span>
-                          )}
-                          {item.butuh_portofolio && (
-                            <span className="rounded bg-[#E8F4FF] px-1.5 py-0.5 text-[11px] font-medium text-[#0266B0]">
-                              Portofolio seni/olahraga
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EDF0F3] pt-2.5">
-                        <span className="text-[12px] text-[#6B6B6B]">
-                          {item.sumber || 'SNPMB'} · 2025/2026
-                        </span>
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          onClick={() => setExpandedId(isOpen ? null : rowId)}
-                          className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-[#0277CF]"
-                        >
-                          <span>{isOpen ? 'Tutup detail' : 'Detail'}</span>
-                          {isOpen ? <ChevronUp className="size-4" aria-hidden /> : <ChevronDown className="size-4" aria-hidden />}
-                        </button>
-                      </div>
-
-                      {isOpen && (
-                        <div className="mt-3 space-y-2 rounded-[8px] bg-[#F7FAFD] p-3 text-[12px] leading-[18px] text-[#123B70]">
-                          <p>
-                            <strong>Rumpun/Fakultas:</strong> {item.rumpun || item.fakultas || 'Umum'}
-                          </p>
-                          <p>
-                            <strong>SNBP 2026/2025:</strong> Kuota {item.daya_tampung_snbp_2026 ?? '—'} · Peminat {item.peminat_snbp_2025 ?? '—'}{' '}
-                            {kekSnbp.rasio !== null ? `(${kekSnbp.rasio}%)` : ''}
-                          </p>
-                          <p>
-                            <strong>SNBT 2026/2025:</strong> Kuota {item.daya_tampung_snbt_2026 ?? '—'} · Peminat {item.peminat_snbt_2025 ?? '—'}{' '}
-                            {kekSnbt.rasio !== null ? `(${kekSnbt.rasio}%)` : ''}
-                          </p>
-                          <p>
-                            <strong>Mandiri 2026:</strong> {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
-                          </p>
-                          {portalUrl && (
-                            <a
-                              href={portalUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-[#0277CF] hover:underline"
-                            >
-                              <span>Buka laman resmi {item.ptn}</span>
-                              <ExternalLink className="size-3.5" aria-hidden />
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
+                {hasilFilter.map((item) => (
+                  <KartuProdi
+                    key={getRowId(item)}
+                    item={item}
+                    jalur={jalur}
+                    isOpen={expandedId === getRowId(item)}
+                    onToggle={toggleDetail}
+                  />
+                ))}
               </ul>
 
               {/* Layar desktop/tablet */}
@@ -498,119 +359,15 @@ export default function ProdiExplorer() {
                       </tr>
                     </thead>
                     <tbody>
-                      {hasilFilter.map((item) => {
-                        const rowId = getRowId(item);
-                        const isOpen = expandedId === rowId;
-                        const kek = item._keketatan;
-                        const pillCls = KEKETATAN_PILL[kek.kategori] || KEKETATAN_PILL['Data terbatas'];
-                        const portalUrl = item.tautan_resmi || PTN_PORTAL_URL[item.ptn];
-                        const kekSnbp = hitungKeketatan(item.daya_tampung_snbp_2026, item.peminat_snbp_2025);
-                        const kekSnbt = hitungKeketatan(item.daya_tampung_snbt_2026, item.peminat_snbt_2025);
-
-                        return (
-                          <Fragment key={rowId}>
-                            <tr className="border-b border-[#D5DEE9] transition-colors last:border-b-0 hover:bg-[#F7FAFD]">
-                              <td className="px-3 py-2.5 font-medium text-[#123B70]">
-                                <div>{item.nama_prodi}</div>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-normal text-[#6B6B6B]">
-                                  <span>{item.jenjang}</span>
-                                  <span>· {item.rumpun || item.fakultas || 'Umum'}</span>
-                                  {item.wajib_smbjm_cbt && (
-                                    <span className="rounded bg-[#FFF0CF] px-1.5 py-0.5 text-[10px] font-medium text-[#85520F]">
-                                      SMBJM CBT
-                                    </span>
-                                  )}
-                                  {item.butuh_portofolio && (
-                                    <span className="rounded bg-[#E8F4FF] px-1.5 py-0.5 text-[10px] font-medium text-[#0266B0]">
-                                      Portofolio
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-3 py-2.5 whitespace-nowrap">{item.ptn}</td>
-                              <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
-                                {item._dt ?? '—'} / {item._peminat ?? '—'}
-                              </td>
-                              <td className="px-3 py-2.5 whitespace-nowrap">
-                                <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium', pillCls)}>
-                                  {kek.rasio !== null ? `${kek.kategori} (${kek.rasio}%)` : 'Data terbatas'}
-                                </span>
-                              </td>
-                              <td className="px-3 py-2.5 whitespace-nowrap">
-                                {formatAkreditasi(item.akreditasi)}
-                              </td>
-                              <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
-                                {formatUkt(item.ukt_rentang)}
-                              </td>
-                              <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  aria-expanded={isOpen}
-                                  onClick={() => setExpandedId(isOpen ? null : rowId)}
-                                  className="inline-flex cursor-pointer items-center gap-1 rounded-[8px] border border-[#D5DEE9] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
-                                >
-                                  <span>{isOpen ? 'Tutup' : 'Detail'}</span>
-                                  {isOpen ? <ChevronUp className="size-3.5" aria-hidden /> : <ChevronDown className="size-3.5" aria-hidden />}
-                                </button>
-                              </td>
-                            </tr>
-                            {isOpen && (
-                              <tr className="border-b border-[#D5DEE9] bg-[#F7FAFD]">
-                                <td colSpan={7} className="px-4 py-3 text-[12px] leading-[18px] text-[#123B70]">
-                                  <div className="grid gap-3 md:grid-cols-3">
-                                    <div>
-                                      <p className="font-semibold text-[#0266B0]">Perbandingan Kuota &amp; Peminat</p>
-                                      <p className="mt-1">
-                                        • SNBP: {item.daya_tampung_snbp_2026 ?? '—'} kursi / {item.peminat_snbp_2025 ?? '—'} peminat
-                                        {kekSnbp.rasio !== null ? ` (${kekSnbp.rasio}%)` : ''}
-                                      </p>
-                                      <p>
-                                        • SNBT: {item.daya_tampung_snbt_2026 ?? '—'} kursi / {item.peminat_snbt_2025 ?? '—'} peminat
-                                        {kekSnbt.rasio !== null ? ` (${kekSnbt.rasio}%)` : ''}
-                                      </p>
-                                      <p>
-                                        • Mandiri 2026: {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
-                                      </p>
-                                    </div>
-                                    <div>
-                                      <p className="font-semibold text-[#0266B0]">Keterangan &amp; Syarat Khusus</p>
-                                      <p className="mt-1">• Rumpun/Fakultas: {item.rumpun || item.fakultas || 'Umum'}</p>
-                                      <p>• Sumber: {item.sumber || 'SNPMB'} ({item.keterangan_tahun_data || '2025 / 2026'})</p>
-                                      <p>
-                                        • Syarat tambahan:{' '}
-                                        {item.wajib_smbjm_cbt
-                                          ? 'Wajib tes SMBJM CBT Undiksha'
-                                          : item.butuh_portofolio
-                                            ? 'Wajib portofolio bidang seni/olahraga'
-                                            : 'Tidak ada syarat khusus'}
-                                      </p>
-                                    </div>
-                                    <div className="flex flex-col items-start justify-between gap-2">
-                                      <div>
-                                        <p className="font-semibold text-[#0266B0]">Tautan Resmi PTN</p>
-                                        <p className="mt-1 text-[#6B6B6B]">
-                                          Cek jadwal dan syarat terbaru langsung di portal {item.ptn}.
-                                        </p>
-                                      </div>
-                                      {portalUrl && (
-                                        <a
-                                          href={portalUrl}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#028DEE] bg-white px-3 py-1.5 font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
-                                        >
-                                          <span>Portal {item.ptn}</span>
-                                          <ExternalLink className="size-3.5" aria-hidden />
-                                        </a>
-                                      )}
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
-                            )}
-                          </Fragment>
-                        );
-                      })}
+                      {hasilFilter.map((item) => (
+                        <BarisProdi
+                          key={getRowId(item)}
+                          item={item}
+                          jalur={jalur}
+                          isOpen={expandedId === getRowId(item)}
+                          onToggle={toggleDetail}
+                        />
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -633,3 +390,209 @@ export default function ProdiExplorer() {
     </div>
   );
 }
+
+// memo: buka/tutup Detail atau mengetik hanya me-render ulang baris yang props-nya berubah.
+const KartuProdi = memo(function KartuProdi({ item, jalur, isOpen, onToggle }) {
+  const rowId = getRowId(item);
+  const { dt, peminat, kek } = nilaiJalur(item, jalur);
+  const pillCls = KEKETATAN_PILL[kek.kategori] || KEKETATAN_PILL['Data terbatas'];
+  const portalUrl = item.tautan_resmi || PTN_PORTAL_URL[item.ptn];
+  const kekSnbp = item._kekSnbp;
+  const kekSnbt = item._kekSnbt;
+
+  return (
+    <li
+      key={rowId}
+      className="rounded-[10px] border border-[#D5DEE9] bg-white p-4"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+          {item.nama_prodi} · {item.ptn}
+        </h2>
+        <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap', pillCls)}>
+          {kek.rasio !== null ? `${kek.kategori} ${kek.rasio}%` : 'Data terbatas'}
+        </span>
+      </div>
+
+      <p className="mt-1.5 text-[13px] leading-[19px] text-[#123B70]">
+        {item.jenjang} · Akreditasi {item._akreditasi} · Kuota {dt ?? '—'} · Peminat {peminat ?? '—'}
+      </p>
+      <p className="mt-1 text-[13px] leading-[19px] text-[#6B6B6B]">
+        UKT/smt: {item._ukt}
+      </p>
+
+      {(item.wajib_smbjm_cbt || item.butuh_portofolio) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {item.wajib_smbjm_cbt && (
+            <span className="rounded bg-[#FFF0CF] px-1.5 py-0.5 text-[11px] font-medium text-[#85520F]">
+              SMBJM CBT
+            </span>
+          )}
+          {item.butuh_portofolio && (
+            <span className="rounded bg-[#E8F4FF] px-1.5 py-0.5 text-[11px] font-medium text-[#0266B0]">
+              Portofolio seni/olahraga
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EDF0F3] pt-2.5">
+        <span className="text-[12px] text-[#6B6B6B]">
+          {item.sumber || 'SNPMB'} · 2025/2026
+        </span>
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => onToggle(rowId)}
+          className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-[#0277CF]"
+        >
+          <span>{isOpen ? 'Tutup detail' : 'Detail'}</span>
+          {isOpen ? <ChevronUp className="size-4" aria-hidden /> : <ChevronDown className="size-4" aria-hidden />}
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className="mt-3 space-y-2 rounded-[8px] bg-[#F7FAFD] p-3 text-[12px] leading-[18px] text-[#123B70]">
+          <p>
+            <strong>Rumpun/Fakultas:</strong> {item._rumpun || 'Umum'}
+          </p>
+          <p>
+            <strong>SNBP 2026/2025:</strong> Kuota {item.daya_tampung_snbp_2026 ?? '—'} · Peminat {item.peminat_snbp_2025 ?? '—'}{' '}
+            {kekSnbp.rasio !== null ? `(${kekSnbp.rasio}%)` : ''}
+          </p>
+          <p>
+            <strong>SNBT 2026/2025:</strong> Kuota {item.daya_tampung_snbt_2026 ?? '—'} · Peminat {item.peminat_snbt_2025 ?? '—'}{' '}
+            {kekSnbt.rasio !== null ? `(${kekSnbt.rasio}%)` : ''}
+          </p>
+          <p>
+            <strong>Mandiri 2026:</strong> {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
+          </p>
+          {portalUrl && (
+            <a
+              href={portalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[#0277CF] hover:underline"
+            >
+              <span>Buka laman resmi {item.ptn}</span>
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          )}
+        </div>
+      )}
+    </li>
+  );
+});
+
+const BarisProdi = memo(function BarisProdi({ item, jalur, isOpen, onToggle }) {
+  const rowId = getRowId(item);
+  const { dt, peminat, kek } = nilaiJalur(item, jalur);
+  const pillCls = KEKETATAN_PILL[kek.kategori] || KEKETATAN_PILL['Data terbatas'];
+  const portalUrl = item.tautan_resmi || PTN_PORTAL_URL[item.ptn];
+  const kekSnbp = item._kekSnbp;
+  const kekSnbt = item._kekSnbt;
+
+  return (
+    <Fragment>
+      <tr className="border-b border-[#D5DEE9] transition-colors last:border-b-0 hover:bg-[#F7FAFD]">
+        <td className="px-3 py-2.5 font-medium text-[#123B70]">
+          <div>{item.nama_prodi}</div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-normal text-[#6B6B6B]">
+            <span>{item.jenjang}</span>
+            <span>· {item._rumpun || 'Umum'}</span>
+            {item.wajib_smbjm_cbt && (
+              <span className="rounded bg-[#FFF0CF] px-1.5 py-0.5 text-[10px] font-medium text-[#85520F]">
+                SMBJM CBT
+              </span>
+            )}
+            {item.butuh_portofolio && (
+              <span className="rounded bg-[#E8F4FF] px-1.5 py-0.5 text-[10px] font-medium text-[#0266B0]">
+                Portofolio
+              </span>
+            )}
+          </div>
+        </td>
+        <td className="px-3 py-2.5 whitespace-nowrap">{item.ptn}</td>
+        <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
+          {dt ?? '—'} / {peminat ?? '—'}
+        </td>
+        <td className="px-3 py-2.5 whitespace-nowrap">
+          <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium', pillCls)}>
+            {kek.rasio !== null ? `${kek.kategori} (${kek.rasio}%)` : 'Data terbatas'}
+          </span>
+        </td>
+        <td className="px-3 py-2.5 whitespace-nowrap">
+          {item._akreditasi}
+        </td>
+        <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">
+          {item._ukt}
+        </td>
+        <td className="px-3 py-2.5 text-right whitespace-nowrap">
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            onClick={() => onToggle(rowId)}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[8px] border border-[#D5DEE9] bg-white px-2.5 py-1 text-[12px] font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+          >
+            <span>{isOpen ? 'Tutup' : 'Detail'}</span>
+            {isOpen ? <ChevronUp className="size-3.5" aria-hidden /> : <ChevronDown className="size-3.5" aria-hidden />}
+          </button>
+        </td>
+      </tr>
+      {isOpen && (
+        <tr className="border-b border-[#D5DEE9] bg-[#F7FAFD]">
+          <td colSpan={7} className="px-4 py-3 text-[12px] leading-[18px] text-[#123B70]">
+            <div className="grid gap-3 md:grid-cols-3">
+              <div>
+                <p className="font-semibold text-[#0266B0]">Perbandingan Kuota &amp; Peminat</p>
+                <p className="mt-1">
+                  • SNBP: {item.daya_tampung_snbp_2026 ?? '—'} kursi / {item.peminat_snbp_2025 ?? '—'} peminat
+                  {kekSnbp.rasio !== null ? ` (${kekSnbp.rasio}%)` : ''}
+                </p>
+                <p>
+                  • SNBT: {item.daya_tampung_snbt_2026 ?? '—'} kursi / {item.peminat_snbt_2025 ?? '—'} peminat
+                  {kekSnbt.rasio !== null ? ` (${kekSnbt.rasio}%)` : ''}
+                </p>
+                <p>
+                  • Mandiri 2026: {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#0266B0]">Keterangan &amp; Syarat Khusus</p>
+                <p className="mt-1">• Rumpun/Fakultas: {item._rumpun || 'Umum'}</p>
+                <p>• Sumber: {item.sumber || 'SNPMB'} ({item.keterangan_tahun_data || '2025 / 2026'})</p>
+                <p>
+                  • Syarat tambahan:{' '}
+                  {item.wajib_smbjm_cbt
+                    ? 'Wajib tes SMBJM CBT Undiksha'
+                    : item.butuh_portofolio
+                      ? 'Wajib portofolio bidang seni/olahraga'
+                      : 'Tidak ada syarat khusus'}
+                </p>
+              </div>
+              <div className="flex flex-col items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-[#0266B0]">Tautan Resmi PTN</p>
+                  <p className="mt-1 text-[#6B6B6B]">
+                    Cek jadwal dan syarat terbaru langsung di portal {item.ptn}.
+                  </p>
+                </div>
+                {portalUrl && (
+                  <a
+                    href={portalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#028DEE] bg-white px-3 py-1.5 font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+                  >
+                    <span>Portal {item.ptn}</span>
+                    <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
+                )}
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </Fragment>
+  );
+});

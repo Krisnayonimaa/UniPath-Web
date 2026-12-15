@@ -1,9 +1,9 @@
 import { connectDB } from "@/lib/db";
-import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import { setSessionCookie, toUserJson, verifyPassword } from "@/lib/auth";
 import { normalizeInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { masukSchema } from "@/lib/validasi/auth";
 
 const LOGIN_LIMIT = 5;
@@ -18,9 +18,8 @@ export async function POST(request) {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const forwarded = request.headers.get("x-forwarded-for") || "local";
-    const ip = forwarded.split(",")[0].trim();
-    const rate = checkRateLimit(`login:${ip}:${email}`, {
+    const ipKey = getClientIp(request, "global");
+    const rate = await checkRateLimit(`login:${ipKey}:${email}`, {
       limit: LOGIN_LIMIT,
       windowMs: LOGIN_WINDOW_MS,
     });
@@ -62,7 +61,7 @@ export async function POST(request) {
       }
     }
 
-    await setSessionCookie({ uid: user._id.toString(), role: user.role });
+    await setSessionCookie({ uid: user._id.toString(), role: user.role, sv: user.sesi_versi ?? 0 });
 
     let next_step = "/admin";
     let onboarding_complete = true;
@@ -80,17 +79,7 @@ export async function POST(request) {
     }
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: user.avatar_url || "",
-        avatar_source: user.avatar_source || "inkfolk",
-      },
+      user: toUserJson(user),
       onboarding_complete,
       next_step,
     });

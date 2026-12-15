@@ -1,9 +1,13 @@
 import { connectDB } from "@/lib/db";
-import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { hashPassword, setSessionCookie, toUserJson } from "@/lib/auth";
 import { pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { User } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { daftarSchema } from "@/lib/validasi/auth";
+
+const DAFTAR_LIMIT = 5;
+const DAFTAR_WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(request) {
   try {
@@ -13,9 +17,19 @@ export async function POST(request) {
       return jsonZodError(parsed.error);
     }
 
-    await connectDB();
-
     const email = parsed.data.email.toLowerCase();
+    const rate = await checkRateLimit(`daftar:${email}`, {
+      limit: DAFTAR_LIMIT,
+      windowMs: DAFTAR_WINDOW_MS,
+    });
+    if (!rate.allowed) {
+      return jsonError(
+        "Terlalu banyak percobaan daftar. Tunggu beberapa menit lalu coba lagi.",
+        429
+      );
+    }
+
+    await connectDB();
     const existing = await User.findOne({ email }).lean();
     if (existing) {
       return jsonError(
@@ -43,25 +57,22 @@ export async function POST(request) {
       avatar_source: "inkfolk",
     });
 
-    await setSessionCookie({ uid: created._id.toString(), role: created.role });
+    await setSessionCookie({ uid: created._id.toString(), role: created.role, sv: created.sesi_versi ?? 0 });
 
     return jsonOk(
       {
-        user: {
-          id: created._id.toString(),
-          email: created.email,
-          username: created.username,
-          role: created.role,
-          consent_f7_at: created.consent_f7_at,
-          jenis_kelamin: created.jenis_kelamin || "",
-          avatar_seed: created.avatar_seed || "",
-          avatar_url: created.avatar_url || "",
-          avatar_source: created.avatar_source || "inkfolk",
-        },
+        user: toUserJson(created),
       },
       201
     );
   } catch (err) {
+    // Dua klik daftar bersamaan: keduanya lolos findOne, yang kedua kena unique index email.
+    if (err?.code === 11000) {
+      return jsonError(
+        "Email ini sudah terdaftar. Silakan masuk dengan akun tersebut.",
+        409
+      );
+    }
     console.error("[API /auth/daftar]", err);
     return jsonError("Terjadi kendala saat mendaftarkan akun. Coba lagi.", 500);
   }

@@ -255,7 +255,7 @@ export default function SimulasiStrategiView() {
           className={cn(
             'flex flex-col justify-between gap-4 rounded-[16px] p-5 transition-colors lg:col-span-4',
             snbtTerkunci
-              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] opacity-90'
+              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC]'
               : 'border-2 border-[#0277CF] bg-white'
           )}
         >
@@ -331,7 +331,7 @@ export default function SimulasiStrategiView() {
           className={cn(
             'flex flex-col justify-between gap-4 rounded-[16px] p-5 transition-colors lg:col-span-4',
             mandiriTerkunci
-              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] opacity-90'
+              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC]'
               : 'border-2 border-[#0277CF] bg-white'
           )}
         >
