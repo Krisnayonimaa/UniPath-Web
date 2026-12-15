@@ -44,3 +44,27 @@ next-env.d.ts
 report.md
 report-summary.md
 report.pdf
+
+# === berkas sensitif: wajib, repo ini publik (lihat docs/AUDIT_PLAN.md) ===
+# environment: hanya nama variabel yang boleh masuk repo
+.env
+.env.*
+# kunci dan sertifikat
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+id_rsa
+id_ed25519
+# data infrastruktur dan catatan lokal
+npm/
+secrets/
+secrets.*
+*.bundle
+.bak
+.claude/
+CLAUDE.local.md

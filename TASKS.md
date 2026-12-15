@@ -64,3 +64,18 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Akun demo dengan data contoh (`juri.demo@unipath.id`) (Satria)
 - [ ] Video demo (Dika, sebelum 17 Des)
 - [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB)
+
+## 6. Audit keamanan repo publik (Satria, 15–17 Des)
+
+Rencana lengkap: `docs/AUDIT_PLAN.md`.
+
+- [x] Susun rencana audit dan daftar temuan awal (Satria, 15 Des)
+- [x] Pindahkan pola berkas sensitif ke `.gitignore` tingkat repo (T-01, T-02)
+- [x] Tambah pemindai rahasia `scripts/check-secrets.js` dan hook pre-commit (T-06)
+- [x] Hapus `SESSION_SECRET` cadangan dari source, ganti rahasia acak per proses (T-07)
+- [ ] Aktifkan `git config core.hooksPath .githooks` di mesin Krisna, Satria, Dika
+- [ ] Nyalakan secret scanning + push protection dan branch protection `main` (Krisna)
+- [ ] Putuskan status `graphify-out/` (T-03) dan `.env.example` (T-08)
+- [ ] Matikan demo VPS HTTP atau pasang HTTPS (T-04)
+- [ ] Tambah security header di `next.config.mjs` (T-05)
+- [ ] Jalankan audit penuh fase 1–6 dan catat hasilnya di `CHANGELOG.md`

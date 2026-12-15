@@ -2,6 +2,14 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · satria
+
+- **Tambah:** `docs/AUDIT_PLAN.md` — rencana audit keamanan repo publik: ruang lingkup, kebijakan berkas sensitif, 8 temuan awal (T-01…T-08), 6 fase audit, perintah, kriteria lulus, dan prosedur bila rahasia telanjur ter-commit.
+- **Tambah:** `scripts/check-secrets.js` (`npm run cek:rahasia`) — pemindai rahasia tanpa dependensi baru, mode `--staged`, `--all`, dan `--history`; tidak pernah mencetak nilai rahasia.
+- **Tambah:** `.githooks/pre-commit` + `.rahasia-baseline.txt` — hook menolak commit berisi rahasia; baseline mencatat temuan riwayat yang sudah ditinjau. Aktifkan dengan `git config core.hooksPath .githooks`.
+- **Perbaiki:** `src/lib/session-token.js` tidak lagi menyimpan `SESSION_SECRET` cadangan di source (temuan T-07). Untuk pengembangan lokal dipakai rahasia acak per proses, sehingga sesi lokal gugur saat server dev dimulai ulang; di produksi tetap wajib `SESSION_SECRET` minimal 32 karakter.
+- **Ubah:** `.gitignore` memuat pola berkas sensitif di tingkat repo (`.env*`, `*.pem`, `*.key`, `*.crt`, `npm/`, `secrets/`, `*.bundle`, `.claude/`, `CLAUDE.local.md`), menggantikan ketergantungan pada `.git/info/exclude` yang hanya berlaku di satu clone (T-01, T-02).
+
 ## 2026-12-14 · main
 
 - **Ubah:** `/roadmap` (`RoadmapView.jsx`) kini memakai timeline stepper vertikal bergaya shadcn, segmented pill tabs, progress bar langkah & checklist berkas tersimpan di `localStorage`, serta filter `Hanya yang belum selesai`.

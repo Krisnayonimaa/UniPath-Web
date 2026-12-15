@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cek:rahasia": "node scripts/check-secrets.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

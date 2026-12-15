@@ -3,7 +3,10 @@ import crypto from "node:crypto";
 export const SESSION_COOKIE_NAME = "unipath_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 
-const DEV_FALLBACK_SECRET = "unipath-dev-only-session-secret-min-32-chars";
+// Cadangan hanya untuk pengembangan lokal. Dibuat acak setiap proses berjalan,
+// sehingga tidak ada nilai rahasia yang tersimpan di repo publik.
+// Konsekuensi: sesi lokal gugur saat server dev dimulai ulang.
+const DEV_FALLBACK_SECRET = crypto.randomBytes(32).toString("hex");
 let warnedDevSecret = false;
 
 function getSessionSecret() {
@@ -19,7 +22,7 @@ function getSessionSecret() {
   if (!warnedDevSecret) {
     warnedDevSecret = true;
     console.warn(
-      "[UniPath] Peringatan: memakai SESSION_SECRET default untuk pengembangan lokal."
+      "[UniPath] Peringatan: memakai SESSION_SECRET acak sementara untuk pengembangan lokal."
     );
   }
   return DEV_FALLBACK_SECRET;
