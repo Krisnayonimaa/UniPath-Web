@@ -339,7 +339,7 @@ export function LogoLoop({ items = [], className }) {
                   alt={item.nama}
                   width={120}
                   height={36}
-                  unoptimized
+                  sizes="118px"
                   className="h-9 w-auto max-w-[118px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
                 />
                 <span className="text-left">
