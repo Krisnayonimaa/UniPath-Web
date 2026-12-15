@@ -30,7 +30,10 @@ export async function POST(request) {
     const hasilAi = await jawabKonsulAi({
       pertanyaan: parsed.data.pertanyaan,
       konteks: konteksAnonim,
+      riwayat: parsed.data.riwayat,
+      lampiran: parsed.data.lampiran || null,
       sessionId: sessionKey,
+      userId: session.uid,
     });
 
     // Catat metrik agregat saja; isi chat tidak disimpan
@@ -45,7 +48,10 @@ export async function POST(request) {
       mode: hasilAi.mode,
       badge: hasilAi.badge,
       is_fallback: hasilAi.is_fallback,
+      alasan_fallback: hasilAi.alasan_fallback || null,
+      model_digunakan: hasilAi.model_digunakan || null,
       sisa_pesan: hasilAi.sisa_pesan,
+      batas_per_jam: hasilAi.batas_per_jam,
       sumber: hasilAi.sumber,
       label: "Perkiraan",
     });

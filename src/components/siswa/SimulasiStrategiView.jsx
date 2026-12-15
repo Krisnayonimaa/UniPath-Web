@@ -4,41 +4,36 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  Pencil,
+  RotateCcw,
+  ShieldAlert,
+  Unlock,
+} from 'lucide-react';
+import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
 export default function SimulasiStrategiView() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [portfolio, setPortfolio] = useState(null);
-  const [simulasiLolosSnbp, setSimulasiLolosSnbp] = useState(false);
+  const { loading, unauthorized, portfolio, setPortfolio } = useSiswaData();
+  const [simulasiLolosSnbp, setSimulasiLolosSnbp] = useState(true);
+  const [simulasiLolosSnbt, setSimulasiLolosSnbt] = useState(false);
 
   useEffect(() => {
-    let aktif = true;
-    fetch('/api/profile')
-      .then(async (r) => {
-        if (r.status === 401) {
-          router.push('/masuk?next=/simulasi');
-          return null;
-        }
-        return r.json().catch(() => null);
-      })
-      .then((json) => {
-        if (aktif && json?.portfolio) {
-          setPortfolio(json.portfolio);
-        }
-      })
-      .finally(() => {
-        if (aktif) setLoading(false);
-      });
-    return () => {
-      aktif = false;
-    };
-  }, [router]);
+    if (unauthorized) {
+      router.push('/masuk?next=/simulasi');
+    }
+  }, [unauthorized, router]);
 
   async function toggleSimulasi(nilaiBaru) {
     setSimulasiLolosSnbp(nilaiBaru);
+    if (nilaiBaru) {
+      setSimulasiLolosSnbt(false);
+    }
     if (!portfolio) return;
     const toItem = (p) => ({
       kode_prodi: p.kode_prodi || undefined,
@@ -69,11 +64,20 @@ export default function SimulasiStrategiView() {
     }
   }
 
+  function resetSkenario() {
+    setSimulasiLolosSnbt(false);
+    toggleSimulasi(true);
+  }
+
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8 md:px-8" aria-busy="true">
-        <div className="h-32 animate-pulse rounded-xl border border-border bg-card" />
-        <div className="h-48 animate-pulse rounded-xl border border-border bg-card" />
+      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
+        <div className="h-28 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white" />
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-48 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-4" />
+          <div className="h-48 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-4" />
+          <div className="h-48 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-4" />
+        </div>
       </section>
     );
   }
@@ -81,204 +85,402 @@ export default function SimulasiStrategiView() {
   const snbpUtama = portfolio?.pilihan_snbp?.[0];
   const snbtUtama = portfolio?.pilihan_snbt?.[0];
   const mandiriUtama = portfolio?.pilihan_mandiri?.[0];
+  const snbpZona = portfolio?.hasil_zona?.hasil?.snbp?.[0]?.zona || 'Aman';
+  const snbtZona = portfolio?.hasil_zona?.hasil?.snbt?.[0]?.zona || 'Menantang';
 
-  const langkahKeputusan = [
+  const snbtTerkunci = simulasiLolosSnbp;
+  const mandiriTerkunci = simulasiLolosSnbp || simulasiLolosSnbt;
+
+  const outcome = simulasiLolosSnbp
+    ? {
+        judul: 'Fokus amankan kursi SNBP',
+        jalurTujuan: snbpUtama ? `${snbpUtama.nama_prodi} · ${snbpUtama.ptn}` : 'Target utama SNBP',
+        jalurTerkunci: 'UTBK-SNBT dan Mandiri PTN tertutup otomatis',
+        saranLabel: 'Buka roadmap daftar ulang SNBP',
+        saranHref: '/roadmap',
+        rekomendasi: 'Pastikan pilihan SNBP benar-benar prodi yang siap kamu ambil karena kesempatan jalur lain otomatis tertutup setelah lulus.',
+      }
+    : simulasiLolosSnbt
+      ? {
+          judul: 'Lolos & registrasi UTBK-SNBT',
+          jalurTujuan: snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'Target utama SNBT',
+          jalurTerkunci: 'Mandiri UNUD & Undiksha tertutup setelah daftar ulang SNBT',
+          saranLabel: 'Cek berkas registrasi SNBT',
+          saranHref: '/roadmap',
+          rekomendasi: 'Siapkan berkas verifikasi tepat waktu agar status kelulusan SNBT di kampus tujuan berjalan lancar.',
+        }
+      : {
+          judul: 'Babak 3: Jalur Mandiri terbuka',
+          jalurTujuan: mandiriUtama
+            ? `${mandiriUtama.nama_prodi} · ${mandiriUtama.ptn}`
+            : 'UNUD / Undiksha / PNB Mandiri',
+          jalurTerkunci: 'Tidak ada — semua skema Mandiri bisa diikuti',
+          saranLabel: 'Pilih Rencana B cadangan',
+          saranHref: '/rencana-b',
+          rekomendasi: 'Gunakan nilai skor UTBK atau jalur tulis masing-masing PTN serta siapkan prodi Rencana B agar tetap tenang.',
+        };
+
+  const aturanMain = [
     {
       no: 1,
+      aktif: simulasiLolosSnbp,
       judul: 'Jika lolos SNBP',
-      isi: `Selesai di ${snbpUtama ? `${snbpUtama.nama_prodi} · ${snbpUtama.ptn}` : 'prodi pilihan SNBP'}. SNBT dan Mandiri tertutup tahun ini.`,
-      badge: '✕ SNBT · ✕ Mandiri',
-      terkunci: true,
+      isi: `Perjalanan selesai di ${snbpUtama ? `${snbpUtama.nama_prodi} · ${snbpUtama.ptn}` : 'prodi pilihan SNBP'}. SNBT dan Mandiri otomatis tertutup tahun ini.`,
+      badge: 'SNBT & Mandiri terkunci',
+      tone: 'danger',
     },
     {
       no: 2,
-      judul: 'Jika tidak lolos SNBP',
-      isi: `Lanjut UTBK-SNBT: ${snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'pilihan SNBT kamu'}.`,
-      badge: 'Jalur berikut terbuka',
-      terkunci: false,
+      aktif: !simulasiLolosSnbp,
+      judul: 'Jika belum lolos SNBP',
+      isi: `Kamu lanjut ke Babak 2 (UTBK-SNBT): ${snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'pilihan SNBT kamu'}.`,
+      badge: 'Babak 2 terbuka',
+      tone: 'success',
     },
     {
       no: 3,
-      judul: 'Jika lolos SNBT dan registrasi ulang',
-      isi: 'Di UNUD dan Undiksha, peserta yang sudah registrasi ulang SNBT tidak bisa mendaftar Seleksi Mandiri.',
-      badge: '✕ Mandiri (UNUD/Undiksha)',
-      terkunci: true,
+      aktif: !simulasiLolosSnbp && simulasiLolosSnbt,
+      judul: 'Jika lolos SNBT & daftar ulang',
+      isi: 'Di UNUD dan Undiksha, peserta yang sudah registrasi ulang SNBT tidak bisa ikut seleksi Mandiri.',
+      badge: 'Mandiri PTN terkunci',
+      tone: 'danger',
     },
     {
       no: 4,
-      judul: 'Jika belum lolos SNBP maupun SNBT',
-      isi: `Lanjut Seleksi Mandiri sesuai skema PTN (${mandiriUtama ? `${mandiriUtama.nama_prodi} · ${mandiriUtama.ptn}` : 'UNUD / Undiksha / PNB'}).`,
-      badge: 'Jalur Mandiri terbuka',
-      terkunci: false,
+      aktif: !simulasiLolosSnbp && !simulasiLolosSnbt,
+      judul: 'Jika belum lolos SNBT',
+      isi: `Masuk ke Babak 3 (Mandiri): ${mandiriUtama ? `${mandiriUtama.nama_prodi} · ${mandiriUtama.ptn}` : 'UNUD / Undiksha / PNB'} (data terbatas).`,
+      badge: 'Jalur terakhir terbuka',
+      tone: 'neutral',
     },
   ];
 
   return (
-    <section className="ux-fade-up mx-auto w-full max-w-5xl px-4 py-8 md:px-8 md:py-10">
-      <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-        Simulasi strategi <span className="text-primary">jalur</span>
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-        Lihat apa yang terjadi bila kamu lolos atau tidak lolos di tiap jalur. Diambil dari portofolio pilihanmu.
-      </p>
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 pt-8 pb-12 md:px-8 xl:px-0">
+      {/* Header + Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
+            Simulasi strategi <span className="text-[#028DEE]">jalur</span>
+          </h1>
+          <p className="mt-1.5 max-w-[760px] text-[15px] leading-[22px] text-[#475569]">
+            Uji skenario kelulusanmu dari Babak 1 sampai Babak 3 untuk melihat jalur mana yang langsung terbuka atau terkunci otomatis sesuai aturan SNPMB 2026.
+          </p>
+        </div>
 
-      <div className="mt-5 flex items-center gap-4 rounded-2xl border border-primary/25 bg-secondary px-4 py-3.5">
+        <button
+          type="button"
+          onClick={resetSkenario}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[#DCE6F2] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+        >
+          <RotateCcw className="size-3.5 text-[#0277CF]" aria-hidden />
+          <span>Reset skenario</span>
+        </button>
+      </div>
+
+      {/* Pathy Briefing */}
+      <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
         <Image
           src="/images/maskot-burung.svg"
           alt="Maskot Pathy UniPath"
-          width={48}
-          height={52}
+          width={51}
+          height={56}
           unoptimized
           className="h-12 w-auto shrink-0"
         />
-        <div>
-          <p className="text-xs font-semibold text-primary">Tips dari Pathy</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-foreground sm:text-sm">
-            Simulasi memakai data publik SNPMB dan PTN. Hasilnya perkiraan, bukan jaminan.
+        <div className="min-w-0">
+          <p className="text-[12px] font-semibold text-[#0266B0]">Panduan Pathy</p>
+          <p className="mt-0.5 text-[13.5px] leading-[20px] text-[#123B70]">
+            Klik tombol di tiap babak untuk melihat dampaknya ke jalur berikutnya. Semua hasil tetap perkiraan dari data publik SNPMB &amp; PTN.
           </p>
         </div>
       </div>
 
-      {/* Toggle Simulasi Lockout */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-        <div>
-          <p className="font-heading text-sm font-bold text-foreground">Pilih kondisi simulasi SNBP</p>
-          <p className="text-xs text-muted-foreground">
-            Aturan diambil dari tabel aturan jalur (referensi seleksi 2026). Zona tetap perkiraan kasar.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Kondisi simulasi SNBP">
-          <button
-            type="button"
-            onClick={() => toggleSimulasi(false)}
-            className={cn(
-              'cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors',
-              !simulasiLolosSnbp
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-background text-foreground hover:bg-secondary'
-            )}
-          >
-            Jika belum lolos SNBP
-          </button>
-          <button
-            type="button"
-            onClick={() => toggleSimulasi(true)}
-            className={cn(
-              'cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors',
-              simulasiLolosSnbp
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-background text-foreground hover:bg-secondary'
-            )}
-          >
-            Simulasikan lolos SNBP
-          </button>
-        </div>
-      </div>
+      {/* Papan Keputusan 3 Babak */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Babak 1: SNBP */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border-2 border-[#0277CF] bg-white p-5 lg:col-span-4">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-bold tracking-wide text-[#0266B0] uppercase">
+                Babak 1 · SNBP
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
+                <Unlock className="size-3" aria-hidden />
+                <span>Mulai di sini</span>
+              </span>
+            </div>
 
-      {/* 3 Kolom Skenario */}
-      <div className="ux-stagger mt-6 grid gap-4 md:grid-cols-3">
-        {/* Skenario 1: SNBP */}
-        <article className="ux-hover-lift rounded-2xl border border-[#BAE6FD] bg-card p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#0369A1]">Skenario 1 · SNBP</p>
-          <h2 className="mt-2 font-heading text-base font-bold text-foreground">
-            {snbpUtama ? `${snbpUtama.nama_prodi} · ${snbpUtama.ptn}` : 'Belum ada pilihan SNBP'}
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">Batas 2 pilihan</p>
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">
-            <CheckCircle2 className="size-3.5" aria-hidden />
-            {simulasiLolosSnbp ? 'Diterima (simulasi selesai)' : 'Jalur pertama dicoba'}
-          </p>
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+              {snbpUtama ? `${snbpUtama.nama_prodi} · ${snbpUtama.ptn}` : 'Belum ada pilihan SNBP'}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <ZoneBadge zona={snbpZona} />
+              <span className="text-[12px] text-[#64748B]">Maks. 2 pilihan</span>
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-[#EDF0F3] pt-3">
+            <p className="text-[12px] font-medium text-[#475569]">Pilih hasil Babak 1:</p>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Pilihan hasil Babak 1 SNBP">
+              <button
+                type="button"
+                aria-pressed={simulasiLolosSnbp}
+                onClick={() => toggleSimulasi(true)}
+                className={cn(
+                  'cursor-pointer rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors',
+                  simulasiLolosSnbp
+                    ? 'border-[#0277CF] bg-[#0277CF] text-white'
+                    : 'border-[#DCE6F2] bg-[#F7FAFD] text-[#123B70] hover:border-[#028DEE]'
+                )}
+              >
+                Lolos SNBP
+              </button>
+              <button
+                type="button"
+                aria-pressed={!simulasiLolosSnbp}
+                onClick={() => toggleSimulasi(false)}
+                className={cn(
+                  'cursor-pointer rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors',
+                  !simulasiLolosSnbp
+                    ? 'border-[#0277CF] bg-[#0277CF] text-white'
+                    : 'border-[#DCE6F2] bg-[#F7FAFD] text-[#123B70] hover:border-[#028DEE]'
+                )}
+              >
+                Belum lolos
+              </button>
+            </div>
+          </div>
         </article>
 
-        {/* Skenario 2: SNBT */}
+        {/* Babak 2: UTBK-SNBT */}
         <article
           className={cn(
-            'ux-hover-lift rounded-2xl border p-5 transition-opacity',
-            simulasiLolosSnbp
-              ? 'border-border bg-neutral/70 opacity-85'
-              : 'border-[#DDD6FE] bg-card'
+            'flex flex-col justify-between gap-4 rounded-[16px] p-5 transition-colors lg:col-span-4',
+            snbtTerkunci
+              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] opacity-90'
+              : 'border-2 border-[#0277CF] bg-white'
           )}
         >
-          <p className="text-xs font-bold uppercase tracking-wide text-[#6D28D9]">Skenario 2 · SNBT</p>
-          <h2 className="mt-2 font-heading text-base font-bold text-foreground">
-            {snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'Belum ada pilihan SNBT'}
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">Batas 4 pilihan</p>
-          {simulasiLolosSnbp ? (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-danger px-2.5 py-1 text-xs font-semibold text-danger-foreground">
-              <Lock className="size-3.5" aria-hidden />
-              Tertutup bila lolos SNBP
-            </p>
-          ) : (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-success-foreground">
-              <CheckCircle2 className="size-3.5" aria-hidden />
-              Jalur terbuka
-            </p>
-          )}
-        </article>
-
-        {/* Skenario 3: Mandiri */}
-        <article
-          className={cn(
-            'ux-hover-lift rounded-2xl border p-5 transition-opacity',
-            simulasiLolosSnbp
-              ? 'border-border bg-neutral/70 opacity-85'
-              : 'border-[#FDE68A] bg-card'
-          )}
-        >
-          <p className="text-xs font-bold uppercase tracking-wide text-[#B45309]">Skenario 3 · Mandiri</p>
-          <h2 className="mt-2 font-heading text-base font-bold text-foreground">
-            {mandiriUtama ? `${mandiriUtama.nama_prodi} · ${mandiriUtama.ptn}` : 'Belum ada pilihan Mandiri'}
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">Batas sesuai skema PTN</p>
-          {simulasiLolosSnbp ? (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-danger px-2.5 py-1 text-xs font-semibold text-danger-foreground">
-              <Lock className="size-3.5" aria-hidden />
-              Tertutup bila lolos SNBP
-            </p>
-          ) : (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-success-foreground">
-              <CheckCircle2 className="size-3.5" aria-hidden />
-              Cadangan terbuka
-            </p>
-          )}
-        </article>
-      </div>
-
-      {/* Urutan Keputusan */}
-      <div className="mt-8 rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-heading text-lg font-bold text-foreground">Urutan keputusan</h2>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2">
-          {langkahKeputusan.map((step) => (
-            <li key={step.no} className="rounded-xl border border-border bg-background p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  {step.no}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-bold tracking-wide text-[#475569] uppercase">
+                Babak 2 · UTBK-SNBT
+              </span>
+              {snbtTerkunci ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F8E9E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#934B3C]">
+                  <Lock className="size-3" aria-hidden />
+                  <span>Terkunci otomatis</span>
                 </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E4F3EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D7347]">
+                  <CheckCircle2 className="size-3" aria-hidden />
+                  <span>Babak aktif</span>
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+              {snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'Belum ada pilihan SNBT'}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <ZoneBadge zona={snbtZona} />
+              <span className="text-[12px] text-[#64748B]">Maks. 4 pilihan</span>
+            </div>
+          </div>
+
+          {snbtTerkunci ? (
+            <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569]">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#934B3C]" aria-hidden />
+              <span>Sudah lolos SNBP, jadi jalur UTBK-SNBT tertutup otomatis tahun ini.</span>
+            </div>
+          ) : (
+            <div className="space-y-2 border-t border-[#EDF0F3] pt-3">
+              <p className="text-[12px] font-medium text-[#475569]">Pilih hasil Babak 2:</p>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Pilihan hasil Babak 2 SNBT">
+                <button
+                  type="button"
+                  aria-pressed={simulasiLolosSnbt}
+                  onClick={() => setSimulasiLolosSnbt(true)}
+                  className={cn(
+                    'cursor-pointer rounded-[10px] border px-2.5 py-2 text-[12px] font-semibold transition-colors',
+                    simulasiLolosSnbt
+                      ? 'border-[#0277CF] bg-[#0277CF] text-white'
+                      : 'border-[#DCE6F2] bg-[#F7FAFD] text-[#123B70] hover:border-[#028DEE]'
+                  )}
+                >
+                  Lolos &amp; daftar ulang
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!simulasiLolosSnbt}
+                  onClick={() => setSimulasiLolosSnbt(false)}
+                  className={cn(
+                    'cursor-pointer rounded-[10px] border px-2.5 py-2 text-[12px] font-semibold transition-colors',
+                    !simulasiLolosSnbt
+                      ? 'border-[#0277CF] bg-[#0277CF] text-white'
+                      : 'border-[#DCE6F2] bg-[#F7FAFD] text-[#123B70] hover:border-[#028DEE]'
+                  )}
+                >
+                  Belum lolos
+                </button>
+              </div>
+            </div>
+          )}
+        </article>
+
+        {/* Babak 3: Mandiri */}
+        <article
+          className={cn(
+            'flex flex-col justify-between gap-4 rounded-[16px] p-5 transition-colors lg:col-span-4',
+            mandiriTerkunci
+              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] opacity-90'
+              : 'border-2 border-[#0277CF] bg-white'
+          )}
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-bold tracking-wide text-[#475569] uppercase">
+                Babak 3 · Mandiri
+              </span>
+              {mandiriTerkunci ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F8E9E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#934B3C]">
+                  <Lock className="size-3" aria-hidden />
+                  <span>Terkunci</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E4F3EA] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D7347]">
+                  <CheckCircle2 className="size-3" aria-hidden />
+                  <span>Jalur terakhir</span>
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+              {mandiriUtama ? `${mandiriUtama.nama_prodi} · ${mandiriUtama.ptn}` : 'Belum ada pilihan Mandiri'}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <ZoneBadge zona="Data terbatas" />
+              <span className="text-[12px] text-[#64748B]">Sesuai skema PTN</span>
+            </div>
+          </div>
+
+          {mandiriTerkunci ? (
+            <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569]">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#934B3C]" aria-hidden />
+              <span>
+                {simulasiLolosSnbp
+                  ? 'Tertutup otomatis karena kamu sudah lolos di Babak 1 (SNBP).'
+                  : 'Mandiri UNUD & Undiksha tertutup bila kamu sudah registrasi ulang SNBT.'}
+              </span>
+            </div>
+          ) : (
+            <div className="border-t border-[#EDF0F3] pt-3">
+              <Link
+                href="/hasil/mandiri"
+                className="flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+              >
+                <span>Cek skema Mandiri</span>
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+          )}
+        </article>
+      </div>
+
+      {/* Live Outcome Bento Card */}
+      <div className="rounded-[16px] border border-[#9CCBF2] bg-[#F3F8FE] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
+              Hasil skenario pilihanmu
+            </span>
+            <h2 className="text-[19px] font-bold text-[#123B70]">{outcome.judul}</h2>
+            <p className="max-w-[740px] text-[13.5px] leading-[20px] text-[#475569]">
+              {outcome.rekomendasi}
+            </p>
+          </div>
+          <Link
+            href={outcome.saranHref}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[13.5px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+          >
+            <span>{outcome.saranLabel}</span>
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-[12px] border border-[#DCE6F2] bg-white p-3.5">
+            <p className="text-[11.5px] font-semibold text-[#64748B]">Jalur aktif / tujuan</p>
+            <p className="mt-0.5 text-[14px] font-bold text-[#123B70]">{outcome.jalurTujuan}</p>
+          </div>
+          <div className="rounded-[12px] border border-[#DCE6F2] bg-white p-3.5">
+            <p className="text-[11.5px] font-semibold text-[#64748B]">Status jalur lain</p>
+            <p className="mt-0.5 text-[14px] font-semibold text-[#123B70]">{outcome.jalurTerkunci}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Ringkasan Aturan Main */}
+      <div className="space-y-3">
+        <h2 className="text-[16px] font-semibold text-[#123B70]">Ringkasan aturan main</h2>
+
+        <ol className="grid gap-3 xl:grid-cols-2">
+          {aturanMain.map((step) => (
+            <li
+              key={step.no}
+              className={cn(
+                'flex flex-col gap-2 rounded-[16px] border p-4 transition-colors',
+                step.aktif
+                  ? 'border-[#0277CF] bg-[#F3F8FE]'
+                  : 'border-[#DCE6F2] bg-white'
+              )}
+            >
+              <div className="flex items-center justify-between gap-2 text-[#123B70]">
+                <div className="flex items-center gap-2">
+                  <span className="grid size-6 place-items-center rounded-full bg-[#E8F4FF] text-[12px] font-bold text-[#0266B0]">
+                    {step.no}
+                  </span>
+                  <h3 className="text-[15px] font-bold">{step.judul}</h3>
+                </div>
                 <span
                   className={cn(
                     'rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
-                    step.terkunci
-                      ? 'bg-danger text-danger-foreground'
-                      : 'bg-success text-success-foreground'
+                    step.tone === 'danger'
+                      ? 'bg-[#F8E9E6] text-[#934B3C]'
+                      : step.tone === 'success'
+                        ? 'bg-[#E4F3EA] text-[#1D7347]'
+                        : 'bg-[#ECEEF2] text-[#555D6B]'
                   )}
                 >
                   {step.badge}
                 </span>
               </div>
-              <h3 className="mt-2 font-heading text-sm font-bold text-foreground">{step.judul}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.isi}</p>
+              <p className="text-[13.5px] leading-[20px] text-[#475569]">{step.isi}</p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/portofolio" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 px-4 text-xs')}>
-            Atur ulang portofolio
-          </Link>
-          <Link href="/rencana-b" className={cn(buttonVariants(), 'h-10 gap-1.5 px-4 text-xs hover:bg-primary-hover')}>
-            Cek saran Rencana B <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-[12.5px] text-[#6B6B6B]">
+            Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/portofolio"
+              className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-[13.5px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            >
+              <Pencil className="size-3.5" aria-hidden />
+              <span>Ubah pilihan di portofolio</span>
+            </Link>
+            <Link
+              href="/roadmap"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13.5px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+            >
+              <span>Lihat roadmap</span>
+              <ArrowRight className="size-3.5 stroke-[2.2]" aria-hidden />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

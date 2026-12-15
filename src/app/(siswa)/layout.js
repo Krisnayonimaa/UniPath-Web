@@ -1,16 +1,13 @@
-import SiteFooter from '@/components/publik/SiteFooter';
-import BotKonsulDrawer from '@/components/siswa/BotKonsulDrawer';
+import { Suspense } from 'react';
+import { SiswaDataProvider } from '@/components/siswa/SiswaDataProvider';
 import SiswaNav from '@/components/siswa/SiswaNav';
 
 export default function SiswaLayout({ children }) {
   return (
-    <>
-      <SiswaNav />
-      <main id="konten" className="flex flex-1 flex-col">
-        {children}
-      </main>
-      <BotKonsulDrawer />
-      <SiteFooter />
-    </>
+    <Suspense fallback={<div className="min-h-full flex-1 bg-[#F7FAFD]" />}>
+      <SiswaDataProvider>
+        <SiswaNav>{children}</SiswaNav>
+      </SiswaDataProvider>
+    </Suspense>
   );
 }

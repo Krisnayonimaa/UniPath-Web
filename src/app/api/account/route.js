@@ -1,6 +1,8 @@
 import { connectDB } from "@/lib/db";
 import { clearSessionCookie, requireSession } from "@/lib/auth";
-import { jsonError, jsonOk } from "@/lib/http";
+import { buildInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
+import { destroyImageKitAsset } from "@/lib/imagekit";
+import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import {
   Checkin,
   Portfolio,
@@ -8,6 +10,81 @@ import {
   ShareLink,
   User,
 } from "@/lib/models";
+import { accountUpdateSchema } from "@/lib/validasi/auth";
+
+export async function PATCH(request) {
+  try {
+    const { session, errorResponse } = await requireSession();
+    if (errorResponse) return errorResponse;
+
+    const body = await request.json().catch(() => null);
+    const parsed = accountUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonZodError(parsed.error);
+    }
+
+    await connectDB();
+
+    const user = await User.findById(session.uid);
+    if (!user) {
+      return jsonError("Akun tidak ditemukan.", 404);
+    }
+
+    const { username, jenis_kelamin, acak_avatar } = parsed.data;
+    if (username !== undefined) {
+      user.username = username;
+    }
+
+    const nextGender =
+      jenis_kelamin !== undefined ? jenis_kelamin : user.jenis_kelamin || "";
+    const genderChanged =
+      jenis_kelamin !== undefined && jenis_kelamin !== (user.jenis_kelamin || "");
+    user.jenis_kelamin = nextGender;
+
+    const oldPublicId = user.avatar_public_id || "";
+    let switchedToInkfolk = false;
+
+    if (acak_avatar || !user.avatar_url) {
+      const nextAvatar = pickRandomAvatar(nextGender, user.username);
+      user.avatar_seed = nextAvatar.avatar_seed;
+      user.avatar_url = nextAvatar.avatar_url;
+      user.avatar_public_id = "";
+      user.avatar_source = "inkfolk";
+      switchedToInkfolk = true;
+    } else if (genderChanged) {
+      user.avatar_url = buildInkfolkAvatarUrl(
+        user.avatar_seed || user.username,
+        nextGender
+      );
+      user.avatar_public_id = "";
+      user.avatar_source = "inkfolk";
+      switchedToInkfolk = true;
+    }
+
+    await user.save();
+
+    if (switchedToInkfolk && oldPublicId) {
+      await destroyImageKitAsset(oldPublicId);
+    }
+
+    return jsonOk({
+      user: {
+        id: user._id.toString(),
+        email: user.email,
+        username: user.username,
+        role: user.role,
+        consent_f7_at: user.consent_f7_at,
+        jenis_kelamin: user.jenis_kelamin || "",
+        avatar_seed: user.avatar_seed || "",
+        avatar_url: user.avatar_url || "",
+        avatar_source: user.avatar_source || "inkfolk",
+      },
+    });
+  } catch (err) {
+    console.error("[API /account PATCH]", err);
+    return jsonError("Gagal memperbarui profil akun. Silakan coba lagi.", 500);
+  }
+}
 
 export async function DELETE() {
   try {
@@ -17,6 +94,13 @@ export async function DELETE() {
     await connectDB();
 
     const userId = session.uid;
+    const existingUser = await User.findById(userId)
+      .select("avatar_public_id")
+      .lean();
+    if (existingUser?.avatar_public_id) {
+      await destroyImageKitAsset(existingUser.avatar_public_id);
+    }
+
     await Promise.all([
       Profile.deleteMany({ user_id: userId }),
       Portfolio.deleteMany({ user_id: userId }),

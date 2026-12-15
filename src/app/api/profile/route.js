@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
+import { normalizeInkfolkAvatarUrl } from "@/lib/avatar";
 import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
 import { profileSchema } from "@/lib/validasi/profile";
@@ -21,6 +22,16 @@ export async function GET() {
       return jsonError("Akun tidak ditemukan.", 404);
     }
 
+    const avatarSource = user.avatar_source || "inkfolk";
+    const avatarUrl =
+      avatarSource === "inkfolk"
+        ? normalizeInkfolkAvatarUrl(
+            user.avatar_url,
+            user.avatar_seed || user.username,
+            user.jenis_kelamin || ""
+          )
+        : user.avatar_url || "";
+
     return jsonOk({
       user: {
         id: user._id.toString(),
@@ -28,6 +39,10 @@ export async function GET() {
         username: user.username,
         role: user.role,
         consent_f7_at: user.consent_f7_at,
+        jenis_kelamin: user.jenis_kelamin || "",
+        avatar_seed: user.avatar_seed || "",
+        avatar_url: avatarUrl,
+        avatar_source: avatarSource,
       },
       profile: profile || null,
       portfolio: portfolio || null,

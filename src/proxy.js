@@ -23,6 +23,8 @@ export const config = {
     "/hasil/:path*",
     "/portofolio/:path*",
     "/simulasi/:path*",
+    "/halaman-orang-tua/:path*",
     "/pengaturan/:path*",
+    "/profil-akun/:path*",
   ],
 };
