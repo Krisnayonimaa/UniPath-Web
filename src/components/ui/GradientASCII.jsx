@@ -941,25 +941,18 @@ export const GradientASCII = ({
   return (
     <div
       ref={containerRef}
-      className={`gradient-ascii-container${className ? ` ${className}` : ''}`}
+      className={`gradient-ascii-container${modeStatis ? ' mode-statis' : ''}${className ? ` ${className}` : ''}`}
       style={style}
       {...rest}
     >
-      {modeStatis ? (
-        <div
-          className="gradient-ascii-canvas"
-          aria-hidden="true"
-          style={{
-            backgroundImage: `url(${lightMode ? '/images/hero/ascii-poster-light.jpg' : '/images/hero/ascii-poster-dark.jpg'})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            width: '100%',
-            height: '100%'
-          }}
-        />
-      ) : (
-        <canvas ref={canvasRef} className="gradient-ascii-canvas" aria-hidden="true" />
-      )}
+      <div
+        className="gradient-ascii-canvas gradient-ascii-poster"
+        aria-hidden="true"
+        style={{
+          backgroundImage: `url(${lightMode ? '/images/hero/ascii-poster-light.jpg' : '/images/hero/ascii-poster-dark.jpg'})`
+        }}
+      />
+      <canvas ref={canvasRef} className="gradient-ascii-canvas gradient-ascii-live" aria-hidden="true" />
     </div>
   );
 };

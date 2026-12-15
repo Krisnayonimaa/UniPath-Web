@@ -96,7 +96,7 @@ const TINGKAT_PELUANG = [
     judul: 'Belum bisa dihitung',
     isi: 'Data peminat atau daya tampung prodi ini tahun lalu belum terbit.',
     saran: 'Cek langsung aturan jalurnya di situs kampus atau tanya Bot Konsul.',
-    pillCls: 'bg-[#F1F5F9] text-[#64748B]',
+    pillCls: 'bg-[#F1F5F9] text-[#475569]',
     Icon: HelpCircle,
     spotlight: 'rgba(100, 116, 139, 0.08)',
   },
@@ -779,7 +779,7 @@ export default async function LandingPage() {
                   </div>
 
                   <div className="flex flex-col justify-between rounded-[14px] border border-[#D5DEE9] bg-[#E8F4FF] p-4 dark:border-[#1E3A63] dark:bg-[#123B70]">
-                    <p className="text-[12px] font-semibold text-[#0277CF] dark:text-[#028DEE]">
+                    <p className="text-[12px] font-semibold text-[#0266B0] dark:text-[#028DEE]">
                       Data terbuka &amp; terstruktur
                     </p>
                     <p className="mt-1 text-[13.5px] leading-[19px] font-semibold text-[#123B70] dark:text-[#F7FAFD]">
