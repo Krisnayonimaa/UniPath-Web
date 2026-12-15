@@ -978,11 +978,11 @@ export const GradientASCII = ({
       {...rest}
     >
       <Image
-        src={lightMode ? '/images/hero/ascii-poster-light.jpg' : '/images/hero/ascii-poster-dark.jpg'}
+        src={lightMode ? '/images/hero/ascii-poster-light-small.jpg' : '/images/hero/ascii-poster-dark-small.jpg'}
         alt=""
         fill
         preload
-        quality={60}
+        unoptimized
         fetchPriority="high"
         sizes="100vw"
         aria-hidden="true"
