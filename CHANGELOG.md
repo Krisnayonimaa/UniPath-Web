@@ -2,6 +2,10 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · rencana-b-cari-cadangan
+
+- **Tambah:** `/rencana-b` (`RencanaBView.jsx`) punya bagian "Pilih cadanganmu sendiri": siswa mencari prodi dari 133 prodi lalu menyimpannya ke portofolio SNBT dengan tombol dan pesan yang sama seperti saran sistem. Zona prodi pilihan sendiri dihitung server setelah disimpan.
+
 ## 2026-12-15 · perbaikan-rencana-b
 
 - **Perbaiki:** tombol "Simpan ke portofolio" di `/rencana-b` (`RencanaBView.jsx`) kini menampilkan pesan sukses/gagal langsung di kartu yang diklik (termasuk "Slot SNBT penuh" dengan tautan ke Portofolio), status "Menyimpan…" muncul benar, dan rasio keketatan saran cadangan tidak lagi selalu tertulis "data terbatas".

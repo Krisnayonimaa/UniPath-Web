@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Bookmark, Check, Info, Lightbulb, Target } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, Info, Lightbulb, Search, Target } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
@@ -18,10 +18,31 @@ export default function RencanaBView() {
     error: dataError,
     portfolio,
     setPortfolio,
+    prodiList,
+    prodiLoading,
+    ensureProdi,
   } = useSiswaData();
   const [savingKode, setSavingKode] = useState('');
   // Pesan hasil simpan ditampilkan di kartu yang diklik, bukan di atas halaman.
   const [pesanKartu, setPesanKartu] = useState(null);
+  const [cari, setCari] = useState('');
+
+  useEffect(() => {
+    ensureProdi();
+  }, [ensureProdi]);
+
+  const hasilCari = useMemo(() => {
+    const q = cari.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return prodiList
+      .filter(
+        (p) =>
+          p.nama_prodi?.toLowerCase().includes(q) ||
+          p.ptn?.toLowerCase().includes(q) ||
+          p.fakultas?.toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [prodiList, cari]);
 
   useEffect(() => {
     if (unauthorized) {
@@ -91,6 +112,70 @@ export default function RencanaBView() {
     }
   }
 
+  const snbtSaved = portfolio?.pilihan_snbt || [];
+  const sudahDiSnbt = (r) =>
+    snbtSaved.some(
+      (s) =>
+        (r.kode_prodi && s.kode_prodi === r.kode_prodi) ||
+        (s.ptn === r.ptn && s.nama_prodi === r.nama_prodi)
+    );
+
+  // Tombol simpan + pesannya, dipakai kartu saran sistem dan kartu hasil cari.
+  function aksiSimpan(r) {
+    const key = keyProdi(r);
+    const pesan = pesanKartu?.key === key ? pesanKartu : null;
+    const sudahTersimpan = sudahDiSnbt(r);
+    return (
+      <>
+        <button
+          type="button"
+          disabled={sudahTersimpan || savingKode === key}
+          onClick={() => simpanKePortofolio(r)}
+          className={cn(
+            'mt-auto flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] transition-colors disabled:cursor-default',
+            sudahTersimpan
+              ? 'border border-[#D5DEE9] bg-[#E8F4FF] text-[#0266B0]'
+              : 'border-[1.5px] border-[#028DEE] bg-white text-[#0277CF] hover:bg-[#E8F4FF]'
+          )}
+        >
+          {sudahTersimpan ? (
+            <>
+              <Check className="size-4" aria-hidden />
+              <span>Sudah di portofolio</span>
+            </>
+          ) : (
+            <>
+              <Bookmark className="size-4" aria-hidden />
+              <span>{savingKode === key ? 'Menyimpan…' : 'Simpan ke portofolio'}</span>
+            </>
+          )}
+        </button>
+
+        {pesan && (
+          <p
+            role={pesan.tipe === 'info' ? 'status' : 'alert'}
+            className={cn(
+              'rounded-[8px] px-3 py-2 text-[13px] leading-[18px]',
+              pesan.tipe === 'info'
+                ? 'bg-success text-success-foreground'
+                : 'bg-danger text-danger-foreground'
+            )}
+          >
+            {pesan.teks}
+            {pesan.tipe === 'penuh' && (
+              <>
+                {' '}
+                <Link href="/portofolio" className="font-semibold underline">
+                  Buka Portofolio
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+      </>
+    );
+  }
+
   if (loading) {
     return (
       <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
@@ -105,7 +190,6 @@ export default function RencanaBView() {
     ...(portfolio?.hasil_zona?.hasil?.snbt || []),
   ];
   const saranCadangan = portfolio?.hasil_zona?.rencana_b || [];
-  const snbtSaved = portfolio?.pilihan_snbt || [];
 
   return (
     <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 pt-10 pb-12 md:px-8 xl:px-0">
@@ -174,22 +258,12 @@ export default function RencanaBView() {
 
             {saranCadangan.length === 0 ? (
               <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[14px] text-[#6B6B6B]">
-                Belum ada prodi cadangan tambahan yang lebih longgar untuk profil dan rumpun saat ini. Coba cek di{' '}
-                <Link href="/prodi" className="font-medium text-[#0277CF] underline">
-                  Data 133 Prodi
-                </Link>
-                .
+                Belum ada saran cadangan yang lebih longgar di rumpun yang sama. Kamu bisa mencari cadangan sendiri di bawah.
               </div>
             ) : (
               <div className="ux-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {saranCadangan.map((r) => {
                   const key = keyProdi(r);
-                  const pesan = pesanKartu?.key === key ? pesanKartu : null;
-                  const sudahTersimpan = snbtSaved.some(
-                    (s) =>
-                      (r.kode_prodi && s.kode_prodi === r.kode_prodi) ||
-                      (s.ptn === r.ptn && s.nama_prodi === r.nama_prodi)
-                  );
                   return (
                     <article
                       key={key}
@@ -216,58 +290,61 @@ export default function RencanaBView() {
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={sudahTersimpan || savingKode === key}
-                        onClick={() => simpanKePortofolio(r)}
-                        className={cn(
-                          'mt-auto flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] transition-colors disabled:cursor-default',
-                          sudahTersimpan
-                            ? 'border border-[#D5DEE9] bg-[#E8F4FF] text-[#0266B0]'
-                            : 'border-[1.5px] border-[#028DEE] bg-white text-[#0277CF] hover:bg-[#E8F4FF]'
-                        )}
-                      >
-                        {sudahTersimpan ? (
-                          <>
-                            <Check className="size-4" aria-hidden />
-                            <span>Sudah di portofolio</span>
-                          </>
-                        ) : (
-                          <>
-                            <Bookmark className="size-4" aria-hidden />
-                            <span>
-                              {savingKode === key ? 'Menyimpan…' : 'Simpan ke portofolio'}
-                            </span>
-                          </>
-                        )}
-                      </button>
-
-                      {pesan && (
-                        <p
-                          role={pesan.tipe === 'info' ? 'status' : 'alert'}
-                          className={cn(
-                            'rounded-[8px] px-3 py-2 text-[13px] leading-[18px]',
-                            pesan.tipe === 'info'
-                              ? 'bg-success text-success-foreground'
-                              : 'bg-danger text-danger-foreground'
-                          )}
-                        >
-                          {pesan.teks}
-                          {pesan.tipe === 'penuh' && (
-                            <>
-                              {' '}
-                              <Link href="/portofolio" className="font-semibold underline">
-                                Buka Portofolio
-                              </Link>
-                            </>
-                          )}
-                        </p>
-                      )}
+                      {aksiSimpan(r)}
                     </article>
                   );
                 })}
               </div>
             )}
+          </div>
+
+          {/* Cadangan pilihan sendiri */}
+          <div className="space-y-4">
+            <h2 className="flex items-center gap-2 text-[17px] leading-[24px] font-bold text-[#123B70]">
+              <Search className="size-4 text-[#0277CF]" aria-hidden />
+              <span>Pilih cadanganmu sendiri</span>
+            </h2>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[13px] leading-[18px] font-medium text-[#123B70]">
+                Cari prodi atau kampus
+              </span>
+              <input
+                id="cari-cadangan"
+                type="search"
+                value={cari}
+                onChange={(e) => setCari(e.target.value)}
+                placeholder="Contoh: Akuntansi"
+                className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
+              />
+            </label>
+
+            {cari.trim().length >= 2 &&
+              (prodiLoading ? (
+                <p className="text-[14px] text-[#6B6B6B]">Memuat data prodi…</p>
+              ) : hasilCari.length === 0 ? (
+                <p className="text-[14px] text-[#6B6B6B]">
+                  Tidak ada prodi yang cocok dengan kata kunci tersebut.
+                </p>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {hasilCari.map((p) => (
+                    <article
+                      key={keyProdi(p)}
+                      className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-white p-5"
+                    >
+                      <div className="space-y-1">
+                        <h3 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                          {p.nama_prodi} · {p.ptn}
+                        </h3>
+                        <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
+                          {p.jenjang} · zona dihitung setelah disimpan
+                        </p>
+                      </div>
+                      {aksiSimpan(p)}
+                    </article>
+                  ))}
+                </div>
+              ))}
           </div>
 
           <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
