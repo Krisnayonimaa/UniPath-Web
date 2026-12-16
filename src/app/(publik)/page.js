@@ -350,8 +350,8 @@ export default async function LandingPage() {
             {GALERI_KEGIATAN.map((foto, i) => (
               <li
                 key={foto.src}
-                className={`group relative overflow-hidden rounded-[10px] bg-[#E8F4FF] dark:bg-[#0F2647] ${
-                  i === 0 ? 'col-span-2 h-[240px] sm:h-[340px] lg:row-span-2 lg:h-auto' : 'h-[150px] sm:h-[220px] lg:h-auto'
+                className={`group relative aspect-[4/3] overflow-hidden rounded-[10px] bg-[#E8F4FF] lg:aspect-auto dark:bg-[#0F2647] ${
+                  i === 0 ? 'col-span-2 lg:row-span-2' : ''
                 }`}
               >
                 <Image
@@ -359,9 +359,7 @@ export default async function LandingPage() {
                   alt={foto.alt}
                   fill
                   unoptimized
-                  className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
-                    foto.src.includes('activity-4') ? 'object-top' : ''
-                  }`}
+                  className="object-cover object-[50%_30%] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
                 <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#123B70] dark:bg-[#0B192E] dark:text-[#F7FAFD]">
                   {foto.label}

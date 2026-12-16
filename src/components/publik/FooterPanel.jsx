@@ -63,8 +63,8 @@ function Logo({ tinggi }) {
   );
 }
 
-const CATATAN = 'Aturan SNPMB 2027 · daya tampung 2026, peminat 2025';
-const HAK = '© 2026 Tim UniPath · TECHCOMFEST 2027 · Bali';
+const CATATAN = 'Sumber data: aturan SNPMB 2027, daya tampung 2026, peminat 2025.';
+const HAK = '© 2026 Tim UniPath, dibuat untuk TECHCOMFEST 2027.';
 
 export default function FooterPanel({ ringkas = false }) {
   if (ringkas) {
@@ -103,7 +103,7 @@ export default function FooterPanel({ ringkas = false }) {
         <MunculBlur className="space-y-4">
           <Logo tinggi="h-11" />
           <p className="max-w-[320px] text-[14px] leading-[22px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-            Pemandu jalur masuk PTN untuk siswa kelas XII di Bali: SNBP, SNBT, dan Mandiri.
+            Panduan memilih jalur masuk PTN (SNBP, SNBT, Mandiri) untuk siswa kelas XII di Bali.
           </p>
           <p className="text-[13px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">{HAK}</p>
         </MunculBlur>
@@ -134,7 +134,7 @@ export default function FooterPanel({ ringkas = false }) {
       </div>
 
       <div className="mt-12 space-y-1 border-t border-[#D5DEE9] pt-6 text-[13px] leading-[20px] text-[#4A5A6B] dark:border-[#1E3A63] dark:text-[#C9D8EA]">
-        <p>Independen dari SNPMB. Semua zona berupa perkiraan.</p>
+        <p>UniPath bukan bagian dari SNPMB. Semua zona hanya perkiraan.</p>
         <p>{CATATAN}</p>
       </div>
     </div>

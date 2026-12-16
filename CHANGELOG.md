@@ -4,6 +4,9 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Tambah** — Halaman `/splash` dari frame Figma "00a Splash screen" (mobile, tablet, desktop): gradasi biru, logo, maskot Pathy, bilah progres, lalu pindah ke beranda. Latar memakai `GlyphSonar`, medan glif yang disapu ping sonar dan menyalakan gugusan glif yang hanyut (ditulis sendiri dengan canvas; diam bila gerak dikurangi).
+- **Perbaiki** — Foto galeri beranda tidak lagi terpotong: kartu memakai rasio 4:3 (bukan tinggi tetap), posisi gambar condong ke atas agar kepala utuh, dan foto "Menuju kampus tujuan" dipotong ulang agar wajah terlihat.
+- **Ubah** — Teks footer ditulis ulang agar lebih lugas.
 - **Ubah** — Footer didesain ulang: logo dan keterangan di kiri, tiga kolom tautan di kanan yang muncul dari kabur saat digulir, catatan data di bawah. Pita arsir dihapus.
 - **Ubah** — Kalimat di bawah hero muncul kata demi kata dari kabur dan frasa "bukan data siswa sungguhan" serta "perkiraan" disorot (`BlurHighlight`).
 - **Ubah** — Foto badge hero dan lima kartu galeri diganti foto siswa SMA di Indonesia dari Unsplash (webp), kredit di `docs/KREDIT_FOTO.md`. Nama dan label palsu di badge dihapus; foto tetap berlabel ilustrasi.
