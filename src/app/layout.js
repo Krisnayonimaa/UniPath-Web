@@ -22,7 +22,18 @@ export default function RootLayout({ children }) {
         "--font-geist-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       }}
       className="h-full antialiased"
+      suppressHydrationWarning
     >
+      <head>
+        {/* Pasang mode gelap sebelum cat pertama supaya semua halaman (siswa, admin, orang tua) ikut,
+            bukan hanya yang memuat SiteHeader. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('unipath-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

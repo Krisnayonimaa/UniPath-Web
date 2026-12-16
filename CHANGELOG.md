@@ -4,6 +4,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · satria/performa-beranda-100
 
+- **Perbaiki (tema gelap):** halaman siswa, admin, orang tua, masuk/daftar/lupa-sandi, dan `/prodi` kini ikut mode gelap. Sebelumnya teks putih bawaan tema tampil di atas kartu putih (judul `/prodi` tak terbaca). `src/app/layout.js` sekarang memasang kelas `dark` sebelum cat pertama dari `localStorage`, jadi pilihan tema bertahan setelah muat ulang halaman mana pun, bukan hanya beranda. Kelas warna lama dipetakan sekali di `globals.css` (aturan `@layer utilities` dengan `:not([class*="dark:"])`), jadi halaman beranda dan `/privasi` yang sudah punya `dark:` sendiri tidak berubah. Token `.dark` juga diganti dari abu-abu shadcn ke palet navy UniPath (`#0B192E`, `#0F2647`, `#1E3A63`).
 - **Perbaiki (beranda):** header tidak lagi memakai latar putih atau chip putih saat berada di atas hero, baik mode terang maupun gelap; latar `bg-white/90` baru muncul setelah scroll 40 px. Tombol tema dan tombol menu memakai latar transparan di posisi ini.
 - **Perbaiki (beranda):** heading hero `#123B70` di atas glyph ASCII biru diganti `#0E2A4F` (terang) dan putih (gelap), kata aksen `#028DEE` → `#0266B0` / `#8ED0FF`; scrim radial di area teks dinaikkan (terang 0,96/0,84; gelap 0,93/0,68) agar teks terbaca.
 - **Ubah (beranda):** copy bukti sosial menjadi "Anak SMA/SMK di Bali sudah cek peluang di sini" dan "SNBP, SNBT, Mandiri. Semua gratis." Lebih dekat ke bahasa harian.

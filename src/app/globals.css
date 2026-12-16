@@ -109,37 +109,50 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Palet gelap UniPath: kanvas navy, bukan hitam netral, agar selaras dengan `dark:` di komponen. */
+  --background: #0B192E;
+  --foreground: #F7FAFD;
+  --card: #0F2647;
+  --card-foreground: #F7FAFD;
+  --popover: #0F2647;
+  --popover-foreground: #F7FAFD;
+  --primary: #028DEE;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #7CC8FF;
+  --secondary: #14355C;
+  --secondary-foreground: #F7FAFD;
+  --muted: #12263F;
+  --muted-foreground: #9BB5D6;
+  --accent: #14355C;
+  --accent-foreground: #F7FAFD;
+  --destructive: #F0A79A;
+  --border: #1E3A63;
+  --input: #1E3A63;
+  --ring: #028DEE;
+  --disabled: #1E3A63;
+  --gold: #D2A24E;
+  --gold-foreground: #E0B863;
+  --success: #143D29;
+  --success-foreground: #7BE0A8;
+  --warning: #3B2B0D;
+  --warning-foreground: #FBBF24;
+  --danger: #3A1E1A;
+  --danger-foreground: #F0A79A;
+  --neutral: #12263F;
+  --neutral-foreground: #C9D8EA;
+  --chart-1: #028DEE;
+  --chart-2: #7CC8FF;
+  --chart-3: #7BE0A8;
+  --chart-4: #FBBF24;
+  --chart-5: #9BB5D6;
+  --sidebar: #0D213F;
+  --sidebar-foreground: #C9D8EA;
+  --sidebar-primary: #D2A24E;
+  --sidebar-primary-foreground: #123B70;
+  --sidebar-accent: #123B70;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #1E3A63;
+  --sidebar-ring: #D2A24E;
 }
 
 @layer base {
@@ -292,5 +305,130 @@ input[type="search"]::-webkit-search-cancel-button {
     animation: none !important;
     transition: none !important;
     box-shadow: none !important;
+  }
+}
+/* Mode gelap halaman lama (siswa, admin, orang tua, masuk/daftar).
+   Halaman-halaman itu menulis warna terang langsung sebagai kelas (`bg-white`, `text-[#123B70]`),
+   belum punya varian `dark:`. Alih-alih menyunting ±40 berkas, kelas itu dipetakan sekali di sini.
+   Elemen yang sudah punya kelas `dark:` sendiri dilewati (`:not([class*="dark:"])`), jadi
+   halaman beranda dan /privasi tidak berubah.
+   shortcut: pemetaan per-kelas, bukan token. Kalau halaman lama mulai dirapikan ke token
+   (`bg-card`, `text-foreground`), hapus aturan yang sudah tidak dipakai. */
+@layer utilities {
+  .dark [class~="bg-white"]:not([class*="dark:"]) {
+    background-color: #0f2647;
+  }
+  .dark [class~="bg-[#F7FAFD]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#F3F8FE]"]:not([class*="dark:"]) {
+    background-color: #0b192e;
+  }
+  .dark [class~="bg-[#E8F4FF]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#E8F1FA]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#EAF0FD]"]:not([class*="dark:"]) {
+    background-color: #14355c;
+  }
+  .dark [class~="bg-[#ECEEF2]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#E6ECF5]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#EDF0F3]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#F1F5F9]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#F2F6FA]"]:not([class*="dark:"]) {
+    background-color: #12263f;
+  }
+  .dark [class~="bg-[#D5DEE9]"]:not([class*="dark:"]) {
+    background-color: #1e3a63;
+  }
+  .dark [class~="bg-[#E4F3EA]"]:not([class*="dark:"]) {
+    background-color: #143d29;
+  }
+  .dark [class~="bg-[#F8E9E6]"]:not([class*="dark:"]) {
+    background-color: #3a1e1a;
+  }
+  .dark [class~="bg-[#FFF0CF]"]:not([class*="dark:"]) {
+    background-color: #3b2b0d;
+  }
+
+  .dark [class~="text-[#123B70]"]:not([class*="dark:"]) {
+    color: #f7fafd;
+  }
+  .dark [class~="text-[#4A5A6B]"]:not([class*="dark:"]),
+  .dark [class~="text-[#475569]"]:not([class*="dark:"]),
+  .dark [class~="text-[#555D6B]"]:not([class*="dark:"]),
+  .dark [class~="text-[#64748B]"]:not([class*="dark:"]),
+  .dark [class~="text-[#6B6B6B]"]:not([class*="dark:"]) {
+    color: #9bb5d6;
+  }
+  .dark [class~="text-[#0277CF]"]:not([class*="dark:"]),
+  .dark [class~="text-[#0266B0]"]:not([class*="dark:"]) {
+    color: #7cc8ff;
+  }
+  .dark [class~="text-[#028DEE]"]:not([class*="dark:"]) {
+    color: #8ed0ff;
+  }
+  .dark [class~="text-[#1D7347]"]:not([class*="dark:"]) {
+    color: #7be0a8;
+  }
+  .dark [class~="text-[#8A6420]"]:not([class*="dark:"]) {
+    color: #e0b863;
+  }
+
+  .dark [class~="bg-[#F8FAFC]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#F5F5F5]"]:not([class*="dark:"]) {
+    background-color: #12263f;
+  }
+  .dark [class~="bg-[#F0F3FE]"]:not([class*="dark:"]) {
+    background-color: #1b2a55;
+  }
+  .dark [class~="bg-[#FCEDE2]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#FDEEE4]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#FCF1EF]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#FFF7DF]"]:not([class*="dark:"]) {
+    background-color: #3a2216;
+  }
+  .dark [class~="bg-[#ECF7F7]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#E4F3F6]"]:not([class*="dark:"]) {
+    background-color: #10343a;
+  }
+  .dark [class~="bg-[#E6F4EC]"]:not([class*="dark:"]) {
+    background-color: #143d29;
+  }
+  .dark [class~="bg-[#DCE6F2]"]:not([class*="dark:"]) {
+    background-color: #1e3a63;
+  }
+
+  .dark [class~="text-[#934B3C]"]:not([class*="dark:"]),
+  .dark [class~="text-[#B35A49]"]:not([class*="dark:"]) {
+    color: #f0a79a;
+  }
+  .dark [class~="text-[#A84B14]"]:not([class*="dark:"]) {
+    color: #ffb07a;
+  }
+  .dark [class~="text-[#85520F]"]:not([class*="dark:"]) {
+    color: #fbbf24;
+  }
+  .dark [class~="text-[#2456D3]"]:not([class*="dark:"]),
+  .dark [class~="text-[#3B5BDB]"]:not([class*="dark:"]) {
+    color: #9bb8ff;
+  }
+  .dark [class~="text-[#287374]"]:not([class*="dark:"]),
+  .dark [class~="text-[#0A5C73]"]:not([class*="dark:"]) {
+    color: #7adbdc;
+  }
+  .dark [class~="text-[#8FA9CC]"]:not([class*="dark:"]),
+  .dark [class~="text-[#8E8E8E]"]:not([class*="dark:"]),
+  .dark [class~="text-[#94A3B8]"]:not([class*="dark:"]) {
+    color: #9bb5d6;
+  }
+
+  .dark [class~="border-[#D5DEE9]"]:not([class*="dark:"]),
+  .dark [class~="border-[#D9E3EF]"]:not([class*="dark:"]),
+  .dark [class~="border-[#CBD5E1]"]:not([class*="dark:"]),
+  .dark [class~="border-[#EDF0F3]"]:not([class*="dark:"]),
+  .dark [class~="border-[#DCE6F2]"]:not([class*="dark:"]),
+  .dark [class~="border-[#9CCBF2]"]:not([class*="dark:"]) {
+    border-color: #1e3a63;
+  }
+
+  .dark [class*="placeholder:text-[#6B6B6B]"]::placeholder {
+    color: #7e9abf;
   }
 }
