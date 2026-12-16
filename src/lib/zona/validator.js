@@ -127,11 +127,11 @@ export function validasiPilihanSnbt(
 }
 
 /**
- * Pesan penolakan simpan bila 4 pilihan SNBT melanggar aturan, atau null bila boleh disimpan.
- * Di bawah 4 pilihan hanya diberi peringatan supaya siswa tetap bisa menyusun bertahap.
+ * Pesan penolakan simpan bila 3 pilihan SNBT atau lebih melanggar aturan, atau null bila boleh disimpan.
+ * Aturan komposisi baru berlaku mulai 3 pilihan, jadi 1-2 pilihan selalu bisa disimpan.
  */
 export function pesanBlokirSnbt(validasi) {
-  if (!validasi || validasi.sah || validasi.jumlah_pilihan < 4) return null;
+  if (!validasi || validasi.sah || validasi.jumlah_pilihan < 3) return null;
   return validasi.peringatan.map((p) => p.pesan).join(" ");
 }
 

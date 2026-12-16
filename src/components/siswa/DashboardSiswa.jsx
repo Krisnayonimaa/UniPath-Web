@@ -425,7 +425,7 @@ export default function DashboardSiswa() {
               {snbtHasil.length === 0 ? (
                 <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
               ) : (
-                snbtHasil.slice(0, 2).map((item, i) => (
+                snbtHasil.map((item, i) => (
                   <div key={i} className="space-y-1">
                     <p className="line-clamp-1 text-[13px] text-[#123B70]">
                       {item.nama_prodi} · {item.ptn}

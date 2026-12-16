@@ -78,12 +78,13 @@ export default function SimulasiStrategiView() {
 
   // Urutan sama dengan Dashboard dan Hasil Zona: hasil zona dulu, pilihan mentah sebagai cadangan.
   const snbpUtama = hasilZona?.hasil?.snbp?.[0] || portfolio?.pilihan_snbp?.[0];
-  const snbtUtama = hasilZona?.hasil?.snbt?.[0] || portfolio?.pilihan_snbt?.[0];
+  const snbtHasil = hasilZona?.hasil?.snbt || [];
+  const snbtPilihan = snbtHasil.length > 0 ? snbtHasil : portfolio?.pilihan_snbt || [];
+  const snbtNama = snbtPilihan.map((p) => `${p.nama_prodi} · ${p.ptn}`).join(', ');
   const mandiriUtama = hasilZona?.hasil?.mandiri?.[0] || portfolio?.pilihan_mandiri?.[0];
   const snbpZona = snbpTerbuka
     ? snbpUtama?.zona || snbpUtama?.status_jalur || 'Data terbatas'
     : 'Tertutup';
-  const snbtZona = snbtUtama?.zona || snbtUtama?.status_jalur || 'Data terbatas';
 
   const snbtTerkunci = simulasiLolosSnbp;
   const mandiriTerkunci = simulasiLolosSnbp || simulasiLolosSnbt;
@@ -100,7 +101,9 @@ export default function SimulasiStrategiView() {
     : simulasiLolosSnbt
       ? {
           judul: 'Lolos & registrasi UTBK-SNBT',
-          jalurTujuan: snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'Target utama SNBT',
+          jalurTujuan: snbtNama
+            ? `${snbtPilihan.length > 1 ? 'Salah satu dari: ' : ''}${snbtNama}`
+            : 'Target utama SNBT',
           jalurTerkunci: 'Mandiri UNUD & Undiksha tertutup setelah daftar ulang SNBT',
           saranLabel: 'Cek berkas registrasi SNBT',
           saranHref: '/roadmap',
@@ -130,7 +133,7 @@ export default function SimulasiStrategiView() {
       no: 2,
       aktif: !simulasiLolosSnbp,
       judul: 'Jika belum lolos SNBP',
-      isi: `Kamu lanjut ke Babak 2 (UTBK-SNBT): ${snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'pilihan SNBT kamu'}.`,
+      isi: `Kamu lanjut ke Babak 2 (UTBK-SNBT): ${snbtNama || 'pilihan SNBT kamu'}.`,
       badge: 'Babak 2 terbuka',
       tone: 'success',
     },
@@ -287,13 +290,21 @@ export default function SimulasiStrategiView() {
               )}
             </div>
 
-            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-              {snbtUtama ? `${snbtUtama.nama_prodi} · ${snbtUtama.ptn}` : 'Belum ada pilihan SNBT'}
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <ZoneBadge zona={snbtZona} />
-              <span className="text-[12px] text-[#64748B]">Maks. 4 pilihan</span>
-            </div>
+            {snbtPilihan.length === 0 ? (
+              <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">Belum ada pilihan SNBT</h2>
+            ) : (
+              <ul className="space-y-2.5">
+                {snbtPilihan.map((p) => (
+                  <li key={p.kode_prodi || `${p.ptn}-${p.nama_prodi}`} className="space-y-1">
+                    <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                      {p.nama_prodi} · {p.ptn}
+                    </h2>
+                    <ZoneBadge zona={p.zona || p.status_jalur || 'Data terbatas'} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-[12px] text-[#64748B]">{snbtPilihan.length} dari maks. 4 pilihan</p>
           </div>
 
           {snbtTerkunci ? (
