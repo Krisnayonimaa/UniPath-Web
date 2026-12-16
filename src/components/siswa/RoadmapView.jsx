@@ -11,11 +11,11 @@ import {
   ListFilter,
 } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import { bacaLocalArray, idLangkah, KUNCI_SELESAI } from './roadmap-progress';
 import { cn } from '@/lib/utils';
 
 const JALUR_OPSI = ['SNBP', 'SNBT', 'Mandiri'];
 const PTN_OPSI = ['Semua', 'Nasional', 'UNUD', 'Undiksha', 'PNB'];
-const KUNCI_SELESAI = 'unipath:roadmap-selesai';
 const KUNCI_BERKAS = 'unipath:roadmap-berkas';
 
 const BERKAS_UMUM = [
@@ -25,15 +25,6 @@ const BERKAS_UMUM = [
   'Nilai rapor semester 1–5',
   'Pas foto',
 ];
-
-function bacaLocalArray(kunci) {
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(kunci) || '[]');
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 function simpanLocalArray(kunci, nilai) {
   try {
@@ -74,7 +65,6 @@ export default function RoadmapView() {
   }, [filtered]);
 
   const tampilPnbKosong = ptn === 'PNB' && jalur === 'Mandiri';
-  const idLangkah = (item) => String(item._id || item.kode_langkah);
 
   const jumlahSelesai = useMemo(
     () => filtered.filter((s) => selesai.includes(idLangkah(s))).length,

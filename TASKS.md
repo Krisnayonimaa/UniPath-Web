@@ -4,6 +4,10 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 ## 0. Fondasi
 
+- [x] Petakan alur siswa dan admin serta prioritas isi halaman di [flowchart.md](flowchart.md).
+- [x] Terapkan susunan bagian beranda, dashboard siswa, dan dashboard admin dari diagram alur.
+- [x] Verifikasi urutan bagian dashboard siswa dan admin di Chrome pada 1440 × 900 dan 390 × 844 dengan akun uji terpisah.
+
 - [x] Setup Next.js, JavaScript, Tailwind (Krisna)
 - [x] Pasang shadcn/ui: komponen tombol dan kartu (Krisna)
 - [x] Uji grafik Recharts dengan data dummy (Krisna)

@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-16 · main
+
+- **Ubah** — Susun ulang beranda, dashboard siswa, dan dashboard admin agar sumber data, langkah siswa, dan statistik agregat lebih mudah ditemukan.
+- **Perbaiki** — Sesi yang sah kembali memuat data siswa dan admin. Periode dashboard admin tampil sebelum ringkasan agregat.
+- **Perbaiki** — Jaga kontras navigasi, arahkan menu ke bagian beranda yang tepat, pertahankan poster ASCII saat WebGL belum siap, dan terapkan tema gelap pada halaman yang masih memakai warna tetap.
+
 ## 2026-12-15 · rencana-b-cari-cadangan
 
 - **Tambah:** `/rencana-b` (`RencanaBView.jsx`) punya bagian "Pilih cadanganmu sendiri": siswa mencari prodi dari 133 prodi lalu menyimpannya ke portofolio SNBT dengan tombol dan pesan yang sama seperti saran sistem. Zona prodi pilihan sendiri dihitung server setelah disimpan.

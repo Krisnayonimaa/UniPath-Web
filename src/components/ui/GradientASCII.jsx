@@ -378,6 +378,9 @@ export const GradientASCII = ({
       gl.uniform1f(cu.uGrain, s.grain);
       gl.uniform1f(cu.uFrame, frameSeed);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!container.hasAttribute('data-ascii-ready') && !gl.isContextLost()) {
+        container.setAttribute('data-ascii-ready', '');
+      }
     };
 
     const resize = () => {
@@ -524,6 +527,8 @@ export const GradientASCII = ({
       wake();
     };
 
+    const tampilkanPoster = () => container.removeAttribute('data-ascii-ready');
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
@@ -537,6 +542,7 @@ export const GradientASCII = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
+    canvas.addEventListener('webglcontextlost', tampilkanPoster);
     resize();
     wakeRef.current = wake;
 
@@ -550,6 +556,8 @@ export const GradientASCII = ({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextlost', tampilkanPoster);
+      tampilkanPoster();
       [fieldTarget, haloA, haloB].forEach(target => {
         target.textures.forEach(texture => gl.deleteTexture(texture));
         gl.deleteFramebuffer(target.framebuffer);

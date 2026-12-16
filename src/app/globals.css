@@ -109,6 +109,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -157,6 +158,40 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
+}
+
+/* Warna pengganti untuk permukaan lama yang belum punya varian dark sendiri. */
+.dark :where([class~="bg-white"], [class~="bg-white/90"], [class~="bg-white/95"]):not([class*="dark:bg-"]) {
+  background-color: #0f2647;
+}
+
+.dark :where([class~="bg-[#F7FAFD]"], [class~="bg-[#F7FAFD]/60"], [class~="bg-[#F7FAFD]/95"], [class~="bg-[#F3F8FF]"], [class~="bg-[#F3F8FE]"]):not([class*="dark:bg-"]) {
+  background-color: #0b192e;
+}
+
+.dark :where([class~="bg-[#E8F4FF]"], [class~="bg-[#E8F1FA]"], [class~="bg-[#EDF0F3]"], [class~="bg-[#D5DEE9]"], [class~="bg-[#E6ECF5]"]):not([class*="dark:bg-"]) {
+  background-color: #173659;
+}
+
+.dark :where([class~="text-[#123B70]"], [class~="text-[#0F2647]"]):not([class*="dark:text-"]) {
+  color: #f7fafd;
+}
+
+.dark :where([class~="text-[#6B6B6B]"], [class~="text-[#475569]"], [class~="text-[#4A5A6B]"], [class~="text-[#64748B]"]):not([class*="dark:text-"]) {
+  color: #b7c9df;
+}
+
+.dark :where([class~="text-[#0266B0]"], [class~="text-[#0277CF]"]):not([class*="dark:text-"]) {
+  color: #8ecaff;
+}
+
+.dark :where([class~="border-[#D5DEE9]"], [class~="border-[#DCE6F2]"], [class~="border-[#E6EEF6]"], [class~="border-[#BFDDFB]"], [class~="border-[#8E8E8E]"]):not([class*="dark:border-"]) {
+  border-color: #355172;
+}
+
+.dark input:autofill {
+  box-shadow: 0 0 0 1000px #0f2647 inset;
+  -webkit-text-fill-color: #f7fafd;
 }
 
 /* Panah dropdown seragam: ikon 1rem, jarak 0.75rem dari tepi, teks tidak menimpa ikon.

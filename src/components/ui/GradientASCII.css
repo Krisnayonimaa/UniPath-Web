@@ -14,27 +14,18 @@
 }
 
 .gradient-ascii-poster {
-  display: none;
-  background-size: cover;
-  background-position: center;
-}
-
-/* Poster ikut dalam HTML awal untuk layar kecil dan reduced-motion, sehingga browser
-   mengunduhnya sebelum JavaScript selesai. Ini menghilangkan LCP load delay yang muncul
-   ketika poster baru dipasang setelah hidrasi. */
-@media (max-width: 768px), (prefers-reduced-motion: reduce) {
-  .gradient-ascii-poster {
-    display: block;
-  }
-  .gradient-ascii-live {
-    display: none;
-  }
-}
-
-.gradient-ascii-container.mode-statis .gradient-ascii-poster {
   display: block;
 }
 
-.gradient-ascii-container.mode-statis .gradient-ascii-live {
-  display: none;
+.gradient-ascii-live {
+  visibility: hidden;
+}
+
+/* Poster tetap terlihat sampai React Bits berhasil menggambar frame pertama. */
+.gradient-ascii-container[data-ascii-ready]:not(.mode-statis) .gradient-ascii-poster {
+  visibility: hidden;
+}
+
+.gradient-ascii-container[data-ascii-ready]:not(.mode-statis) .gradient-ascii-live {
+  visibility: visible;
 }

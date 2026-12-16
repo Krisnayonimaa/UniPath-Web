@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -24,6 +24,7 @@ import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { Slider } from '@/components/ui/slider';
+import { bacaLocalArray, idLangkah, KUNCI_SELESAI } from './roadmap-progress';
 import { cn } from '@/lib/utils';
 
 const LABEL_ARAH = {
@@ -51,7 +52,22 @@ const LABEL_KESIAPAN = {
 };
 
 export default function DashboardSiswa() {
-  const { loading, user, profile, portfolio, checkins, addCheckin } = useSiswaData();
+  const {
+    loading, user, profile, portfolio, checkins, addCheckin,
+    ensureRoadmap, roadmapSteps, roadmapLoading,
+  } = useSiswaData();
+  const [roadmapSelesai, setRoadmapSelesai] = useState([]);
+
+  useEffect(() => {
+    if (loading || !user) return;
+    let aktif = true;
+    ensureRoadmap().then(() => {
+      if (aktif) setRoadmapSelesai(bacaLocalArray(KUNCI_SELESAI));
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [loading, user, ensureRoadmap]);
 
   const [bukaCheckin, setBukaCheckin] = useState(false);
   const [arah, setArah] = useState(4);
@@ -126,7 +142,8 @@ export default function DashboardSiswa() {
   const ringOffset = ringCirc * (1 - persenProgres / 100);
 
   const targetUtama =
-    snbpHasil[0] || snbtHasil[0] || portfolio?.pilihan_snbp?.[0] || portfolio?.pilihan_snbt?.[0];
+    snbpHasil[0] || snbtHasil[0] || mandiriHasil[0] ||
+    portfolio?.pilihan_snbp?.[0] || portfolio?.pilihan_snbt?.[0] || portfolio?.pilihan_mandiri?.[0];
 
   const progresItems = [
     {
@@ -155,8 +172,17 @@ export default function DashboardSiswa() {
     },
   ];
 
-  // Satu langkah berikutnya: item progres pertama yang belum selesai.
-  const langkahAktif = progresItems.find((p) => !p.selesai);
+  const jumlahRoadmapSelesai = roadmapSteps.filter((item) => roadmapSelesai.includes(idLangkah(item))).length;
+  const roadmapTuntas = roadmapSteps.length > 0 && jumlahRoadmapSelesai === roadmapSteps.length;
+  const langkahAktif = !profilLengkap
+    ? { href: '/profil', label: 'Lengkapi profil' }
+    : targetCount === 0
+      ? { href: '/pilih-prodi', label: 'Pilih prodi' }
+      : !hasilZona
+        ? { href: '/pilih-prodi', label: 'Tinjau target untuk menghitung zona' }
+        : roadmapTuntas
+          ? { href: '/portofolio', label: 'Tinjau pilihan' }
+          : { href: '/roadmap', label: 'Lanjutkan roadmap' };
 
   const sliderRefleksi = [
     {
@@ -259,20 +285,134 @@ export default function DashboardSiswa() {
         </div>
       </div>
 
-      {/* Bento Baris 1: Progres (5) + Arahan Pathy & Insight (7) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Kartu Progres Target PTN */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-5">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+        <h2 className="text-[16px] font-semibold text-[#123B70]">Langkah berikutnya</h2>
+        <Link
+          href={langkahAktif.href}
+          className="inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0266B0]"
+        >
+          {langkahAktif.label}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </section>
+
+      {/* Perkiraan Peluang Terakhir */}
+      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-[16px] font-semibold text-[#123B70]">
-              Progres target PTN
+              Perkiraan peluang terakhir
             </h2>
-            <p className="mt-0.5 truncate text-[13px] text-[#475569]">
+            <p className="mt-1 text-[13px] font-medium text-[#475569]">
               {targetUtama
-                ? `${targetUtama.nama_prodi} · ${targetUtama.ptn}`
-                : 'Belum ada target prodi dipilih'}
+                ? `Target utama · ${targetUtama.nama_prodi} · ${targetUtama.ptn}`
+                : 'Belum ada target prodi'}
+            </p>
+            <p className="text-[12px] text-[#6B6B6B]">
+              Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
             </p>
           </div>
+          <Link
+            href="/hasil"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
+          >
+            <span>Lihat hasil zona</span>
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+
+        {!hasilZona ? (
+          <div className="rounded-[12px] border border-dashed border-[#DCE6F2] bg-[#F7FAFD] p-5 text-[14px] text-[#6B6B6B]">
+            Belum ada perkiraan tersimpan.{' '}
+            <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
+              Pilih prodi incaran sekarang
+            </Link>
+            .
+          </div>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-3">
+            {/* SNBP */}
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+              <div
+                aria-hidden
+                className={cn(
+                  'absolute inset-y-0 left-0 w-1',
+                  getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
+                )}
+              />
+              <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
+              {snbpHasil.length === 0 ? (
+                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+              ) : (
+                snbpHasil.slice(0, 2).map((item, i) => (
+                  <div key={i} className="space-y-1">
+                    <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                      {item.nama_prodi} · {item.ptn}
+                    </p>
+                    <ZoneBadge zona={item.zona || item.status_jalur} />
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* SNBT */}
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+              <div
+                aria-hidden
+                className={cn(
+                  'absolute inset-y-0 left-0 w-1',
+                  getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
+                )}
+              />
+              <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
+              {snbtHasil.length === 0 ? (
+                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+              ) : (
+                snbtHasil.slice(0, 2).map((item, i) => (
+                  <div key={i} className="space-y-1">
+                    <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                      {item.nama_prodi} · {item.ptn}
+                    </p>
+                    <ZoneBadge zona={item.zona || item.status_jalur} />
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Mandiri */}
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+              <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
+              <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
+              {mandiriHasil.length === 0 ? (
+                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+              ) : (
+                mandiriHasil.slice(0, 2).map((m, i) => (
+                  <div key={i} className="space-y-1">
+                    <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                      {m.nama_prodi} · {m.ptn}
+                    </p>
+                    <ZoneBadge zona="Data terbatas" />
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
+          <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+          <span>
+            Pengingat aturan: siswa yang sudah lolos SNBP otomatis tidak bisa mengikuti SNBT dan Mandiri PTN.
+          </span>
+        </div>
+      </article>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Kartu Progres Target PTN */}
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+          <h2 className="text-[16px] font-semibold text-[#123B70]">
+            Progres persiapan
+          </h2>
 
           <div className="flex items-center gap-5">
             <div className="relative size-[108px] shrink-0">
@@ -302,7 +442,7 @@ export default function DashboardSiswa() {
                   {persenProgres}%
                 </span>
                 <span className="text-[11px] font-medium text-[#475569]">
-                  siap daftar
+                  langkah dasar
                 </span>
               </div>
             </div>
@@ -334,192 +474,20 @@ export default function DashboardSiswa() {
             </ul>
           </div>
 
-          <Link
-            href={langkahAktif ? langkahAktif.href : '/rencana-b'}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
-          >
-            <span>
-              {langkahAktif
-                ? `Langkah berikutnya: ${langkahAktif.label}`
-                : 'Langkah dasar beres. Siapkan Rencana B'}
-            </span>
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </article>
-
-        {/* Kartu Arahan Pathy & Insight */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <Image
-                src="/images/maskot-burung.svg"
-                alt="Maskot Pathy UniPath"
-                width={52}
-                height={58}
-                unoptimized
-                className="h-12 w-auto shrink-0"
-              />
-              <div className="min-w-0">
-                <p className="text-[14px] font-bold text-[#123B70]">
-                  Semangat, {namaSiswa}!
-                </p>
-                <p className="text-[13px] leading-[19px] text-[#475569]">
-                  {hasilZona
-                    ? 'Semua perkiraanmu sudah tersimpan rapi. Tinggal rapikan strategi di roadmap dan simulasi.'
-                    : 'Isi nilai dulu dan pilih hingga 6 prodi agar Pathy bisa memetakan zona SNBP, SNBT, dan Mandiri.'}
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/konsul"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
-            >
-              <Sparkles className="size-3.5" aria-hidden />
-              <span>Tanya Bot Konsul</span>
+          <div className="border-t border-[#DCE6F2] pt-3">
+            <Link href="/roadmap" className="font-semibold text-[#0277CF] hover:underline">
+              Progres roadmap
             </Link>
-          </div>
-
-          <ul className="space-y-2.5 text-[13.5px] leading-[20px] text-[#123B70]">
-            <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E6F4EC] text-[#1D7347]">
-                <TrendingUp className="size-3.5" aria-hidden />
-              </span>
-              <span>
-                {targetUtama
-                  ? `Fokus target utamamu saat ini: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Perbarui skor kalau ada hasil tryout baru.`
-                  : 'Pilih sampai 6 prodi incaran agar sistem menghitung zonamu berdasarkan data daya tampung dan peminat.'}
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#FDEEE4] text-[#A84B14]">
-                <AlertTriangle className="size-3.5" aria-hidden />
-              </span>
-              <span>
-                Sisipkan minimal 1 prodi zona Realistis atau Aman di Rencana B supaya kamu selalu punya cadangan tenang.
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E8F4FF] text-[#0277CF]">
-                <CalendarClock className="size-3.5" aria-hidden />
-              </span>
-              <span>
-                Cek jadwal resmi dan daftar berkas wajib tiap jalur di halaman Roadmap 71 langkah.
-              </span>
-            </li>
-          </ul>
-        </article>
-      </div>
-
-      {/* Bento Baris 2: Perkiraan Peluang Terakhir (8) + Refleksi Singkat (4) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Perkiraan Peluang Terakhir */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[16px] font-semibold text-[#123B70]">
-                Perkiraan peluang terakhir
-              </h2>
-              <p className="text-[12px] text-[#6B6B6B]">
-                Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
-              </p>
-            </div>
-            <Link
-              href="/hasil"
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
-            >
-              <span>Lihat detail di /hasil</span>
-              <ChevronRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-
-          {!hasilZona ? (
-            <div className="rounded-[12px] border border-dashed border-[#DCE6F2] bg-[#F7FAFD] p-5 text-[14px] text-[#6B6B6B]">
-              Belum ada perkiraan tersimpan.{' '}
-              <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
-                Pilih prodi incaran sekarang
-              </Link>
-              .
-            </div>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-3">
-              {/* SNBP */}
-              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
-                <div
-                  aria-hidden
-                  className={cn(
-                    'absolute inset-y-0 left-0 w-1',
-                    getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
-                  )}
-                />
-                <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
-                {snbpHasil.length === 0 ? (
-                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
-                ) : (
-                  snbpHasil.slice(0, 2).map((item, i) => (
-                    <div key={i} className="space-y-1">
-                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
-                        {item.nama_prodi} · {item.ptn}
-                      </p>
-                      <ZoneBadge zona={item.zona || item.status_jalur} />
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* SNBT */}
-              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
-                <div
-                  aria-hidden
-                  className={cn(
-                    'absolute inset-y-0 left-0 w-1',
-                    getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
-                  )}
-                />
-                <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
-                {snbtHasil.length === 0 ? (
-                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
-                ) : (
-                  snbtHasil.slice(0, 2).map((item, i) => (
-                    <div key={i} className="space-y-1">
-                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
-                        {item.nama_prodi} · {item.ptn}
-                      </p>
-                      <ZoneBadge zona={item.zona || item.status_jalur} />
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* Mandiri */}
-              <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
-                <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
-                <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
-                {mandiriHasil.length === 0 ? (
-                  <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
-                ) : (
-                  mandiriHasil.slice(0, 2).map((m, i) => (
-                    <div key={i} className="space-y-1">
-                      <p className="line-clamp-1 text-[13px] text-[#123B70]">
-                        {m.nama_prodi} · {m.ptn}
-                      </p>
-                      <ZoneBadge zona="Data terbatas" />
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
-            <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
-            <span>
-              Pengingat aturan: siswa yang sudah lolos SNBP otomatis tidak bisa mengikuti SNBT dan Mandiri PTN.
-            </span>
+            <p className="mt-1 text-sm text-[#475569]">
+              {roadmapSteps.length > 0
+                ? `${jumlahRoadmapSelesai} dari ${roadmapSteps.length} langkah ditandai selesai di perangkat ini.`
+                : roadmapLoading ? 'Memuat langkah roadmap…' : 'Data langkah roadmap terbatas.'}
+            </p>
           </div>
         </article>
 
         {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5 lg:col-span-4">
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[16px] font-semibold text-[#123B70]">
@@ -602,10 +570,71 @@ export default function DashboardSiswa() {
         </div>
       )}
 
-      {/* Bento Baris 4: Langkah berikutnya */}
+      {/* Kartu Arahan Pathy & Insight */}
+      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Image
+              src="/images/maskot-burung.svg"
+              alt="Maskot Pathy UniPath"
+              width={52}
+              height={58}
+              unoptimized
+              className="h-12 w-auto shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold text-[#123B70]">
+                Semangat, {namaSiswa}!
+              </p>
+              <p className="text-[13px] leading-[19px] text-[#475569]">
+                {hasilZona
+                  ? 'Semua perkiraanmu sudah tersimpan rapi. Tinggal rapikan strategi di roadmap dan simulasi.'
+                  : 'Isi nilai dulu dan pilih hingga 6 prodi agar Pathy bisa memetakan zona SNBP, SNBT, dan Mandiri.'}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/konsul"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          >
+            <Sparkles className="size-3.5" aria-hidden />
+            <span>Tanya Bot Konsul</span>
+          </Link>
+        </div>
+
+        <ul className="space-y-2.5 text-[13.5px] leading-[20px] text-[#123B70]">
+          <li className="flex items-start gap-2.5">
+            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E6F4EC] text-[#1D7347]">
+              <TrendingUp className="size-3.5" aria-hidden />
+            </span>
+            <span>
+              {targetUtama
+                ? `Fokus target utamamu saat ini: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Perbarui skor kalau ada hasil tryout baru.`
+                : 'Pilih sampai 6 prodi incaran agar sistem menghitung zonamu berdasarkan data daya tampung dan peminat.'}
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#FDEEE4] text-[#A84B14]">
+              <AlertTriangle className="size-3.5" aria-hidden />
+            </span>
+            <span>
+              Sisipkan minimal 1 prodi zona Realistis atau Aman di Rencana B supaya kamu selalu punya cadangan tenang.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E8F4FF] text-[#0277CF]">
+              <CalendarClock className="size-3.5" aria-hidden />
+            </span>
+            <span>
+              Cek jadwal resmi dan daftar berkas wajib tiap jalur di halaman Roadmap 71 langkah.
+            </span>
+          </li>
+        </ul>
+      </article>
+      {/* Pintasan siswa */}
       <div className="space-y-3">
         <h2 className="text-[16px] font-semibold text-[#123B70]">
-          Langkah berikutnya
+          Strategi dan berbagi
         </h2>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {langkahBerikutnya.map((item) => {

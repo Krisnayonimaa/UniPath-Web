@@ -94,6 +94,7 @@ export async function requireSession() {
     if (!isSessionCurrent(session, user)) {
       return sesiDitolak;
     }
+    return { session, user, errorResponse: null };
   } catch (err) {
     if (err?.name !== "CastError") {
       return {
@@ -103,7 +104,6 @@ export async function requireSession() {
     }
     return sesiDitolak;
   }
-  return { session, user, errorResponse: null };
 }
 
 export async function requireStudent() {

@@ -39,15 +39,11 @@ export function Wordmark({
 const RUTE_AUTH = ['/masuk', '/daftar', '/lupa-sandi', '/verifikasi', '/konfirmasi'];
 
 const NAV = [
+  { href: '/', label: 'Beranda' },
   { href: '/prodi', label: 'Data prodi' },
   { href: '/#cara-kerja', label: 'Cara kerja' },
   { href: '/#peluang', label: 'Peluang' },
   { href: '/#faq', label: 'FAQ' },
-];
-
-const NAV_MOBILE = [
-  { href: '/', label: 'Beranda' },
-  ...NAV,
 ];
 
 export default function SiteHeader() {
@@ -56,13 +52,13 @@ export default function SiteHeader() {
   const [menutup, setMenutup] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navRef = useRef(null);
+  const [hash, setHash] = useState('');
   const itemRefs = useRef({});
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 });
   const closeTimerRef = useRef(null);
   const polos = RUTE_AUTH.includes(pathname);
   const isHome = pathname === '/';
-  const onHeroTop = isHome && !scrolled;
+  const activeHref = isHome && NAV.some((item) => item.href === `/${hash}`) ? `/${hash}` : pathname;
 
   useEffect(() => {
     const onScroll = () => {
@@ -94,6 +90,18 @@ export default function SiteHeader() {
     return () => window.cancelAnimationFrame(id);
   }, []);
 
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    const id = window.requestAnimationFrame(updateHash);
+    window.addEventListener('hashchange', updateHash);
+    window.addEventListener('popstate', updateHash);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener('hashchange', updateHash);
+      window.removeEventListener('popstate', updateHash);
+    };
+  }, [pathname]);
+
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
       const next = !prev;
@@ -122,11 +130,11 @@ export default function SiteHeader() {
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
-      const activeNav = NAV.find((item) => item.href === pathname);
+      const activeNav = NAV.find((item) => item.href === activeHref);
       syncPillToHref(activeNav?.href ?? null);
     });
     return () => window.cancelAnimationFrame(id);
-  }, [pathname, syncPillToHref]);
+  }, [activeHref, syncPillToHref]);
 
   const tutupMenu = useCallback(() => {
     if (!menuTerbuka || menutup) return;
@@ -169,29 +177,15 @@ export default function SiteHeader() {
 
   return (
     <>
-      {scrolled && !isHome && <div aria-hidden className="h-[68px]" />}
       <header
         data-scrolled={scrolled ? 'true' : 'false'}
         className={cn(
-          'z-40 transition-colors',
-          scrolled
-            ? 'rb-nav-drop fixed inset-x-0 top-0 border-b border-[#D5DEE9]/80 bg-white/90 shadow-[0_8px_24px_rgba(18,59,112,0.08)] backdrop-blur-md dark:border-[#1E3A63] dark:bg-[#0D213F]/90 dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]'
-            : isHome
-              ? 'fixed inset-x-0 top-0 border-b border-transparent bg-transparent'
-              : 'relative border-b border-transparent bg-white dark:bg-[#0B192E]'
+          'top-0 z-40 border-b border-[#D5DEE9] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]',
+          isHome ? 'fixed inset-x-0' : 'sticky',
+          scrolled && 'shadow-[0_8px_24px_rgba(18,59,112,0.08)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.35)]'
         )}
       >
         <style>{`
-          @keyframes rbNavDropIn {
-            from {
-              opacity: 0;
-              transform: translateY(-100%);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
           @keyframes rbBackdropIn {
             from {
               opacity: 0;
@@ -234,9 +228,6 @@ export default function SiteHeader() {
               transform: translateX(0px);
             }
           }
-          .rb-nav-drop {
-            animation: rbNavDropIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-          }
           .rb-backdrop {
             animation: rbBackdropIn 360ms ease-out both;
           }
@@ -253,7 +244,6 @@ export default function SiteHeader() {
             animation: rbStaggerLink 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
           @media (prefers-reduced-motion: reduce) {
-            .rb-nav-drop,
             .rb-backdrop,
             .rb-backdrop-out,
             .rb-drawer-panel,
@@ -265,14 +255,14 @@ export default function SiteHeader() {
         `}</style>
 
         <div className="mx-auto flex h-[68px] w-full max-w-[1120px] items-center justify-between gap-4 px-4 md:px-8 xl:px-0">
-          <Wordmark variant={onHeroTop || isDark ? 'dark' : 'light'} />
+          <Wordmark className="dark:hidden" />
+          <Wordmark variant="dark" className="hidden dark:inline-flex" />
 
           {/* Desktop Clean Minimalist Nav ala Image #1 (>= 1024px) */}
           <nav
-            ref={navRef}
-            aria-label="Navigasi utama"
+              aria-label="Navigasi utama"
             onMouseLeave={() => {
-              const activeNav = NAV.find((item) => item.href === pathname);
+              const activeNav = NAV.find((item) => item.href === activeHref);
               syncPillToHref(activeNav?.href ?? null);
             }}
             className={cn(
@@ -289,34 +279,31 @@ export default function SiteHeader() {
               }}
               className={cn(
                 'pointer-events-none absolute top-0 bottom-0 left-0 rounded-full transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
-                onHeroTop ? 'bg-white/15' : 'bg-[#E8F4FF]/80 dark:bg-[#123B70]/70'
+                'bg-[#E8F4FF]/80 dark:bg-[#123B70]/70'
               )}
             />
             {NAV.map((item) => {
-              const aktif = pathname === item.href;
+              const Tautan = item.href.includes('#') ? 'a' : Link;
+              const aktif = activeHref === item.href;
               return (
-                <Link
+                <Tautan
                   key={item.href}
                   ref={(el) => {
                     itemRefs.current[item.href] = el;
                   }}
                   href={item.href}
-                  aria-current={aktif ? 'page' : undefined}
+                  aria-current={aktif ? (item.href.includes('#') ? 'location' : 'page') : undefined}
                   onMouseEnter={() => syncPillToHref(item.href)}
                   onFocus={() => syncPillToHref(item.href)}
                   onBlur={() => {
-                    const activeNav = NAV.find((n) => n.href === pathname);
+                    const activeNav = NAV.find((n) => n.href === activeHref);
                     syncPillToHref(activeNav?.href ?? null);
                   }}
                   className={cn(
                     'relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] leading-[20px] transition-colors',
-                    onHeroTop
-                      ? aktif
-                        ? 'font-semibold text-white'
-                        : 'font-semibold text-white hover:text-white'
-                      : aktif
-                        ? 'font-semibold text-[#123B70] dark:text-white'
-                        : 'font-semibold text-[#123B70]/85 hover:text-[#123B70] dark:text-[#E8F4FF]/90 dark:hover:text-white'
+                    aktif
+                      ? 'font-semibold text-[#123B70] dark:text-white'
+                      : 'font-semibold text-[#123B70]/85 hover:text-[#123B70] dark:text-[#E8F4FF]/90 dark:hover:text-white'
                   )}
                 >
                   {aktif && (
@@ -326,7 +313,7 @@ export default function SiteHeader() {
                     />
                   )}
                   <span>{item.label}</span>
-                </Link>
+                </Tautan>
               );
             })}
           </nav>
@@ -340,9 +327,7 @@ export default function SiteHeader() {
               onClick={toggleTheme}
               className={cn(
                 'inline-flex size-9 cursor-pointer items-center justify-center rounded-full backdrop-blur-xs transition-colors active:scale-[0.95]',
-                onHeroTop
-                  ? 'bg-white/15 text-white hover:bg-white/25 dark:bg-[#0D213F]/55 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
-                  : 'bg-white/70 text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
+                'bg-white/70 text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
               )}
             >
               {isDark ? (
@@ -356,9 +341,7 @@ export default function SiteHeader() {
               href="/masuk"
               className={cn(
                 'hidden items-center justify-center px-2 py-2 font-sans text-[14px] font-semibold transition-colors',
-                onHeroTop
-                  ? 'text-white hover:text-white'
-                  : 'text-[#123B70] hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]',
+                'text-[#123B70] hover:text-[#0277CF] dark:text-[#F7FAFD] dark:hover:text-[#028DEE]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -368,9 +351,7 @@ export default function SiteHeader() {
               href="/daftar"
               className={cn(
                 'hidden items-center justify-center rounded-full px-5 py-2.5 font-sans text-[14px] font-semibold transition-all active:scale-[0.98]',
-                onHeroTop
-                  ? 'bg-white text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0277CF] dark:text-white dark:hover:bg-[#028DEE]'
-                  : 'bg-[#0277CF] text-white hover:bg-[#0266B0]',
+                'bg-[#0277CF] text-white hover:bg-[#0266B0]',
                 !polos && 'lg:inline-flex'
               )}
             >
@@ -392,9 +373,7 @@ export default function SiteHeader() {
               }}
               className={cn(
                 'h-9 cursor-pointer items-center justify-center gap-2 rounded-full border px-3.5 font-sans text-[13.5px] font-semibold transition-all active:scale-[0.97] lg:hidden',
-                onHeroTop
-                  ? 'border-white/30 bg-white/15 text-white hover:bg-white/25'
-                  : 'border-[#D5DEE9] bg-white text-[#123B70] hover:bg-[#F7FAFD] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD]',
+                'border-[#D5DEE9] bg-white text-[#123B70] hover:bg-[#F7FAFD] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD]',
                 polos ? 'hidden' : 'inline-flex'
               )}
             >
@@ -481,15 +460,15 @@ export default function SiteHeader() {
               </div>
 
               <nav aria-label="Navigasi mobile" className="mt-5 flex flex-col gap-1.5">
-                {NAV_MOBILE.map((item, idx) => {
-                  const aktif = pathname === item.href;
-                  const nomor = String(idx + 1).padStart(2, '0');
+                {NAV.map((item, idx) => {
+                  const Tautan = item.href.includes('#') ? 'a' : Link;
+                  const aktif = activeHref === item.href;
                   return (
-                    <Link
+                    <Tautan
                       key={item.href}
                       href={item.href}
-                      onClick={tutupMenu}
-                      aria-current={aktif ? 'page' : undefined}
+                      onClick={() => setMenuTerbuka(false)}
+                      aria-current={aktif ? (item.href.includes('#') ? 'location' : 'page') : undefined}
                       style={{ animationDelay: `${240 + idx * 70}ms` }}
                       className={cn(
                         'rb-stagger-link group flex items-baseline gap-3.5 rounded-[12px] px-3.5 py-3 transition-colors',
@@ -498,13 +477,10 @@ export default function SiteHeader() {
                           : 'text-[#123B70] hover:bg-[#F7FAFD] dark:text-[#C9D8EA] dark:hover:bg-[#123B70]/50'
                       )}
                     >
-                      <span className="font-mono text-[12px] font-bold text-[#028DEE] tabular-nums">
-                        {nomor}
-                      </span>
                       <span className="text-[20px] leading-tight font-semibold tracking-[-0.01em] transition-transform duration-150 group-hover:translate-x-0.5">
                         {item.label}
                       </span>
-                    </Link>
+                    </Tautan>
                   );
                 })}
               </nav>

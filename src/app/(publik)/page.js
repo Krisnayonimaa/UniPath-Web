@@ -1,12 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   ArrowRight,
   ArrowUpRight,
-  HelpCircle,
-  Scale,
-  ShieldCheck,
 } from 'lucide-react';
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
@@ -53,7 +49,7 @@ export default async function LandingPage() {
             lightMode={true}
             mouseInteraction={true}
             clickEffect="wave"
-            intro={true}
+            intro={false}
           />
         </div>
         <div
@@ -78,7 +74,7 @@ export default async function LandingPage() {
             lightMode={false}
             mouseInteraction={true}
             clickEffect="wave"
-            intro={true}
+            intro={false}
           />
         </div>
         <div
@@ -130,7 +126,7 @@ export default async function LandingPage() {
 
             <Reveal delay={120} y={10}>
               <p className="max-w-[460px] text-[15px] leading-[23px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                Lihat perkiraan peluangmu di UNUD, Undiksha, dan PNB untuk jalur SNBP, SNBT, dan Mandiri, lengkap dengan aturan dan roadmap berkasnya.
+                Cek perkiraan peluang di UNUD, Undiksha, dan PNB. Temukan syarat dan langkah pendaftaran SNBP, SNBT, serta Mandiri.
               </p>
             </Reveal>
 
@@ -140,14 +136,14 @@ export default async function LandingPage() {
                   href="/daftar"
                   className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 py-3 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]"
                 >
-                  <span>Mulai cek peluang</span>
+                  <span>Mulai cek strategi</span>
                   <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
                 </Link>
                 <Link
                   href="/prodi"
                   className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-5 py-3 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]"
                 >
-                  Lihat data prodi
+                  Jelajahi prodi
                 </Link>
               </div>
             </Reveal>
@@ -290,27 +286,6 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 2. Strip 4 Metrik Utama Ringkas (Semua angka memakai CountUp) */}
-      <section className="border-b border-[#EDF2F7] bg-white transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F]">
-        <div className="mx-auto grid w-full max-w-[1120px] grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0 dark:md:divide-[#1E3A63]">
-          {METRIK.map((m, idx) => (
-            <FadeContent
-              key={m.label}
-              delay={idx * 70}
-              y={10}
-              className="flex flex-col items-center text-center md:px-6"
-            >
-              <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums dark:text-[#F7FAFD] md:text-[46px]">
-                <CountUp to={m.to} suffix={m.suffix} duration={1100} delay={idx * 120} />
-              </p>
-              <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B] dark:text-[#9BB5D6]">
-                {m.label}
-              </p>
-            </FadeContent>
-          ))}
-        </div>
-      </section>
-
       {/* 3. Tiga langkah, lima menit. */}
       <section
         id="cara-kerja"
@@ -388,7 +363,7 @@ export default async function LandingPage() {
                 </h2>
               </div>
               <p className="max-w-[380px] text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                Setelah kamu mengisi nilai, tiap prodi mendapat satu label berikut dari data 3 tahun terakhir. Anggap ini gambaran awal, bukan jaminan lulus.
+                Setelah kamu mengisi nilai, UniPath memberi label perkiraan sesuai data yang tersedia. Keputusan kelulusan tetap ditetapkan oleh panitia seleksi.
               </p>
             </div>
           </FadeContent>
@@ -430,15 +405,40 @@ export default async function LandingPage() {
             })}
           </div>
 
-          {/* Sumber Data Resmi (LogoLoop SVG tanpa bento kotak & kalimat tambahan) */}
-          <FadeContent delay={120} y={12}>
-            <div className="pt-4">
-              <h3 className="text-center text-[12px] font-bold tracking-wider text-[#0266B0] uppercase dark:text-[#028DEE]">
-                Sumber Data Resmi
-              </h3>
-              <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />
-            </div>
-          </FadeContent>
+        </div>
+      </section>
+
+      {/* Cakupan UniPath */}
+      <section className="border-b border-[#EDF2F7] bg-white transition-colors dark:border-[#1E3A63] dark:bg-[#0D213F]">
+        <div className="mx-auto grid w-full max-w-[1120px] grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#EDF2F7] md:px-8 xl:px-0 dark:md:divide-[#1E3A63]">
+          {METRIK.map((m, idx) => (
+            <FadeContent
+              key={m.label}
+              delay={idx * 70}
+              y={10}
+              className="flex flex-col items-center text-center md:px-6"
+            >
+              <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums dark:text-[#F7FAFD] md:text-[46px]">
+                <CountUp to={m.to} suffix={m.suffix} duration={1100} delay={idx * 120} />
+              </p>
+              <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B] dark:text-[#9BB5D6]">
+                {m.label}
+              </p>
+            </FadeContent>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="sumber-data" className="border-b border-[#E6EEF6] dark:border-[#1E3A63]">
+        <div className="mx-auto w-full max-w-[1120px] px-4 py-10 text-center md:px-8 xl:px-0">
+          <h2 id="sumber-data" className="font-heading text-[26px] text-[#123B70] dark:text-[#F7FAFD]">
+            Sumber data dan tahun
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-[#4A5A6B] dark:text-[#C9D8EA]">
+            Perkiraan keketatan memakai data peminat SNPMB 2025 dan daya tampung 2026.
+            Untuk jadwal dan ketentuan terbaru, cek portal resmi tiap jalur dan kampus.
+          </p>
+          <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />
         </div>
       </section>
 
@@ -495,6 +495,10 @@ export default async function LandingPage() {
                   Sudah punya akun?{' '}
                   <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]">
                     Masuk di sini
+                  </Link>
+                  {' · '}
+                  <Link href="/privasi" className="font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]">
+                    Kebijakan privasi
                   </Link>
                 </p>
               </div>

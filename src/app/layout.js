@@ -17,12 +17,22 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       style={{
         "--font-inter": `${googleSans.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`,
         "--font-geist-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       }}
       className="h-full antialiased"
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+              document.documentElement.classList.toggle('dark', localStorage.getItem('unipath-theme') === 'dark');
+            } catch {}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
