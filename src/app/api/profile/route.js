@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import { requireStudent } from "@/lib/auth";
+import { requireStudent, toUserJson } from "@/lib/auth";
 import { normalizeInkfolkAvatarUrl } from "@/lib/avatar";
 import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
@@ -32,17 +32,7 @@ export async function GET() {
         : user.avatar_url || "";
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: avatarUrl,
-        avatar_source: avatarSource,
-      },
+      user: toUserJson({ ...user, avatar_url: avatarUrl }),
       profile: profile || null,
       portfolio: portfolio || null,
     });
@@ -73,14 +63,16 @@ export async function PUT(request) {
       return jsonError("Akun tidak ditemukan.", 404);
     }
 
-    if (parsed.data.consent_f7 === true && !user.consent_f7_at) {
-      user.consent_f7_at = new Date();
-      await user.save();
-    } else if (parsed.data.consent_f7 === false) {
+    // Tanpa persetujuan F7 tersimpan, consent_f7: true wajib ada; field kosong tidak boleh lolos.
+    if (!user.consent_f7_at && parsed.data.consent_f7 !== true) {
       return jsonError(
         "Persetujuan penyimpanan data diperlukan sebelum menyimpan profil. Kamu tetap bisa membuka halaman publik dan data 133 prodi.",
         400
       );
+    }
+    if (!user.consent_f7_at) {
+      user.consent_f7_at = new Date();
+      await user.save();
     }
 
     const updateDoc = {
@@ -98,7 +90,7 @@ export async function PUT(request) {
     const profile = await Profile.findOneAndUpdate(
       { user_id: session.uid },
       { $set: updateDoc },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: "after", runValidators: true }
     ).lean();
 
     return jsonOk({

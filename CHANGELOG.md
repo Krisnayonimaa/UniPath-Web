@@ -8,7 +8,32 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 - **Perbaiki (beranda):** heading hero `#123B70` di atas glyph ASCII biru diganti `#0E2A4F` (terang) dan putih (gelap), kata aksen `#028DEE` → `#0266B0` / `#8ED0FF`; scrim radial di area teks dinaikkan (terang 0,96/0,84; gelap 0,93/0,68) agar teks terbaca.
 - **Ubah (beranda):** copy bukti sosial menjadi "Anak SMA/SMK di Bali sudah cek peluang di sini" dan "SNBP, SNBT, Mandiri. Semua gratis." Lebih dekat ke bahasa harian.
 - **Perbaiki (a11y):** tautan daftar di `PublikFooter.jsx` diberi `min-h-6` agar target ketuk 24 px sesuai WCAG 2.2 SC 2.5.8.
+- **Ubah (beranda):** form email di section CTA (yang hanya meneruskan `?email=` ke `/daftar` tanpa diproses) diganti satu tombol "Buat akun gratis" dan tautan "Masuk di sini"; copy penjelas tidak lagi meminta email.
 - **Tambah (dokumen):** `flowchart.md` (alur pengunjung, siswa, admin, orang tua, kontrak API), `docs/UX-RESEARCH.md` (aturan UX tersirat per halaman + sumber primer), `docs/RENCANA-BERANDA.md` (rencana hero dan CTA), dan `docs/figma/*.svg` (ekspor enam diagram untuk Figma).
+## 2026-12-15 · rencana-b-cari-cadangan
+
+- **Tambah:** `/rencana-b` (`RencanaBView.jsx`) punya bagian "Pilih cadanganmu sendiri": siswa mencari prodi dari 133 prodi lalu menyimpannya ke portofolio SNBT dengan tombol dan pesan yang sama seperti saran sistem. Zona prodi pilihan sendiri dihitung server setelah disimpan.
+
+## 2026-12-15 · perbaikan-rencana-b
+
+- **Perbaiki:** tombol "Simpan ke portofolio" di `/rencana-b` (`RencanaBView.jsx`) kini menampilkan pesan sukses/gagal langsung di kartu yang diklik (termasuk "Slot SNBT penuh" dengan tautan ke Portofolio), status "Menyimpan…" muncul benar, dan rasio keketatan saran cadangan tidak lagi selalu tertulis "data terbatas".
+
+## 2026-12-15 · perbaikan review PR #6
+
+- **Perbaiki:** `PilihTargetProdi.jsx` tidak lagi menimpa pilihan SNBP/SNBT/Mandiri yang sudah tersimpan; pilihan lama tetap di jalurnya dan prodi baru mengisi slot kosong.
+- **Perbaiki:** `POST /api/zone/calculate` tidak menyimpan hasil simulasi "lolos SNBP" (F3) sebagai hasil zona asli, sehingga `/hasil` dan tautan orang tua tetap menampilkan hasil nyata. `SimulasiStrategiView.jsx` juga menyimpan hasil skenario di state halamannya sendiri, bukan di `SiswaDataProvider`.
+- **Perbaiki:** teks "Tidak sekarang" di `/persetujuan` tidak lagi menyebut akun tidak dibuat; siswa diarahkan ke Pengaturan untuk menghapus akun.
+
+## 2026-12-15 · perbaikan-navigasi
+
+- **Perbaiki:** siswa yang sudah punya hasil zona tidak lagi kehilangan sidebar saat membuka `/profil`, `/pilih-prodi`, atau `/check-in` dari Dashboard (`SiswaNav.jsx`); header onboarding hanya untuk siswa baru.
+- **Ubah:** menu siswa dikelompokkan (Utama, Strategi, Bantuan) dan mendapat item "Pilih prodi"; Dashboard menampilkan satu tombol "Langkah berikutnya" dari daftar progres.
+
+## 2026-12-15 · audit/review (perbaikan ponytail-audit)
+
+- **Perbaiki (Fase 1 Must fix):** rate limit (login, daftar, preview zona, batas AI per siswa) kini disimpan di MongoDB (`rate_limits`, update atomik + TTL index) sehingga berlaku lintas instance Vercel; `PUT /api/profile` menolak simpan bila persetujuan F7 belum ada dan `consent_f7: true` tidak dikirim; isi gambar lampiran Bot Konsul tidak lagi dikirim ke AI (foto rapor/kartu memuat nama & NISN). Test A9 dan `getClientIp` diperbarui.
+- **Perbaiki (Fase 2 Should fix):** hapus akun menghapus data siswa dulu baru akun (tidak ada data yatim bila gagal di tengah); peran (`student`/`admin`) dibaca dari DB, bukan dari token; daftar ganda bersamaan membalas 409, bukan 500; `GET /api/checkin` menyertakan check-in SEBELUM pertama walau riwayat >200; satu `toUserJson` menggantikan 5 salinan; test sesi kini menguji perilaku (`isSessionCurrent`), `tests/fase3.test.js` (cek teks) dihapus; komponen FAQ mati di `reactbits.jsx` dihapus (−269 baris).
+- **Ubah (Fase 3 Nice to have):** tautan orang tua memakai data prodi dari cache `getCachedZoneData()`; satu `getClientIp` untuk login dan preview zona.
 
 ## 2026-12-15 · satria/performa-beranda-100
 

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
  * circuit breaker cooldown 429/error, dan cache Quick Prompt bebas PII.
  */
 
-// shortcut: state kuota in-memory per proses, cukup untuk 1 proses VPS; pindah ke MongoDB bila scale-out.
+// shortcut: kuota per API key in-memory per instance (produksi satu instance di VPS, jadi cukup; bila ditambah instance, tiap instance menghitung sendiri); 429 dari provider tetap jatuh ke fallback. Pindah ke MongoDB bila kuota sering habis. Batas per siswa sudah di MongoDB (rate-limit.js).
 function createEmptyState() {
   return {
     tierKeys: new Map(),

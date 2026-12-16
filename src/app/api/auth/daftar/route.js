@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { hashPassword, setSessionCookie, toUserJson } from "@/lib/auth";
 import { pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { User } from "@/lib/models";
@@ -18,7 +18,7 @@ export async function POST(request) {
     }
 
     const email = parsed.data.email.toLowerCase();
-    const rate = checkRateLimit(`daftar:${email}`, {
+    const rate = await checkRateLimit(`daftar:${email}`, {
       limit: DAFTAR_LIMIT,
       windowMs: DAFTAR_WINDOW_MS,
     });
@@ -61,21 +61,18 @@ export async function POST(request) {
 
     return jsonOk(
       {
-        user: {
-          id: created._id.toString(),
-          email: created.email,
-          username: created.username,
-          role: created.role,
-          consent_f7_at: created.consent_f7_at,
-          jenis_kelamin: created.jenis_kelamin || "",
-          avatar_seed: created.avatar_seed || "",
-          avatar_url: created.avatar_url || "",
-          avatar_source: created.avatar_source || "inkfolk",
-        },
+        user: toUserJson(created),
       },
       201
     );
   } catch (err) {
+    // Dua klik daftar bersamaan: keduanya lolos findOne, yang kedua kena unique index email.
+    if (err?.code === 11000) {
+      return jsonError(
+        "Email ini sudah terdaftar. Silakan masuk dengan akun tersebut.",
+        409
+      );
+    }
     console.error("[API /auth/daftar]", err);
     return jsonError("Terjadi kendala saat mendaftarkan akun. Coba lagi.", 500);
   }

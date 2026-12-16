@@ -1,9 +1,9 @@
 import { connectDB } from "@/lib/db";
-import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import { setSessionCookie, toUserJson, verifyPassword } from "@/lib/auth";
 import { normalizeInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { masukSchema } from "@/lib/validasi/auth";
 
 const LOGIN_LIMIT = 5;
@@ -18,12 +18,8 @@ export async function POST(request) {
     }
 
     const email = parsed.data.email.toLowerCase();
-    // IP hanya dari header yang dipasang platform (Vercel), bukan XFF pertama dari klien.
-    const ipKey =
-      request.headers.get("x-real-ip") ||
-      request.headers.get("x-vercel-forwarded-for")?.split(",").pop()?.trim() ||
-      "global";
-    const rate = checkRateLimit(`login:${ipKey}:${email}`, {
+    const ipKey = getClientIp(request, "global");
+    const rate = await checkRateLimit(`login:${ipKey}:${email}`, {
       limit: LOGIN_LIMIT,
       windowMs: LOGIN_WINDOW_MS,
     });
@@ -83,17 +79,7 @@ export async function POST(request) {
     }
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: user.avatar_url || "",
-        avatar_source: user.avatar_source || "inkfolk",
-      },
+      user: toUserJson(user),
       onboarding_complete,
       next_step,
     });

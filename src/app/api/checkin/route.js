@@ -1,6 +1,7 @@
 import { requireStudent } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import { handleRouteError, jsonOk, jsonZodError } from "@/lib/http";
+import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { Checkin } from "@/lib/models";
 import { checkinSchema } from "@/lib/validasi/checkin";
 
@@ -18,6 +19,13 @@ export async function GET() {
       .sort({ created_at: -1 })
       .limit(200)
       .lean();
+    // Grafik tren butuh check-in SEBELUM pertama sebagai titik awal, walau sudah terpotong batas 200.
+    if (list.length === 200 && !list.some((c) => c.tahap === "SEBELUM")) {
+      const awal = await Checkin.findOne({ user_id: session.uid, tahap: "SEBELUM" })
+        .sort({ created_at: 1 })
+        .lean();
+      if (awal) list.push(awal);
+    }
 
     const terakhir = list[0] || null;
     return jsonOk({
@@ -44,6 +52,11 @@ export async function POST(request) {
   try {
     const { session, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
+
+    const rate = await checkRateLimit(`checkin:${session.uid}`, { limit: 20, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = checkinSchema.safeParse(body);
