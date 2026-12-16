@@ -176,7 +176,7 @@ export default function HasilZonaView() {
                         return (
                           <article
                             key={`${tabAktif}-${item.nama_prodi}-${idx}`}
-                            className="ux-hover-lift relative flex flex-col gap-2.5 overflow-hidden rounded-[16px] border border-[#DCE6F2] bg-white p-5 pl-6"
+                            className="ux-hover-lift relative flex flex-col gap-2.5 overflow-hidden rounded-[10px] border border-border bg-card text-card-foreground p-5 pl-6"
                           >
                             <div aria-hidden className={cn('absolute inset-y-0 left-0 w-1', accentCls)} />
 
@@ -185,6 +185,7 @@ export default function HasilZonaView() {
                             </h2>
 
                             <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs text-muted-foreground">Perkiraan</span>
                               <ZoneBadge zona={labelZona} label={item.label} />
                               {tabAktif === 'snbt' && isEstimasiTryout && (
                                 <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-medium text-[#0266B0]">
@@ -196,7 +197,7 @@ export default function HasilZonaView() {
                             <p className="text-[13px] leading-[18px] text-[#6B6B6B] tabular-nums">
                               {item.keketatan?.rasio != null
                                 ? `Kursi ${item.keketatan.daya_tampung_2026} · Peminat ${item.keketatan.peminat_2025}`
-                                : 'Data peminat belum tersedia, zona tidak dihitung'}
+                                : 'Keketatan · Data terbatas'}
                             </p>
 
                             {item.alasan_tertutup && (
@@ -220,8 +221,12 @@ export default function HasilZonaView() {
                             />
 
                             <p className="mt-auto pt-1 text-[12.5px] leading-[18px] text-[#6B6B6B]">
-                              Perkiraan · Sumber: {item.sumber || 'SNPMB 2025'} ({item.tahun_data || 2026})
+                              Perkiraan · Sumber: {item.sumber || 'Data terbatas'} · Tahun {item.tahun_data ?? 'Data terbatas'}
                             </p>
+                            <div className="flex flex-wrap gap-4 text-sm font-semibold text-primary underline">
+                              <Link href="/bandingkan">Bandingkan prodi</Link>
+                              <Link href="/rencana-b">Lihat Rencana B</Link>
+                            </div>
                           </article>
                         );
                       })
@@ -282,7 +287,8 @@ export default function HasilZonaView() {
 
                           {m.alasan_tertutup ? (
                             <p className="rounded-[8px] bg-danger px-2.5 py-1.5 text-[12px] text-danger-foreground">
-                              {m.alasan_tertutup}
+                              {m.alasan_tertutup}{' '}
+                              <Link href="/rencana-b" className="underline">Lihat alternatif</Link>
                             </p>
                           ) : (
                             <ul className="space-y-1.5 text-[13px] text-[#6B6B6B]">
