@@ -14,7 +14,7 @@ const SEL = 26; // jarak antar glif (px)
 const JUMLAH_SHOAL = 4;
 const JEDA_PING_MS = 1300;
 const SAPU_MS = 2100;
-const LEBAR_RING = 70;
+const LEBAR_RING = 120;
 
 const halus = (x) => {
   const t = Math.min(1, Math.max(0, x));
@@ -76,7 +76,7 @@ export default function GlyphSonar({ className, originX = 0.5, originY = 0.46 })
       const ping = [];
       for (let k = Math.floor(t / JEDA_PING_MS); k >= 0 && t - k * JEDA_PING_MS <= SAPU_MS; k--) {
         const maju = (t - k * JEDA_PING_MS) / SAPU_MS;
-        ping.push({ r: maju * rMaks, redup: 1 - maju * 0.6 });
+        ping.push({ r: maju * rMaks, redup: 1 - maju * 0.4 });
       }
 
       for (let b = 0; b < baris; b++) {
@@ -89,8 +89,8 @@ export default function GlyphSonar({ className, originX = 0.5, originY = 0.46 })
           const jarak = Math.hypot(x - ox, y - oy);
           let nyala = 0;
           for (const p of ping) nyala = Math.max(nyala, Math.exp(-(((jarak - p.r) / LEBAR_RING) ** 2)) * p.redup);
-          ctx.globalAlpha = Math.min(0.95, 0.09 + 0.22 * ada + nyala * (0.14 + 0.7 * ada));
-          ctx.fillStyle = nyala * ada > 0.3 ? '#7CC8FF' : '#FFFFFF';
+          ctx.globalAlpha = Math.min(1, 0.09 + 0.22 * ada + nyala * (0.4 + 0.6 * ada));
+          ctx.fillStyle = nyala > 0.25 ? '#9FD8FF' : '#FFFFFF';
           ctx.fillText(GLIF[Math.floor(acak(i + 9000) * GLIF.length)], x, y);
         }
       }
