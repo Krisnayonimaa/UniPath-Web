@@ -155,7 +155,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
               className={cn(
                 'cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors',
                 mode === 'range'
-                  ? 'bg-[#5B7CFA] text-white shadow-xs'
+                  ? 'bg-[#4462D6] text-white shadow-xs'
                   : 'text-[#475569] hover:text-[#123B70]'
               )}
             >
@@ -167,7 +167,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
               className={cn(
                 'cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors',
                 mode === 'tren'
-                  ? 'bg-[#5B7CFA] text-white shadow-xs'
+                  ? 'bg-[#4462D6] text-white shadow-xs'
                   : 'text-[#475569] hover:text-[#123B70]'
               )}
             >

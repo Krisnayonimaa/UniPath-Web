@@ -12,6 +12,10 @@ export default function SiteFooter({ variant = 'compact' }) {
                 <img
                   src="/images/logo-unipath.svg"
                   alt="UniPath"
+                  width={134}
+                  height={45}
+                  loading="lazy"
+                  decoding="async"
                   className="h-[45px] w-auto object-contain"
                 />
               </Link>

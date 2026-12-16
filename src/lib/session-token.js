@@ -6,6 +6,7 @@ export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 const DEV_FALLBACK_SECRET = "unipath-dev-only-session-secret-min-32-chars";
 let warnedDevSecret = false;
 
+
 function getSessionSecret() {
   const secret = process.env.SESSION_SECRET;
   if (secret && secret.length >= 32) {
@@ -43,18 +44,26 @@ function signData(encodedPayload, secret) {
 /**
  * Membuat token sesi bertanda tangan HMAC-SHA256.
  */
-export function signSessionToken({ uid, role, sid }) {
+export function signSessionToken({ uid, role, sid, sv = 0 }) {
   const nowSec = Math.floor(Date.now() / 1000);
   const payload = {
     uid: String(uid),
     role: role === "admin" ? "admin" : "student",
     sid: sid || crypto.randomBytes(12).toString("hex"),
+    sv: Number.isFinite(Number(sv)) ? Number(sv) : 0,
     iat: nowSec,
     exp: nowSec + SESSION_TTL_SECONDS,
   };
   const encoded = toBase64Url(JSON.stringify(payload));
   const signature = signData(encoded, getSessionSecret());
   return `${encoded}.${signature}`;
+}
+
+/**
+ * Token masih berlaku bila akun ada dan versi sesinya sama (logout menaikkan sesi_versi).
+ */
+export function isSessionCurrent(session, user) {
+  return Boolean(session && user) && (session.sv ?? 0) === (user.sesi_versi ?? 0);
 }
 
 /**
@@ -95,3 +104,4 @@ export function verifySessionToken(token) {
     return null;
   }
 }
+
