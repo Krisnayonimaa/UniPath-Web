@@ -3,6 +3,10 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
+  Compass,
+  HeartHandshake,
+  Layers,
+  Smile,
 } from 'lucide-react';
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
@@ -22,6 +26,36 @@ import {
   GALERI_KEGIATAN,
 } from './konten-beranda';
 
+const ALUR_WELLBEING = [
+  {
+    label: 'Masalah',
+    Icon: Layers,
+    judul: 'Info menumpuk, pikiran ikut penuh',
+    isi: 'Ada 133 prodi di 3 PTN Bali, dan tiap jalur punya aturan sendiri. Memilih di tengah tekanan sekitar gampang bikin cemas.',
+    fakta: '1 dari 3 remaja Indonesia punya masalah kesehatan mental dalam 12 bulan terakhir.',
+    sumber: 'Sumber: survei I-NAMHS, 2022',
+    href: 'https://ugm.ac.id/id/berita/23086-hasil-survei-i-namhs-satu-dari-tiga-remaja-indonesia-memiliki-masalah-kesehatan-mental/',
+  },
+  {
+    label: 'Solusi',
+    Icon: Compass,
+    judul: 'Satu tempat, hitungan terbuka',
+    isi: 'UniPath menghitung perkiraan zona dengan aturan tetap dari data resmi. Kamu bisa lihat asal angkanya dan menyiapkan Rencana B.',
+  },
+  {
+    label: 'Dampak',
+    Icon: Smile,
+    judul: 'Lebih tenang saat memutuskan',
+    isi: 'Kamu tahu posisimu, langkah berikutnya, dan cadangannya. Refleksi singkat membantumu melihat perubahan dari waktu ke waktu.',
+  },
+];
+
+// Contoh tampilan fitur Refleksi, bukan data siswa.
+const CONTOH_REFLEKSI = [
+  { label: 'Kejelasan arah', dari: 2, ke: 4 },
+  { label: 'Tekanan pilihan', dari: 4, ke: 2 },
+  { label: 'Kesiapan', dari: 2, ke: 4 },
+];
 
 export default async function LandingPage() {
   const { totalSiswa } = await getPublikStats();
@@ -127,6 +161,114 @@ export default async function LandingPage() {
           { t: '.' },
         ]}
       />
+
+      {/* 2. Masalah, solusi, dampak (Sub-tema 3, SDG 3) dan pratinjau Refleksi */}
+      <section
+        id="wellbeing"
+        aria-labelledby="judul-wellbeing"
+        className="scroll-mt-20 border-y border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]"
+      >
+        <div className="mx-auto w-full max-w-[1120px] px-4 py-14 md:px-8 xl:px-0">
+          <p className="text-[13px] leading-[19px] font-semibold text-[#0266B0] dark:text-[#7CC8FF]">
+            Sub-tema 3: Smart Lifestyle &amp; Digital Wellbeing · SDG 3 (Good Health and Well-being)
+          </p>
+          <h2
+            id="judul-wellbeing"
+            className="mt-2 max-w-[640px] font-heading text-[30px] leading-tight text-balance text-[#123B70] md:text-[36px] dark:text-[#F7FAFD]"
+          >
+            Memilih kampus tidak harus bikin kepala panas
+          </h2>
+
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {ALUR_WELLBEING.map(({ label, Icon, judul, isi, fakta, sumber, href }) => (
+              <li
+                key={label}
+                className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
+              >
+                <p className="flex items-center gap-2 text-[13px] font-semibold text-[#0266B0] dark:text-[#7CC8FF]">
+                  <Icon className="size-4 shrink-0" aria-hidden />
+                  {label}
+                </p>
+                <h3 className="mt-3 text-[17px] leading-[24px] font-bold text-[#123B70] dark:text-[#F7FAFD]">
+                  {judul}
+                </h3>
+                <p className="mt-2 text-[14px] leading-[21px] text-[#4A5A6B] dark:text-[#C9D8EA]">{isi}</p>
+                {fakta && (
+                  <p className="mt-3 border-t border-[#D5DEE9] pt-3 text-[13px] leading-[19px] text-[#123B70] dark:border-[#1E3A63] dark:text-[#F7FAFD]">
+                    {fakta}{' '}
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#0266B0] underline underline-offset-2 dark:text-[#7CC8FF]"
+                    >
+                      {sumber}
+                    </a>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-[3fr_2fr]">
+            <article className="rounded-[10px] border border-[#D5DEE9] bg-white p-5 dark:border-[#1E3A63] dark:bg-[#0F2647]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[17px] leading-[24px] font-bold text-[#123B70] dark:text-[#F7FAFD]">
+                  Refleksi: cek perasaanmu, bukan cuma nilaimu
+                </h3>
+                <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[12px] font-medium text-[#0266B0] dark:bg-[#123B70] dark:text-[#C9D8EA]">
+                  Contoh tampilan
+                </span>
+              </div>
+              <p className="mt-1 text-[14px] leading-[21px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+                Geser tiga skala 1–5, sebelum dan sesudah melihat peta zonamu.
+              </p>
+              <dl className="mt-4 space-y-3">
+                {CONTOH_REFLEKSI.map(({ label, dari, ke }) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[130px_1fr_auto]"
+                  >
+                    <dt className="text-[14px] font-medium text-[#123B70] dark:text-[#F7FAFD]">{label}</dt>
+                    <dd className="text-[13px] text-[#4A5A6B] tabular-nums sm:order-last dark:text-[#C9D8EA]">
+                      {ke < dari ? 'Turun' : 'Naik'} dari {dari} ke{' '}
+                      <strong className="text-[#0266B0] dark:text-[#7CC8FF]">{ke}</strong>
+                    </dd>
+                    <dd aria-hidden className="col-span-2 grid grid-cols-5 gap-1 sm:col-span-1">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <span
+                          key={n}
+                          className={`h-2 rounded-full ${
+                            n <= ke
+                              ? 'bg-[#0277CF]'
+                              : n <= dari
+                                ? 'bg-[#9CCBF2] dark:bg-[#35608F]'
+                                : 'bg-[#E8F1FA] dark:bg-[#1E3A63]'
+                          }`}
+                        />
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+
+            <article className="flex flex-col rounded-[10px] border border-[#9CCBF2] bg-[#E8F4FF] p-5 dark:border-[#1E3A63] dark:bg-[#123B70]">
+              <HeartHandshake className="size-6 text-[#0277CF] dark:text-[#7CC8FF]" aria-hidden />
+              <h3 className="mt-3 text-[17px] leading-[24px] font-bold text-[#123B70] dark:text-[#F7FAFD]">
+                Terasa berat memilih? Bicarakan dengan Guru BK
+              </h3>
+              <p className="mt-2 text-[14px] leading-[21px] text-[#123B70] dark:text-[#C9D8EA]">
+                Kalau tekanannya terasa berat, UniPath mengajakmu bercerita ke Guru BK atau orang tua. Kamu tidak perlu
+                memutuskan sendirian.
+              </p>
+              <p className="mt-auto pt-4 text-[13px] leading-[19px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+                Refleksi bukan alat diagnosis.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
 
       {/* 3. Tiga langkah, lima menit. */}
       <section
