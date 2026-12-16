@@ -135,7 +135,7 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
   1. **Hero + Preview Zona:** Judul *Pilih jalur PTN dengan kepala dingin*, dua CTA (`/daftar` & `/prodi`), serta kartu visual contoh `Zona peluangmu`.
   2. **Cara Kerjanya (`#cara-kerja`):** 3 kartu langkah berurutan + kotak komparasi jujur `Apa ini, dan bukan apa`.
   3. **FAQ (`#faq`):** [`FaqPemandu`](../src/components/publik/FaqPemandu.jsx), akordeon `<details>` tanpa garis tepi, baris berupa kartu berlatar warna (satu terbuka) dengan ikon plus/minus, isi dua kolom (jawaban dan topik terkait), dan tombol di pojok kanan bawah. Setelahnya CTA (`#tentang`): judul besar di tengah dengan tombol `/daftar`; di desktop, panah putus-putus ([`PanahCta`](../src/components/publik/PanahCta.jsx)) mengikuti kursor dan menunjuk tombol itu, lalu galeri 5 foto ilustrasi (1 besar, 4 kecil).
-  4. **Footer:** [`PublikFooter`](../src/components/publik/PublikFooter.jsx) memakai [`FooterPanel`](../src/components/publik/FooterPanel.jsx): logo, tautan, dan sumber resmi di tengah, pita arsir selebar layar, lalu keterangan tahun data.
+  4. **Footer:** [`PublikFooter`](../src/components/publik/PublikFooter.jsx) memakai [`FooterPanel`](../src/components/publik/FooterPanel.jsx): logo dan keterangan di kiri, tiga kolom tautan (Jelajahi, Mulai, Sumber resmi) di kanan yang muncul dari kabur saat digulir ([`MunculBlur`](../src/components/ui/MunculBlur.jsx)), lalu catatan tahun data. Versi ringkas (siswa, admin, orang tua) satu baris.
 - **Komponen & Fungsi Kunci:** `LandingPage()`, `<SiteHeader />`, `<FaqPemandu />`, `<PublikFooter />`.
 
 #### Layout 02 — Eksplorasi 133 Prodi & Sandbox Coba Hitung Zona (`/prodi`)

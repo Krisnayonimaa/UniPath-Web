@@ -9,9 +9,10 @@ import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
 import PanahCta from '@/components/publik/PanahCta';
+import BlurHighlight from '@/components/ui/BlurHighlight';
 import { getPublikStats } from '@/lib/publik-stats';
 import {
-  HERO_REVIEWERS,
+  HERO_SISWA,
   METRIK,
   LANGKAH,
   TINGKAT_PELUANG,
@@ -80,11 +81,11 @@ export default async function LandingPage() {
           <Reveal delay={280} y={8}>
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
               <div className="flex items-center -space-x-2.5">
-                {HERO_REVIEWERS.map((r) => (
+                {HERO_SISWA.map((src) => (
                   <Image
-                    key={r.src}
-                    src={r.src}
-                    alt={r.tag}
+                    key={src}
+                    src={src}
+                    alt=""
                     width={44}
                     height={44}
                     sizes="40px"
@@ -114,9 +115,16 @@ export default async function LandingPage() {
           <HeroKerumunanLazy />
         </div>
       </section>
-      <p className="px-4 py-3.5 text-center text-[13px] leading-[19px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-        Ilustrasi contoh alur, bukan data siswa sungguhan. Zona selalu berupa perkiraan.
-      </p>
+      <BlurHighlight
+        className="px-4 py-3.5 text-center text-[13px] leading-[19px] text-[#4A5A6B] dark:text-[#C9D8EA]"
+        segments={[
+          { t: 'Ilustrasi contoh alur, ' },
+          { t: 'bukan data siswa sungguhan', hl: true },
+          { t: '. Zona selalu berupa ' },
+          { t: 'perkiraan', hl: true },
+          { t: '.' },
+        ]}
+      />
 
       {/* 3. Tiga langkah, lima menit. */}
       <section

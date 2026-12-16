@@ -1,10 +1,11 @@
 import { AlertTriangle, HelpCircle, Scale, ShieldCheck } from 'lucide-react';
 
-export const HERO_REVIEWERS = [
-  { src: '/images/hero/indo-reviewer-1.jpg', nama: 'Putu', tag: 'Putu · SNBP UNUD' },
-  { src: '/images/hero/indo-reviewer-2.jpg', nama: 'Kadek', tag: 'Kadek · SNBT Undiksha' },
-  { src: '/images/hero/indo-reviewer-3.jpg', nama: 'Komang', tag: 'Komang · Mandiri PNB' },
-  { src: '/images/hero/indo-reviewer-4.jpg', nama: 'Made', tag: 'Made · Kelas XII Bali' },
+// Foto Unsplash siswa SMA di Indonesia (kredit di docs/KREDIT_FOTO.md); hanya ilustrasi, bukan pengguna UniPath
+export const HERO_SISWA = [
+  '/images/hero/siswa-1.webp',
+  '/images/hero/siswa-2.webp',
+  '/images/hero/siswa-3.webp',
+  '/images/hero/siswa-4.webp',
 ];
 
 export const METRIK = [
@@ -194,27 +195,27 @@ export const FAQ_ITEMS = [
 export const GALERI_KEGIATAN = [
   {
     src: '/images/gallery/activity-1.webp',
-    alt: 'Siswa berdiskusi bersama membandingkan pilihan prodi dan jalur masuk',
+    alt: 'Tiga siswi SMA berseragam membaca buku bersama di teras sekolah',
     label: 'Diskusi pilih prodi',
   },
   {
     src: '/images/gallery/activity-2.webp',
-    alt: 'Pelajar mengecek syarat jalur SNBP dan SNBT di laptop',
+    alt: 'Siswa SMA di kelas melihat informasi lewat ponsel masing-masing',
     label: 'Cek syarat jalur',
   },
   {
     src: '/images/gallery/activity-3.webp',
-    alt: 'Catatan jadwal pendaftaran dan strategi Rencana A dan B',
+    alt: 'Seorang siswi belajar dengan laptop dan buku catatan',
     label: 'Susun Rencana A & B',
   },
   {
     src: '/images/gallery/activity-4.webp',
-    alt: 'Mahasiswa di lingkungan kampus negeri setelah lolos seleksi',
+    alt: 'Siswi SMA berseragam tertawa bersama saat perayaan kelulusan',
     label: 'Menuju kampus tujuan',
   },
   {
     src: '/images/gallery/activity-5.webp',
-    alt: 'Siswa kelas XII berlatih persiapan UTBK secara bertahap',
+    alt: 'Siswa SMA berseragam fokus belajar di bangku kelas',
     label: 'Latihan UTBK bertahap',
   },
 ];

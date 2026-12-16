@@ -1,21 +1,44 @@
 /*
- * Isi footer bersama: logo dan tautan di tengah, pita arsir selebar layar, lalu keterangan data.
- * Susunan mengikuti referensi 21st.dev/@solaceui/components/footer-section-1, ditulis ulang
- * dengan palet UniPath. Deretan ikon media sosial diganti tautan sumber resmi.
+ * Isi footer bersama: logo dan keterangan di kiri, kolom tautan di kanan, lalu catatan data.
+ * Susunan mengikuti referensi 21st.dev/@shaban/components/footer-section, ditulis ulang dengan
+ * palet UniPath. Deretan ikon media sosial diganti kolom sumber resmi (tautan keluar).
  */
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import MunculBlur from '@/components/ui/MunculBlur';
 import { cn } from '@/lib/utils';
 
-const TAUTAN = [
-  { href: '/', label: 'Beranda' },
-  { href: '/prodi', label: 'Data prodi' },
-  { href: '/#cara-kerja', label: 'Cara kerja' },
-  { href: '/#peluang', label: 'Tingkat peluang' },
-  { href: '/#faq', label: 'FAQ' },
-  { href: '/daftar', label: 'Daftar gratis' },
-  { href: '/privasi', label: 'Kebijakan privasi' },
+const KOLOM = [
+  {
+    label: 'Jelajahi',
+    tautan: [
+      { href: '/', label: 'Beranda' },
+      { href: '/prodi', label: 'Data prodi' },
+      { href: '/#cara-kerja', label: 'Cara kerja' },
+      { href: '/#peluang', label: 'Tingkat peluang' },
+      { href: '/#faq', label: 'FAQ' },
+    ],
+  },
+  {
+    label: 'Mulai',
+    tautan: [
+      { href: '/daftar', label: 'Daftar gratis' },
+      { href: '/masuk', label: 'Masuk' },
+      { href: '/masuk?next=/konsul', label: 'Bot Konsul' },
+      { href: '/privasi', label: 'Kebijakan privasi' },
+    ],
+  },
+  {
+    label: 'Sumber resmi',
+    keluar: true,
+    tautan: [
+      { href: 'https://snpmb.id', label: 'SNPMB' },
+      { href: 'https://pmb.unud.ac.id', label: 'PMB UNUD' },
+      { href: 'https://penerimaan.undiksha.ac.id', label: 'PMB Undiksha' },
+      { href: 'https://sion.pnb.ac.id', label: 'PMB PNB' },
+    ],
+  },
 ];
 
 const TAUTAN_RINGKAS = [
@@ -24,84 +47,95 @@ const TAUTAN_RINGKAS = [
   { href: '/privasi', label: 'Kebijakan privasi' },
 ];
 
-const SUMBER_RESMI = [
-  { href: 'https://snpmb.id', label: 'SNPMB' },
-  { href: 'https://pmb.unud.ac.id', label: 'PMB UNUD' },
-  { href: 'https://penerimaan.undiksha.ac.id', label: 'PMB Undiksha' },
-  { href: 'https://sion.pnb.ac.id', label: 'PMB PNB' },
-];
-
 const FOKUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#028DEE]';
+const TAUTAN = cn(
+  'inline-flex min-h-9 items-center gap-1 rounded-sm text-[14px] text-[#4A5A6B] transition-colors duration-300 hover:text-[#0266B0] dark:text-[#C9D8EA] dark:hover:text-[#7CC8FF]',
+  FOKUS
+);
+
+function Logo({ tinggi }) {
+  const kelas = cn('w-auto object-contain', tinggi);
+  return (
+    <Link href="/" aria-label="UniPath, ke beranda" className={cn('inline-block rounded-sm', FOKUS)}>
+      <Image src="/images/logo-unipath3.svg" alt="" width={134} height={45} unoptimized className={cn(kelas, 'dark:hidden')} />
+      <Image src="/images/logo-unipath.svg" alt="" width={134} height={45} unoptimized className={cn(kelas, 'hidden dark:block')} />
+    </Link>
+  );
+}
+
+const CATATAN = 'Aturan SNPMB 2027 · daya tampung 2026, peminat 2025';
+const HAK = '© 2026 Tim UniPath · TECHCOMFEST 2027 · Bali';
 
 export default function FooterPanel({ ringkas = false }) {
-  const tinggiLogo = cn('w-auto object-contain', ringkas ? 'h-9' : 'h-12');
-  return (
-    <div className={ringkas ? 'pt-8 pb-6' : 'pt-14 pb-10'}>
-      <div className={cn('mx-auto flex max-w-[1120px] flex-col items-center px-4 md:px-8', ringkas ? 'gap-4' : 'gap-7')}>
-        <Link href="/" aria-label="UniPath, ke beranda" className={cn('rounded-sm', FOKUS)}>
-          <Image src="/images/logo-unipath3.svg" alt="" width={134} height={45} unoptimized className={cn(tinggiLogo, 'dark:hidden')} />
-          <Image src="/images/logo-unipath.svg" alt="" width={134} height={45} unoptimized className={cn(tinggiLogo, 'hidden dark:block')} />
-        </Link>
-
-        <nav aria-label="Tautan kaki">
-          <ul className={cn('flex flex-wrap justify-center gap-y-1', ringkas ? 'gap-x-2 text-[13.5px]' : 'gap-x-3 text-[15.5px]')}>
-            {(ringkas ? TAUTAN_RINGKAS : TAUTAN).map((t) => (
-              <li key={t.href}>
-                <Link
-                  href={t.href}
-                  className={cn(
-                    'inline-flex min-h-10 items-center rounded-[8px] px-3 font-semibold text-[#123B70] transition-colors hover:bg-[#E8F4FF] hover:text-[#0266B0] dark:text-[#F7FAFD] dark:hover:bg-[#123B70] dark:hover:text-white',
-                    FOKUS
-                  )}
-                >
-                  {t.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        {!ringkas && (
-          <nav aria-label="Sumber resmi">
-            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-[14px]">
-              {SUMBER_RESMI.map((t) => (
+  if (ringkas) {
+    return (
+      <div className="mx-auto w-full max-w-[1120px] border-t border-[#D5DEE9] px-4 py-8 md:px-8 dark:border-[#1E3A63]">
+        <div className="flex flex-col items-center gap-5 md:flex-row md:justify-between">
+          <div className="flex flex-col items-center gap-2 md:items-start">
+            <Logo tinggi="h-8" />
+            <p className="text-[13px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">{HAK}</p>
+          </div>
+          <nav aria-label="Tautan kaki">
+            <ul className="flex flex-wrap justify-center gap-x-5">
+              {TAUTAN_RINGKAS.map((t) => (
                 <li key={t.href}>
-                  <a
-                    href={t.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={cn(
-                      'inline-flex min-h-9 items-center gap-1 rounded-sm text-[#4A5A6B] underline-offset-4 transition-colors hover:text-[#0266B0] hover:underline dark:text-[#C9D8EA] dark:hover:text-[#7CC8FF]',
-                      FOKUS
-                    )}
-                  >
+                  <Link href={t.href} className={TAUTAN}>
                     {t.label}
-                    <ArrowUpRight className="size-3.5" aria-hidden />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </nav>
-        )}
+        </div>
+        <p className="mt-4 text-center text-[13px] leading-[20px] text-[#4A5A6B] md:text-left dark:text-[#C9D8EA]">{CATATAN}</p>
       </div>
+    );
+  }
 
+  return (
+    <div className="relative mx-auto w-full max-w-[1120px] rounded-t-[32px] border-t border-[#D5DEE9] bg-[radial-gradient(35%_128px_at_50%_0%,rgba(2,119,207,0.10),transparent)] px-6 py-12 lg:py-16 dark:border-[#1E3A63] dark:bg-[radial-gradient(35%_128px_at_50%_0%,rgba(124,200,255,0.10),transparent)]">
       <div
         aria-hidden="true"
-        className={cn(
-          'footer-arsir border-y border-[#D5DEE9] text-[#C3D3E4] dark:border-[#1E3A63] dark:text-[#24466F]',
-          ringkas ? 'mt-5 h-6' : 'mt-12 h-12'
-        )}
+        className="absolute top-0 left-1/2 h-px w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0277CF]/40 blur-[2px] dark:bg-[#7CC8FF]/40"
       />
 
-      <div
-        className={cn(
-          'mx-auto max-w-[1120px] space-y-1 px-4 text-center text-[13px] leading-[20px] text-[#4A5A6B] md:px-8 dark:text-[#C9D8EA]',
-          ringkas ? 'mt-4' : 'mt-8'
-        )}
-      >
-        {!ringkas && <p>Independen dari SNPMB. Semua zona berupa perkiraan.</p>}
-        <p>Aturan SNPMB 2027 · daya tampung 2026, peminat 2025</p>
-        <p>© 2026 Tim UniPath · TECHCOMFEST 2027 · Bali</p>
+      <div className="grid gap-10 xl:grid-cols-3 xl:gap-8">
+        <MunculBlur className="space-y-4">
+          <Logo tinggi="h-11" />
+          <p className="max-w-[320px] text-[14px] leading-[22px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+            Pemandu jalur masuk PTN untuk siswa kelas XII di Bali: SNBP, SNBT, dan Mandiri.
+          </p>
+          <p className="text-[13px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">{HAK}</p>
+        </MunculBlur>
+
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-3 xl:col-span-2">
+          {KOLOM.map((k, i) => (
+            <MunculBlur key={k.label} delay={100 + i * 100}>
+              <h3 className="text-[13px] font-semibold text-[#123B70] dark:text-[#F7FAFD]">{k.label}</h3>
+              <ul className="mt-3 space-y-0.5">
+                {k.tautan.map((t) => (
+                  <li key={t.href}>
+                    {k.keluar ? (
+                      <a href={t.href} target="_blank" rel="noreferrer" className={TAUTAN}>
+                        {t.label}
+                        <ArrowUpRight className="size-3.5" aria-hidden />
+                      </a>
+                    ) : (
+                      <Link href={t.href} className={TAUTAN}>
+                        {t.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </MunculBlur>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-12 space-y-1 border-t border-[#D5DEE9] pt-6 text-[13px] leading-[20px] text-[#4A5A6B] dark:border-[#1E3A63] dark:text-[#C9D8EA]">
+        <p>Independen dari SNPMB. Semua zona berupa perkiraan.</p>
+        <p>{CATATAN}</p>
       </div>
     </div>
   );

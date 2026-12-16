@@ -4,6 +4,9 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Ubah** — Footer didesain ulang: logo dan keterangan di kiri, tiga kolom tautan di kanan yang muncul dari kabur saat digulir, catatan data di bawah. Pita arsir dihapus.
+- **Ubah** — Kalimat di bawah hero muncul kata demi kata dari kabur dan frasa "bukan data siswa sungguhan" serta "perkiraan" disorot (`BlurHighlight`).
+- **Ubah** — Foto badge hero dan lima kartu galeri diganti foto siswa SMA di Indonesia dari Unsplash (webp), kredit di `docs/KREDIT_FOTO.md`. Nama dan label palsu di badge dihapus; foto tetap berlabel ilustrasi.
 - **Ubah** — CTA beranda menjadi judul besar tanpa kotak dengan satu tombol utama. Di desktop, panah putus-putus mengikuti kursor dan menunjuk tombol "Buat akun gratis" (`PanahCta`); tidak tampil di layar sentuh atau saat gerak dikurangi.
 - **Ubah** — FAQ beranda memakai akordeon tanpa garis tepi (baris berupa kartu berlatar warna): ikon plus/minus, isi dua kolom dengan topik terkait, dan tombol ke halaman yang sesuai di tiap jawaban. Kartu "Masih ada pertanyaan?" dihapus.
 - **Perbaiki** — Cincin kotak Pathy di hero tidak lagi terpotong, kerumunan siswa menyentuh tepi bawah hero di desktop dan ponsel, dan keterangan ilustrasi pindah ke bawah hero agar terbaca.

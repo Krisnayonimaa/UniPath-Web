@@ -305,24 +305,65 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
-/* Pita arsir di footer; garisnya bergeser mengikuti gulir halaman */
-.footer-arsir {
-  background-image: repeating-linear-gradient(315deg, currentColor 0, currentColor 1px, transparent 0, transparent 50%);
-  background-size: 10px 10px;
+/* Kalimat muncul kata demi kata dari kabur, lalu frasa penting disorot (BlurHighlight) */
+.bh-kata {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(6px);
+  transition:
+    opacity 500ms ease-out,
+    filter 500ms ease-out,
+    transform 500ms ease-out;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .footer-arsir {
-      animation: footerArsir linear both;
-      animation-timeline: view();
-    }
+.bh-sorot {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(rgba(210, 162, 78, 0.34), rgba(210, 162, 78, 0.34));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 62%;
+  box-decoration-break: clone;
+  padding: 0 0.2em;
+  margin: 0 -0.2em;
+  border-radius: 3px;
+  transition: background-size 700ms ease-out;
+}
+
+[data-tampil] .bh-kata {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+[data-tampil] .bh-sorot {
+  background-size: 100% 62%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-kata {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  .bh-sorot {
+    background-size: 100% 62%;
+    transition: none;
   }
 }
 
-@keyframes footerArsir {
-  to {
-    background-position-x: 120px;
+@media (scripting: none) {
+  .bh-kata {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .bh-sorot {
+    background-size: 100% 62%;
   }
 }
 
