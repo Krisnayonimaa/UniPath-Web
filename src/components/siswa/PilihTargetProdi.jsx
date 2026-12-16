@@ -21,32 +21,35 @@ export default function PilihTargetProdi({ prodiList }) {
   const [filterPtn, setFilterPtn] = useState('Semua');
   const [cari, setCari] = useState('');
   const [terpilih, setTerpilih] = useState([]);
+  // Pilihan per jalur yang sudah tersimpan, supaya tidak tertimpa saat disimpan ulang.
+  const [asal, setAsal] = useState({ snbp: [], snbt: [], mandiri: [] });
   const [menghitung, setMenghitung] = useState(false);
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
     if (dataLoading || sudahInitRef.current) return;
     sudahInitRef.current = true;
-    const gabungan = [
-      ...(portfolio?.pilihan_snbp || []),
-      ...(portfolio?.pilihan_snbt || []),
-      ...(portfolio?.pilihan_mandiri || []),
-    ];
-    const unik = [];
-    const seen = new Set();
-    for (const item of gabungan) {
-      const match = prodiList.find(
+    const cocokkan = (item) =>
+      prodiList.find(
         (p) =>
           (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
           (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-      );
-      const target = match || item;
-      const key = target.kode_prodi || `${target.ptn}-${target.nama_prodi}`;
-      if (!seen.has(key) && unik.length < MAKS_PILIHAN) {
+      ) || item;
+    const jalur = {
+      snbp: (portfolio?.pilihan_snbp || []).map(cocokkan),
+      snbt: (portfolio?.pilihan_snbt || []).map(cocokkan),
+      mandiri: (portfolio?.pilihan_mandiri || []).map(cocokkan),
+    };
+    const unik = [];
+    const seen = new Set();
+    for (const target of [...jalur.snbp, ...jalur.snbt, ...jalur.mandiri]) {
+      const key = getKey(target);
+      if (!seen.has(key)) {
         seen.add(key);
         unik.push(target);
       }
     }
+    setAsal(jalur);
     setTerpilih(unik);
   }, [dataLoading, portfolio, prodiList]);
 
@@ -101,10 +104,24 @@ export default function PilihTargetProdi({ prodiList }) {
 
     setMenghitung(true);
     try {
+      // Pilihan lama yang masih dicentang tetap di jalurnya; prodi baru mengisi slot yang masih kosong.
+      const dipilih = new Set(terpilih.map(getKey));
+      const jalur = {
+        snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
+        snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
+        mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
+      };
+      const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
+      for (const p of terpilih) {
+        if (sudahAda.has(getKey(p))) continue;
+        if (jalur.snbp.length < 2) jalur.snbp.push(p);
+        if (jalur.snbt.length < 4) jalur.snbt.push(p);
+        if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
+      }
       const payloadPilihan = {
-        pilihan_snbp: terpilih.slice(0, 2).map(keItem),
-        pilihan_snbt: terpilih.slice(0, 4).map(keItem),
-        pilihan_mandiri: terpilih.slice(0, 2).map(keItem),
+        pilihan_snbp: jalur.snbp.map(keItem),
+        pilihan_snbt: jalur.snbt.map(keItem),
+        pilihan_mandiri: jalur.mandiri.map(keItem),
       };
 
       const res = await fetch('/api/zone/calculate', {
