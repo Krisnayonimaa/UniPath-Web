@@ -434,3 +434,14 @@ input[type="search"]::-webkit-search-cancel-button {
     color: #7e9abf;
   }
 }
+
+/* WCAG 2.4.7: fokus keyboard harus terlihat di semua tombol, tab, dan tautan.
+   Di luar @layer supaya tidak dikalahkan `focus:outline-none` milik utilitas Tailwind. */
+:focus-visible {
+  outline: 3px solid #028dee !important;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: #7cc8ff !important;
+}

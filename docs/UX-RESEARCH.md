@@ -113,17 +113,30 @@ Aturan tersirat: halaman **friksi terendah**.
 | Angka & zona | Selalu "perkiraan", sumber, tahun | Kejujuran data |
 | Dark mode | Kontras tetap ≥ 4,5:1 di kedua tema | WCAG 1.4.3 |
 
-## 6. Ketidaksesuaian yang sudah terlihat
+## 6. Status penerapan (16 Des 2026)
 
-Daftar ini bukan audit visual penuh; hanya yang sudah tercatat di dokumen repo.
+Yang sudah dijalankan di kode, per aturan:
 
-1. `/lupa-sandi` dan `/verifikasi` masih statis, padahal mental model pengguna mengharapkan alur email/OTP (Jakob's Law). Risiko: pengguna mengira sudah menerima email.
-2. Form admin baru mengubah `pita_rapor` dan `pita_utbk`, sementara endpoint menerima `prodi`, `mapel_pendukung_tka`, dan `roadmap_langkah`. Risiko: admin mengira sudah mengubah data padahal belum.
-3. Splash hanya ada di halaman auth (2400 + 400 ms) sementara beranda tampil tanpa splash; pengalaman pertama tidak konsisten.
-4. `public/images/logo-unipath.svg` masih 66 KB (base64 PNG di dalam SVG) sehingga LCP beranda tertunda; ini juga menekan kesan kualitas pertama (Aesthetic-Usability Effect hanya berlaku bila cepat tampil).
-5. `/konsul` jatuh ke template saat AI gagal; pastikan fallback tidak tampil seperti error.
+| Aturan | Wujud di kode | Bukti |
+|---|---|---|
+| Fokus keyboard terlihat | `globals.css`: `:focus-visible` 3 px `#028DEE` (`#7CC8FF` di mode gelap), di luar `@layer` agar tidak dikalahkan `focus:outline-none` | berlaku di semua halaman, termasuk komponen yang belum menulis `dark:`/`focus:` |
+| Target ketuk ≥ 24 px | tombol lihat sandi 24×24, label "Ingat saya" 24 px, "Lupa kata sandi?" 24 px, tautan footer `min-h-6`, CTA beranda 44–48 px | diukur di `/`, `/prodi`, `/masuk`, `/daftar`, `/lupa-sandi`, `/konfirmasi`, `/verifikasi`, `/privasi`; satu-satunya sisa di `/masuk` adalah checkbox 16 px yang duduk di dalam `<label>` (label = target) |
+| Satu aksi utama per layar | `/konfirmasi`: tombol kedua diturunkan jadi tautan teks; section CTA beranda: satu tombol, tanpa form email | — |
+| Jujur soal status sistem | `/lupa-sandi` tidak lagi menampilkan form email yang tidak mengirim apa pun; isinya penjelasan + tombol kembali ke Masuk. `/verifikasi` sudah menyatakan verifikasi email belum aktif | — |
+| Dark mode kontras ≥ 4,5:1 | token `.dark` navy, pemetaan kelas lama, kelas `dark` dipasang dari `localStorage` sebelum cat pertama | diuji di `/prodi` dan `/masuk` |
 
-## 7. Sumber
+## 7. Ketidaksesuaian yang masih terbuka
+
+Daftar ini bukan audit visual penuh; hanya yang sudah tercatat.
+
+1. Form admin baru mengubah `pita_rapor` dan `pita_utbk`, sementara endpoint menerima `prodi`, `mapel_pendukung_tka`, dan `roadmap_langkah`. Risiko: admin mengira sudah mengubah data padahal belum.
+2. Splash hanya ada di halaman auth (2400 + 400 ms) sementara beranda tampil tanpa splash; pengalaman pertama tidak konsisten.
+3. `public/images/logo-unipath.svg` masih 66 KB (base64 PNG di dalam SVG) sehingga LCP beranda tertunda.
+4. `/konsul` jatuh ke template saat AI gagal; pastikan fallback tidak tampil seperti error.
+5. Halaman siswa, admin, dan orang tua belum diukur ulang target ketuknya (butuh akun uji; `MONGODB_URI` menunjuk Atlas produksi, tidak dibuat akun uji di sana).
+6. Lebar 390 px belum diemulasi di browser sungguhan; belum ada Playwright/Puppeteer di repo, dan alat browser yang ada tidak bisa mengatur viewport.
+
+## 8. Sumber
 
 - Jakob's Law — https://lawsofux.com/jakobs-law/
 - Hick's Law — https://lawsofux.com/hicks-law/

@@ -3,15 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  Mail,
-  X,
-} from 'lucide-react';
+import { ArrowRight, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import SplashScreen from '@/components/SplashScreen';
 import { BlurText, FadeContent } from '@/components/ui/reactbits';
 
@@ -76,8 +68,6 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
   const [lihatUlangiPassword, setLihatUlangiPassword] = useState(false);
   const [setujuKebijakan, setSetujuKebijakan] = useState(true);
 
-  const [emailReset, setEmailReset] = useState('');
-  const [tampilkanAlertEmail, setTampilkanAlertEmail] = useState(false);
   const [pesanError, setPesanError] = useState('');
   const [pesanInfo, setPesanInfo] = useState('');
   const [sedangKirim, setSedangKirim] = useState(false);
@@ -112,7 +102,6 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
   function gantiModeHalaman(tujuan) {
     if (tujuan === modeHalaman || sedangTransisiHalaman) return;
     setDropdownSekolahTerbuka(false);
-    setTampilkanAlertEmail(false);
     setPesanError('');
     setPesanInfo('');
     setSedangTransisiHalaman(true);
@@ -216,17 +205,6 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
     }
   }
 
-  function handleSubmitLupaSandi(e) {
-    e.preventDefault();
-    setPesanError('');
-    setPesanInfo('');
-    if (!emailReset.trim()) {
-      setPesanError('Masukkan email akunmu terlebih dahulu.');
-      return;
-    }
-    setTampilkanAlertEmail(true);
-  }
-
   if (tampilkanSplash) {
     return (
       <SplashScreen
@@ -262,50 +240,17 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
               <BlurText text="sandi?" delay={90} stepMs={45} className="text-[#028DEE]" />
             </h1>
             <p className="mt-6 max-w-[340px] text-[14px] leading-[22px] text-[#6B6B6B] md:max-w-[390px] md:text-[15px]">
-              Masukkan email akunmu. Catatan: reset sandi lewat email belum aktif.
+              Reset kata sandi lewat email belum aktif di UniPath. Kalau kamu lupa sandi,
+              hubungi guru BK atau admin sekolahmu untuk dibantu masuk.
             </p>
 
-            <form onSubmit={handleSubmitLupaSandi} className="mt-6 w-full space-y-5 text-left">
-              <div>
-                <label htmlFor="email-reset" className="block text-[13px] font-medium text-[#123B70]">
-                  Email
-                </label>
-                <input
-                  id="email-reset"
-                  type="email"
-                  value={emailReset}
-                  onChange={(e) => setEmailReset(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="mt-2 w-full rounded-[10px] border border-[#8E8E8E] bg-white px-4 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] transition focus:border-[#028DEE] focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={sedangKirim}
-                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0] disabled:opacity-60"
-              >
-                <span>Minta bantuan masuk</span>
-                <ArrowRight className="h-4 w-4 stroke-[2.5]" />
-              </button>
-
-              {pesanError && (
-                <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] text-red-700">
-                  {pesanError}
-                </p>
-              )}
-            </form>
-
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={() => gantiModeHalaman('login')}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#0266B0] underline underline-offset-2 hover:opacity-80"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 stroke-[2.2]" />
-                <span>Kembali ke Masuk</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => gantiModeHalaman('login')}
+              className="mt-7 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0]"
+            >
+              <span>Kembali ke Masuk</span>
+            </button>
           </section>
         </div>
       ) : (
@@ -460,7 +405,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                           type="button"
                           onClick={() => setLihatPasswordDaftar(!lihatPasswordDaftar)}
                           aria-label={lihatPasswordDaftar ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                          className="ml-2 cursor-pointer text-[#123B70] hover:opacity-75"
+                          className="ml-2 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center text-[#123B70] hover:opacity-75"
                         >
                           {lihatPasswordDaftar ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
@@ -484,7 +429,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                           type="button"
                           onClick={() => setLihatUlangiPassword(!lihatUlangiPassword)}
                           aria-label={lihatUlangiPassword ? 'Sembunyikan ulangi kata sandi' : 'Tampilkan ulangi kata sandi'}
-                          className="ml-2 cursor-pointer text-[#123B70] hover:opacity-75"
+                          className="ml-2 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center text-[#123B70] hover:opacity-75"
                         >
                           {lihatUlangiPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
@@ -586,13 +531,13 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                           value={passwordLogin}
                           onChange={(e) => setPasswordLogin(e.target.value)}
                           placeholder="Minimal 8 karakter"
-                          className="w-full bg-transparent text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:outline-none"
+                          className="w-full self-stretch bg-transparent text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setLihatPasswordLogin(!lihatPasswordLogin)}
                           aria-label={lihatPasswordLogin ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                          className="ml-2 cursor-pointer text-[#123B70] hover:opacity-75"
+                          className="ml-2 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center text-[#123B70] hover:opacity-75"
                         >
                           {lihatPasswordLogin ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
@@ -600,7 +545,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                     </div>
 
                     <div className="flex items-center justify-between pt-1 text-[13px]">
-                      <label className="flex cursor-pointer items-center gap-2 text-[#123B70]">
+                      <label className="flex min-h-6 cursor-pointer items-center gap-2 text-[#123B70]">
                         <input
                           type="checkbox"
                           checked={ingatSaya}
@@ -613,7 +558,7 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                       <button
                         type="button"
                         onClick={() => gantiModeHalaman('forgot-password')}
-                        className="cursor-pointer text-[#0266B0] underline underline-offset-2 hover:opacity-80"
+                        className="inline-flex min-h-6 cursor-pointer items-center text-[#0266B0] underline underline-offset-2 hover:opacity-80"
                       >
                         Lupa kata sandi?
                       </button>
@@ -699,39 +644,6 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
         </div>
       )}
 
-      {tampilkanAlertEmail && (
-        <div role="dialog" aria-modal="true" aria-labelledby="judul-alert-email" className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4 backdrop-blur-[1px]">
-          <div className="ux-scale-in w-full max-w-[360px] rounded-[16px] border border-[#D5DEE9] bg-white p-5 shadow-xl">
-            <div className="flex items-start justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#E8F4FF] text-[#123B70]">
-                <Mail className="h-4 w-4 stroke-[2.2]" />
-              </span>
-              <button
-                type="button"
-                aria-label="Tutup notifikasi"
-                onClick={() => setTampilkanAlertEmail(false)}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#123B70] hover:bg-[#E8F4FF]"
-              >
-                <X className="h-4 w-4 stroke-[2.2]" />
-              </button>
-            </div>
-            <h2 id="judul-alert-email" className="mt-5 font-heading text-[20px] font-bold tracking-[-0.02em] text-[#123B70]">
-              Reset sandi belum tersedia
-            </h2>
-            <p className="mt-2 text-[13px] leading-[20px] text-[#123B70]">
-              Fitur reset kata sandi lewat email belum aktif. Hubungi guru BK atau
-              admin sekolah untuk bantuan masuk akunmu.
-            </p>
-            <button
-              type="button"
-              onClick={() => setTampilkanAlertEmail(false)}
-              className="mt-6 flex w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#0277CF] px-4 py-3 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition hover:bg-[#0266B0]"
-            >
-              Mengerti
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

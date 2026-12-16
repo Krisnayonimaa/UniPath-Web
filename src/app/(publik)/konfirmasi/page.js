@@ -43,7 +43,7 @@ export default function KonfirmasiPage() {
         </Link>
         <Link
           href="/prodi"
-          className="flex w-full items-center justify-center rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+          className="mx-auto inline-flex min-h-6 items-center text-[14px] font-medium text-[#0266B0] underline underline-offset-2 hover:opacity-80"
         >
           Lihat 133 prodi dulu
         </Link>
