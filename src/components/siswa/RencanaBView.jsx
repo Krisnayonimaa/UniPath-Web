@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 const keyProdi = (p) => p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
 
-export default function RencanaBView() {
+export default function RencanaBView({ prodiList }) {
   const router = useRouter();
   const {
     loading,
@@ -18,18 +18,11 @@ export default function RencanaBView() {
     error: dataError,
     portfolio,
     setPortfolio,
-    prodiList,
-    prodiLoading,
-    ensureProdi,
   } = useSiswaData();
   const [savingKode, setSavingKode] = useState('');
   // Pesan hasil simpan ditampilkan di kartu yang diklik, bukan di atas halaman.
   const [pesanKartu, setPesanKartu] = useState(null);
   const [cari, setCari] = useState('');
-
-  useEffect(() => {
-    ensureProdi();
-  }, [ensureProdi]);
 
   const hasilCari = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -319,9 +312,7 @@ export default function RencanaBView() {
             </label>
 
             {cari.trim().length >= 2 &&
-              (prodiLoading ? (
-                <p className="text-[14px] text-[#6B6B6B]">Memuat data prodi…</p>
-              ) : hasilCari.length === 0 ? (
+              (hasilCari.length === 0 ? (
                 <p className="text-[14px] text-[#6B6B6B]">
                   Tidak ada prodi yang cocok dengan kata kunci tersebut.
                 </p>

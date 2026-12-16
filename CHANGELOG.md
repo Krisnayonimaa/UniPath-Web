@@ -2,6 +2,11 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-16 · perbaikan-sesi-rencana-b
+
+- **Perbaiki:** semua API yang butuh login (profil, zona, check-in, akun, tautan orang tua, Bot Konsul) tidak lagi gagal 500 `user is not defined`; `requireSession` di `src/lib/auth.js` kini mendeklarasikan `user` di luar blok `try`.
+- **Perbaiki:** `/rencana-b` tidak lagi crash `ensureProdi is not a function`; daftar prodi dikirim dari server seperti di `/pilih-prodi`.
+
 ## 2026-12-15 · rencana-b-cari-cadangan
 
 - **Tambah:** `/rencana-b` (`RencanaBView.jsx`) punya bagian "Pilih cadanganmu sendiri": siswa mencari prodi dari 133 prodi lalu menyimpannya ke portofolio SNBT dengan tombol dan pesan yang sama seperti saran sistem. Zona prodi pilihan sendiri dihitung server setelah disimpan.

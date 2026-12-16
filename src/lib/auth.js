@@ -88,9 +88,10 @@ export async function requireSession() {
     return sesiDitolak;
   }
   // Akun terhapus dan token pra-logout (sesi_versi lama) harus ikut mati, bukan hanya tanda tangan.
+  let user;
   try {
     await connectDB();
-    const user = await User.findById(session.uid).select("-password_hash").lean();
+    user = await User.findById(session.uid).select("-password_hash").lean();
     if (!isSessionCurrent(session, user)) {
       return sesiDitolak;
     }
