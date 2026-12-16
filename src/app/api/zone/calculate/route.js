@@ -6,6 +6,7 @@ import { Portfolio, Profile } from "@/lib/models";
 import { getCachedZoneData } from "@/lib/zone-data";
 import { zoneCalculateSchema } from "@/lib/validasi/portfolio";
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "@/lib/zona";
+import { pesanBlokirSnbt } from "@/lib/zona/validator";
 
 export async function POST(request) {
   try {
@@ -48,6 +49,11 @@ export async function POST(request) {
       aturan,
       simulasi_lolos_snbp: parsed.data.simulasi_lolos_snbp,
     });
+
+    const pesanSnbt = pesanBlokirSnbt(hasilKalkulasi.validasi?.snbt);
+    if (pesanSnbt && !parsed.data.simulasi_lolos_snbp) {
+      return jsonError(pesanSnbt, 400);
+    }
 
     const inc = { simulasi_f3: parsed.data.simulasi_lolos_snbp ? 1 : 0 };
     if (pilihan.pilihan_snbp.length > 0) inc.simulasi_snbp = 1;

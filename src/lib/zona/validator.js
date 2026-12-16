@@ -127,6 +127,15 @@ export function validasiPilihanSnbt(
 }
 
 /**
+ * Pesan penolakan simpan bila 4 pilihan SNBT melanggar aturan, atau null bila boleh disimpan.
+ * Di bawah 4 pilihan hanya diberi peringatan supaya siswa tetap bisa menyusun bertahap.
+ */
+export function pesanBlokirSnbt(validasi) {
+  if (!validasi || validasi.sah || validasi.jumlah_pilihan < 4) return null;
+  return validasi.peringatan.map((p) => p.pesan).join(" ");
+}
+
+/**
  * Menyusun 3 skenario simulasi F3 berdampingan beserta dampak lockout SNBP.
  */
 export function susunSkenarioF3(
@@ -146,21 +155,26 @@ export function susunSkenarioF3(
     aturan
   );
 
+  // Siswa yang jalur SNBP-nya tertutup tidak bisa lolos SNBP, jadi jalur lain tidak ikut terkunci.
+  const snbpTerbuka = gerbangLolosSnbp.snbp.terbuka;
+  const lolosSnbpAktif = Boolean(simulasi_lolos_snbp) && snbpTerbuka;
+
   return [
     {
       id: "skenario_lolos_snbp",
       judul: "Skenario 1: Lolos SNBP",
-      aktif: Boolean(simulasi_lolos_snbp),
-      snbp_status: gerbangLolosSnbp.snbp.terbuka ? "Lulus (simulasi)" : "Tertutup",
-      snbt_status: "Jalur tertutup",
-      mandiri_status: "Jalur tertutup",
-      catatan:
-        "Jika dinyatakan lolos SNBP, sistem SNPMB mengunci keikutsertaan di jalur SNBT dan Mandiri. Pastikan pilihan SNBP benar-benar prioritas utama.",
+      aktif: lolosSnbpAktif,
+      snbp_status: snbpTerbuka ? "Lulus (simulasi)" : "Tertutup",
+      snbt_status: snbpTerbuka ? "Jalur tertutup" : gerbangNormal.snbt.status,
+      mandiri_status: snbpTerbuka ? "Jalur tertutup" : gerbangNormal.mandiri.status,
+      catatan: !snbpTerbuka
+        ? gerbangNormal.snbp.alasan
+        : "Jika dinyatakan lolos SNBP, sistem SNPMB mengunci keikutsertaan di jalur SNBT dan Mandiri. Pastikan pilihan SNBP benar-benar prioritas utama.",
     },
     {
       id: "skenario_lanjut_snbt",
       judul: "Skenario 2: Belum Lolos SNBP → Lanjut SNBT",
-      aktif: !simulasi_lolos_snbp,
+      aktif: !lolosSnbpAktif,
       snbp_status: gerbangNormal.snbp.status,
       snbt_status: gerbangNormal.snbt.status,
       mandiri_status: "Siaga sebagai cadangan",
@@ -172,7 +186,7 @@ export function susunSkenarioF3(
     {
       id: "skenario_mandiri",
       judul: "Skenario 3: Lanjut Jalur Mandiri PTN",
-      aktif: !simulasi_lolos_snbp,
+      aktif: !lolosSnbpAktif,
       snbp_status: gerbangNormal.snbp.status,
       snbt_status: gerbangNormal.snbt.status,
       mandiri_status: "Terbuka",

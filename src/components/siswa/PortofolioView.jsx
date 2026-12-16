@@ -6,6 +6,15 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowDown, ArrowUp, Info, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
+import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
+
+// Hasil zona diurutkan menurut zona, jadi dicocokkan per prodi, bukan per nomor urut.
+const cariHasil = (hasil, item) =>
+  hasil.find((h) =>
+    item.kode_prodi
+      ? h.kode_prodi === item.kode_prodi
+      : h.ptn === item.ptn && h.nama_prodi === item.nama_prodi
+  );
 
 export default function PortofolioView() {
   const router = useRouter();
@@ -27,6 +36,11 @@ export default function PortofolioView() {
 
   async function simpanPerubahan(nextSnbp, nextSnbt, nextMandiri) {
     setPesanError('');
+    const blokir = pesanBlokirSnbt(validasiPilihanSnbt(nextSnbt));
+    if (blokir) {
+      setPesanError(`Perubahan belum disimpan. ${blokir} Hapus salah satu pilihan SNBT dulu, lalu ganti dengan jenjang yang sesuai.`);
+      return;
+    }
     setSaving(true);
     try {
       const toItem = (p) => ({
@@ -105,7 +119,7 @@ export default function PortofolioView() {
   const mandiriList = portfolio?.pilihan_mandiri || [];
   const hasilSnbp = portfolio?.hasil_zona?.hasil?.snbp || [];
   const hasilSnbt = portfolio?.hasil_zona?.hasil?.snbt || [];
-  const validasi = portfolio?.hasil_validasi || {};
+  const validasi = portfolio?.hasil_zona?.validasi || portfolio?.hasil_validasi || {};
   const peringatan = [
     ...(validasi?.snbp?.peringatan || []),
     ...(validasi?.snbt?.peringatan || []),
@@ -175,7 +189,7 @@ export default function PortofolioView() {
               ) : (
                 <ol className="flex flex-col gap-5">
                   {grp.items.map((item, idx) => {
-                    const zonaObj = grp.hasil[idx];
+                    const zonaObj = cariHasil(grp.hasil, item);
                     const zonaLabel = zonaObj?.zona || zonaObj?.status_jalur;
                     return (
                       <li

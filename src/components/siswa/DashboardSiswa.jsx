@@ -128,7 +128,8 @@ export default function DashboardSiswa() {
     ...(portfolio?.pilihan_snbt || []).map((p) => p.kode_prodi || p.nama_prodi),
     ...(portfolio?.pilihan_mandiri || []).map((p) => p.kode_prodi || p.nama_prodi),
   ]).size;
-  const portofolioSiap = Boolean(hasilZona);
+  const snbtSah = hasilZona?.validasi?.snbt?.sah !== false;
+  const portofolioSiap = Boolean(hasilZona) && snbtSah;
   const ciSesudah = checkins.find((c) => c.tahap === 'SESUDAH');
 
   const persenProgres =
@@ -160,7 +161,7 @@ export default function DashboardSiswa() {
     {
       label: 'Portofolio pilihan',
       selesai: portofolioSiap,
-      status: portofolioSiap ? 'Tersimpan' : 'Belum dihitung',
+      status: portofolioSiap ? 'Tersimpan' : snbtSah ? 'Belum dihitung' : 'Perbaiki SNBT',
       href: '/portofolio',
     },
     {
@@ -179,6 +180,8 @@ export default function DashboardSiswa() {
       ? { href: '/pilih-prodi', label: 'Pilih prodi' }
       : !hasilZona
         ? { href: '/pilih-prodi', label: 'Tinjau target untuk menghitung zona' }
+        : !snbtSah
+          ? { href: '/portofolio', label: 'Perbaiki pilihan SNBT' }
         : roadmapTuntas
           ? { href: '/portofolio', label: 'Tinjau pilihan' }
           : { href: '/roadmap', label: 'Lanjutkan roadmap' };

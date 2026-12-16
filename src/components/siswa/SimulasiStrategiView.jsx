@@ -20,9 +20,11 @@ import { cn } from '@/lib/utils';
 export default function SimulasiStrategiView() {
   const router = useRouter();
   const { loading, unauthorized, portfolio } = useSiswaData();
-  // Hasil skenario hanya untuk halaman ini; portfolio bersama tetap memegang hasil zona asli.
-  const [hasilSimulasi, setHasilSimulasi] = useState(null);
-  const [simulasiLolosSnbp, setSimulasiLolosSnbp] = useState(true);
+  const hasilZona = portfolio?.hasil_zona;
+  const snbpTerbuka = hasilZona?.gerbang?.snbp?.terbuka !== false;
+  const [pilihLolosSnbp, setPilihLolosSnbp] = useState(true);
+  // Jalur SNBP yang tertutup tidak bisa disimulasikan lolos.
+  const simulasiLolosSnbp = snbpTerbuka && pilihLolosSnbp;
   const [simulasiLolosSnbt, setSimulasiLolosSnbt] = useState(false);
 
   useEffect(() => {
@@ -32,32 +34,28 @@ export default function SimulasiStrategiView() {
   }, [unauthorized, router]);
 
   async function toggleSimulasi(nilaiBaru) {
-    setSimulasiLolosSnbp(nilaiBaru);
+    setPilihLolosSnbp(nilaiBaru);
     if (nilaiBaru) {
       setSimulasiLolosSnbt(false);
     }
-    if (!portfolio) return;
+    // Zona yang tampil selalu dari portofolio tersimpan; panggilan ini hanya mencatat pemakaian simulasi.
+    if (!portfolio || !nilaiBaru || !snbpTerbuka) return;
     const toItem = (p) => ({
       kode_prodi: p.kode_prodi || undefined,
       ptn: p.ptn,
       nama_prodi: p.nama_prodi,
       jenjang: p.jenjang || 'S1',
     });
-    const res = await fetch('/api/zone/calculate', {
+    await fetch('/api/zone/calculate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         pilihan_snbp: (portfolio.pilihan_snbp || []).map(toItem),
         pilihan_snbt: (portfolio.pilihan_snbt || []).map(toItem),
         pilihan_mandiri: (portfolio.pilihan_mandiri || []).map(toItem),
-        simulasi_lolos_snbp: nilaiBaru,
+        simulasi_lolos_snbp: true,
       }),
     }).catch(() => null);
-
-    if (res?.ok) {
-      const hasil = await res.json().catch(() => null);
-      if (hasil) setHasilSimulasi(hasil);
-    }
   }
 
   function resetSkenario() {
@@ -78,12 +76,14 @@ export default function SimulasiStrategiView() {
     );
   }
 
-  const snbpUtama = portfolio?.pilihan_snbp?.[0];
-  const snbtUtama = portfolio?.pilihan_snbt?.[0];
-  const mandiriUtama = portfolio?.pilihan_mandiri?.[0];
-  const hasilZona = hasilSimulasi || portfolio?.hasil_zona;
-  const snbpZona = hasilZona?.hasil?.snbp?.[0]?.zona || 'Aman';
-  const snbtZona = hasilZona?.hasil?.snbt?.[0]?.zona || 'Menantang';
+  // Urutan sama dengan Dashboard dan Hasil Zona: hasil zona dulu, pilihan mentah sebagai cadangan.
+  const snbpUtama = hasilZona?.hasil?.snbp?.[0] || portfolio?.pilihan_snbp?.[0];
+  const snbtUtama = hasilZona?.hasil?.snbt?.[0] || portfolio?.pilihan_snbt?.[0];
+  const mandiriUtama = hasilZona?.hasil?.mandiri?.[0] || portfolio?.pilihan_mandiri?.[0];
+  const snbpZona = snbpTerbuka
+    ? snbpUtama?.zona || snbpUtama?.status_jalur || 'Data terbatas'
+    : 'Tertutup';
+  const snbtZona = snbtUtama?.zona || snbtUtama?.status_jalur || 'Data terbatas';
 
   const snbtTerkunci = simulasiLolosSnbp;
   const mandiriTerkunci = simulasiLolosSnbp || simulasiLolosSnbt;
@@ -203,8 +203,12 @@ export default function SimulasiStrategiView() {
                 Babak 1 · SNBP
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
-                <Unlock className="size-3" aria-hidden />
-                <span>Mulai di sini</span>
+                {snbpTerbuka ? (
+                  <Unlock className="size-3" aria-hidden />
+                ) : (
+                  <Lock className="size-3" aria-hidden />
+                )}
+                <span>{snbpTerbuka ? 'Mulai di sini' : 'Tertutup'}</span>
               </span>
             </div>
 
@@ -215,6 +219,11 @@ export default function SimulasiStrategiView() {
               <ZoneBadge zona={snbpZona} />
               <span className="text-[12px] text-[#64748B]">Maks. 2 pilihan</span>
             </div>
+            {!snbpTerbuka && (
+              <p className="text-[12.5px] leading-[18px] text-[#475569]">
+                {hasilZona.gerbang.snbp.alasan} Simulasi dimulai dari SNBT.
+              </p>
+            )}
           </div>
 
           <div className="space-y-2 border-t border-[#EDF0F3] pt-3">
@@ -223,9 +232,10 @@ export default function SimulasiStrategiView() {
               <button
                 type="button"
                 aria-pressed={simulasiLolosSnbp}
+                disabled={!snbpTerbuka}
                 onClick={() => toggleSimulasi(true)}
                 className={cn(
-                  'cursor-pointer rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors',
+                  'cursor-pointer rounded-[10px] border px-3 py-2 text-[12.5px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                   simulasiLolosSnbp
                     ? 'border-[#0277CF] bg-[#0277CF] text-white'
                     : 'border-[#DCE6F2] bg-[#F7FAFD] text-[#123B70] hover:border-[#028DEE]'

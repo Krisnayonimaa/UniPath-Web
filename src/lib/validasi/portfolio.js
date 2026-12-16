@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pesanBlokirSnbt, validasiPilihanSnbt } from "../zona/validator.js";
 import { profileSchema } from "./profile.js";
 
 const pilihanItemSchema = z.object({
@@ -13,7 +14,15 @@ const pilihanItemSchema = z.object({
 
 export const zoneCalculateSchema = z.object({
   pilihan_snbp: z.array(pilihanItemSchema).default([]),
-  pilihan_snbt: z.array(pilihanItemSchema).default([]),
+  pilihan_snbt: z
+    .array(pilihanItemSchema)
+    .superRefine((pilihan, ctx) => {
+      // Jenjang opsional: bila ada yang kosong, route memeriksa ulang memakai jenjang dari database.
+      if (pilihan.some((p) => !p.jenjang)) return;
+      const pesan = pesanBlokirSnbt(validasiPilihanSnbt(pilihan));
+      if (pesan) ctx.addIssue({ code: "custom", message: pesan });
+    })
+    .default([]),
   pilihan_mandiri: z.array(pilihanItemSchema).default([]),
   simulasi_lolos_snbp: z.boolean().optional().default(false),
   profil_override: profileSchema.optional(),

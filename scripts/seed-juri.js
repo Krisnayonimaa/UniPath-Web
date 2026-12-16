@@ -40,20 +40,20 @@ function toPilihanItem(prodi) {
 async function main() {
   loadEnvIfPresent();
   const JURI_PASSWORD = process.env.JURI_DEMO_PASSWORD;
-  if (!JURI_PASSWORD) {
-    throw new Error("JURI_DEMO_PASSWORD wajib diisi (set di .env.local) untuk seed akun juri.");
-  }
   const JURI_TOKEN_ORTU = crypto.randomBytes(24).toString("hex");
   await connectDB();
 
-  const passwordHash = await bcrypt.hash(JURI_PASSWORD, 10);
+  // Tanpa JURI_DEMO_PASSWORD, kata sandi akun yang sudah ada dibiarkan apa adanya.
+  if (!JURI_PASSWORD && !(await User.exists({ email: JURI_EMAIL }))) {
+    throw new Error("JURI_DEMO_PASSWORD wajib diisi (set di .env.local) untuk membuat akun juri baru.");
+  }
   const user = await User.findOneAndUpdate(
     { email: JURI_EMAIL },
     {
       $set: {
         email: JURI_EMAIL,
         username: "Juri Demo Bali",
-        password_hash: passwordHash,
+        ...(JURI_PASSWORD && { password_hash: await bcrypt.hash(JURI_PASSWORD, 10) }),
         role: "student",
         consent_f7_at: new Date(),
       },
@@ -121,15 +121,19 @@ async function main() {
     daftarProdi.find(
       (p) => p.ptn === "Undiksha" && /ilmu komputer/i.test(p.nama_prodi)
     ) || daftarProdi.find((p) => p.ptn === "Undiksha");
-  const undikshaSi = daftarProdi.find(
-    (p) => p.ptn === "Undiksha" && /sistem informasi/i.test(p.nama_prodi)
+  const trplD4 = daftarProdi.find(
+    (p) => p.ptn === "PNB" && p.jenjang === "D4" && /perangkat lunak/i.test(p.nama_prodi)
+  );
+  const informatikaD3 = daftarProdi.find(
+    (p) => p.ptn === "PNB" && p.jenjang === "D3" && /manajemen informatika/i.test(p.nama_prodi)
   );
   const undikshaKed = daftarProdi.find(
     (p) => p.ptn === "Undiksha" && /kedokteran/i.test(p.nama_prodi)
   );
 
   const pilihanSnbp = [unudInf, undikshaIlkom].filter(Boolean).map(toPilihanItem);
-  const pilihanSnbt = [unudInf, undikshaIlkom, undikshaSi]
+  // Susunan sah untuk 4 pilihan SNBT: 2 S1 + 1 D4 + 1 D3.
+  const pilihanSnbt = [unudInf, undikshaIlkom, trplD4, informatikaD3]
     .filter(Boolean)
     .map(toPilihanItem);
   const pilihanMandiri = [unudInf, undikshaKed].filter(Boolean).map(toPilihanItem);
@@ -148,6 +152,10 @@ async function main() {
     aturan: aturanDb || DEFAULT_ATURAN_JALUR,
     simulasi_lolos_snbp: false,
   });
+
+  if (pilihanSnbt.length !== 4 || !hasilKalkulasi.validasi.snbt.sah || !hasilKalkulasi.gerbang.snbp.terbuka) {
+    throw new Error("Data demo juri tidak sah: butuh 4 pilihan SNBT yang valid dan jalur SNBP terbuka.");
+  }
 
   await Portfolio.findOneAndUpdate(
     { user_id: user._id },

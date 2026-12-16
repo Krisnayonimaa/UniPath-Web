@@ -6,6 +6,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
+import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
 
 const PTN_FILTERS = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
 const MAKS_PILIHAN = 6;
@@ -123,6 +124,17 @@ export default function PilihTargetProdi({ prodiList }) {
         pilihan_snbt: jalur.snbt.map(keItem),
         pilihan_mandiri: jalur.mandiri.map(keItem),
       };
+
+      const blokir = pesanBlokirSnbt(validasiPilihanSnbt(payloadPilihan.pilihan_snbt));
+      if (blokir) {
+        const daftar = payloadPilihan.pilihan_snbt
+          .map((p) => `• ${p.nama_prodi} · ${p.ptn} (${p.jenjang})`)
+          .join('\n');
+        setPesanError(
+          `${blokir}\n\nYang masuk SNBT sekarang:\n${daftar}\n\nLepas centang prodi yang berlebih, lalu coba lagi.`
+        );
+        return;
+      }
 
       const res = await fetch('/api/zone/calculate', {
         method: 'POST',
@@ -289,7 +301,7 @@ export default function PilihTargetProdi({ prodiList }) {
           {pesanError && (
             <p
               role="alert"
-              className="mt-3 rounded-[8px] bg-danger px-3 py-2 text-[12px] text-danger-foreground"
+              className="mt-3 max-h-[40vh] overflow-y-auto rounded-[8px] bg-danger px-3 py-2 text-[13px] leading-[18px] whitespace-pre-line text-danger-foreground"
             >
               {pesanError}
             </p>

@@ -7,6 +7,7 @@ import { ArrowRight, Bookmark, Check, Info, Lightbulb, Search, Target } from 'lu
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
+import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
 
 const keyProdi = (p) => p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
 
@@ -28,7 +29,7 @@ export default function RencanaBView() {
   const [cari, setCari] = useState('');
 
   useEffect(() => {
-    ensureProdi();
+    ensureProdi?.();
   }, [ensureProdi]);
 
   const hasilCari = useMemo(() => {
@@ -79,6 +80,12 @@ export default function RencanaBView() {
     const nextSnbt = [...snbtNow, item].map(toItem);
     const nextSnbp = (portfolio?.pilihan_snbp || []).map(toItem);
     const nextMandiri = (portfolio?.pilihan_mandiri || []).map(toItem);
+
+    const blokir = pesanBlokirSnbt(validasiPilihanSnbt(nextSnbt));
+    if (blokir) {
+      tampilkan('aturan', blokir);
+      return;
+    }
 
     setSavingKode(key);
     try {
@@ -162,7 +169,7 @@ export default function RencanaBView() {
             )}
           >
             {pesan.teks}
-            {pesan.tipe === 'penuh' && (
+            {(pesan.tipe === 'penuh' || pesan.tipe === 'aturan') && (
               <>
                 {' '}
                 <Link href="/portofolio" className="font-semibold underline">
