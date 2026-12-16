@@ -74,7 +74,7 @@ export default function PublikFooter() {
                   />
                 </Link>
                 <p className="max-w-[300px] text-[13.5px] leading-[21px] text-[#475569] dark:text-[#C9D8EA]">
-                  Pemandu jalur SNBP, SNBT, dan Mandiri untuk siswa kelas XII di Bali berdasarkan data resmi SNPMB 2026.
+                  Pemandu jalur SNBP, SNBT, dan Mandiri untuk siswa kelas XII di Bali berdasarkan aturan resmi SNPMB 2027.
                 </p>
               </div>
 
@@ -143,7 +143,7 @@ export default function PublikFooter() {
             </div>
 
             <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[#E6EEF6] pt-5 text-[12.5px] leading-[18px] text-[#64748B] sm:flex-row sm:items-center dark:border-[#1E3A63] dark:text-[#9BB5D6]">
-              <p>© 2026 @UniPath · Referensi data SNPMB 2025 untuk seleksi 2026.</p>
+              <p>© 2026 @UniPath · Aturan SNPMB 2027 · daya tampung 2026, peminat 2025.</p>
               <p>Independen dari SNPMB, semua angka berupa perkiraan.</p>
             </div>
           </div>

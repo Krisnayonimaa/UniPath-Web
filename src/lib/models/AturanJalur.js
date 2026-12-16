@@ -6,7 +6,7 @@ const aturanJalurSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      default: "default_2026",
+      default: "default_2027",
     },
     tahun_referensi: { type: Number, default: 2026 },
     pita_rapor: {
@@ -36,8 +36,10 @@ const aturanJalurSchema = new mongoose.Schema(
     },
     syarat_tahun_lulus_snbt: {
       type: [Number],
-      default: [2024, 2025, 2026],
+      default: [2025, 2026, 2027],
     },
+    tahun_peserta_snbp: { type: Number, default: 2027 },
+    riwayat_snbp_tutup_snbt: { type: [Number], default: [2025, 2026, 2027] },
     aturan_vokasi_snbt: {
       type: mongoose.Schema.Types.Mixed,
       default: {
@@ -49,7 +51,7 @@ const aturanJalurSchema = new mongoose.Schema(
       type: [String],
       default: ["Kedokteran", "Keperawatan", "Kebidanan"],
     },
-    sumber: { type: String, default: "Referensi SNPMB 2026", trim: true },
+    sumber: { type: String, default: "SNPMB 2027 (Permendiktisaintek No. 3 Tahun 2026)", trim: true },
   },
   {
     collection: "aturan_jalur",

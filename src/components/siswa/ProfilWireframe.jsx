@@ -78,7 +78,8 @@ function buildInitialFormState(p) {
     nilaiTkaUmum: avgTka,
     utbkRata,
     statusEligible: p?.sekolah?.status_eligible || 'ELIGIBLE',
-    tahunLulus: p?.sekolah?.tahun_lulus || 2026,
+    tahunLulus: p?.sekolah?.tahun_lulus || 2027,
+    riwayatSnbp: p?.sekolah?.riwayat_lulus_snbp ? String(p.sekolah.riwayat_lulus_snbp) : '',
     provinsiKode: p?.sekolah?.provinsi_kode || '501',
     tkaMapel1: mPil[0]?.nama_mapel || 'Matematika Lanjut',
     tkaSkor1: mPil[0] ? String(mPil[0].skor) : '',
@@ -128,6 +129,7 @@ function ProfilForm({ initialProfile, setProfile }) {
   const [detailTerbuka, setDetailTerbuka] = useState(false);
   const [statusEligible, setStatusEligible] = useState(init.statusEligible);
   const [tahunLulus, setTahunLulus] = useState(init.tahunLulus);
+  const [riwayatSnbp, setRiwayatSnbp] = useState(init.riwayatSnbp);
   const [provinsiKode, setProvinsiKode] = useState(init.provinsiKode);
   const [tkaMapel1, setTkaMapel1] = useState(init.tkaMapel1);
   const [tkaSkor1, setTkaSkor1] = useState(init.tkaSkor1);
@@ -225,7 +227,8 @@ function ProfilForm({ initialProfile, setProfile }) {
             akreditasi: 'A',
             pakai_erapor: true,
             status_eligible: statusEligible,
-            tahun_lulus: Number(tahunLulus) || 2026,
+            tahun_lulus: Number(tahunLulus) || 2027,
+            riwayat_lulus_snbp: riwayatSnbp ? Number(riwayatSnbp) : null,
           },
           rapor_snbp: {
             rata_sem_1_5: raporNum,
@@ -384,7 +387,7 @@ function ProfilForm({ initialProfile, setProfile }) {
               aria-expanded={detailTerbuka}
               className="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left text-[13px] font-medium text-[#123B70] hover:bg-[#F7FAFD]"
             >
-              <span>Pengaturan lanjutan (status eligible &amp; mapel pilihan TKA)</span>
+              <span>Pengaturan lanjutan (status eligible, tahun lulus &amp; mapel pilihan TKA)</span>
               <ChevronDown
                 className={`size-4 transition-transform ${detailTerbuka ? 'rotate-180' : ''}`}
                 aria-hidden
@@ -402,6 +405,33 @@ function ProfilForm({ initialProfile, setProfile }) {
                     <option value="ELIGIBLE">ELIGIBLE</option>
                     <option value="TIDAK_ELIGIBLE">TIDAK_ELIGIBLE</option>
                     <option value="BELUM_TAHU">BELUM_TAHU</option>
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1 text-[13px]">
+                  <span className="font-medium text-[#123B70]">Tahun lulus sekolah</span>
+                  <select
+                    value={tahunLulus}
+                    onChange={(e) => setTahunLulus(Number(e.target.value))}
+                    className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px] text-[#123B70]"
+                  >
+                    <option value={2027}>2027 (kelas XII sekarang)</option>
+                    <option value={2026}>2026</option>
+                    <option value={2025}>2025</option>
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1 text-[13px]">
+                  <span className="font-medium text-[#123B70]">Pernah lulus SNBP?</span>
+                  <select
+                    value={riwayatSnbp}
+                    onChange={(e) => setRiwayatSnbp(e.target.value)}
+                    className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px] text-[#123B70]"
+                  >
+                    <option value="">Belum pernah</option>
+                    <option value="2025">Lulus SNBP 2025</option>
+                    <option value="2026">Lulus SNBP 2026</option>
+                    <option value="2027">Lulus SNBP 2027</option>
                   </select>
                 </label>
 

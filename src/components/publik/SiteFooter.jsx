@@ -20,7 +20,7 @@ export default function SiteFooter({ variant = 'compact' }) {
                 />
               </Link>
               <p className="text-[14px] leading-[21px] text-[#C9D9EE]">
-                Membantu siswa kelas XII di Bali memilih jalur masuk dan prodi dengan data resmi SNPMB 2026.
+                Membantu siswa kelas XII di Bali memilih jalur masuk dan prodi dengan aturan resmi SNPMB 2027.
               </p>
             </div>
 
@@ -118,7 +118,7 @@ export default function SiteFooter({ variant = 'compact' }) {
           <div className="h-px w-full bg-[#C9D9EE]/30" />
 
           <div className="flex flex-col gap-2 text-[12px] leading-[18px] font-medium text-[#C9D9EE] sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 UniPath · Data: SNPMB 2026 · referensi seleksi 2026</p>
+            <p>© 2026 UniPath · Aturan SNPMB 2027 · daya tampung 2026, peminat 2025</p>
             <Link
               href="/persetujuan"
               className="underline underline-offset-2 transition-colors hover:text-white"
@@ -135,7 +135,7 @@ export default function SiteFooter({ variant = 'compact' }) {
     return (
       <footer className="mt-auto border-t border-[#D5DEE9] bg-[#F7FAFD] text-[#6B6B6B]">
         <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 text-[12px] leading-[18px] md:px-8 xl:px-0">
-          <p>© 2026 UniPath · Data: SNPMB 2026 · referensi seleksi 2026</p>
+          <p>© 2026 UniPath · Aturan SNPMB 2027 · daya tampung 2026, peminat 2025</p>
           <nav
             aria-label="Tautan kaki"
             className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-[#123B70]"
@@ -158,7 +158,7 @@ export default function SiteFooter({ variant = 'compact' }) {
   return (
     <footer className="mt-auto bg-[#123B70] text-[#C9D9EE]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 py-6 text-[12px] leading-[18px] md:flex-row md:items-center md:justify-between md:px-10">
-        <p>© 2026 UniPath · Data: SNPMB 2026 · referensi seleksi 2026</p>
+        <p>© 2026 UniPath · Aturan SNPMB 2027 · daya tampung 2026, peminat 2025</p>
         <nav
           aria-label="Tautan kaki"
           className="flex flex-wrap items-center gap-x-4 gap-y-2 font-medium text-white"

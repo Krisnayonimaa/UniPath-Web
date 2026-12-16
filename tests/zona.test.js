@@ -135,7 +135,7 @@ test("Z1-Z6: Matriks zona SNBP dari berbagai kombinasi keketatan & rapor", () =>
 test("Z7: S1 TI UNUD SNBT (99/599 = 16.53%), UTBK 625 tryout -> Realistis + label estimasi", () => {
   const hasil = hitungStrategiZona({
     profil: {
-      sekolah: { status_eligible: "ELIGIBLE", tahun_lulus: 2026 },
+      sekolah: { status_eligible: "ELIGIBLE", tahun_lulus: 2027 },
       utbk_snbt: {
         is_estimasi_tryout: true,
         subtes_7: { pu: 625, ppu: 625, pbm: 625, pk: 625, lbi: 625, lbe: 625, pm: 625 },
@@ -178,7 +178,7 @@ test("Z9 & Z10: Batas pita tepat & batas keketatan tepat", () => {
 test("Z11: Status tidak eligible -> SNBP tertutup dan zona tidak dihitung", () => {
   const hasil = hitungStrategiZona({
     profil: {
-      sekolah: { status_eligible: "TIDAK_ELIGIBLE", tahun_lulus: 2026 },
+      sekolah: { status_eligible: "TIDAK_ELIGIBLE", tahun_lulus: 2027 },
       rapor_snbp: { rata_sem_1_5: 95 },
     },
     pilihan: {
@@ -297,7 +297,7 @@ test("V1-V5: Validator pilihan SNBP, SNBT, dan simulasi lockout F3", () => {
 
   // V5: Simulasi lolos SNBP -> SNBT dan Mandiri tertutup
   const v5 = hitungStrategiZona({
-    profil: { sekolah: { status_eligible: "ELIGIBLE", tahun_lulus: 2026 } },
+    profil: { sekolah: { status_eligible: "ELIGIBLE", tahun_lulus: 2027 } },
     pilihan: {
       pilihan_snbt: [{ ptn: "UNUD", nama_prodi: "Teknologi Informasi" }],
       pilihan_mandiri: [{ ptn: "UNUD", nama_prodi: "Teknologi Informasi" }],
@@ -309,4 +309,45 @@ test("V1-V5: Validator pilihan SNBP, SNBT, dan simulasi lockout F3", () => {
   assert.equal(v5.gerbang.snbt.status, "Jalur tertutup");
   assert.equal(v5.gerbang.mandiri.terbuka, false);
   assert.equal(v5.gerbang.mandiri.status, "Jalur tertutup");
+});
+
+test("A1: SNBT 2027 menerima lulusan 2025-2027 dan menolak 2024", () => {
+  const gerbang = (tahun) =>
+    hitungStrategiZona({ profil: { sekolah: { tahun_lulus: tahun } } }).gerbang;
+  for (const tahun of [2025, 2026, 2027]) assert.equal(gerbang(tahun).snbt.terbuka, true);
+  assert.equal(gerbang(2024).snbt.terbuka, false);
+});
+
+test("A2: riwayat lulus SNBP 2025/2026/2027 menutup SNBT; hanya 2027 menutup Mandiri", () => {
+  const gerbang = (riwayat) =>
+    hitungStrategiZona({
+      profil: { sekolah: { tahun_lulus: 2027, riwayat_lulus_snbp: riwayat } },
+    }).gerbang;
+  assert.equal(gerbang(null).snbt.terbuka, true);
+  for (const r of [2025, 2026]) {
+    assert.equal(gerbang(r).snbt.terbuka, false);
+    assert.equal(gerbang(r).mandiri.terbuka, true);
+  }
+  assert.equal(gerbang(2027).snbt.terbuka, false);
+  assert.equal(gerbang(2027).mandiri.terbuka, false);
+});
+
+test("A3: SNBP 2027 hanya untuk siswa kelas terakhir 2027", () => {
+  const snbp = (tahun) =>
+    hitungStrategiZona({
+      profil: { sekolah: { tahun_lulus: tahun, status_eligible: "ELIGIBLE" } },
+    }).gerbang.snbp;
+  assert.equal(snbp(2027).terbuka, true);
+  assert.equal(snbp(2026).terbuka, false);
+});
+
+test("A4: SNBT 4 pilihan wajib minimal 1 akademik", () => {
+  const v = validasiPilihanSnbt([
+    { jenjang: "D4" },
+    { jenjang: "D4" },
+    { jenjang: "D3" },
+    { jenjang: "D3" },
+  ]);
+  assert.equal(v.sah, false);
+  assert.ok(v.peringatan.some((p) => p.kode === "SNBT_4_MIN_AKADEMIK"));
 });

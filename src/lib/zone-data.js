@@ -12,7 +12,7 @@ export async function getCachedZoneData() {
   const [daftarProdi, petaMapelTka, aturanDb] = await Promise.all([
     Prodi.find({}).lean(),
     MapelPendukungTka.find({}).lean(),
-    AturanJalur.findOne({ kode: "default_2026" }).lean(),
+    AturanJalur.findOne({ kode: "default_2027" }).lean(),
   ]);
 
   const polos = (item) => ({ ...item, _id: item._id.toString() });

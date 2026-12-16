@@ -28,7 +28,8 @@ Database: MongoDB Atlas (paket M0) dengan Mongoose. Koleksi dibagi dua zona akse
     "akreditasi": "A | B | C",
     "pakai_erapor": true,
     "status_eligible": "ELIGIBLE | TIDAK_ELIGIBLE | BELUM_TAHU",
-    "tahun_lulus": 2026
+    "tahun_lulus": 2027,
+    "riwayat_lulus_snbp": null
   },
   "rapor_snbp": {
     "rata_sem_1_5": 89.5,

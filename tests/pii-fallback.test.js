@@ -35,7 +35,7 @@ const SAMPLE_CONTEXT = buildAiContext({
     sekolah: {
       nama_sekolah: "SMA Negeri 1 Denpasar",
       status_eligible: "ELIGIBLE",
-      tahun_lulus: 2026,
+      tahun_lulus: 2027,
     },
     rapor_snbp: { rata_sem_1_5: 89.5 },
   },

@@ -80,7 +80,7 @@ export function buildAiContext({ portfolio = null, profil = null } = {}) {
       estimasi_tka: Boolean(profil?.tka_kemendikdasmen?.is_estimasi),
     },
     status_eligible: profil?.sekolah?.status_eligible || "BELUM_TAHU",
-    tahun_lulus: profil?.sekolah?.tahun_lulus || 2026,
+    tahun_lulus: profil?.sekolah?.tahun_lulus || 2027,
     pita_snbp: hasilZona?.pita?.snbp?.pita || null,
     pita_snbt: hasilZona?.pita?.snbt?.pita || null,
     gerbang_jalur: gerbang,
