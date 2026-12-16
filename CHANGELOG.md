@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-15 · perbaikan review PR #6
+
+- **Perbaiki:** `PilihTargetProdi.jsx` tidak lagi menimpa pilihan SNBP/SNBT/Mandiri yang sudah tersimpan; pilihan lama tetap di jalurnya dan prodi baru mengisi slot kosong.
+- **Perbaiki:** `POST /api/zone/calculate` tidak menyimpan hasil simulasi "lolos SNBP" (F3) sebagai hasil zona asli, sehingga `/hasil` dan tautan orang tua tetap menampilkan hasil nyata. `SimulasiStrategiView.jsx` juga menyimpan hasil skenario di state halamannya sendiri, bukan di `SiswaDataProvider`.
+- **Perbaiki:** teks "Tidak sekarang" di `/persetujuan` tidak lagi menyebut akun tidak dibuat; siswa diarahkan ke Pengaturan untuk menghapus akun.
+
 ## 2026-12-15 · audit/review (perbaikan ponytail-audit)
 
 - **Perbaiki (Fase 1 Must fix):** rate limit (login, daftar, preview zona, batas AI per siswa) kini disimpan di MongoDB (`rate_limits`, update atomik + TTL index) sehingga berlaku lintas instance Vercel; `PUT /api/profile` menolak simpan bila persetujuan F7 belum ada dan `consent_f7: true` tidak dikirim; isi gambar lampiran Bot Konsul tidak lagi dikirim ke AI (foto rapor/kartu memuat nama & NISN). Test A9 dan `getClientIp` diperbarui.
