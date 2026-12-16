@@ -180,8 +180,8 @@ export default function OrtuView({ token }) {
       <section className="flex flex-col gap-2 rounded-[10px] border border-[#D5DEE9] bg-white p-5 text-[#123B70]">
         <h2 className="text-[17px] leading-[24px] font-bold">Tenggat terdekat</h2>
         <ul className="space-y-1 text-[15px] leading-[22px]">
-          <li>• Pendaftaran SNBP · Feb 2026 (perkiraan)</li>
-          <li>• Pendaftaran UTBK-SNBT · Mar 2026 (perkiraan)</li>
+          <li>• Pendaftaran SNBP · 2–16 Feb 2027</li>
+          <li>• Pendaftaran UTBK-SNBT · 29 Mar–5 Apr 2027</li>
         </ul>
         <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
           Jadwal resmi terbaru mengikuti pengumuman SNPMB. Tanggal ditandai &quot;perkiraan&quot;.

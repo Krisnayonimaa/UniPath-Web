@@ -6,7 +6,7 @@ export default function SplashScreen({
   onSelesai,
   durasiMs = 2400,
   durasiKeluarMs = 400,
-  teksStatus = 'Memuat data resmi SNPMB 2026...',
+  teksStatus = 'Memuat data resmi SNPMB...',
   teksFooter = 'v1.0 · TECHCOMFEST 2027',
 }) {
   const [progres, setProgres] = useState(0);

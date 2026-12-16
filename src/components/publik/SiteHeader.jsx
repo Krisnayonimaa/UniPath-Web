@@ -505,7 +505,7 @@ export default function SiteHeader() {
                 </Link>
               </div>
               <p className="text-center text-[11.5px] text-[#64748B]">
-                SNPMB 2026 · UNUD, Undiksha, PNB
+                SNPMB 2027 · UNUD, Undiksha, PNB
               </p>
             </div>
           </div>

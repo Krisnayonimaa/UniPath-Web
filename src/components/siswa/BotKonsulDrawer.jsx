@@ -311,7 +311,7 @@ export default function BotKonsulDrawer({ inline = false }) {
           className="h-10 w-auto shrink-0"
         />
         <p className="text-[13px] leading-[19px] text-[#123B70]">
-          Halo! Aku membantu menjelaskan jalur dan aturan SNPMB 2026 untuk pilihanmu. Zona peluang dihitung sistem, bukan aku. Pilih pertanyaan cepat atau tulis sendiri.
+          Halo! Aku membantu menjelaskan jalur dan aturan SNPMB 2027 untuk pilihanmu. Zona peluang dihitung sistem, bukan aku. Pilih pertanyaan cepat atau tulis sendiri.
         </p>
       </div>
 
@@ -559,7 +559,7 @@ export default function BotKonsulDrawer({ inline = false }) {
             Tanya <span className="text-[#028DEE]">Bot Konsul</span>
           </h1>
           <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
-            Tanya strategi jalur dan prodi. Zona dihitung sistem, bot hanya menjelaskan aturan resmi SNPMB 2026.
+            Tanya strategi jalur dan prodi. Zona dihitung sistem, bot hanya menjelaskan aturan resmi SNPMB 2027.
           </p>
           {konteks && (
             <div className="flex flex-wrap gap-2 text-[13px]" aria-label="Konteks percakapan">

@@ -54,7 +54,8 @@ const profileSchema = new mongoose.Schema(
         enum: ["ELIGIBLE", "TIDAK_ELIGIBLE", "BELUM_TAHU"],
         default: "BELUM_TAHU",
       },
-      tahun_lulus: { type: Number, default: 2026 },
+      tahun_lulus: { type: Number, default: 2027 },
+      riwayat_lulus_snbp: { type: Number, enum: [2025, 2026, 2027], default: null },
     },
     rapor_snbp: {
       rata_sem_1_5: { type: Number, min: 0, max: 100, default: null },

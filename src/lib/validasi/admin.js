@@ -29,7 +29,7 @@ const prodiPayload = z.object({
 });
 
 const aturanPayload = z.object({
-  kode: z.string().trim().default("default_2026"),
+  kode: z.string().trim().default("default_2027"),
   tahun_referensi: z.number().int().optional(),
   pita_rapor: z
     .object({

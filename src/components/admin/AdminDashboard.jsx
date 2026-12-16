@@ -78,7 +78,7 @@ export default function AdminDashboard() {
         body: JSON.stringify({
           tipe: 'aturan_jalur',
           data: {
-            kode: 'default_2026',
+            kode: 'default_2027',
             pita_rapor: { kuat_min: Number(raporKuat), sedang_min: Number(raporSedang) },
             pita_utbk: { kuat_min: Number(utbkKuat), sedang_min: Number(utbkSedang) },
           },
@@ -442,7 +442,7 @@ export default function AdminDashboard() {
                   <section className="rounded-[10px] border border-[#D5DEE9] bg-white p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="text-[17px] font-bold text-[#123B70]">
-                        Kelola ambang aturan jalur (default_2026)
+                        Kelola ambang aturan jalur (default_2027)
                       </h2>
                       <button
                         type="button"

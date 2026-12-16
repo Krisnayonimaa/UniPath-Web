@@ -33,7 +33,11 @@ export const profileSchema = z.object({
         .int("Tahun lulus harus bilangan bulat.")
         .min(2020, "Tahun lulus tidak valid.")
         .max(2030, "Tahun lulus tidak valid.")
-        .default(2026),
+        .default(2027),
+      riwayat_lulus_snbp: z
+        .union([z.literal(2025), z.literal(2026), z.literal(2027)])
+        .nullable()
+        .optional(),
     })
     .optional(),
   rapor_snbp: z

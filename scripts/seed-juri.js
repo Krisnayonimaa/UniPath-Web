@@ -69,7 +69,7 @@ async function main() {
       akreditasi: "A",
       pakai_erapor: true,
       status_eligible: "ELIGIBLE",
-      tahun_lulus: 2026,
+      tahun_lulus: 2027,
     },
     rapor_snbp: {
       rata_sem_1_5: 88.5,
@@ -111,7 +111,7 @@ async function main() {
   const [daftarProdi, petaMapelTka, aturanDb] = await Promise.all([
     Prodi.find({}).lean(),
     MapelPendukungTka.find({}).lean(),
-    AturanJalur.findOne({ kode: "default_2026" }).lean(),
+    AturanJalur.findOne({ kode: "default_2027" }).lean(),
   ]);
 
   const unudInf =
