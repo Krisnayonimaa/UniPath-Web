@@ -7,6 +7,7 @@ import { ArrowRight, Bookmark, Check, Info, Lightbulb, Search, Target } from 'lu
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
+import { formatKeketatan } from '@/lib/zona/keketatan';
 import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
 
 const keyProdi = (p) => p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
@@ -292,7 +293,7 @@ export default function RencanaBView() {
                         <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
                           Rumpun ilmu sama · {r.jenjang} ·{' '}
                           {r.keketatan?.rasio != null
-                            ? `keketatan ${r.keketatan.rasio}%`
+                            ? `keketatan: ${formatKeketatan(r.keketatan.rasio)}`
                             : 'data terbatas'}
                         </p>
                       </div>
@@ -362,7 +363,7 @@ export default function RencanaBView() {
           </div>
 
           <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
-            Perkiraan kasar · Sumber: SNPMB 2025 · referensi seleksi 2026
+            Perkiraan kasar · Sumber: SNPMB · peminat 2025, daya tampung 2026
           </p>
         </div>
       )}

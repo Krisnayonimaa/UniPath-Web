@@ -1,5 +1,24 @@
 import { DEFAULT_ATURAN_JALUR } from "./defaults.js";
 
+// Label tampilan saja: 5-15% ditulis "Moderat-ketat". Kategori untuk matriks zona tetap Moderat.
+const MODERAT_KETAT_MAX = 15;
+
+/** Rasio untuk tampilan; di atas 100% ditulis dengan kata supaya tidak membingungkan. */
+export function formatKeketatan(rasio) {
+  if (rasio === null || rasio === undefined) return "Data terbatas";
+  return rasio > 100 ? "Kuota > peminat" : `${rasio}%`;
+}
+
+/** Kategori beserta rasionya, misalnya "Moderat-ketat (7.33%)". */
+export function labelKeketatan(keketatan) {
+  const rasio = keketatan?.rasio ?? null;
+  const teks = formatKeketatan(rasio);
+  if (rasio === null || rasio > 100) return teks;
+  const { kategori } = keketatan;
+  const label = kategori === "Moderat" && rasio <= MODERAT_KETAT_MAX ? "Moderat-ketat" : kategori;
+  return `${label} (${teks})`;
+}
+
 /**
  * Menghitung rasio keketatan = daya_tampung_2026 / peminat_2025 * 100.
  * Tanpa peminat_2025 -> kategori "Data terbatas" tanpa angka keketatan palsu.

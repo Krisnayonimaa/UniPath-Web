@@ -6,6 +6,7 @@ import { ArrowRight, Info, Sparkles, X } from 'lucide-react';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import GlassBoxBreakdown from '@/components/siswa/GlassBoxBreakdown';
 import { cn } from '@/lib/utils';
+import { formatKeketatan, labelKeketatan } from '@/lib/zona/keketatan';
 
 const MAPEL_TKA_OPSI = [
   'Matematika Lanjut',
@@ -81,19 +82,14 @@ export default function CekZonaCepat({ prodiList = [] }) {
     setStatusEligible('ELIGIBLE');
     setRataRapor('88.5');
     setRataUtbk('615');
-    setMapelTka(['Matematika Lanjut', 'Fisika']);
+    setMapelTka(['Matematika Lanjut', 'Ekonomi']);
     setError('');
 
-    const unudSample =
-      prodiList.find(
-        (p) => p.ptn === 'UNUD' && /informatika/i.test(p.nama_prodi || '')
-      ) || prodiList.find((p) => p.ptn === 'UNUD');
-    const undikshaSample =
-      prodiList.find(
-        (p) =>
-          p.ptn === 'Undiksha' &&
-          /sistem informasi|ilmu komputer/i.test(p.nama_prodi || '')
-      ) || prodiList.find((p) => p.ptn === 'Undiksha');
+    // Dua prodi ini sudah punya pemetaan mapel pendukung TKA.
+    const cariS1 = (ptn, nama) =>
+      prodiList.find((p) => p.ptn === ptn && p.jenjang === 'S1' && p.nama_prodi === nama);
+    const unudSample = cariS1('UNUD', 'Teknologi Informasi');
+    const undikshaSample = cariS1('Undiksha', 'Akuntansi');
 
     const sampleList = [unudSample, undikshaSample]
       .filter(Boolean)
@@ -178,7 +174,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
         <div className="flex items-start gap-2.5 text-[13px] leading-[19px] text-[#123B70]">
           <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
           <p>
-            <strong>Cek zona cepat tanpa daftar:</strong> hitung perkiraan zona SNBP &amp; SNBT langsung di server. Nilai tidak disimpan ke database (F7).
+            <strong>Cek zona cepat tanpa daftar:</strong> hitung perkiraan zona SNBP &amp; SNBT langsung di server. Nilaimu tidak disimpan.
           </p>
         </div>
         <button
@@ -349,7 +345,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
           <div className="flex items-start gap-2.5 rounded-[10px] bg-[#D5DEE9] px-3.5 py-2.5 text-[13px] leading-[18px] text-[#123B70]">
             <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
             <span>
-              {hasil.label_umum || 'Perkiraan berbasis data resmi SNPMB 2026, bukan penentu kelulusan.'} · {hasil.catatan_privasi}
+              Perkiraan dari data resmi SNPMB (peminat 2025, daya tampung 2026), bukan penentu kelulusan. Nilaimu tidak disimpan.
             </span>
           </div>
 
@@ -382,7 +378,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
                       <ZoneBadge zona={zonaLabel} label={item.label} showEstimateText />
                       <p className="text-[13px] text-[#6B6B6B] tabular-nums">
                         {item.keketatan?.rasio != null
-                          ? `Keketatan ${item.keketatan.kategori} (${item.keketatan.rasio}%) · Kuota ${item.keketatan.daya_tampung_2026} · Peminat ${item.keketatan.peminat_2025}`
+                          ? `Keketatan: ${labelKeketatan(item.keketatan)} · Kuota ${item.keketatan.daya_tampung_2026} · Peminat ${item.keketatan.peminat_2025}`
                           : 'Data peminat terbatas, zona tidak dihitung'}
                       </p>
                       {item.alasan_tertutup && (
@@ -403,7 +399,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
                         pitaInfo={kolom.pita}
                       />
                       <p className="text-[12px] text-[#6B6B6B]">
-                        Sumber: {item.sumber || 'SNPMB 2026'} · {item.tahun_data || 2026}
+                        Sumber: {item.sumber || 'SNPMB'} · peminat 2025, daya tampung 2026
                       </p>
                     </article>
                   );
@@ -419,7 +415,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
                 {rencanaB.slice(0, 3).map((r, i) => (
                   <li key={`${r.kode_prodi || r.nama_prodi}-${i}`}>
                     • <strong>{r.nama_prodi} · {r.ptn}</strong> ({r.jenjang}) — Zona {r.zona}
-                    {r.keketatan?.rasio != null ? ` (${r.keketatan.rasio}%)` : ''}
+                    {r.keketatan?.rasio != null ? ` (${formatKeketatan(r.keketatan.rasio)})` : ''}
                   </li>
                 ))}
               </ul>

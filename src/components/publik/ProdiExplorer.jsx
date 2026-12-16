@@ -5,7 +5,8 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { hitungKeketatan } from '@/lib/zona/keketatan';
+import { formatAkreditasi, formatFakultas, formatTahunData } from '@/lib/prodi-label';
+import { formatKeketatan, hitungKeketatan, labelKeketatan } from '@/lib/zona/keketatan';
 
 // Hanya dipakai di tab "Cek zona cepat": jangan ikut bundle awal tab daftar.
 const CekZonaCepat = dynamic(() => import('@/components/publik/CekZonaCepat'));
@@ -41,15 +42,6 @@ function formatUkt(val) {
   return /^rp/i.test(trimmed) ? trimmed : `Rp ${trimmed}`;
 }
 
-function formatAkreditasi(val) {
-  if (!val) return '—';
-  return String(val)
-    .trim()
-    .split(/\s+/)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
-}
-
 function getRowId(item) {
   return item._id || item.kode_prodi || `${item.ptn}-${item.jenjang}-${item.nama_prodi}`;
 }
@@ -67,10 +59,12 @@ function siapkanProdi(item) {
     ...item,
     _kekSnbp: hitungKeketatan(item.daya_tampung_snbp_2026, item.peminat_snbp_2025),
     _kekSnbt: hitungKeketatan(item.daya_tampung_snbt_2026, item.peminat_snbt_2025),
-    _rumpun: (item.rumpun || item.fakultas || '').trim(),
+    _rumpun: formatFakultas(item.rumpun || item.fakultas),
+    _tahunData: formatTahunData(item.keterangan_tahun_data),
+    _tahunMandiri: /DT_mandiri2025/.test(item.keterangan_tahun_data || '') ? 2025 : 2026,
     _ukt: formatUkt(item.ukt_rentang),
     _akreditasi: formatAkreditasi(item.akreditasi),
-    _cari: [item.nama_prodi, item.ptn, item.fakultas, item.rumpun]
+    _cari: [item.nama_prodi, item.ptn, item.fakultas, formatFakultas(item.rumpun || item.fakultas)]
       .filter(Boolean)
       .join(' ')
       .toLowerCase(),
@@ -110,7 +104,7 @@ export default function ProdiExplorer({ initialData = [] }) {
   const rumpunList = useMemo(() => {
     const set = new Set();
     for (const item of prodiSiap) {
-      if (item._rumpun) set.add(item._rumpun);
+      set.add(item._rumpun);
     }
     return ['Semua', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'id'))];
   }, [prodiSiap]);
@@ -392,10 +386,12 @@ export default function ProdiExplorer({ initialData = [] }) {
           <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
             <h2 className="text-[17px] leading-[24px] font-bold">Tentang data</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] leading-[21px]">
-              <li>Angka peminat adalah data seleksi 2025, daya tampung 2026 dipakai sebagai referensi seleksi 2026.</li>
-              <li>Rasio keketatan = daya tampung 2026 ÷ peminat 2025 × 100% (Longgar ≥ 30%, Moderat 5–30%, Ketat ≤ 5%).</li>
+              <li>Keketatan memakai peminat 2025 dan daya tampung 2026.</li>
+              <li>Rasio keketatan = daya tampung 2026 ÷ peminat 2025 × 100% (Ketat ≤ 5%, Moderat-ketat 5–15%, Moderat 15–30%, Longgar ≥ 30%).</li>
+              <li>&quot;Kuota &gt; peminat&quot; berarti kursi lebih banyak daripada peminat tahun lalu.</li>
+              <li>Akreditasi memakai skala Unggul, Baik Sekali, dan Baik. Huruf dalam kurung adalah nilai asli dari skala lama.</li>
               <li>&quot;—&quot; atau &quot;Data terbatas&quot; berarti peminat atau daya tampung belum tersedia, sehingga zona tidak dihitung.</li>
-              <li>Sumber resmi berasal dari portal SNPMB 2026 dan laman penerimaan UNUD, Undiksha, serta PNB.</li>
+              <li>Sumber resmi berasal dari portal SNPMB dan laman penerimaan UNUD, Undiksha, serta PNB.</li>
             </ul>
           </div>
         </>
@@ -423,7 +419,7 @@ const KartuProdi = memo(function KartuProdi({ item, jalur, isOpen, onToggle }) {
           {item.nama_prodi} · {item.ptn}
         </h2>
         <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap', pillCls)}>
-          {kek.rasio !== null ? `${kek.kategori} ${kek.rasio}%` : 'Data terbatas'}
+          {labelKeketatan(kek)}
         </span>
       </div>
 
@@ -467,18 +463,18 @@ const KartuProdi = memo(function KartuProdi({ item, jalur, isOpen, onToggle }) {
       {isOpen && (
         <div className="mt-3 space-y-2 rounded-[8px] bg-[#F7FAFD] p-3 text-[12px] leading-[18px] text-[#123B70]">
           <p>
-            <strong>Rumpun/Fakultas:</strong> {item._rumpun || 'Umum'}
+            <strong>Rumpun/Fakultas:</strong> {item._rumpun}
           </p>
           <p>
             <strong>SNBP 2026/2025:</strong> Kuota {item.daya_tampung_snbp_2026 ?? '—'} · Peminat {item.peminat_snbp_2025 ?? '—'}{' '}
-            {kekSnbp.rasio !== null ? `(${kekSnbp.rasio}%)` : ''}
+            {kekSnbp.rasio !== null ? `(${formatKeketatan(kekSnbp.rasio)})` : ''}
           </p>
           <p>
             <strong>SNBT 2026/2025:</strong> Kuota {item.daya_tampung_snbt_2026 ?? '—'} · Peminat {item.peminat_snbt_2025 ?? '—'}{' '}
-            {kekSnbt.rasio !== null ? `(${kekSnbt.rasio}%)` : ''}
+            {kekSnbt.rasio !== null ? `(${formatKeketatan(kekSnbt.rasio)})` : ''}
           </p>
           <p>
-            <strong>Mandiri 2026:</strong> {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
+            <strong>Mandiri {item._tahunMandiri}:</strong> {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
           </p>
           {portalUrl && (
             <a
@@ -512,7 +508,7 @@ const BarisProdi = memo(function BarisProdi({ item, jalur, isOpen, onToggle }) {
           <div>{item.nama_prodi}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-normal text-[#6B6B6B]">
             <span>{item.jenjang}</span>
-            <span>· {item._rumpun || 'Umum'}</span>
+            <span>· {item._rumpun}</span>
             {item.wajib_smbjm_cbt && (
               <span className="rounded bg-[#FFF0CF] px-1.5 py-0.5 text-[10px] font-medium text-[#85520F]">
                 SMBJM CBT
@@ -531,7 +527,7 @@ const BarisProdi = memo(function BarisProdi({ item, jalur, isOpen, onToggle }) {
         </td>
         <td className="px-3 py-2.5 whitespace-nowrap">
           <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium', pillCls)}>
-            {kek.rasio !== null ? `${kek.kategori} (${kek.rasio}%)` : 'Data terbatas'}
+            {labelKeketatan(kek)}
           </span>
         </td>
         <td className="px-3 py-2.5 whitespace-nowrap">
@@ -560,20 +556,20 @@ const BarisProdi = memo(function BarisProdi({ item, jalur, isOpen, onToggle }) {
                 <p className="font-semibold text-[#0266B0]">Perbandingan Kuota &amp; Peminat</p>
                 <p className="mt-1">
                   • SNBP: {item.daya_tampung_snbp_2026 ?? '—'} kursi / {item.peminat_snbp_2025 ?? '—'} peminat
-                  {kekSnbp.rasio !== null ? ` (${kekSnbp.rasio}%)` : ''}
+                  {kekSnbp.rasio !== null ? ` (${formatKeketatan(kekSnbp.rasio)})` : ''}
                 </p>
                 <p>
                   • SNBT: {item.daya_tampung_snbt_2026 ?? '—'} kursi / {item.peminat_snbt_2025 ?? '—'} peminat
-                  {kekSnbt.rasio !== null ? ` (${kekSnbt.rasio}%)` : ''}
+                  {kekSnbt.rasio !== null ? ` (${formatKeketatan(kekSnbt.rasio)})` : ''}
                 </p>
                 <p>
-                  • Mandiri 2026: {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
+                  • Mandiri {item._tahunMandiri}: {item.daya_tampung_mandiri_2026 ?? 'Data terbatas'}
                 </p>
               </div>
               <div>
                 <p className="font-semibold text-[#0266B0]">Keterangan &amp; Syarat Khusus</p>
-                <p className="mt-1">• Rumpun/Fakultas: {item._rumpun || 'Umum'}</p>
-                <p>• Sumber: {item.sumber || 'SNPMB'} ({item.keterangan_tahun_data || '2025 / 2026'})</p>
+                <p className="mt-1">• Rumpun/Fakultas: {item._rumpun}</p>
+                <p>• Sumber: {item.sumber || 'SNPMB'} ({item._tahunData})</p>
                 <p>
                   • Syarat tambahan:{' '}
                   {item.wajib_smbjm_cbt

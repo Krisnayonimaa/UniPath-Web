@@ -12,6 +12,7 @@ import {
   validasiPilihanSnbp,
   validasiPilihanSnbt,
 } from "../src/lib/zona/index.js";
+import { formatKeketatan, labelKeketatan } from "../src/lib/zona/keketatan.js";
 
 const SAMPLE_PRODI_LIST = [
   {
@@ -173,6 +174,12 @@ test("Z9 & Z10: Batas pita tepat & batas keketatan tepat", () => {
   // Z10
   assert.equal(hitungKeketatan(5, 100).kategori, "Ketat");
   assert.equal(hitungKeketatan(30, 100).kategori, "Longgar");
+
+  // Label tampilan: 7,33% dan 28,57% berbeda, dan rasio di atas 100% tidak ditulis sebagai angka.
+  assert.equal(labelKeketatan(hitungKeketatan(80, 1092)), "Moderat-ketat (7.33%)");
+  assert.equal(labelKeketatan(hitungKeketatan(2, 7)), "Moderat (28.57%)");
+  assert.equal(labelKeketatan(hitungKeketatan(15, 13)), "Kuota > peminat");
+  assert.equal(formatKeketatan(null), "Data terbatas");
 });
 
 test("Z11: Status tidak eligible -> SNBP tertutup dan zona tidak dihitung", () => {

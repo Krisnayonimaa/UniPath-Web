@@ -1,3 +1,5 @@
+import { SUMBER_DATA } from "./context-builder.js";
+
 const DIAGNOSIS_TERMS_REGEX =
   /\b(diagnosis|mendiagnosis|gangguan\s*(mental|jiwa|kecemasan|psikologis)?|depresi|skizofrenia|bipolar|psikosis|psikiatri|kelainan\s*jiwa|patologis)\b/gi;
 
@@ -65,7 +67,7 @@ export function buildFallbackAnswer({
         mode: "panduan_cepat",
         badge: "Mode panduan cepat",
         alasan_fallback: "greeting",
-        sumber: "API Resmi SNPMB 2026",
+        sumber: SUMBER_DATA,
       };
     }
 
@@ -80,7 +82,7 @@ export function buildFallbackAnswer({
         mode: "panduan_cepat",
         badge: "Mode panduan cepat",
         alasan_fallback: "off_topic",
-        sumber: "API Resmi SNPMB 2026",
+        sumber: SUMBER_DATA,
       };
     }
   }
@@ -94,11 +96,11 @@ export function buildFallbackAnswer({
     );
   } else if (alasan === "all_models_limited") {
     bagian.push(
-      "Seluruh server AI sedang padat atau mencapai batas sementara, jadi aku beralih otomatis ke panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan berbasis data resmi SNPMB 2026, bukan penentu kelulusan):"
+      `Seluruh server AI sedang padat atau mencapai batas sementara, jadi aku beralih otomatis ke panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan dari ${SUMBER_DATA}, bukan penentu kelulusan):`
     );
   } else {
     bagian.push(
-      "Berikut panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan berbasis data resmi SNPMB 2026, bukan penentu kelulusan):"
+      `Berikut panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan dari ${SUMBER_DATA}, bukan penentu kelulusan):`
     );
   }
 
@@ -130,7 +132,7 @@ export function buildFallbackAnswer({
     if (semuaHasil.length > 0) {
       const top = semuaHasil
         .slice(0, 3)
-        .map((item) => `- ${item.jalur} · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan, keketatan ${item.keketatan_persen ?? "-"}%)`)
+        .map((item) => `- ${item.jalur} · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan, keketatan: ${item.keketatan || "Data terbatas"})`)
         .join("\n");
       bagian.push(`Gambaran pilihanmu saat ini:\n${top}`);
     }
@@ -155,12 +157,12 @@ export function buildFallbackAnswer({
     const barisBanding = [];
     for (const item of snbpList.slice(0, 2)) {
       barisBanding.push(
-        `- SNBP · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan), daya tampung ${item.daya_tampung_2026 ?? "-"}, keketatan ${item.keketatan_persen ?? "-"}%.`
+        `- SNBP · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan), daya tampung ${item.daya_tampung_2026 ?? "-"}, keketatan: ${item.keketatan || "Data terbatas"}.`
       );
     }
     for (const item of snbtList.slice(0, 2)) {
       barisBanding.push(
-        `- SNBT · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan), daya tampung ${item.daya_tampung_2026 ?? "-"}, keketatan ${item.keketatan_persen ?? "-"}%.`
+        `- SNBT · ${item.ptn} ${item.nama_prodi}: Zona ${item.zona || item.status_jalur} (perkiraan), daya tampung ${item.daya_tampung_2026 ?? "-"}, keketatan: ${item.keketatan || "Data terbatas"}.`
       );
     }
     bagian.push(barisBanding.join("\n"));
@@ -184,8 +186,8 @@ export function buildFallbackAnswer({
   } else if (semuaHasil.length > 0) {
     const barisProdi = semuaHasil.slice(0, 4).map((item) => {
       const angka =
-        item.keketatan_persen !== null && item.keketatan_persen !== undefined
-          ? `keketatan ${item.keketatan_persen}% (daya tampung ${item.daya_tampung_2026 ?? "-"} / peminat ${item.peminat_2025 ?? "-"})`
+        item.keketatan && item.keketatan !== "Data terbatas"
+          ? `keketatan: ${item.keketatan} (daya tampung ${item.daya_tampung_2026 ?? "-"} / peminat ${item.peminat_2025 ?? "-"})`
           : `data terbatas (daya tampung ${item.daya_tampung_2026 ?? "-"})`;
       const labelZona = item.zona ? `Zona ${item.zona} (perkiraan)` : item.status_jalur;
       return `- ${item.jalur} · ${item.ptn} ${item.nama_prodi}: ${labelZona}, ${angka}.`;
@@ -226,13 +228,13 @@ export function buildFallbackAnswer({
     );
   }
 
-  bagian.push("Sumber data: API Resmi SNPMB 2026 & Juknis PTN 2026.");
+  bagian.push(`Sumber data: ${SUMBER_DATA} dan Juknis Mandiri PTN 2026.`);
 
   return {
     jawaban: sanitizeDiagnosisWords(bagian.join("\n\n")),
     mode: "panduan_cepat",
     badge: "Mode panduan cepat",
     alasan_fallback: alasan,
-    sumber: "API Resmi SNPMB 2026",
+    sumber: SUMBER_DATA,
   };
 }

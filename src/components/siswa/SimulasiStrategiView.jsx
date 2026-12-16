@@ -161,7 +161,7 @@ export default function SimulasiStrategiView() {
             Simulasi strategi <span className="text-[#028DEE]">jalur</span>
           </h1>
           <p className="mt-1.5 max-w-[760px] text-[15px] leading-[22px] text-[#475569]">
-            Uji skenario kelulusanmu dari Babak 1 sampai Babak 3 untuk melihat jalur mana yang langsung terbuka atau terkunci otomatis sesuai aturan SNPMB 2026.
+            Uji skenario kelulusanmu dari Babak 1 sampai Babak 3 untuk melihat jalur mana yang langsung terbuka atau terkunci otomatis sesuai aturan SNPMB 2027.
           </p>
         </div>
 
@@ -470,7 +470,7 @@ export default function SimulasiStrategiView() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-[12.5px] text-[#6B6B6B]">
-            Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
+            Perkiraan · Sumber: SNPMB · peminat 2025, daya tampung 2026
           </p>
           <div className="flex flex-wrap gap-2.5">
             <Link

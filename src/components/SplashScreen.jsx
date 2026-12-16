@@ -35,7 +35,7 @@ export default function SplashScreen({
   kecepatan = KECEPATAN_BAWAAN,
   durasiMs,
   durasiKeluarMs,
-  teksStatus = 'Memuat data resmi SNPMB 2027…',
+  teksStatus = 'Memuat data peminat 2025 dan daya tampung 2026…',
 }) {
   const tempo = 1 / Math.max(0.25, Math.min(2, kecepatan));
   // durasiMs dan durasiKeluarMs, bila diberikan, menimpa hitungan dari kecepatan

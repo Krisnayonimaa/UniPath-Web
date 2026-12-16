@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DEFAULT_ATURAN_JALUR } from '@/lib/zona/defaults';
+import { formatKeketatan } from '@/lib/zona/keketatan';
 
 const KEKETATAN_ROWS = ['Longgar', 'Moderat', 'Ketat'];
 const PITA_COLS = ['Kuat', 'Sedang', 'Kurang'];
@@ -57,7 +58,7 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
               <p className="mt-0.5 font-medium">{kategoriKeketatan}</p>
               <p className="mt-0.5 text-[11px] text-[#6B6B6B] tabular-nums">
                 {item?.keketatan?.rasio != null
-                  ? `Sekitar ${item.keketatan.rasio}% diterima (${item.keketatan.daya_tampung_2026} kursi dari ${item.keketatan.peminat_2025} peminat 2025)`
+                  ? `${item.keketatan.rasio > 100 ? formatKeketatan(item.keketatan.rasio) : `Sekitar ${item.keketatan.rasio}% diterima`} (${item.keketatan.daya_tampung_2026} kursi dari ${item.keketatan.peminat_2025} peminat 2025)`
                   : 'Data peminat 2025 belum tersedia'}
               </p>
             </div>

@@ -3,11 +3,12 @@
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import { formatAkreditasi, formatTahunData } from '@/lib/prodi-label';
 import { cn } from '@/lib/utils';
+import { hitungKeketatan, labelKeketatan } from '@/lib/zona/keketatan';
 
 function formatKeketatan(dt, peminat) {
-  if (!dt || !peminat) return 'Data terbatas';
-  return `${((dt / peminat) * 100).toFixed(2)}%`;
+  return labelKeketatan(hitungKeketatan(dt, peminat));
 }
 
 export default function BandingkanProdiView({ prodiList }) {
@@ -49,7 +50,7 @@ export default function BandingkanProdiView({ prodiList }) {
   const baris = [
     ['PTN', (p) => p.ptn],
     ['Jenjang', (p) => p.jenjang],
-    ['Akreditasi', (p) => p.akreditasi || 'Data terbatas'],
+    ['Akreditasi', (p) => formatAkreditasi(p.akreditasi)],
     ['Daya tampung SNBP 2026', (p) => p.daya_tampung_snbp_2026 ?? 'Data terbatas'],
     ['Peminat SNBP 2025', (p) => p.peminat_snbp_2025 ?? 'Data terbatas'],
     ['Keketatan SNBP', (p) => formatKeketatan(p.daya_tampung_snbp_2026, p.peminat_snbp_2025)],
@@ -58,7 +59,7 @@ export default function BandingkanProdiView({ prodiList }) {
     ['Keketatan SNBT', (p) => formatKeketatan(p.daya_tampung_snbt_2026, p.peminat_snbt_2025)],
     ['Portofolio Seni/Olahraga', (p) => (p.butuh_portofolio ? 'Ya (wajib)' : 'Tidak')],
     ['Rentang UKT', (p) => p.ukt_rentang || 'Data terbatas'],
-    ['Sumber & Tahun', (p) => `${p.sumber || 'SNPMB'} (${p.tahun_data || 2026})`],
+    ['Sumber & Tahun', (p) => `${p.sumber || 'SNPMB'} (${formatTahunData(p.keterangan_tahun_data)})`],
   ];
 
   return (
@@ -85,7 +86,7 @@ export default function BandingkanProdiView({ prodiList }) {
       </div>
 
       <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
-        Pilih 2–3 prodi dari 133 prodi resmi SNPMB 2026 untuk dilihat berdampingan.
+        Pilih 2–3 prodi dari 133 prodi di UNUD, Undiksha, dan PNB untuk dilihat berdampingan.
       </p>
 
       {/* Selector 3 Prodi */}

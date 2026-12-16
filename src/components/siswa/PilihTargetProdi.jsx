@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
+import { formatFakultas } from '@/lib/prodi-label';
 import { cn } from '@/lib/utils';
 import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
 
@@ -62,7 +63,8 @@ export default function PilihTargetProdi({ prodiList }) {
       return (
         p.nama_prodi?.toLowerCase().includes(q) ||
         p.ptn?.toLowerCase().includes(q) ||
-        p.fakultas?.toLowerCase().includes(q)
+        p.fakultas?.toLowerCase().includes(q) ||
+        formatFakultas(p.fakultas).toLowerCase().includes(q)
       );
     });
   }, [prodiList, filterPtn, cari]);

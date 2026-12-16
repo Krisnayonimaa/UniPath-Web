@@ -50,6 +50,9 @@ export default function HasilZonaView() {
   const daftarSnbp = hasilZona?.hasil?.snbp || [];
   const daftarSnbt = hasilZona?.hasil?.snbt || [];
   const daftarMandiri = hasilZona?.hasil?.mandiri || [];
+  const tanpaPeminat = (tabAktif === 'snbp' ? daftarSnbp : tabAktif === 'snbt' ? daftarSnbt : [])
+    .filter((item) => !item.keketatan?.peminat_2025)
+    .map((item) => `${item.nama_prodi} · ${item.ptn}`);
   const portofolioAktif =
     tabAktif === 'snbp'
       ? portfolio?.pilihan_snbp || []
@@ -115,7 +118,7 @@ export default function HasilZonaView() {
               <div className="min-w-0">
                 <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
                 <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
-                  Pathy menghitung peluangmu dari data keketatan dan kuota seleksi resmi SNPMB 2026.
+                  Pathy menghitung peluangmu dari data resmi SNPMB: peminat 2025, daya tampung 2026.
                 </p>
               </div>
             </div>
@@ -220,7 +223,7 @@ export default function HasilZonaView() {
                             />
 
                             <p className="mt-auto pt-1 text-[12.5px] leading-[18px] text-[#6B6B6B]">
-                              Perkiraan · Sumber: {item.sumber || 'SNPMB 2025'} ({item.tahun_data || 2026})
+                              Perkiraan · Sumber: {item.sumber || 'SNPMB'} · peminat 2025, daya tampung 2026
                             </p>
                           </article>
                         );
@@ -323,7 +326,7 @@ export default function HasilZonaView() {
                 </h2>
                 <p className="mt-2 text-[14.5px] leading-[22px]">{tabMeta.aturanIsi}</p>
                 <p className="mt-2 text-[12.5px] leading-[18px] text-[#6B6B6B]">
-                  Referensi seleksi 2026
+                  {tabAktif === 'mandiri' ? 'Referensi Mandiri 2026' : 'Aturan SNPMB 2027'}
                 </p>
               </div>
 
@@ -352,7 +355,9 @@ export default function HasilZonaView() {
               <div className="flex items-start gap-3 rounded-[12px] bg-[#E8F1FA] px-3.5 py-2.5 text-[13px] leading-[18px] text-[#123B70]">
                 <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
                 <span>
-                  Untuk Mandiri, cek skema resmi tiap kampus dulu. Khusus PNB, data peminat belum tersedia.
+                  {tanpaPeminat.length > 0
+                    ? `Data peminat belum tersedia untuk ${tanpaPeminat.join(', ')}, jadi zonanya belum dihitung.`
+                    : 'Untuk Mandiri, cek skema resmi tiap kampus dulu.'}
                 </span>
               </div>
 
@@ -386,7 +391,7 @@ export default function HasilZonaView() {
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
               <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
-                Pathy menghitung peluangmu dari data keketatan dan kuota seleksi resmi SNPMB 2026.
+                Pathy menghitung peluangmu dari data resmi SNPMB: peminat 2025, daya tampung 2026.
               </p>
             </div>
           </div>

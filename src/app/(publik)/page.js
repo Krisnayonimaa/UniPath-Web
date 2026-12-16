@@ -12,6 +12,7 @@ import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
+import ZoneBadge from '@/components/siswa/ZoneBadge';
 import PanahCta from '@/components/publik/PanahCta';
 import SplashAwal from '@/components/publik/SplashAwal';
 import BlurHighlight from '@/components/ui/BlurHighlight';
@@ -20,7 +21,6 @@ import {
   HERO_SISWA,
   METRIK,
   LANGKAH,
-  TINGKAT_PELUANG,
   SUMBER_DATA_LOOP,
   FAQ_ITEMS,
   GALERI_KEGIATAN,
@@ -47,6 +47,30 @@ const ALUR_WELLBEING = [
     Icon: Smile,
     judul: 'Lebih tenang saat memutuskan',
     isi: 'Kamu tahu posisimu, langkah berikutnya, dan cadangannya. Refleksi singkat membantumu melihat perubahan dari waktu ke waktu.',
+  },
+];
+
+// Label dan warnanya dari ZoneBadge, sama dengan halaman Hasil Zona.
+const PANDUAN_ZONA = [
+  {
+    zona: 'Aman',
+    isi: 'Nilaimu kuat untuk tingkat persaingan prodi ini.',
+    saran: 'Cocok dijadikan pilihan utama, lalu siapkan berkas lebih awal.',
+  },
+  {
+    zona: 'Realistis',
+    isi: 'Nilaimu sebanding dengan tingkat persaingan prodi ini.',
+    saran: 'Pertimbangkan sebagai Rencana A sambil menaikkan skor tryout.',
+  },
+  {
+    zona: 'Menantang',
+    isi: 'Persaingan prodi ini lebih berat dari posisi nilaimu sekarang.',
+    saran: 'Tetap boleh dipilih, tetapi siapkan prodi cadangan di Rencana B.',
+  },
+  {
+    zona: 'Data terbatas',
+    isi: 'Nilaimu atau data peminat prodi ini belum lengkap, jadi zona tidak dihitung.',
+    saran: 'Lengkapi nilaimu, atau cek data prodi di situs kampus.',
   },
 ];
 
@@ -330,7 +354,7 @@ export default async function LandingPage() {
         </ol>
       </section>
 
-      {/* 4. Cara membaca 4 label peluangmu */}
+      {/* 4. Cara membaca 4 label zonamu */}
       <section
         id="peluang"
         className="scroll-mt-20 border-y border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]"
@@ -343,7 +367,7 @@ export default async function LandingPage() {
                   Panduan Hasil Zona
                 </p>
                 <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
-                  Cara membaca 4 label peluangmu
+                  Cara membaca 4 label zonamu
                 </h2>
               </div>
               <p className="max-w-[380px] text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
@@ -353,22 +377,16 @@ export default async function LandingPage() {
           </FadeContent>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TINGKAT_PELUANG.map((item, idx) => {
-              const { Icon } = item;
+            {PANDUAN_ZONA.map((item, idx) => {
               return (
-                <FadeContent key={item.judul} delay={idx * 75} y={14} className="h-full">
+                <FadeContent key={item.zona} delay={idx * 75} y={14} className="h-full">
                   <SpotlightCard
-                    spotlightColor={item.spotlight}
+                    spotlightColor="rgba(2, 119, 207, 0.10)"
                     className="h-full rounded-[14px] border border-[#D5DEE9] bg-white transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
                   >
                     <article className="flex h-full flex-col justify-between gap-4 p-5">
                       <div className="space-y-3">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${item.pillCls}`}
-                        >
-                          <Icon className="size-3.5 shrink-0" aria-hidden />
-                          {item.judul}
-                        </span>
+                        <ZoneBadge zona={item.zona} />
                         <p className="text-[13.5px] leading-[20px] font-medium text-[#123B70] dark:text-[#F7FAFD]">
                           {item.isi}
                         </p>
@@ -419,7 +437,7 @@ export default async function LandingPage() {
             Sumber data dan tahun
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-[#4A5A6B] dark:text-[#C9D8EA]">
-            Perkiraan keketatan memakai data peminat SNPMB 2025 dan daya tampung 2026.
+            Perkiraan keketatan memakai data SNPMB: peminat 2025 dan daya tampung 2026.
             Untuk jadwal dan ketentuan terbaru, cek portal resmi tiap jalur dan kampus.
           </p>
           <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />

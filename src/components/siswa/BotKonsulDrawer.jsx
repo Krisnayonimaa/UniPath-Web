@@ -105,13 +105,17 @@ async function prepareAttachment(file) {
   };
 }
 
-function renderBoldSegments(line, keyPrefix) {
-  const parts = String(line).split(/(\*\*[^*]+\*\*)/g);
+function renderInlineMarkdown(line, keyPrefix) {
+  const parts = String(line).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return <strong key={`${keyPrefix}-b-${idx}`}>{part.slice(2, -2)}</strong>;
     }
-    return <span key={`${keyPrefix}-t-${idx}`}>{part}</span>;
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={`${keyPrefix}-i-${idx}`}>{part.slice(1, -1)}</em>;
+    }
+    // Bintang tanpa pasangan adalah sisa markdown, bukan isi jawaban.
+    return <span key={`${keyPrefix}-t-${idx}`}>{part.replace(/\*/g, '')}</span>;
   });
 }
 
@@ -120,7 +124,7 @@ function renderFormattedText(text) {
   return (
     <div className="space-y-1.5">
       {lines.map((rawLine, idx) => {
-        const trimmed = rawLine.trim();
+        const trimmed = rawLine.trim().replace(/^#{1,6}\s+/, '');
         if (!trimmed) {
           return <div key={`sp-${idx}`} className="h-1" />;
         }
@@ -129,13 +133,13 @@ function renderFormattedText(text) {
           return (
             <div key={`li-${idx}`} className="flex items-start gap-2 pl-1">
               <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#0277CF]" />
-              <span className="flex-1">{renderBoldSegments(bulletMatch[1], `li-${idx}`)}</span>
+              <span className="flex-1">{renderInlineMarkdown(bulletMatch[1], `li-${idx}`)}</span>
             </div>
           );
         }
         return (
           <p key={`p-${idx}`} className="leading-[19px]">
-            {renderBoldSegments(trimmed, `p-${idx}`)}
+            {renderInlineMarkdown(trimmed, `p-${idx}`)}
           </p>
         );
       })}
@@ -604,9 +608,6 @@ export default function BotKonsulDrawer({ inline = false }) {
               <p className="leading-[19px] text-[#6B6B6B]">
                 Tidak dikirim: nama, email, NISN, nama sekolah. Jika kuota AI habis, bot beralih otomatis ke FAQ berbasis aturan resmi.
               </p>
-              <span className="w-fit rounded-full bg-[#E4F3EA] px-2.5 py-0.5 text-[11px] font-medium text-[#1D7347]">
-                6-model AI aktif · fallback siap
-              </span>
             </div>
 
             <div className="flex flex-col gap-3 rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
@@ -651,7 +652,7 @@ export default function BotKonsulDrawer({ inline = false }) {
               <div className="flex items-center gap-2">
                 <Bot className="size-5 text-[#0277CF]" aria-hidden />
                 <h2 className="font-sans text-[17px] font-semibold tracking-[-0.01em] text-[#123B70]">
-                  Bot Konsul AI (F7)
+                  Bot Konsul AI
                 </h2>
               </div>
               <button
