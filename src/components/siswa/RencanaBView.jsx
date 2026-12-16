@@ -8,6 +8,8 @@ import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
 
+const keyProdi = (p) => p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
+
 export default function RencanaBView() {
   const router = useRouter();
   const {
@@ -18,8 +20,8 @@ export default function RencanaBView() {
     setPortfolio,
   } = useSiswaData();
   const [savingKode, setSavingKode] = useState('');
-  const [pesanInfo, setPesanInfo] = useState('');
-  const [pesanError, setPesanError] = useState('');
+  // Pesan hasil simpan ditampilkan di kartu yang diklik, bukan di atas halaman.
+  const [pesanKartu, setPesanKartu] = useState(null);
 
   useEffect(() => {
     if (unauthorized) {
@@ -28,8 +30,9 @@ export default function RencanaBView() {
   }, [unauthorized, router]);
 
   async function simpanKePortofolio(item) {
-    setPesanError('');
-    setPesanInfo('');
+    const key = keyProdi(item);
+    const tampilkan = (tipe, teks) => setPesanKartu({ key, tipe, teks });
+    setPesanKartu(null);
     const snbtNow = [...(portfolio?.pilihan_snbt || [])];
     const sudahAda = snbtNow.some(
       (p) =>
@@ -37,13 +40,11 @@ export default function RencanaBView() {
         (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
     );
     if (sudahAda) {
-      setPesanInfo(`${item.nama_prodi} · ${item.ptn} sudah ada di portofolio SNBT kamu.`);
+      tampilkan('info', 'Prodi ini sudah ada di portofolio SNBT kamu.');
       return;
     }
     if (snbtNow.length >= 4) {
-      setPesanError(
-        'Slot SNBT sudah penuh (4 dari 4). Hapus satu pilihan di Portofolio terlebih dahulu.'
-      );
+      tampilkan('penuh', 'Slot SNBT sudah penuh (4 dari 4). Hapus satu pilihan di Portofolio dulu, lalu simpan lagi.');
       return;
     }
 
@@ -58,7 +59,7 @@ export default function RencanaBView() {
     const nextSnbp = (portfolio?.pilihan_snbp || []).map(toItem);
     const nextMandiri = (portfolio?.pilihan_mandiri || []).map(toItem);
 
-    setSavingKode(item.kode_prodi || item.nama_prodi);
+    setSavingKode(key);
     try {
       const res = await fetch('/api/zone/calculate', {
         method: 'POST',
@@ -71,7 +72,7 @@ export default function RencanaBView() {
       });
       const hasil = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setPesanError(hasil?.error || 'Gagal menyimpan Rencana B ke portofolio.');
+        tampilkan('error', hasil?.error || 'Gagal menyimpan Rencana B ke portofolio.');
         return;
       }
       setPortfolio({
@@ -82,9 +83,9 @@ export default function RencanaBView() {
         hasil_validasi: hasil.validasi,
         skenario_f3: hasil.skenario_f3,
       });
-      setPesanInfo(`${item.nama_prodi} · ${item.ptn} berhasil disimpan ke portofolio SNBT.`);
+      tampilkan('info', 'Tersimpan ke portofolio SNBT.');
     } catch {
-      setPesanError('Koneksi gagal saat menyimpan ke portofolio.');
+      tampilkan('error', 'Koneksi gagal saat menyimpan ke portofolio. Coba lagi.');
     } finally {
       setSavingKode('');
     }
@@ -117,14 +118,9 @@ export default function RencanaBView() {
         </p>
       </div>
 
-      {(pesanError || dataError) && (
+      {dataError && (
         <p role="alert" className="rounded-[10px] bg-danger px-4 py-3 text-sm text-danger-foreground">
-          {pesanError || dataError}
-        </p>
-      )}
-      {pesanInfo && (
-        <p role="status" className="rounded-[10px] bg-success px-4 py-3 text-sm text-success-foreground">
-          {pesanInfo}
+          {dataError}
         </p>
       )}
 
@@ -187,7 +183,8 @@ export default function RencanaBView() {
             ) : (
               <div className="ux-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {saranCadangan.map((r) => {
-                  const key = r.kode_prodi || `${r.ptn}-${r.nama_prodi}`;
+                  const key = keyProdi(r);
+                  const pesan = pesanKartu?.key === key ? pesanKartu : null;
                   const sudahTersimpan = snbtSaved.some(
                     (s) =>
                       (r.kode_prodi && s.kode_prodi === r.kode_prodi) ||
@@ -213,8 +210,8 @@ export default function RencanaBView() {
                         <ZoneBadge zona={r.zona} label={r.label} />
                         <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
                           Rumpun ilmu sama · {r.jenjang} ·{' '}
-                          {r.keketatan_rasio != null
-                            ? `keketatan ${r.keketatan_rasio}%`
+                          {r.keketatan?.rasio != null
+                            ? `keketatan ${r.keketatan.rasio}%`
                             : 'data terbatas'}
                         </p>
                       </div>
@@ -244,6 +241,28 @@ export default function RencanaBView() {
                           </>
                         )}
                       </button>
+
+                      {pesan && (
+                        <p
+                          role={pesan.tipe === 'info' ? 'status' : 'alert'}
+                          className={cn(
+                            'rounded-[8px] px-3 py-2 text-[13px] leading-[18px]',
+                            pesan.tipe === 'info'
+                              ? 'bg-success text-success-foreground'
+                              : 'bg-danger text-danger-foreground'
+                          )}
+                        >
+                          {pesan.teks}
+                          {pesan.tipe === 'penuh' && (
+                            <>
+                              {' '}
+                              <Link href="/portofolio" className="font-semibold underline">
+                                Buka Portofolio
+                              </Link>
+                            </>
+                          )}
+                        </p>
+                      )}
                     </article>
                   );
                 })}
