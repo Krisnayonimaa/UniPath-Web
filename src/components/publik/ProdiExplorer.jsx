@@ -10,6 +10,7 @@ import { hitungKeketatan } from '@/lib/zona/keketatan';
 // Hanya dipakai di tab "Cek zona cepat": jangan ikut bundle awal tab daftar.
 const CekZonaCepat = dynamic(() => import('@/components/publik/CekZonaCepat'));
 
+const JUMLAH_PER_TAHAP = 20;
 const PTN_LIST = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
 const JENJANG_LIST = ['Semua', 'S1', 'D4', 'D3'];
 const JALUR_LIST = ['SNBP', 'SNBT'];
@@ -89,6 +90,7 @@ export default function ProdiExplorer({ initialData = [] }) {
   const prodiList = initialData;
   const prodiSiap = useMemo(() => prodiList.map(siapkanProdi), [prodiList]);
 
+  const [batasTampil, setBatasTampil] = useState(JUMLAH_PER_TAHAP);
   const [tabAktif, setTabAktif] = useState('daftar');
   const [ptn, setPtn] = useState('Semua');
   const [jenjang, setJenjang] = useState('Semua');
@@ -133,6 +135,8 @@ export default function ProdiExplorer({ initialData = [] }) {
     return filtered;
   }, [prodiSiap, ptn, jenjang, rumpun, jalur, sortBy, queryTunda]);
 
+  const prodiTampil = hasilFilter.slice(0, batasTampil);
+
   return (
     <div className="flex flex-col gap-6">
       {/* Tab switcher: Daftar prodi vs Cek zona cepat */}
@@ -149,7 +153,7 @@ export default function ProdiExplorer({ initialData = [] }) {
               : 'border-b border-[#D5DEE9] font-normal text-[#6B6B6B] hover:text-[#123B70]'
           )}
         >
-          Daftar prodi ({prodiList.length || 133})
+          Daftar prodi ({prodiList.length})
         </button>
         <button
           type="button"
@@ -285,7 +289,7 @@ export default function ProdiExplorer({ initialData = [] }) {
           {/* Ringkasan & CTA */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#6B6B6B]">
             <p>
-              Menampilkan <strong className="text-[#123B70]">{hasilFilter.length}</strong> dari {prodiList.length} prodi (jalur {jalur}).
+              Menampilkan <strong className="text-[#123B70]">{prodiTampil.length}</strong> dari {hasilFilter.length} prodi yang cocok (jalur {jalur}).
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <button
@@ -332,7 +336,7 @@ export default function ProdiExplorer({ initialData = [] }) {
             <>
               {/* Layar sempit: kartu per prodi (390px) */}
               <ul className="flex flex-col gap-4 md:hidden">
-                {hasilFilter.map((item) => (
+                {prodiTampil.map((item) => (
                   <KartuProdi
                     key={getRowId(item)}
                     item={item}
@@ -359,7 +363,7 @@ export default function ProdiExplorer({ initialData = [] }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {hasilFilter.map((item) => (
+                      {prodiTampil.map((item) => (
                         <BarisProdi
                           key={getRowId(item)}
                           item={item}
@@ -372,6 +376,15 @@ export default function ProdiExplorer({ initialData = [] }) {
                   </table>
                 </div>
               </div>
+              {prodiTampil.length < hasilFilter.length && (
+                <button
+                  type="button"
+                  onClick={() => setBatasTampil((jumlah) => jumlah + JUMLAH_PER_TAHAP)}
+                  className="mx-auto cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2 font-sans text-sm font-semibold text-[#0277CF] hover:bg-[#E8F4FF]"
+                >
+                  Tampilkan {Math.min(JUMLAH_PER_TAHAP, hasilFilter.length - prodiTampil.length)} prodi lagi
+                </button>
+              )}
             </>
           )}
 

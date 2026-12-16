@@ -2,6 +2,11 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-16 · codex/performa-katalog
+
+- **Hapus** — Pathy tidak lagi berjalan di kerumunan siswa hero beranda. Kerumunan hanya berisi siswa SMA. Logika `pathy` di `hero-kerumunan.jsx` dibuang (posisi, ukuran, pemilihan sorotan).
+- **Perbaiki** — Katalog menampilkan 20 prodi pertama dengan pencarian pada seluruh hasil. Dashboard dan katalog kini membaca koleksi roadmap dan prodi secara terpisah. Dashboard memuat roadmap bersamaan dengan profil dan check-in.
+
 ## 2026-12-16 · main
 
 - **Ubah** — Kerumunan hero beranda kini berisi 20 siswa SMA berseragam (`public/images/siswa`) dan Pathy. Siswa digambar sebagai vektor dengan AI Figma mengikuti gaya Open Peeps dan palet UniPath. Berkas peeps lama dihapus.

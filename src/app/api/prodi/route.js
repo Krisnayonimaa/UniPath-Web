@@ -1,5 +1,5 @@
 import { handleRouteError, jsonOk } from "@/lib/http";
-import { getCachedProdiList } from "@/lib/prodi-data";
+import { getCachedProdiList, getCachedRoadmap } from "@/lib/prodi-data";
 
 export async function GET(request) {
   try {
@@ -10,12 +10,11 @@ export async function GET(request) {
     const q = searchParams.get("q")?.trim().toLowerCase();
     const includeRoadmap = searchParams.get("roadmap") === "1";
 
-    const cached = await getCachedProdiList();
     // RoadmapView hanya membaca roadmap; jangan ikut kirim 133 prodi.
     if (includeRoadmap) {
-      return jsonOk({ roadmap: cached.roadmap });
+      return jsonOk({ roadmap: await getCachedRoadmap() });
     }
-    let list = cached.prodi;
+    let list = await getCachedProdiList();
 
     if (ptn) {
       list = list.filter((p) => p.ptn.toLowerCase() === ptn.toLowerCase());

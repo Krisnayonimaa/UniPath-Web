@@ -17,7 +17,7 @@ test("data prodi di-cache sekali dan /prodi dirender dari server", () => {
 
 test("?roadmap=1 hanya mengirim roadmap, bukan seluruh prodi", () => {
   const route = readFileSync("src/app/api/prodi/route.js", "utf8");
-  assert.match(route, /jsonOk\(\{ roadmap: cached\.roadmap \}\)/);
+  assert.match(route, /jsonOk\(\{ roadmap: await getCachedRoadmap\(\) \}\)/);
 });
 
 test("pilih-prodi & bandingkan menerima prodi dari server, bukan fetch di browser", () => {
