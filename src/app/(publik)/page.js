@@ -7,7 +7,7 @@ import {
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import ScrollFAQAccordion from '@/components/ui/scroll-faqaccordion';
-import { GradientASCII } from '@/components/ui/GradientASCII';
+import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
 import { getPublikStats } from '@/lib/publik-stats';
 import {
   HERO_REVIEWERS,
@@ -25,264 +25,95 @@ export default async function LandingPage() {
   const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
   return (
     <div className="bg-white transition-colors dark:bg-[#0B192E]">
-      {/* 1. Hero dengan GradientASCII Palet UniPath */}
-      <section className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]">
+      {/* 1. Hero: judul + kerumunan siswa beranimasi (ilustrasi, bukan data siswa) */}
+      <section
+        data-hero
+        className="relative overflow-hidden border-b border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]"
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 select-none dark:hidden"
-        >
-          <GradientASCII
-            colors={['#0277CF', '#028DEE', '#0277CF', '#123B70']}
-            shape="horizon"
-            characters=" =+xX0S8#@"
-            cellSize={18}
-            density={0.82}
-            glyphOpacity={0.8}
-            gradientOpacity={0.9}
-            glow={0.28}
-            flicker={0.18}
-            softness={0.55}
-            scale={1.05}
-            flow={0.45}
-            speed={0.75}
-            grain={0.04}
-            lightMode={true}
-            mouseInteraction={true}
-            clickEffect="wave"
-            intro={false}
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 hidden select-none dark:block"
-        >
-          <GradientASCII
-            colors={['#123B70', '#0277CF', '#028DEE', '#56B8FF']}
-            shape="horizon"
-            characters=" =+xX0S8#@"
-            cellSize={18}
-            density={0.82}
-            glyphOpacity={0.85}
-            gradientOpacity={0.92}
-            glow={0.45}
-            flicker={0.18}
-            softness={0.55}
-            scale={1.05}
-            flow={0.45}
-            speed={0.75}
-            grain={0.04}
-            lightMode={false}
-            mouseInteraction={true}
-            clickEffect="wave"
-            intro={false}
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] dark:hidden md:hidden"
-          style={{
-            background:
-              'radial-gradient(ellipse 92% 38% at 50% 42%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.70) 48%, rgba(247,250,253,0) 86%)',
-          }}
+          className="pointer-events-none absolute inset-0 z-0 select-none bg-[radial-gradient(ellipse_60%_50%_at_12%_78%,rgba(2,141,238,0.14),transparent_70%),radial-gradient(ellipse_55%_50%_at_88%_72%,rgba(86,184,255,0.18),transparent_70%),radial-gradient(ellipse_40%_35%_at_50%_95%,rgba(210,162,78,0.12),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_50%_at_12%_78%,rgba(2,119,207,0.28),transparent_70%),radial-gradient(ellipse_55%_50%_at_88%_72%,rgba(86,184,255,0.18),transparent_70%),radial-gradient(ellipse_40%_35%_at_50%_95%,rgba(210,162,78,0.10),transparent_70%)]"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] hidden md:block dark:hidden"
-          style={{
-            background:
-              'radial-gradient(ellipse 50% 56% at 24% 62%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.72) 48%, rgba(247,250,253,0) 84%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] hidden dark:block md:hidden"
-          style={{
-            background:
-              'radial-gradient(ellipse 96% 36% at 50% 27%, rgba(11,25,46,0.90) 0%, rgba(11,25,46,0.72) 52%, rgba(11,25,46,0) 88%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] hidden md:dark:block"
-          style={{
-            background:
-              'radial-gradient(ellipse 54% 56% at 24% 56%, rgba(11,25,46,0.86) 0%, rgba(11,25,46,0.56) 50%, rgba(11,25,46,0) 86%)',
-          }}
-        />
-        <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-[96px] pb-14 md:grid-cols-12 md:px-8 md:pt-[116px] md:pb-16 xl:px-0">
-          {/* Hero Kiri */}
-          <div className="flex flex-col gap-4 md:col-span-6">
-            <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] dark:text-[#F7FAFD] md:text-[50px]">
-              <BlurText text="Pilih jalur PTN" stepMs={55} />
-              <br />
-              <BlurText text="dengan" delay={140} stepMs={55} />{' '}
+        <div className="relative z-10 mx-auto flex w-full max-w-[860px] flex-col items-center gap-4 px-4 pt-[96px] text-center md:px-8 md:pt-[116px]">
+          <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] dark:text-[#F7FAFD] md:text-[56px]">
+            <BlurText text="Pilih" stepMs={55} />{' '}
+            <span className="hero-ph hero-ph-1">
+              <BlurText text="jalur PTN" delay={55} stepMs={55} />
+            </span>
+            <br />
+            <BlurText text="dengan" delay={140} stepMs={55} />{' '}
+            <span className="hero-ph hero-ph-2">
               <BlurText
                 text="kepala dingin."
                 delay={210}
                 stepMs={55}
                 className="text-[#028DEE] dark:text-[#7CC8FF]"
               />
-            </h1>
+            </span>
+          </h1>
 
-            <Reveal delay={120} y={10}>
-              <p className="max-w-[460px] text-[15px] leading-[23px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                Cek perkiraan peluang di UNUD, Undiksha, dan PNB. Temukan syarat dan langkah pendaftaran SNBP, SNBT, serta Mandiri.
-              </p>
-            </Reveal>
+          <Reveal delay={120} y={10}>
+            <p className="mx-auto max-w-[520px] text-[15px] leading-[23px] text-[#4A5A6B] md:text-[16px] md:leading-[25px] dark:text-[#C9D8EA]">
+              Cek perkiraan peluang di UNUD, Undiksha, dan PNB. Temukan syarat dan langkah pendaftaran SNBP, SNBT, serta Mandiri.
+            </p>
+          </Reveal>
 
-            <Reveal delay={200} y={10}>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/daftar"
-                  className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 py-3 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]"
-                >
-                  <span>Mulai cek strategi</span>
-                  <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
-                </Link>
-                <Link
-                  href="/prodi"
-                  className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-5 py-3 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]"
-                >
-                  Jelajahi prodi
-                </Link>
-              </div>
-            </Reveal>
-
-            <Reveal delay={280} y={8}>
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <div className="flex items-center -space-x-2.5">
-                  {HERO_REVIEWERS.map((r) => (
-                    <div key={r.src} className="group relative">
-                      <Image
-                        src={r.src}
-                        alt={r.tag}
-                        width={44}
-                        height={44}
-                        sizes="40px"
-                        className="size-10 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:z-10 group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transition-none dark:border-[#0B192E]"
-                      />
-                      <span
-                        role="tooltip"
-                        className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[#123B70] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
-                      >
-                        {r.tag}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <div className="text-[12.5px] leading-[1.35]">
-                  <p className="font-semibold text-[#123B70] dark:text-[#F7FAFD]">
-                    {punyaStatSiswa ? (
-                      <>
-                        <CountUp to={totalSiswa} suffix="+" duration={800} /> siswa Bali sudah cek peluang
-                      </>
-                    ) : (
-                      'Dipakai siswa SMA/SMK Bali cek peluang'
-                    )}
-                  </p>
-                  <p className="text-[#6B6B6B] dark:text-[#9BB5D6]">
-                    SNBP, SNBT, dan Mandiri · 100% gratis
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Hero Kanan: 3 Kapsul Foto Asli Siswa Indonesia + Maskot Pathy + Kartu 3 PTN */}
-          <div className="relative mx-auto w-full max-w-[470px] md:col-span-6">
-            <div className="flex items-end justify-center gap-3 pt-2 sm:gap-4 md:justify-end">
-              {/* Kapsul Kiri */}
-              <Reveal delay={120} y={14}>
-                <div className="h-[215px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[275px] sm:w-[130px]">
-                  <Image
-                    src="/images/hero/indo-student-1.jpg"
-                    alt="Siswa SMA Indonesia sedang mempertimbangkan pilihan PTN"
-                    width={540}
-                    height={900}
-                    sizes="(max-width: 640px) 110px, 144px"
-                    loading="lazy"
-                    className="size-full object-cover object-center"
-                  />
-                </div>
-              </Reveal>
-
-              {/* Kapsul Tengah (Paling Tinggi) */}
-              <Reveal delay={200} y={18}>
-                <div className="h-[260px] w-[110px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#EDF0F3] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[330px] sm:w-[144px]">
-                  <Image
-                    src="/images/hero/indo-student-2.jpg"
-                    alt="Pelajar sedang memikirkan strategi jurusan dan jalur masuk kuliah"
-                    width={540}
-                    height={900}
-                    sizes="(max-width: 640px) 110px, 144px"
-                    loading="eager"
-                    fetchPriority="high"
-                    className="size-full object-cover object-center"
-                  />
-                </div>
-              </Reveal>
-
-              {/* Kapsul Kanan */}
-              <Reveal delay={280} y={14}>
-                <div className="h-[205px] w-[98px] shrink-0 overflow-hidden rounded-full border border-[#D5DEE9] bg-[#E8F4FF] shadow-xs transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] motion-reduce:transition-none dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[260px] sm:w-[130px]">
-                  <Image
-                    src="/images/hero/indo-student-3.jpg"
-                    alt="Siswa Indonesia fokus belajar di kelas persiapan PTN Bali"
-                    width={540}
-                    height={900}
-                    sizes="(max-width: 640px) 110px, 144px"
-                    loading="lazy"
-                    className="size-full object-cover object-center"
-                  />
-                </div>
-              </Reveal>
+          <Reveal delay={200} y={10}>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                href="/daftar"
+                className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 py-3 font-sans text-[14px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98]"
+              >
+                <span>Mulai cek strategi</span>
+                <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
+              </Link>
+              <Link
+                href="/prodi"
+                className="inline-flex items-center justify-center rounded-[8px] border border-[#D5DEE9] bg-white px-5 py-3 font-sans text-[14px] font-semibold text-[#123B70] transition-all hover:bg-[#F7FAFD] active:scale-[0.98] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:hover:bg-[#123B70]"
+              >
+                Jelajahi prodi
+              </Link>
             </div>
+          </Reveal>
 
-            {/* Kartu Bersih 3 PTN Negeri di Bali + Maskot Pathy */}
-            <Reveal delay={340} y={12}>
-              <div className="relative mt-5 flex items-center justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white/95 p-4 shadow-[0_12px_28px_rgba(18,59,112,0.10)] backdrop-blur-xs dark:border-[#1E3A63] dark:bg-[#0F2647]/95">
-                <div className="flex items-center gap-3.5">
-                  <div className="relative grid size-12 shrink-0 place-items-center rounded-[12px] bg-[#E8F4FF] dark:bg-[#123B70]">
-                    <Image
-                      src="/images/maskot-burung.svg"
-                      alt="Maskot Pathy UniPath"
-                      width={38}
-                      height={38}
-                      unoptimized
-                      className="size-9 object-contain"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[14px] leading-tight font-semibold text-[#123B70] dark:text-[#F7FAFD]">
-                        3 PTN Negeri di Bali
-                      </p>
-                      <span className="rounded-full bg-[#FFF0CF] px-2 py-0.5 text-[10.5px] font-semibold text-[#85520F] dark:bg-[#3B2B0D] dark:text-[#FBBF24]">
-                        Pathy siap bantu
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {['UNUD', 'Undiksha', 'PNB'].map((kampus) => (
-                        <span
-                          key={kampus}
-                          className="rounded-full bg-[#EDF0F3] px-2.5 py-0.5 text-[11px] font-semibold text-[#4A5A6B] dark:bg-[#123B70] dark:text-[#C9D8EA]"
-                        >
-                          {kampus}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <Link
-                  href="/prodi"
-                  aria-label="Lihat data 3 PTN di Bali"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8F4FF] text-[#0277CF] transition-colors hover:bg-[#0277CF] hover:text-white dark:bg-[#123B70] dark:text-[#028DEE]"
-                >
-                  <ArrowUpRight className="size-4" aria-hidden />
-                </Link>
+          <Reveal delay={280} y={8}>
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <div className="flex items-center -space-x-2.5">
+                {HERO_REVIEWERS.map((r) => (
+                  <Image
+                    key={r.src}
+                    src={r.src}
+                    alt={r.tag}
+                    width={44}
+                    height={44}
+                    sizes="40px"
+                    className="size-10 rounded-full border-2 border-[#F7FAFD] bg-[#E8F4FF] object-cover dark:border-[#0B192E]"
+                  />
+                ))}
               </div>
-            </Reveal>
-          </div>
+              <div className="text-left text-[12.5px] leading-[1.35]">
+                <p className="font-semibold text-[#123B70] dark:text-[#F7FAFD]">
+                  {punyaStatSiswa ? (
+                    <>
+                      <CountUp to={totalSiswa} suffix="+" duration={800} /> siswa Bali sudah cek peluang
+                    </>
+                  ) : (
+                    'Dipakai siswa SMA/SMK Bali cek peluang'
+                  )}
+                </p>
+                <p className="text-[#6B6B6B] dark:text-[#9BB5D6]">
+                  SNBP, SNBT, dan Mandiri · 100% gratis
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <div className="relative z-10 mt-8">
+          <HeroKerumunanLazy />
+          <p className="pb-5 text-center text-[12px] text-[#6B6B6B] dark:text-[#9BB5D6]">
+            Ilustrasi contoh alur, bukan data siswa sungguhan. Zona selalu berupa perkiraan.
+          </p>
         </div>
       </section>
 

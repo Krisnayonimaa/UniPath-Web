@@ -1,0 +1,301 @@
+/* Panggung hero beranda. Palet mengikuti docs/system_Design.md. */
+.rch {
+  --ac: 2, 119, 207;
+  --route: rgb(var(--ac));
+  --tint: #e8f4ff;
+  --panel: #fff;
+  --ink: #123b70;
+  position: relative;
+  width: 100%;
+  height: 486px;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: inherit;
+}
+.dark .rch {
+  --ac: 86, 184, 255;
+  --tint: #123b70;
+  --panel: #0f2647;
+  --ink: #f7fafd;
+}
+.rch,
+.rch * {
+  box-sizing: border-box;
+}
+.rch .fx {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rch .beacon {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 0;
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+}
+.rch .btile {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+  border: 1px solid #d5dee9;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.6), 0 0 0 7px rgba(var(--ac), 0.2),
+    0 18px 34px -12px rgba(var(--ac), 0.6);
+}
+.dark .rch .btile {
+  border-color: #1e3a63;
+  box-shadow: 0 0 0 6px rgba(15, 38, 71, 0.7), 0 0 0 7px rgba(var(--ac), 0.3),
+    0 18px 34px -12px rgba(var(--ac), 0.5);
+}
+.rch .btile img {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+.rch .compose {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 74px;
+  pointer-events: none;
+}
+.rch .cen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(-50%);
+  width: max-content;
+}
+.rch .cbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 13px 0 5px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid #d5dee9;
+  box-shadow: 0 14px 30px -14px rgba(18, 59, 112, 0.4);
+  font-size: 13px;
+  white-space: nowrap;
+  transform: scale(0);
+  transform-origin: 50% 0;
+}
+.dark .rch .cbox {
+  border-color: #1e3a63;
+}
+.rch .cbox .lab {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: #0266b0;
+  font: 500 11px/20px var(--font-geist-mono, ui-monospace, monospace);
+}
+.dark .rch .cbox .lab {
+  color: #c9d8ea;
+}
+.rch .caret {
+  width: 1.5px;
+  height: 14px;
+  margin-left: -6px;
+  background: var(--route);
+  animation: rch-blink 1s steps(1) infinite;
+}
+@keyframes rch-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.rch .crowd {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 126px;
+  height: 360px;
+  pointer-events: none;
+}
+/* garis Open Peeps hitam: di mode gelap dibalik agar terbaca */
+.dark .rch .crowd {
+  filter: invert(1) hue-rotate(180deg);
+}
+.rch .pw {
+  position: absolute;
+  left: 0;
+}
+.rch .pe {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transform-origin: 50% 88%;
+}
+.rch .hp {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.rch .pw img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: filter 0.45s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.rch .ok {
+  position: absolute;
+  left: 64%;
+  top: 8%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--route);
+  box-shadow: 0 0 0 2.5px #fff, 0 6px 12px -4px rgba(var(--ac), 0.6);
+  display: grid;
+  place-items: center;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.rch .ok svg {
+  width: 13px;
+  height: 13px;
+}
+.rch .pw.done .ok {
+  transform: scale(1);
+}
+.rch .tip {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.rch .tip .cen {
+  top: auto;
+  bottom: 0;
+}
+.rch .tbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px 0 7px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid #d5dee9;
+  box-shadow: 0 18px 40px -16px rgba(18, 59, 112, 0.42), 0 2px 6px -2px rgba(18, 59, 112, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: scale(0);
+  transform-origin: 50% 100%;
+}
+.dark .rch .tbox {
+  border-color: #1e3a63;
+}
+.rch .tbox::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  background: var(--panel);
+  border-right: 1px solid #d5dee9;
+  border-bottom: 1px solid #d5dee9;
+  transform: rotate(45deg);
+}
+.dark .rch .tbox::after {
+  border-color: #1e3a63;
+}
+.rch .tbox.reply {
+  font-weight: 500;
+}
+.rch .tg {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* warna pil mengikuti ZoneBadge */
+.rch .tg.aman {
+  color: #1d7347;
+  background: #e4f3ea;
+}
+.rch .tg.realistis {
+  color: #2456d3;
+  background: #eaf0fd;
+}
+.rch .tg.menantang {
+  color: #a84b14;
+  background: #fcede2;
+}
+.rch .tg.netral {
+  color: #4a5a6b;
+  background: #edf0f3;
+}
+
+/* penanda pada judul beranda, dinyalakan dari panggung */
+.hero-ph {
+  position: relative;
+  white-space: nowrap;
+}
+.hero-ph::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.09em;
+  height: 0.3em;
+  border-radius: 0.08em;
+  background: rgba(2, 141, 238, 0.22);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.dark .hero-ph::after {
+  background: rgba(86, 184, 255, 0.3);
+}
+.hero-ph.hit::after {
+  animation: hero-mark 1.8s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.hero-ph.lit::after {
+  transform: none;
+  opacity: 1;
+}
+@keyframes hero-mark {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  28%,
+  76% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rch *,
+  .hero-ph::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

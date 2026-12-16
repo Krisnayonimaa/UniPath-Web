@@ -4,6 +4,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Ubah** — Hero beranda dirancang ulang: judul di tengah dan panggung kerumunan siswa beranimasi (`hero-kerumunan`, dimuat lazy, berhenti saat di luar layar, patuh `prefers-reduced-motion`). Ilustrasi diberi keterangan bukan data sungguhan. Tambah dependensi `motion` untuk animasi.
 - **Ubah** — Susun ulang beranda, dashboard siswa, dan dashboard admin agar sumber data, langkah siswa, dan statistik agregat lebih mudah ditemukan.
 - **Perbaiki** — Sesi yang sah kembali memuat data siswa dan admin. Periode dashboard admin tampil sebelum ringkasan agregat.
 - **Perbaiki** — Jaga kontras navigasi, arahkan menu ke bagian beranda yang tepat, pertahankan poster ASCII saat WebGL belum siap, dan terapkan tema gelap pada halaman yang masih memakai warna tetap.
