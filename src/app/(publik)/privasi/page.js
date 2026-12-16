@@ -31,7 +31,7 @@ export default function PrivasiPage() {
       <div className="mx-auto w-full max-w-[820px] px-4 py-12 md:px-8 md:py-16">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0277CF] hover:text-[#0266B0] dark:text-[#028DEE]"
+          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0266B0] hover:underline dark:text-[#028DEE]"
         >
           <ArrowLeft className="size-4" aria-hidden />
           <span>Kembali ke beranda</span>

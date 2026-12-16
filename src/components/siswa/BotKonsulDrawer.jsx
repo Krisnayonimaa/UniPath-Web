@@ -228,7 +228,6 @@ export default function BotKonsulDrawer({ inline = false }) {
           tipe: lampiranAktif.tipe,
           ukuran: lampiranAktif.ukuran,
           is_image: Boolean(lampiranAktif.is_image),
-          ...(lampiranAktif.data_url ? { data_url: lampiranAktif.data_url } : {}),
           ...(lampiranAktif.teks_ekstrak ? { teks_ekstrak: lampiranAktif.teks_ekstrak } : {}),
         }
       : null;
@@ -466,7 +465,7 @@ export default function BotKonsulDrawer({ inline = false }) {
             <div className="min-w-0">
               <p className="truncate font-semibold">{lampiran.nama}</p>
               <p className="text-[11px] text-[#6B6B6B]">
-                {lampiran.is_image ? 'Gambar siap untuk Vision AI' : 'Dokumen sementara'} · {formatBytes(lampiran.ukuran)}
+                {lampiran.is_image ? 'Gambar tidak dibaca AI demi privasi' : 'Dokumen sementara'} · {formatBytes(lampiran.ukuran)}
               </p>
             </div>
           </div>
@@ -513,7 +512,7 @@ export default function BotKonsulDrawer({ inline = false }) {
           type="button"
           disabled={kirim || membacaFile}
           onClick={() => cameraInputRef.current?.click()}
-          title="Foto dengan kamera HP (Vision AI)"
+          title="Foto dengan kamera HP (tidak dibaca AI)"
           aria-label="Foto dengan kamera HP untuk dianalisis AI"
           className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-50"
         >

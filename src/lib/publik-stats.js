@@ -19,7 +19,7 @@ export async function getPublikStats() {
   let timer;
   try {
     const queryPromise = connectDB().then(() =>
-      User.countDocuments({ role: 'siswa' }).maxTimeMS(1200)
+      User.countDocuments({ role: 'student' }).maxTimeMS(1200)
     );
     const timeoutPromise = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('publik_stats_timeout')), QUERY_TIMEOUT_MS);

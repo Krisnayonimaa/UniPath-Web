@@ -10,52 +10,48 @@ import { cn } from '@/lib/utils';
 const PTN_FILTERS = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
 const MAKS_PILIHAN = 6;
 
-export default function PilihTargetProdi() {
+export default function PilihTargetProdi({ prodiList }) {
   const router = useRouter();
   const {
     loading: dataLoading,
     portfolio,
     setPortfolio,
-    prodiList,
-    prodiLoading: loading,
-    ensureProdi,
   } = useSiswaData();
   const sudahInitRef = useRef(false);
   const [filterPtn, setFilterPtn] = useState('Semua');
   const [cari, setCari] = useState('');
   const [terpilih, setTerpilih] = useState([]);
+  // Pilihan per jalur yang sudah tersimpan, supaya tidak tertimpa saat disimpan ulang.
+  const [asal, setAsal] = useState({ snbp: [], snbt: [], mandiri: [] });
   const [menghitung, setMenghitung] = useState(false);
   const [pesanError, setPesanError] = useState('');
 
   useEffect(() => {
-    ensureProdi();
-  }, [ensureProdi]);
-
-  useEffect(() => {
-    if (loading || dataLoading || sudahInitRef.current) return;
+    if (dataLoading || sudahInitRef.current) return;
     sudahInitRef.current = true;
-    const gabungan = [
-      ...(portfolio?.pilihan_snbp || []),
-      ...(portfolio?.pilihan_snbt || []),
-      ...(portfolio?.pilihan_mandiri || []),
-    ];
-    const unik = [];
-    const seen = new Set();
-    for (const item of gabungan) {
-      const match = prodiList.find(
+    const cocokkan = (item) =>
+      prodiList.find(
         (p) =>
           (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
           (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-      );
-      const target = match || item;
-      const key = target.kode_prodi || `${target.ptn}-${target.nama_prodi}`;
-      if (!seen.has(key) && unik.length < MAKS_PILIHAN) {
+      ) || item;
+    const jalur = {
+      snbp: (portfolio?.pilihan_snbp || []).map(cocokkan),
+      snbt: (portfolio?.pilihan_snbt || []).map(cocokkan),
+      mandiri: (portfolio?.pilihan_mandiri || []).map(cocokkan),
+    };
+    const unik = [];
+    const seen = new Set();
+    for (const target of [...jalur.snbp, ...jalur.snbt, ...jalur.mandiri]) {
+      const key = getKey(target);
+      if (!seen.has(key)) {
         seen.add(key);
         unik.push(target);
       }
     }
+    setAsal(jalur);
     setTerpilih(unik);
-  }, [loading, dataLoading, portfolio, prodiList]);
+  }, [dataLoading, portfolio, prodiList]);
 
   const hasilFilter = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -108,10 +104,24 @@ export default function PilihTargetProdi() {
 
     setMenghitung(true);
     try {
+      // Pilihan lama yang masih dicentang tetap di jalurnya; prodi baru mengisi slot yang masih kosong.
+      const dipilih = new Set(terpilih.map(getKey));
+      const jalur = {
+        snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
+        snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
+        mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
+      };
+      const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
+      for (const p of terpilih) {
+        if (sudahAda.has(getKey(p))) continue;
+        if (jalur.snbp.length < 2) jalur.snbp.push(p);
+        if (jalur.snbt.length < 4) jalur.snbt.push(p);
+        if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
+      }
       const payloadPilihan = {
-        pilihan_snbp: terpilih.slice(0, 2).map(keItem),
-        pilihan_snbt: terpilih.slice(0, 4).map(keItem),
-        pilihan_mandiri: terpilih.slice(0, 2).map(keItem),
+        pilihan_snbp: jalur.snbp.map(keItem),
+        pilihan_snbt: jalur.snbt.map(keItem),
+        pilihan_mandiri: jalur.mandiri.map(keItem),
       };
 
       const res = await fetch('/api/zone/calculate', {
@@ -191,16 +201,7 @@ export default function PilihTargetProdi() {
             ))}
           </div>
 
-          {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
-              {[1, 2, 3, 4].map((n) => (
-                <div
-                  key={n}
-                  className="h-24 animate-pulse rounded-[10px] border border-[#D5DEE9] bg-white"
-                />
-              ))}
-            </div>
-          ) : hasilFilter.length === 0 ? (
+          {hasilFilter.length === 0 ? (
             <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-6 text-center text-[14px] text-[#6B6B6B]">
               Tidak ada prodi yang cocok dengan kata kunci tersebut.
             </div>
