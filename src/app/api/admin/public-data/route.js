@@ -67,7 +67,7 @@ export async function PUT(request) {
       );
     } else if (tipe === "aturan_jalur") {
       updated = await AturanJalur.findOneAndUpdate(
-        { kode: data.kode || "default_2026" },
+        { kode: data.kode || "default_2027" },
         { $set: data },
         { upsert: true, returnDocument: "after", runValidators: true }
       );

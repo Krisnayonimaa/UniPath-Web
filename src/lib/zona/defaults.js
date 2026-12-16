@@ -1,6 +1,6 @@
 export const DEFAULT_ATURAN_JALUR = {
-  kode: "default_2026",
-  tahun_referensi: 2026,
+  kode: "default_2027",
+  tahun_referensi: 2027,
   pita_rapor: {
     kuat_min: 90,
     sedang_min: 85,
@@ -23,12 +23,15 @@ export const DEFAULT_ATURAN_JALUR = {
     snbp_wajib_seprovinsi_jika_dua: true,
     snbt_maks: 4,
   },
-  syarat_tahun_lulus_snbt: [2024, 2025, 2026],
+  syarat_tahun_lulus_snbt: [2025, 2026, 2027],
+  // Peserta SNBP 2027 = siswa kelas terakhir 2027. Lulus SNBP pada tahun-tahun ini menutup UTBK-SNBT 2027.
+  tahun_peserta_snbp: 2027,
+  riwayat_snbp_tutup_snbt: [2025, 2026, 2027],
   aturan_vokasi_snbt: {
     tiga_vokasi_wajib_min_satu_d3: true,
   },
   prodi_wajib_cbt_undiksha: ["Kedokteran", "Keperawatan", "Kebidanan"],
-  sumber: "Referensi SNPMB 2026",
+  sumber: "SNPMB 2027 (Permendiktisaintek No. 3 Tahun 2026)",
 };
 
 export const SKEMA_MANDIRI_DEFAULT_BY_PTN = {

@@ -129,7 +129,7 @@ export default function RoadmapView() {
           Roadmap jalur <span className="text-[#028DEE]">{jalur}</span>
         </h1>
         <p className="mt-1.5 max-w-[760px] text-[15px] leading-[22px] text-[#475569]">
-          Panduan langkah demi langkah pendaftaran SNBP, SNBT, dan Mandiri 2026. Centang tiap tahap yang sudah selesai agar tidak ada jadwal atau berkas yang terlewat.
+          Panduan langkah demi langkah pendaftaran SNBP dan SNBT 2027. Jalur Mandiri masih memakai referensi 2026 sampai juknis 2027 tiap PTN terbit. Centang tiap tahap yang sudah selesai agar tidak ada jadwal atau berkas yang terlewat.
         </p>
       </div>
 
@@ -222,7 +222,7 @@ export default function RoadmapView() {
             <div className="flex items-start gap-2.5 rounded-[12px] bg-warning px-4 py-3 text-[13px] leading-[18px] text-warning-foreground">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
-                <strong>Penting (SNBP):</strong> lulus SNBP berarti tidak bisa mendaftar UTBK-SNBT dan Mandiri di PTN mana pun pada tahun itu.
+                <strong>Penting (SNBP):</strong> lulus SNBP 2027 berarti tidak bisa mendaftar UTBK-SNBT dan Mandiri di PTN mana pun.
               </span>
             </div>
           )}
@@ -356,7 +356,7 @@ export default function RoadmapView() {
           )}
 
           <p className="text-[12.5px] leading-[18px] text-[#6B6B6B]">
-            Sumber: snpmb.id · referensi seleksi 2026 · roadmap statis, tanpa pengingat otomatis
+            Sumber: snpmb.id · jadwal nasional SNPMB 2027 · Mandiri referensi 2026 · roadmap statis, tanpa pengingat otomatis
           </p>
         </div>
 

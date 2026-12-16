@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 const TABS = [
   { id: 'snbp', label: 'SNBP', aturanJudul: 'Aturan SNBP', aturanIsi: 'Maks. 2 prodi. Lulus SNBP berarti tidak bisa ikut SNBT dan Mandiri.' },
-  { id: 'snbt', label: 'SNBT', aturanJudul: 'Aturan SNBT', aturanIsi: 'Maks. 4 pilihan sesuai ketentuan SNPMB 2026. Jika lulus & daftar ulang di UNUD/Undiksha, Mandiri tertutup.' },
+  { id: 'snbt', label: 'SNBT', aturanJudul: 'Aturan SNBT', aturanIsi: 'Maks. 4 pilihan sesuai ketentuan SNPMB 2027. Lulus SNBP 2025, 2026, atau 2027 menutup SNBT.' },
   { id: 'mandiri', label: 'Mandiri', aturanJudul: 'Aturan Mandiri', aturanIsi: 'Mengikuti skema tiap PTN (UNUD & Undiksha). Tidak bisa diikuti jika sudah lulus SNBP.' },
 ];
 

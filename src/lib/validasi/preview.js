@@ -109,7 +109,7 @@ export function buildPreviewProfil(data) {
     sekolah: {
       provinsi_kode: data.provinsi_kode || "501",
       status_eligible: data.status_eligible || "ELIGIBLE",
-      tahun_lulus: 2026,
+      tahun_lulus: 2027,
     },
     rapor_snbp: {
       rata_sem_1_5: data.rata_rapor ?? null,

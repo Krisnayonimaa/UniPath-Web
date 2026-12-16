@@ -93,6 +93,13 @@ export function validasiPilihanSnbt(
   }
 
   if (pilihanProdi.length === 4) {
+    if (akademik < 1) {
+      peringatan.push({
+        kode: "SNBT_4_MIN_AKADEMIK",
+        pesan:
+          "Untuk 4 pilihan SNBT, minimal 1 prodi akademik (S1); empat prodi vokasi tidak diperbolehkan.",
+      });
+    }
     if (akademik > 2) {
       peringatan.push({
         kode: "SNBT_4_MAKS_AKADEMIK",
