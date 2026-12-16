@@ -198,7 +198,7 @@ function ProfilForm({ initialProfile, setProfile }) {
 
     const tkaFallback = nilaiTkaUmum.trim() === '' ? null : Number(nilaiTkaUmum);
     if (tkaFallback !== null && (Number.isNaN(tkaFallback) || tkaFallback < 0 || tkaFallback > 1000)) {
-      setProfileErr('Nilai TKA harus angka valid (0–1000).');
+      setProfileErr('Nilai TKA harus antara 0 dan 1000.');
       return;
     }
 
@@ -263,7 +263,7 @@ function ProfilForm({ initialProfile, setProfile }) {
       if (json?.profile) {
         setProfile(json.profile);
       }
-      setProfileMsg('Profil tersimpan! Mengarahkan ke pilih prodi…');
+      setProfileMsg('Profil tersimpan. Lanjut pilih prodi…');
       router.push('/pilih-prodi');
     } catch {
       setProfileErr('Koneksi terganggu saat menyimpan profil.');
@@ -282,7 +282,7 @@ function ProfilForm({ initialProfile, setProfile }) {
               Isi <span className="text-[#028DEE]">nilaimu</span>
             </h1>
             <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
-              Tiap isian berlabel jalur yang memakainya. Isi yang kamu tahu dulu, sisanya bisa nanti.
+              Cukup isi nilai yang sudah ada. Label di tiap kolom menunjukkan jalur yang memakainya.
             </p>
           </div>
 
@@ -402,9 +402,9 @@ function ProfilForm({ initialProfile, setProfile }) {
                     onChange={(e) => setStatusEligible(e.target.value)}
                     className="rounded-[10px] border border-[#8E8E8E] bg-white px-3 py-2.5 text-[14px] text-[#123B70]"
                   >
-                    <option value="ELIGIBLE">ELIGIBLE</option>
-                    <option value="TIDAK_ELIGIBLE">TIDAK_ELIGIBLE</option>
-                    <option value="BELUM_TAHU">BELUM_TAHU</option>
+                    <option value="ELIGIBLE">Eligible</option>
+                    <option value="TIDAK_ELIGIBLE">Tidak eligible</option>
+                    <option value="BELUM_TAHU">Belum tahu</option>
                   </select>
                 </label>
 
@@ -512,7 +512,7 @@ function ProfilForm({ initialProfile, setProfile }) {
                     onClick={() => setSubtesTerbuka((v) => !v)}
                     className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left text-[13px] font-medium text-[#123B70]"
                   >
-                    <span>Rincian 7 subtes UTBK (opsional — tampil di Radar Chart)</span>
+                    <span>Skor 7 subtes UTBK (opsional, tampil di grafik dashboard)</span>
                     <ChevronDown
                       className={`size-4 transition-transform ${subtesTerbuka ? 'rotate-180' : ''}`}
                       aria-hidden
@@ -557,7 +557,7 @@ function ProfilForm({ initialProfile, setProfile }) {
           <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
             <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
             <span>
-              Belum ada nilai TKA? Isi perkiraanmu. Hasil akan diberi label &quot;memakai estimasi&quot;.
+              Belum punya nilai TKA? Isi perkiraan dulu. Hasilnya diberi label &quot;memakai estimasi&quot;.
             </span>
           </div>
 
@@ -571,7 +571,7 @@ function ProfilForm({ initialProfile, setProfile }) {
               className="h-10 w-auto shrink-0"
             />
             <span>
-              Validasi otomatis menjaga nilai rapor (0–100) dan skor UTBK (0–1000) tetap valid sebelum dihitung.
+              Rapor diisi 0–100, skor UTBK 0–1000.
             </span>
           </div>
 

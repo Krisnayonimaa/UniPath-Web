@@ -50,10 +50,15 @@ export function getZoneAccentClass(zona) {
   return (ZONA_STYLES[zona] || ZONA_STYLES['Data terbatas']).accentCls;
 }
 
+export function getZoneSoftClass(zona) {
+  return (ZONA_STYLES[zona] || ZONA_STYLES['Data terbatas']).pillCls;
+}
+
 export default function ZoneBadge({
   zona,
   label = 'Perkiraan',
   showEstimateText = false,
+  size = 'md',
   className,
 }) {
   const cfg = ZONA_STYLES[zona] || ZONA_STYLES['Data terbatas'];
@@ -68,7 +73,10 @@ export default function ZoneBadge({
     <span
       title={hasLabel ? `${cfg.text} (${label})` : cfg.text}
       className={cn(
-        'inline-flex w-fit items-center gap-1.5 rounded-full py-[3px] pr-[10px] pl-[3px] text-[12px] leading-none font-medium',
+        'inline-flex w-fit items-center rounded-full leading-none',
+        size === 'lg'
+          ? 'gap-2 py-1 pr-3.5 pl-1 text-[15px] font-semibold'
+          : 'gap-1.5 py-[3px] pr-[10px] pl-[3px] text-[12px] font-medium',
         cfg.pillCls,
         className
       )}
@@ -76,11 +84,12 @@ export default function ZoneBadge({
       <span
         aria-hidden
         className={cn(
-          'grid size-[18px] shrink-0 place-items-center rounded-full text-white',
+          'grid shrink-0 place-items-center rounded-full text-white',
+          size === 'lg' ? 'size-7' : 'size-[18px]',
           cfg.iconBgCls
         )}
       >
-        <Icon className="size-[11px] stroke-[2.5]" />
+        <Icon className={cn('stroke-[2.5]', size === 'lg' ? 'size-4' : 'size-[11px]')} />
       </span>
       <span className="whitespace-nowrap">
         {showEstimateText && hasLabel ? `${cfg.text} (${label})` : cfg.text}

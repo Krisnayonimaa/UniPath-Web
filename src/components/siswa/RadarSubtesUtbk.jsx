@@ -41,7 +41,6 @@ const UTBK_CHART_CONFIG = {
   kuat: { label: 'Pita Kuat (650)', color: '#3D9A9B' },
   sedang: { label: 'Pita Sedang (550)', color: '#D67D6B' },
   skor: { label: 'Skor kamu', color: '#5B7CFA' },
-  rentang: { label: 'Jarak ke 650', color: '#5B7CFA' },
 };
 
 function getBarColor(skor) {
@@ -60,7 +59,7 @@ function getPitaMeta(skor) {
   return { label: 'Perlu latihan lagi', cls: 'bg-[#FCF1EF] text-[#B35A49]' };
 }
 
-function renderUtbkRangeTooltip(_, __, item) {
+function renderUtbkTooltip(_, __, item) {
   const row = item?.payload;
   if (!row) return null;
   const pita = getPitaMeta(row.skor);
@@ -80,7 +79,7 @@ function renderUtbkRangeTooltip(_, __, item) {
 }
 
 export default function RadarSubtesUtbk({ subtes7 }) {
-  const [mode, setMode] = useState('range');
+  const [mode, setMode] = useState('batang');
 
   if (!subtes7 || typeof subtes7 !== 'object') return null;
 
@@ -98,16 +97,11 @@ export default function RadarSubtesUtbk({ subtes7 }) {
   const chartData = SUBTES_META.map((m) => {
     const val = subtes7[m.key];
     const skor = typeof val === 'number' && !Number.isNaN(val) ? val : avg;
-    const rentang =
-      skor === 650
-        ? [642, 658]
-        : [Math.min(skor, 650), Math.max(skor, 650)];
 
     return {
       kode: m.kode,
       nama: m.nama,
       skor,
-      rentang,
       sedang: 550,
       kuat: 650,
     };
@@ -129,7 +123,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
     });
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D9E3EF] bg-white p-6 text-[#123B70]">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D5DEE9] bg-white p-6 text-[#123B70]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -144,8 +138,8 @@ export default function RadarSubtesUtbk({ subtes7 }) {
             </span>
           </div>
           <p className="mt-1 text-[13px] text-[#475569]">
-            {mode === 'range'
-              ? 'Bandingkan tiap subtes dengan batas 650.'
+            {mode === 'batang'
+              ? 'Skor tiap subtes dengan batas 550 dan 650.'
               : 'Sebaran 7 subtes terhadap target 550 dan 650.'}
           </p>
         </div>
@@ -157,15 +151,15 @@ export default function RadarSubtesUtbk({ subtes7 }) {
         >
           <button
             type="button"
-            onClick={() => setMode('range')}
+            onClick={() => setMode('batang')}
             className={cn(
               'cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors',
-              mode === 'range'
+              mode === 'batang'
                 ? 'bg-[#4462D6] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#123B70]'
             )}
           >
-            Range Bar
+            Batang
           </button>
           <button
             type="button"
@@ -183,11 +177,11 @@ export default function RadarSubtesUtbk({ subtes7 }) {
       </div>
 
       <ChartContainer config={UTBK_CHART_CONFIG} className="h-[280px] w-full min-w-0">
-        {mode === 'range' ? (
+        {mode === 'batang' ? (
           <BarChart
             layout="vertical"
             data={chartData}
-            margin={{ top: 10, right: 38, left: 4, bottom: 4 }}
+            margin={{ top: 10, right: 40, left: 4, bottom: 4 }}
             barCategoryGap="24%"
           >
             <ReferenceArea
@@ -204,13 +198,16 @@ export default function RadarSubtesUtbk({ subtes7 }) {
               fillOpacity={0.7}
               ifOverflow="extendDomain"
             />
-            <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+            <CartesianGrid horizontal={false} stroke="#D5DEE9" strokeDasharray="3 3" />
             <XAxis
               type="number"
               domain={[200, 1000]}
               ticks={[200, 400, 550, 650, 800, 1000]}
+              height={44}
+              tick={{ fill: '#475569', fontSize: 12 }}
               tickLine={false}
-              axisLine={{ stroke: '#D5DEE9' }}
+              axisLine={{ stroke: '#8E8E8E' }}
+              label={{ value: 'Skor UTBK', position: 'insideBottom', fill: '#475569', fontSize: 12 }}
             />
             <YAxis
               type="category"
@@ -220,8 +217,8 @@ export default function RadarSubtesUtbk({ subtes7 }) {
               axisLine={false}
               tickLine={false}
             />
-            <ReferenceLine x={550} stroke="#D67D6B" strokeDasharray="4 4" />
-            <ReferenceLine x={650} stroke="#3D9A9B" strokeDasharray="4 4" />
+            <ReferenceLine x={550} stroke="#D67D6B" strokeWidth={1.5} strokeDasharray="4 4" />
+            <ReferenceLine x={650} stroke="#3D9A9B" strokeWidth={1.5} strokeDasharray="4 4" />
             <ChartTooltip
               cursor={{ fill: 'rgba(91,124,250,0.06)' }}
               content={
@@ -231,14 +228,14 @@ export default function RadarSubtesUtbk({ subtes7 }) {
                       ? `${payload[0].payload.kode} · ${payload[0].payload.nama}`
                       : ''
                   }
-                  formatter={renderUtbkRangeTooltip}
+                  formatter={renderUtbkTooltip}
                 />
               }
             />
             <Bar
-              dataKey="rentang"
-              barSize={15}
-              radius={[8, 8, 8, 8]}
+              dataKey="skor"
+              barSize={18}
+              radius={[0, 6, 6, 0]}
               isAnimationActive={false}
             >
               {chartData.map((entry) => (
@@ -248,8 +245,11 @@ export default function RadarSubtesUtbk({ subtes7 }) {
                 dataKey="skor"
                 position="right"
                 fill="#123B70"
-                fontSize={11}
+                fontSize={12}
                 fontWeight={600}
+                stroke="#FFFFFF"
+                strokeWidth={4}
+                style={{ paintOrder: 'stroke' }}
               />
             </Bar>
           </BarChart>
@@ -263,7 +263,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
             <PolarRadiusAxis
               angle={90}
               domain={[0, 1000]}
-              tick={{ fill: '#6B7280', fontSize: 10 }}
+              tick={{ fill: '#475569', fontSize: 11 }}
               tickCount={5}
             />
             <Radar
@@ -302,7 +302,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
         )}
       </ChartContainer>
 
-      {mode === 'range' && (
+      {mode === 'batang' && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[#3D9A9B]" />

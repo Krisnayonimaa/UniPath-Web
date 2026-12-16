@@ -200,7 +200,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
         <div className="flex items-start gap-2.5 text-[13px] leading-[19px] text-[#123B70]">
           <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
           <p>
-            <strong>Cek zona cepat tanpa daftar:</strong> hitung perkiraan zona SNBP &amp; SNBT langsung di server. Nilaimu tidak disimpan.
+            <strong>Cek zona tanpa daftar.</strong> Isi nilai, pilih 1–2 prodi, lalu lihat perkiraan SNBP dan SNBT. Nilaimu tidak disimpan.
           </p>
         </div>
         <button
@@ -372,7 +372,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
           <div className="flex items-start gap-2.5 rounded-[10px] bg-[#D5DEE9] px-3.5 py-2.5 text-[13px] leading-[18px] text-[#123B70]">
             <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
             <span>
-              Perkiraan dari data resmi SNPMB (peminat 2025, daya tampung 2026), bukan penentu kelulusan. Nilaimu tidak disimpan.
+              Ini perkiraan, bukan penentu kelulusan. Datanya dari SNPMB: peminat 2025, daya tampung 2026.
             </span>
           </div>
 
@@ -441,7 +441,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
               <ul className="mt-2 space-y-1 text-[13px]">
                 {rencanaB.slice(0, 3).map((r, i) => (
                   <li key={`${r.kode_prodi || r.nama_prodi}-${i}`}>
-                    • <strong>{r.nama_prodi} · {r.ptn}</strong> ({r.jenjang}) — Zona {r.zona}
+                    • <strong>{r.nama_prodi} · {r.ptn}</strong> ({r.jenjang}) · Zona {r.zona}
                     {r.keketatan?.rasio != null ? ` (${formatKeketatan(r.keketatan.rasio)})` : ''}
                   </li>
                 ))}
@@ -452,17 +452,17 @@ export default function CekZonaCepat({ prodiList = [] }) {
           <div className="flex flex-col gap-3 rounded-[12px] border border-[#9CCBF2] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[15px] font-bold text-[#123B70]">
-                Ingin menyimpan hasil, roadmap 71 langkah, dan tautan orang tua?
+                Mau menyusun rencana lengkapnya?
               </p>
               <p className="text-[13px] text-[#6B6B6B]">
-                Buat akun gratis siswa Bali dalam kurang dari 1 menit.
+                Dengan akun gratis, kamu bisa menyimpan pilihan, membuka roadmap, dan berbagi dengan orang tua.
               </p>
             </div>
             <Link
               href="/daftar"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
             >
-              <span>Simpan hasil ini ke akun gratis</span>
+              <span>Buat akun gratis</span>
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>

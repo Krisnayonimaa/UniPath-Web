@@ -25,7 +25,8 @@ const CHECKIN_CHART_CONFIG = {
   kejelasan_arah: { label: 'Kejelasan arah', color: '#5B7CFA' },
   tekanan_lingkungan: { label: 'Tekanan pilihan', color: '#D67D6B' },
   kesiapan_memutuskan: { label: 'Kesiapan melangkah', color: '#3D9A9B' },
-  rentang: { label: 'Rentang perubahan', color: '#3D9A9B' },
+  awal: { label: 'Awal', color: '#8E8E8E' },
+  akhir: { label: 'Sekarang', color: '#0277CF' },
   skor: { label: 'Skor', color: '#5B7CFA' },
 };
 
@@ -34,27 +35,20 @@ function formatDelta(val) {
   return `${val}`;
 }
 
-function getRangeCapsuleColor(delta, lowerIsBetter) {
-  if (delta === 0) return '#5B7CFA';
-  const improved = lowerIsBetter ? delta < 0 : delta > 0;
-  return improved ? '#3D9A9B' : '#D67D6B';
-}
-
-function renderCheckinRangeTooltip(_, __, item) {
-  const row = item?.payload;
-  if (!row) return null;
+function renderPerubahanTooltip(value, _, item) {
+  const sekarang = item?.dataKey === 'akhir';
   return (
     <div className="space-y-0.5">
       <div className="font-medium text-[#123B70]">
-        Dari {row.awal} jadi {row.akhir} (skala 5)
+        {sekarang ? 'Sekarang' : 'Awal'}: {value} dari 5
       </div>
-      <div className="text-[11px] text-[#6B6B6B]">{row.statusTeks}</div>
+      {sekarang && <div className="text-[11px] text-[#475569]">{item.payload?.statusTeks}</div>}
     </div>
   );
 }
 
 export default function CheckinTrendChart({ checkins = [] }) {
-  const [mode, setMode] = useState('range');
+  const [mode, setMode] = useState('batang');
 
   if (!Array.isArray(checkins) || checkins.length === 0) return null;
 
@@ -104,42 +98,28 @@ export default function CheckinTrendChart({ checkins = [] }) {
     },
   ];
 
-  const rangeData = aspekMeta.map((item) => {
+  const perubahanData = aspekMeta.map((item) => {
     const delta = item.akhir - item.awal;
-    const minVal = Math.min(item.awal, item.akhir);
-    const maxVal = Math.max(item.awal, item.akhir);
-    const rentang =
-      minVal === maxVal
-        ? [Math.max(0.2, minVal - 0.14), Math.min(5, minVal + 0.14)]
-        : [minVal, maxVal];
-    const warna = getRangeCapsuleColor(delta, item.lowerIsBetter);
     const improved = item.lowerIsBetter ? delta < 0 : delta > 0;
     const statusTeks =
       delta === 0
-        ? 'Kondisinya masih sama seperti awal.'
+        ? 'Masih sama seperti awal.'
         : improved
           ? 'Terlihat lebih tenang dan siap.'
           : 'Tidak apa-apa, coba pelan-pelan lagi.';
 
-    return {
-      ...item,
-      delta,
-      rentang,
-      warna,
-      statusTeks,
-      ringkas: `${item.awal} → ${item.akhir}`,
-    };
+    return { ...item, statusTeks };
   });
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D9E3EF] bg-white p-6 text-[#123B70]">
+    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D5DEE9] bg-white p-6 text-[#123B70]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[16px] font-semibold">
             Perasaanmu dari awal sampai sekarang
           </h2>
           <p className="mt-1 text-[13px] text-[#475569]">
-            Skala 1 sampai 5, bukan diagnosis.
+            Skala 1 sampai 5. Untuk tekanan, makin rendah makin ringan. Ini bukan diagnosis.
           </p>
         </div>
 
@@ -151,15 +131,15 @@ export default function CheckinTrendChart({ checkins = [] }) {
           >
             <button
               type="button"
-              onClick={() => setMode('range')}
+              onClick={() => setMode('batang')}
               className={cn(
                 'cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors',
-                mode === 'range'
+                mode === 'batang'
                   ? 'bg-[#4462D6] text-white shadow-xs'
                   : 'text-[#475569] hover:text-[#123B70]'
               )}
             >
-              Range Bar
+              Batang
             </button>
             <button
               type="button"
@@ -171,7 +151,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
                   : 'text-[#475569] hover:text-[#123B70]'
               )}
             >
-              Tren Garis
+              Garis
             </button>
           </div>
         )}
@@ -186,15 +166,16 @@ export default function CheckinTrendChart({ checkins = [] }) {
               { aspek: 'Tekanan pilihan', skor: pertama.tekanan_lingkungan },
               { aspek: 'Kesiapan melangkah', skor: pertama.kesiapan_memutuskan },
             ]}
-            margin={{ top: 10, right: 16, left: 6, bottom: 4 }}
+            margin={{ top: 10, right: 28, left: 6, bottom: 4 }}
             barCategoryGap="28%"
           >
-            <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+            <CartesianGrid horizontal={false} stroke="#D5DEE9" strokeDasharray="3 3" />
             <XAxis
               type="number"
-              domain={[0, 5.8]}
-              ticks={[1, 2, 3, 4, 5]}
-              axisLine={{ stroke: '#D5DEE9' }}
+              domain={[0, 5]}
+              ticks={[0, 1, 2, 3, 4, 5]}
+              tick={{ fill: '#475569', fontSize: 12 }}
+              axisLine={{ stroke: '#8E8E8E' }}
               tickLine={false}
             />
             <YAxis
@@ -218,8 +199,8 @@ export default function CheckinTrendChart({ checkins = [] }) {
             <Bar
               dataKey="skor"
               barSize={18}
-              radius={[8, 8, 8, 8]}
-              background={{ fill: '#F3F4F8', radius: 8 }}
+              radius={[0, 6, 6, 0]}
+              background={{ fill: '#E8F1FA' }}
               isAnimationActive={false}
             >
               <Cell fill="var(--color-kejelasan_arah)" />
@@ -235,19 +216,21 @@ export default function CheckinTrendChart({ checkins = [] }) {
               />
             </Bar>
           </BarChart>
-        ) : mode === 'range' ? (
+        ) : mode === 'batang' ? (
           <BarChart
             layout="vertical"
-            data={rangeData}
-            margin={{ top: 10, right: 16, left: 6, bottom: 4 }}
-            barCategoryGap="28%"
+            data={perubahanData}
+            margin={{ top: 10, right: 28, left: 6, bottom: 4 }}
+            barCategoryGap="22%"
+            barGap={3}
           >
-            <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+            <CartesianGrid horizontal={false} stroke="#D5DEE9" strokeDasharray="3 3" />
             <XAxis
               type="number"
-              domain={[0, 5.8]}
-              ticks={[1, 2, 3, 4, 5]}
-              axisLine={{ stroke: '#D5DEE9' }}
+              domain={[0, 5]}
+              ticks={[0, 1, 2, 3, 4, 5]}
+              tick={{ fill: '#475569', fontSize: 12 }}
+              axisLine={{ stroke: '#8E8E8E' }}
               tickLine={false}
             />
             <YAxis
@@ -265,38 +248,39 @@ export default function CheckinTrendChart({ checkins = [] }) {
                   labelFormatter={(_, payload) =>
                     payload?.[0]?.payload?.aspek || ''
                   }
-                  formatter={renderCheckinRangeTooltip}
+                  formatter={renderPerubahanTooltip}
                 />
               }
             />
-            <Bar
-              dataKey="rentang"
-              barSize={18}
-              radius={[8, 8, 8, 8]}
-              background={{ fill: '#F3F4F8', radius: 8 }}
-              isAnimationActive={false}
-            >
-              {rangeData.map((entry) => (
-                <Cell key={entry.aspek} fill={entry.warna} />
-              ))}
-              <LabelList
-                dataKey="ringkas"
-                position="right"
-                offset={8}
-                fill="#123B70"
-                fontSize={11}
-                fontWeight={600}
-              />
-            </Bar>
+            <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
+            {['awal', 'akhir'].map((kunci) => (
+              <Bar
+                key={kunci}
+                dataKey={kunci}
+                fill={`var(--color-${kunci})`}
+                barSize={16}
+                radius={[0, 6, 6, 0]}
+                isAnimationActive={false}
+              >
+                <LabelList
+                  dataKey={kunci}
+                  position="right"
+                  offset={8}
+                  fill="#123B70"
+                  fontSize={12}
+                  fontWeight={600}
+                />
+              </Bar>
+            ))}
           </BarChart>
         ) : (
           <LineChart
             data={data}
             margin={{ top: 10, right: 14, left: -14, bottom: 4 }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid stroke="#D5DEE9" strokeDasharray="3 3" />
             <XAxis dataKey="label" tick={{ fill: '#123B70', fontSize: 12 }} />
-            <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} />
+            <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fill: '#475569', fontSize: 12 }} />
             <ChartTooltip content={<ChartTooltipContent />} />
             <ChartLegend content={<ChartLegendContent />} />
             <Line

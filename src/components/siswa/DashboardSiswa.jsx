@@ -100,8 +100,8 @@ export default function DashboardSiswa() {
       <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
         <div className="h-20 animate-pulse rounded-[16px] bg-white" />
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-56 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-5" />
-          <div className="h-56 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white lg:col-span-7" />
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#D5DEE9] bg-white lg:col-span-5" />
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#D5DEE9] bg-white lg:col-span-7" />
         </div>
       </section>
     );
@@ -302,15 +302,15 @@ export default function DashboardSiswa() {
           <h1 className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[34px]">
             Halo, {namaSiswa}
           </h1>
-          <p className="mt-1 text-[15px] leading-[22px] text-[#6B6B6B]">
-            Ini ringkasan jalur dan kesiapanmu hari ini. Pelan-pelan saja.
+          <p className="mt-1 text-[15px] leading-[22px] text-[#475569]">
+            Ini rangkuman persiapanmu hari ini.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/profil"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#DCE6F2] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D5DEE9] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
           >
             <Pencil className="size-3.5 text-[#0277CF]" aria-hidden />
             <span>Ubah profil</span>
@@ -334,7 +334,7 @@ export default function DashboardSiswa() {
         </div>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
         <div className="min-w-0 flex-1 basis-[260px]">
           <h2 className="text-[13px] font-semibold text-[#0266B0]">Langkah berikutnya</h2>
           <p className="mt-1 text-[17px] leading-[24px] font-semibold text-[#123B70]">
@@ -354,7 +354,7 @@ export default function DashboardSiswa() {
       </section>
 
       {/* Perkiraan Peluang Terakhir */}
-      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-[16px] font-semibold text-[#123B70]">
@@ -365,8 +365,8 @@ export default function DashboardSiswa() {
                 ? `Target utama · ${targetUtama.nama_prodi} · ${targetUtama.ptn}`
                 : 'Belum ada target prodi'}
             </p>
-            <p className="text-[12px] text-[#6B6B6B]">
-              Perkiraan · Sumber: SNPMB 2025 · referensi seleksi 2026
+            <p className="text-[12px] text-[#475569]">
+              Perkiraan · Sumber: SNPMB, peminat 2025 dan daya tampung 2026
             </p>
           </div>
           <Link
@@ -379,7 +379,7 @@ export default function DashboardSiswa() {
         </div>
 
         {!hasilZona ? (
-          <div className="rounded-[12px] border border-dashed border-[#DCE6F2] bg-[#F7FAFD] p-5 text-[14px] text-[#6B6B6B]">
+          <div className="rounded-[12px] border border-dashed border-[#D5DEE9] bg-[#F7FAFD] p-5 text-[14px] text-[#475569]">
             Belum ada perkiraan tersimpan.{' '}
             <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
               Pilih prodi incaran sekarang
@@ -389,7 +389,7 @@ export default function DashboardSiswa() {
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
             {/* SNBP */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD]/60 p-4 pl-5">
               <div
                 aria-hidden
                 className={cn(
@@ -399,7 +399,7 @@ export default function DashboardSiswa() {
               />
               <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
               {snbpHasil.length === 0 ? (
-                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
               ) : (
                 snbpHasil.slice(0, 2).map((item, i) => (
                   <div key={i} className="space-y-1">
@@ -413,7 +413,7 @@ export default function DashboardSiswa() {
             </div>
 
             {/* SNBT */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD]/60 p-4 pl-5">
               <div
                 aria-hidden
                 className={cn(
@@ -423,7 +423,7 @@ export default function DashboardSiswa() {
               />
               <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
               {snbtHasil.length === 0 ? (
-                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
               ) : (
                 snbtHasil.slice(0, 2).map((item, i) => (
                   <div key={i} className="space-y-1">
@@ -437,11 +437,11 @@ export default function DashboardSiswa() {
             </div>
 
             {/* Mandiri */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#DCE6F2] bg-[#F7FAFD]/60 p-4 pl-5">
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD]/60 p-4 pl-5">
               <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
               <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
               {mandiriHasil.length === 0 ? (
-                <p className="text-[13px] text-[#6B6B6B]">Belum ada pilihan.</p>
+                <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
               ) : (
                 mandiriHasil.slice(0, 2).map((m, i) => (
                   <div key={i} className="space-y-1">
@@ -459,14 +459,14 @@ export default function DashboardSiswa() {
         <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
           <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
           <span>
-            Pengingat aturan: siswa yang sudah lolos SNBP otomatis tidak bisa mengikuti SNBT dan Mandiri PTN.
+            Kalau lolos SNBP, kamu tidak bisa ikut SNBT dan Mandiri PTN.
           </span>
         </div>
       </article>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Kartu Progres Target PTN */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
           <h2 className="text-[16px] font-semibold text-[#123B70]">
             Progres persiapan
           </h2>
@@ -479,7 +479,7 @@ export default function DashboardSiswa() {
                   cy="56"
                   r={ringRadius}
                   fill="none"
-                  stroke="#E8F4FF"
+                  stroke="#D5DEE9"
                   strokeWidth="10"
                 />
                 <circle
@@ -511,7 +511,7 @@ export default function DashboardSiswa() {
                     <span
                       className={cn(
                         'size-2 shrink-0 rounded-full',
-                        item.selesai ? 'bg-[#0277CF]' : 'bg-[#CBD5E1]'
+                        item.selesai ? 'bg-[#0277CF]' : 'bg-[#8E8E8E]'
                       )}
                     />
                     {item.label}
@@ -521,7 +521,7 @@ export default function DashboardSiswa() {
                   ) : (
                     <Link
                       href={item.href}
-                      className="font-semibold text-[#6B6B6B] underline decoration-[#CBD5E1] underline-offset-2 hover:text-[#0277CF]"
+                      className="font-semibold text-[#475569] underline decoration-[#8E8E8E] underline-offset-2 hover:text-[#0277CF]"
                     >
                       {item.status}
                     </Link>
@@ -531,7 +531,7 @@ export default function DashboardSiswa() {
             </ul>
           </div>
 
-          <div className="border-t border-[#DCE6F2] pt-3">
+          <div className="border-t border-[#D5DEE9] pt-3">
             <Link href="/roadmap" className="font-semibold text-[#0277CF] hover:underline">
               Progres roadmap
             </Link>
@@ -544,7 +544,7 @@ export default function DashboardSiswa() {
         </article>
 
         {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
-        <article className="flex flex-col gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5">
+        <article className="flex flex-col gap-4 rounded-[16px] border border-[#D5DEE9] bg-[#F3F8FE] p-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[16px] font-semibold text-[#123B70]">
@@ -579,7 +579,7 @@ export default function DashboardSiswa() {
           )}
 
           {bukaCheckin ? (
-            <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#DCE6F2] pt-3">
+            <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#D5DEE9] pt-3">
               {sliderRefleksi.map((item) => (
                 <div key={item.id} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-[12px]">
@@ -614,7 +614,7 @@ export default function DashboardSiswa() {
                 <button
                   type="button"
                   onClick={() => setBukaCheckin(false)}
-                  className="cursor-pointer rounded-[10px] border border-[#DCE6F2] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] hover:text-[#123B70]"
+                  className="cursor-pointer rounded-[10px] border border-[#D5DEE9] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] hover:text-[#123B70]"
                 >
                   Tutup
                 </button>
@@ -645,7 +645,7 @@ export default function DashboardSiswa() {
       )}
 
       {/* Kartu Arahan Pathy & Insight */}
-      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
+      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
         <div className="flex flex-col items-start gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <Image
@@ -662,8 +662,8 @@ export default function DashboardSiswa() {
               </p>
               <p className="text-[13px] leading-[19px] text-[#475569]">
                 {hasilZona
-                  ? 'Semua perkiraanmu sudah tersimpan rapi. Tinggal rapikan strategi di roadmap dan simulasi.'
-                  : 'Isi nilai dulu dan pilih hingga 6 prodi agar Pathy bisa memetakan zona SNBP, SNBT, dan Mandiri.'}
+                  ? 'Perkiraan zonamu sudah tersimpan. Lanjut ke roadmap atau coba simulasi.'
+                  : 'Isi nilai dan pilih sampai 6 prodi untuk melihat perkiraan zonamu.'}
               </p>
             </div>
           </div>
@@ -683,8 +683,8 @@ export default function DashboardSiswa() {
             </span>
             <span>
               {targetUtama
-                ? `Fokus target utamamu saat ini: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Perbarui skor kalau ada hasil tryout baru.`
-                : 'Pilih sampai 6 prodi incaran agar sistem menghitung zonamu berdasarkan data daya tampung dan peminat.'}
+                ? `Target utamamu: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Habis tryout? Perbarui skormu.`
+                : 'Pilih sampai 6 prodi incaran untuk melihat perkiraan zonanya.'}
             </span>
           </li>
           <li className="flex items-start gap-2.5">
@@ -692,7 +692,7 @@ export default function DashboardSiswa() {
               <AlertTriangle className="size-3.5" aria-hidden />
             </span>
             <span>
-              Sisipkan minimal 1 prodi zona Realistis atau Aman di Rencana B supaya kamu selalu punya cadangan tenang.
+              Simpan minimal 1 prodi zona Aman atau Realistis di Rencana B sebagai cadangan.
             </span>
           </li>
           <li className="flex items-start gap-2.5">
@@ -700,7 +700,7 @@ export default function DashboardSiswa() {
               <CalendarClock className="size-3.5" aria-hidden />
             </span>
             <span>
-              Cek jadwal resmi dan daftar berkas wajib tiap jalur di halaman Roadmap 71 langkah.
+              Cek jadwal dan berkas tiap jalur di Roadmap.
             </span>
           </li>
         </ul>
@@ -717,7 +717,7 @@ export default function DashboardSiswa() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#DCE6F2] bg-white p-4 transition-colors hover:border-[#028DEE]"
+                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#D5DEE9] bg-white p-4 transition-colors hover:border-[#028DEE]"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#E8F4FF] text-[#0277CF]">
                   <Icon className="size-5" aria-hidden />
@@ -726,11 +726,11 @@ export default function DashboardSiswa() {
                   <p className="text-[14.5px] leading-[20px] font-semibold text-[#123B70]">
                     {item.judul}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] leading-[18px] text-[#6B6B6B]">
+                  <p className="mt-0.5 text-[12.5px] leading-[18px] text-[#475569]">
                     {item.desc}
                   </p>
                 </div>
-                <ChevronRight className="size-[18px] shrink-0 text-[#6B6B6B]" aria-hidden />
+                <ChevronRight className="size-[18px] shrink-0 text-[#475569]" aria-hidden />
               </Link>
             );
           })}

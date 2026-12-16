@@ -4,22 +4,26 @@ import {
   ArrowRight,
   ArrowUpRight,
   Compass,
+  Gauge,
   HeartHandshake,
   Layers,
+  Lightbulb,
+  MessageCircle,
+  Route as RouteIcon,
   Smile,
+  Split,
 } from 'lucide-react';
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
-import ZoneBadge from '@/components/siswa/ZoneBadge';
+import ZoneBadge, { getZoneSoftClass } from '@/components/siswa/ZoneBadge';
 import PanahCta from '@/components/publik/PanahCta';
 import SplashAwal from '@/components/publik/SplashAwal';
 import BlurHighlight from '@/components/ui/BlurHighlight';
 import { getPublikStats } from '@/lib/publik-stats';
 import {
   HERO_SISWA,
-  METRIK,
   LANGKAH,
   SUMBER_DATA_LOOP,
   FAQ_ITEMS,
@@ -54,24 +58,61 @@ const ALUR_WELLBEING = [
 const PANDUAN_ZONA = [
   {
     zona: 'Aman',
-    isi: 'Nilaimu kuat untuk tingkat persaingan prodi ini.',
-    saran: 'Cocok dijadikan pilihan utama, lalu siapkan berkas lebih awal.',
+    isi: 'Nilaimu kuat untuk persaingan prodi ini.',
+    saran: 'Jadikan pilihan utama dan siapkan berkas lebih awal.',
   },
   {
     zona: 'Realistis',
-    isi: 'Nilaimu sebanding dengan tingkat persaingan prodi ini.',
-    saran: 'Pertimbangkan sebagai Rencana A sambil menaikkan skor tryout.',
+    isi: 'Nilaimu sebanding dengan persaingannya.',
+    saran: 'Jadikan Rencana A sambil menaikkan skor tryout.',
   },
   {
     zona: 'Menantang',
-    isi: 'Persaingan prodi ini lebih berat dari posisi nilaimu sekarang.',
-    saran: 'Tetap boleh dipilih, tetapi siapkan prodi cadangan di Rencana B.',
+    isi: 'Persaingannya lebih berat dari nilaimu sekarang.',
+    saran: 'Tetap boleh dipilih. Siapkan cadangan di Rencana B.',
   },
   {
     zona: 'Data terbatas',
-    isi: 'Nilaimu atau data peminat prodi ini belum lengkap, jadi zona tidak dihitung.',
-    saran: 'Lengkapi nilaimu, atau cek data prodi di situs kampus.',
+    isi: 'Nilaimu atau data peminatnya belum lengkap.',
+    saran: 'Lengkapi nilaimu, atau cek situs kampusnya.',
   },
+];
+
+const FITUR = [
+  {
+    judul: 'Perkiraan zona',
+    isi: 'Lihat posisimu di tiap prodi untuk SNBP dan SNBT, lengkap dengan cara hitungnya.',
+    Icon: Gauge,
+  },
+  {
+    judul: 'Rencana B',
+    isi: 'Dapatkan saran prodi cadangan yang masih serumpun.',
+    Icon: Split,
+  },
+  {
+    judul: 'Roadmap jalur',
+    isi: 'Ikuti jadwal dan berkas tiap jalur, lalu tandai yang sudah selesai.',
+    Icon: RouteIcon,
+  },
+  {
+    judul: 'Bot Konsul',
+    isi: 'Tanyakan hasil zonamu ke AI. Nama dan emailmu tidak ikut dikirim.',
+    Icon: MessageCircle,
+  },
+];
+
+const METRIK = [
+  { to: 3, label: 'PTN di Bali' },
+  { to: 133, label: 'Prodi Terdata' },
+  { to: 71, label: 'Langkah Roadmap' },
+  { to: 3, label: 'Jalur Seleksi' },
+];
+
+// Warna dan tautan kartu tetap dari konten-beranda, teksnya diringkas di sini.
+const TEKS_LANGKAH = [
+  { judul: 'Isi nilai', isi: 'Masukkan rapor, TKA, atau skor tryout yang sudah kamu punya.' },
+  { judul: 'Cek zona dan Rencana B', isi: 'Pilih sampai 6 prodi, lihat zonanya, lalu siapkan cadangan.' },
+  { judul: 'Ikuti roadmap dan refleksi', isi: 'Tandai langkah yang selesai dan catat perasaanmu di sepanjang jalan.' },
 ];
 
 // Contoh tampilan fitur Refleksi, bukan data siswa.
@@ -116,7 +157,7 @@ export default async function LandingPage() {
 
           <Reveal delay={120} y={10}>
             <p className="mx-auto max-w-[520px] text-[15px] leading-[23px] text-[#4A5A6B] md:text-[16px] md:leading-[25px] dark:text-[#C9D8EA]">
-              Cek perkiraan peluang di UNUD, Undiksha, dan PNB. Temukan syarat dan langkah pendaftaran SNBP, SNBT, serta Mandiri.
+              UniPath adalah web gratis untuk siswa kelas XII di Bali. Cek perkiraan peluangmu di UNUD, Undiksha, dan PNB, lalu ikuti langkah SNBP, SNBT, dan Mandiri.
             </p>
           </Reveal>
 
@@ -160,7 +201,7 @@ export default async function LandingPage() {
                       <CountUp to={totalSiswa} suffix="+" duration={800} /> siswa Bali sudah cek peluang
                     </>
                   ) : (
-                    'Dipakai siswa SMA/SMK Bali cek peluang'
+                    'Untuk siswa SMA/SMK di Bali'
                   )}
                 </p>
                 <p className="text-[#6B6B6B] dark:text-[#9BB5D6]">
@@ -178,11 +219,9 @@ export default async function LandingPage() {
       <BlurHighlight
         className="px-4 py-3.5 text-center text-[13px] leading-[19px] text-[#4A5A6B] dark:text-[#C9D8EA]"
         segments={[
-          { t: 'Ilustrasi contoh alur, ' },
-          { t: 'bukan data siswa sungguhan', hl: true },
-          { t: '. Zona selalu berupa ' },
+          { t: 'Zona di UniPath adalah ' },
           { t: 'perkiraan', hl: true },
-          { t: '.' },
+          { t: ', bukan penentu kelulusan.' },
         ]}
       />
 
@@ -294,7 +333,31 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 3. Tiga langkah, lima menit. */}
+      {/* 3. Fitur inti */}
+      <section
+        aria-labelledby="judul-fitur"
+        className="mx-auto w-full max-w-[1120px] px-4 pt-14 md:px-8 xl:px-0"
+      >
+        <h2
+          id="judul-fitur"
+          className="font-heading text-[30px] leading-tight text-[#123B70] md:text-[36px] dark:text-[#F7FAFD]"
+        >
+          Yang kamu dapat di UniPath
+        </h2>
+        <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {FITUR.map(({ judul, isi, Icon }) => (
+            <li key={judul}>
+              <Icon className="size-6 text-[#0277CF] dark:text-[#7CC8FF]" aria-hidden />
+              <h3 className="mt-3 text-[17px] leading-[24px] font-bold text-[#123B70] dark:text-[#F7FAFD]">
+                {judul}
+              </h3>
+              <p className="mt-1 text-[14px] leading-[21px] text-[#4A5A6B] dark:text-[#C9D8EA]">{isi}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 4. Tiga langkah, lima menit. */}
       <section
         id="cara-kerja"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
@@ -305,7 +368,7 @@ export default async function LandingPage() {
               Tiga langkah, lima menit.
             </h2>
             <p className="max-w-[300px] text-[13px] leading-[19px] text-[#64748B] dark:text-[#9BB5D6]">
-              Isi yang kamu tahu dulu. Sisanya bisa menyusul dari dashboard.
+              Belum punya semua nilai? Mulai dari rapor saja.
             </p>
           </div>
         </FadeContent>
@@ -330,7 +393,7 @@ export default async function LandingPage() {
                         </span>
                         <Link
                           href={item.href}
-                          aria-label={`Buka ${item.judul}`}
+                          aria-label={`Buka ${TEKS_LANGKAH[idx].judul}`}
                           className={`rounded-full p-1 transition-transform hover:scale-110 ${item.metaCls}`}
                         >
                           <ArrowUpRight className="size-4" aria-hidden />
@@ -340,10 +403,10 @@ export default async function LandingPage() {
                         {item.no}
                       </p>
                       <h3 className="mt-4 text-[18px] leading-[24px] font-bold">
-                        {item.judul}
+                        {TEKS_LANGKAH[idx].judul}
                       </h3>
                       <p className={`mt-2 text-[13.5px] leading-[20px] ${item.isiCls}`}>
-                        {item.isi}
+                        {TEKS_LANGKAH[idx].isi}
                       </p>
                     </div>
                   </div>
@@ -354,7 +417,7 @@ export default async function LandingPage() {
         </ol>
       </section>
 
-      {/* 4. Cara membaca 4 label zonamu */}
+      {/* 5. Cara membaca 4 label zonamu */}
       <section
         id="peluang"
         className="scroll-mt-20 border-y border-[#E6EEF6] bg-[#F7FAFD] transition-colors dark:border-[#1E3A63] dark:bg-[#0B192E]"
@@ -371,7 +434,7 @@ export default async function LandingPage() {
                 </h2>
               </div>
               <p className="max-w-[380px] text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                Setelah kamu mengisi nilai, UniPath memberi label perkiraan sesuai data yang tersedia. Keputusan kelulusan tetap ditetapkan oleh panitia seleksi.
+                Label ini perkiraan dari nilaimu dan data peminat. Yang menentukan lulus tetap panitia seleksi.
               </p>
             </div>
           </FadeContent>
@@ -386,17 +449,18 @@ export default async function LandingPage() {
                   >
                     <article className="flex h-full flex-col justify-between gap-4 p-5">
                       <div className="space-y-3">
-                        <ZoneBadge zona={item.zona} />
-                        <p className="text-[13.5px] leading-[20px] font-medium text-[#123B70] dark:text-[#F7FAFD]">
+                        <ZoneBadge zona={item.zona} size="lg" />
+                        <p className="text-[15px] leading-[22px] font-medium text-[#123B70] dark:text-[#F7FAFD]">
                           {item.isi}
                         </p>
                       </div>
 
-                      <div className="border-t border-[#EDF0F3] pt-3 dark:border-[#1E3A63]">
-                        <p className="text-[11px] font-bold tracking-wide text-[#0266B0] uppercase dark:text-[#028DEE]">
+                      <div className={`rounded-[10px] p-3 ${getZoneSoftClass(item.zona)}`}>
+                        <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+                          <Lightbulb className="size-4 shrink-0" aria-hidden />
                           Saran langkah
                         </p>
-                        <p className="mt-1 text-[12.5px] leading-[18px] text-[#4A5A6B] dark:text-[#9BB5D6]">
+                        <p className="mt-1 text-[13.5px] leading-[20px] text-[#123B70]">
                           {item.saran}
                         </p>
                       </div>
@@ -437,14 +501,14 @@ export default async function LandingPage() {
             Sumber data dan tahun
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-[#4A5A6B] dark:text-[#C9D8EA]">
-            Perkiraan keketatan memakai data SNPMB: peminat 2025 dan daya tampung 2026.
-            Untuk jadwal dan ketentuan terbaru, cek portal resmi tiap jalur dan kampus.
+            Keketatan dihitung dari data SNPMB: peminat 2025 dan daya tampung 2026.
+            Untuk jadwal terbaru, cek portal resmi jalur dan kampusnya.
           </p>
           <LogoLoop items={SUMBER_DATA_LOOP} className="mt-4" />
         </div>
       </section>
 
-      {/* 5. FAQ */}
+      {/* 6. FAQ */}
       <section
         id="faq"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
@@ -454,7 +518,7 @@ export default async function LandingPage() {
         </FadeContent>
       </section>
 
-      {/* 6. CTA: panah dari kursor menunjuk tombol daftar */}
+      {/* 7. CTA: panah dari kursor menunjuk tombol daftar */}
       <section id="tentang" className="scroll-mt-20">
         <PanahCta className="px-4 py-16 md:px-8 md:py-28">
           <FadeContent y={14} className="mx-auto flex max-w-[760px] flex-col items-center text-center">
@@ -463,8 +527,7 @@ export default async function LandingPage() {
               Susun Rencana A dan B dari sekarang
             </h2>
             <p className="mt-4 max-w-[520px] text-[16px] leading-[25px] text-pretty text-[#4A5A6B] md:text-[18px] md:leading-[28px] dark:text-[#C9D8EA]">
-              Petakan peluangmu di UNUD, Undiksha, dan PNB, lalu simpan rencana dan berkasnya di satu tempat. Datamu
-              tetap milikmu.
+              Cek peluangmu di UNUD, Undiksha, dan PNB, lalu simpan rencananya di satu tempat.
             </p>
             <Link
               href="/daftar"
@@ -493,7 +556,7 @@ export default async function LandingPage() {
         </PanahCta>
       </section>
 
-      {/* 7. Galeri: satu foto besar dan empat foto kecil, mengikuti 21st.dev/@clevision/components/shadcn-studio-gallery-component-01 */}
+      {/* 8. Galeri: satu foto besar dan empat foto kecil, mengikuti 21st.dev/@clevision/components/shadcn-studio-gallery-component-01 */}
       <section
         aria-labelledby="galeri"
         className="mx-auto w-full max-w-[1120px] px-4 pt-4 pb-16 md:px-8 xl:px-0"
@@ -504,7 +567,7 @@ export default async function LandingPage() {
             kampus tujuan
           </h2>
           <p className="mx-auto mt-4 max-w-[480px] text-[15px] leading-[23px] text-pretty text-[#4A5A6B] dark:text-[#C9D8EA]">
-            Gambaran langkah persiapan masuk PTN yang bisa kamu susun bersama UniPath. Foto hanya ilustrasi.
+            Belajar, diskusi, lalu daftar dengan rencana yang jelas. Foto hanya ilustrasi.
           </p>
         </div>
         <FadeContent y={14} className="mt-10">
