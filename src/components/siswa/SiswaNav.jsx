@@ -9,6 +9,7 @@ import {
   GitCompareArrows,
   LayoutDashboard,
   Lightbulb,
+  ListChecks,
   Menu,
   Route as RouteIcon,
   Split,
@@ -31,21 +32,37 @@ const ONBOARDING_STEPS = {
 };
 
 const SISWA_SIDEBAR = [
-  { href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { href: '/hasil', label: 'Hasil zona', Icon: Target },
-  { href: '/portofolio', label: 'Portofolio pilihan', Icon: Briefcase },
-  { href: '/roadmap', label: 'Roadmap', Icon: RouteIcon },
-  { href: '/bandingkan', label: 'Bandingkan prodi', Icon: GitCompareArrows },
-  { href: '/rencana-b', label: 'Rencana B', Icon: Lightbulb },
-  { href: '/simulasi', label: 'Simulasi strategi', Icon: Split },
-  { href: '/halaman-orang-tua', matchPath: '/ortu', label: 'Halaman orang tua', Icon: Users },
-  { href: '/konsul', label: 'Bot Konsul AI', Icon: Bot },
+  {
+    judul: 'Utama',
+    items: [
+      { href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+      { href: '/pilih-prodi', label: 'Pilih prodi', Icon: ListChecks },
+      { href: '/hasil', label: 'Hasil zona', Icon: Target },
+      { href: '/portofolio', label: 'Portofolio pilihan', Icon: Briefcase },
+    ],
+  },
+  {
+    judul: 'Strategi',
+    items: [
+      { href: '/rencana-b', label: 'Rencana B', Icon: Lightbulb },
+      { href: '/simulasi', label: 'Simulasi strategi', Icon: Split },
+      { href: '/bandingkan', label: 'Bandingkan prodi', Icon: GitCompareArrows },
+      { href: '/roadmap', label: 'Roadmap', Icon: RouteIcon },
+    ],
+  },
+  {
+    judul: 'Bantuan',
+    items: [
+      { href: '/konsul', label: 'Bot Konsul AI', Icon: Bot },
+      { href: '/halaman-orang-tua', matchPath: '/ortu', label: 'Halaman orang tua', Icon: Users },
+    ],
+  },
 ];
 
 export default function SiswaNav({ children }) {
   const pathname = usePathname();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
-  const { user } = useSiswaData();
+  const { user, portfolio } = useSiswaData();
   const profilAktif =
     pathname === '/pengaturan' ||
     pathname.startsWith('/pengaturan/') ||
@@ -59,7 +76,10 @@ export default function SiswaNav({ children }) {
     ([route]) => pathname === route || pathname.startsWith(`${route}/`)
   )?.[1];
 
-  if (stepLabel) {
+  // Siswa yang sudah punya hasil zona tetap melihat sidebar saat mengubah profil/pilihan.
+  const sudahOnboarding = Boolean(portfolio?.hasil_zona);
+
+  if (stepLabel && !sudahOnboarding) {
     return (
       <>
         <header className="sticky top-0 z-20 border-b border-[#D5DEE9] bg-[#F7FAFD]/95 backdrop-blur">
@@ -79,34 +99,43 @@ export default function SiswaNav({ children }) {
   }
 
   function renderNavItems(onNavigate) {
-    return SISWA_SIDEBAR.map((item) => {
-      const targetPath = item.href.split('#')[0];
-      const hasHash = item.href.includes('#');
-      const aktif =
-        !hasHash &&
-        (pathname === targetPath ||
-          pathname.startsWith(`${targetPath}/`) ||
-          (item.matchPath && pathname.startsWith(item.matchPath)));
-      const { Icon } = item;
+    return SISWA_SIDEBAR.map((grup) => (
+      <div key={grup.judul} className="flex flex-col gap-1">
+        <p className="px-3 pb-0.5 text-[11px] font-semibold tracking-[0.06em] text-[#8FA9CC] uppercase">
+          {grup.judul}
+        </p>
+        {grup.items.map((item) => renderNavItem(item, onNavigate))}
+      </div>
+    ));
+  }
 
-      return (
-        <Link
-          key={item.href}
-          href={item.href}
-          onClick={onNavigate}
-          aria-current={aktif ? 'page' : undefined}
-          className={cn(
-            'flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-[15px] leading-[22px] transition-colors',
-            aktif
-              ? 'bg-[#0277CF] font-semibold text-white'
-              : 'font-normal text-[#C9D9EE] hover:bg-white/10 hover:text-white'
-          )}
-        >
-          <Icon className="size-5 shrink-0" aria-hidden />
-          <span className="truncate">{item.label}</span>
-        </Link>
-      );
-    });
+  function renderNavItem(item, onNavigate) {
+    const targetPath = item.href.split('#')[0];
+    const hasHash = item.href.includes('#');
+    const aktif =
+      !hasHash &&
+      (pathname === targetPath ||
+        pathname.startsWith(`${targetPath}/`) ||
+        (item.matchPath && pathname.startsWith(item.matchPath)));
+    const { Icon } = item;
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={aktif ? 'page' : undefined}
+        className={cn(
+          'flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-[15px] leading-[22px] transition-colors',
+          aktif
+            ? 'bg-[#0277CF] font-semibold text-white'
+            : 'font-normal text-[#C9D9EE] hover:bg-white/10 hover:text-white'
+        )}
+      >
+        <Icon className="size-5 shrink-0" aria-hidden />
+        <span className="truncate">{item.label}</span>
+      </Link>
+    );
   }
 
   return (
@@ -133,7 +162,7 @@ export default function SiswaNav({ children }) {
 
         {menuTerbuka && (
           <div className="ux-drawer-in border-t border-[#123B70]/20 bg-[#123B70] px-4 py-4 shadow-lg">
-            <nav aria-label="Navigasi siswa mobile" className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            <nav aria-label="Navigasi siswa mobile" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {renderNavItems(() => setMenuTerbuka(false))}
             </nav>
             <div className="mt-3 border-t border-white/15 pt-3">
@@ -176,7 +205,7 @@ export default function SiswaNav({ children }) {
           <div className="mb-5">
             <Wordmark href="/dashboard" variant="dark" />
           </div>
-          <nav aria-label="Navigasi siswa" className="flex flex-col gap-1">
+          <nav aria-label="Navigasi siswa" className="flex flex-col gap-4">
             {renderNavItems()}
           </nav>
           <div className="mt-auto border-t border-white/15 pt-4">
