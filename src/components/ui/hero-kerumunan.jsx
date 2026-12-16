@@ -28,6 +28,16 @@ export const DATA_CONTOH = [
 // titik tengah kotak Pathy; harus sama dengan top + setengah tinggi .beacon di CSS
 const BEACON_Y = 50;
 
+// Parameter kepadatan kerumunan. Terasa menumpuk: kecilkan min/maks atau lebar, besarkan jarak.
+const KEPADATAN = {
+  desktop: { min: 20, maks: 25 }, // jumlah siswa di panggung, acak di rentang ini
+  ponsel: { min: 8, maks: 11 },
+  lebar: 130, // lebar siswa baris belakang (px, sebelum skala layar)
+  tambahan: 40, // tambahan lebar untuk baris depan
+  jarak: 0.85, // jarak minimum antar-siswa satu baris, kelipatan lebar siswa
+  baris: [0.1, 0.55, 1], // kedalaman tiap baris: 0 paling belakang, 1 paling depan
+};
+
 export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
   const ref = useRef(null);
 
@@ -77,16 +87,29 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     crowd.innerHTML = '';
     const fade = (p) =>
       `blur(${Math.max(0, (74 - p.t) * 0.03).toFixed(2)}px) contrast(${(0.55 + 0.35 * p.depth).toFixed(2)}) brightness(${(1.24 - 0.2 * p.depth).toFixed(2)})`;
+    // Mengembalikan false bila tak ada ruang di barisnya (siswa tetap menunggu di luar layar).
     function place(p, anywhere) {
-      p.t = 31 + rnd() * 54;
-      p.depth = (p.t - 31) / 54;
-      p.w = (170 + p.depth * 60) * u;
-      p.h = p.w * 1.35;
-      // setengah badan terlihat utuh: dasar gambar dekat tepi bawah, barisan belakang sedikit lebih naik
-      p.cy = H - 6 - (1 - p.depth) * 40 * u - p.h / 2;
-      p.dir = rnd() < 0.5 ? 1 : -1;
+      const depth = Math.max(0, Math.min(1, KEPADATAN.baris[p.lane] + (rnd() - 0.5) * 0.1));
+      const w = (KEPADATAN.lebar + depth * KEPADATAN.tambahan) * u;
+      const dir = rnd() < 0.5 ? 1 : -1;
+      let x = null;
+      for (let k = 0; k < (anywhere ? 12 : 1) && x === null; k++) {
+        const c = anywhere ? -4 + rnd() * 108 : dir > 0 ? -10 : 110;
+        const lega = P.every(
+          (q) => q === p || q.state === 'off' || q.lane !== p.lane || (Math.abs(q.x - c) / 100) * W >= KEPADATAN.jarak * w
+        );
+        if (lega) x = c;
+      }
+      if (x === null) return false;
+      p.depth = depth;
+      p.t = 31 + depth * 54;
+      p.w = w;
+      p.h = w * 1.35;
+      // dasar gambar menempel tepi bawah panggung, tidak melayang
+      p.cy = H + 1 - p.h / 2;
+      p.dir = dir;
       p.speed = 108 / (12 + rnd() * 26);
-      p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
+      p.x = x;
       p.v = 1;
       p.state = 'walk';
       p.reached = false;
@@ -100,10 +123,12 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.img.src = SISWA[giliran++ % SISWA.length];
       p.img.style.filter = fade(p);
       p.img.style.transform = `scaleX(${p.dir})`;
+      return true;
     }
-    // jumlah siswa di panggung acak 1..maks; sisanya menunggu di luar layar
-    const maks = W < 640 ? 8 : 15;
-    const targetBaru = () => (frozen ? 8 : 1 + ((rnd() * maks) | 0));
+    // jumlah siswa di panggung acak min..maks; sisanya menunggu di luar layar
+    const kfg = W < 640 ? KEPADATAN.ponsel : KEPADATAN.desktop;
+    const maks = kfg.maks;
+    const targetBaru = () => (frozen ? maks : kfg.min + ((rnd() * (maks - kfg.min + 1)) | 0));
     let target = targetBaru();
     let targetAt = 4;
     const sembunyi = (p) => {
@@ -121,9 +146,9 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
         pe: el.firstChild,
         hp: el.firstChild.firstChild,
         img: el.querySelector('img'),
+        lane: i % KEPADATAN.baris.length,
       };
-      place(p, true);
-      if (i >= target) sembunyi(p);
+      if (i >= target || !place(p, true)) sembunyi(p);
       P.push(p);
     }
     const head = (p) => [p.px, p.cy - p.h * 0.2 + p.bob];
@@ -410,8 +435,8 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
         if (p.state === 'off') {
           p.wait -= dt;
           if (p.wait <= 0 && aktif < target) {
-            place(p, false);
-            aktif++;
+            if (place(p, false)) aktif++;
+            else p.wait = 0.3 + rnd();
           }
           continue;
         }
