@@ -1,5 +1,5 @@
 /*
- * FAQ beranda: akordeon berbingkai dengan ikon plus/minus, isi dua kolom, dan tombol di pojok.
+ * FAQ beranda: akordeon tanpa garis tepi (baris dipisah latar warna) dengan ikon plus/minus, isi dua kolom, dan tombol di pojok.
  * Susunan mengikuti komponen Accordion02 (21st.dev), ditulis ulang dengan palet dan isi UniPath.
  * Memakai <details> bawaan browser agar tidak perlu JavaScript.
  */
@@ -42,7 +42,7 @@ export default function FaqPemandu({ items }) {
         Jawaban singkat sebelum kamu mulai menghitung peluang dan menyusun Rencana A dan B.
       </p>
 
-      <div className="mt-10 overflow-hidden rounded-[10px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0D213F]">
+      <div className="mt-10 flex flex-col gap-3">
         {items.map((it, i) => {
           const topik = TOPIK[it.kategori];
           const aksi = it.aksi ?? topik.aksi;
@@ -51,9 +51,9 @@ export default function FaqPemandu({ items }) {
               key={it.q}
               name="faq-beranda"
               open={i === 0}
-              className="faq-item group border-b border-[#D5DEE9] last:border-b-0 dark:border-[#1E3A63]"
+              className="faq-item group overflow-hidden rounded-[14px] bg-[#E8F4FF]/60 transition-colors open:bg-[#E8F4FF] dark:bg-[#0F2647] dark:open:bg-[#123B70]/60"
             >
-              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-4 py-4 text-[16px] leading-[24px] font-semibold text-[#123B70] transition-colors hover:bg-[#F7FAFD] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#028DEE] md:px-6 md:text-[18px] md:leading-[26px] dark:text-[#F7FAFD] dark:hover:bg-[#0F2647] [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-4 py-4 text-[16px] leading-[24px] font-semibold text-[#123B70] transition-colors hover:text-[#0277CF] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#028DEE] md:px-6 md:text-[18px] md:leading-[26px] dark:text-[#F7FAFD] dark:hover:text-[#7CC8FF] [&::-webkit-details-marker]:hidden">
                 <span className="relative size-6 shrink-0 text-[#0277CF] dark:text-[#7CC8FF]" aria-hidden>
                   <Plus className={`${IKON} group-open:rotate-180 group-open:opacity-0`} />
                   <Minus className={`${IKON} opacity-0 group-open:rotate-180 group-open:opacity-100`} />
@@ -72,7 +72,7 @@ export default function FaqPemandu({ items }) {
                   </div>
                   <Link
                     href={aksi.href}
-                    className="inline-flex min-h-14 items-center justify-center gap-2.5 self-end rounded-tl-[10px] bg-[#0277CF] px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0266B0] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white md:px-8"
+                    className="inline-flex min-h-14 items-center justify-center gap-2.5 self-end rounded-tl-[14px] bg-[#0277CF] px-6 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0266B0] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white md:px-8"
                   >
                     {aksi.label}
                     <ArrowRight className="size-4" aria-hidden />
