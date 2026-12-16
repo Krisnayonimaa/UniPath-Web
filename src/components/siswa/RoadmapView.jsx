@@ -11,7 +11,7 @@ import {
   ListFilter,
 } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
-import { bacaLocalArray, idLangkah, KUNCI_SELESAI } from './roadmap-progress';
+import { bacaLocalArray, idLangkah } from './roadmap-progress';
 import { cn } from '@/lib/utils';
 
 const JALUR_OPSI = ['SNBP', 'SNBT', 'Mandiri'];
@@ -35,16 +35,21 @@ function simpanLocalArray(kunci, nilai) {
 }
 
 export default function RoadmapView() {
-  const { roadmapSteps: steps, roadmapLoading: loading, ensureRoadmap } = useSiswaData();
+  const {
+    roadmapSteps: steps,
+    roadmapLoading: loading,
+    roadmapSelesai: selesai,
+    roadmapError,
+    toggleRoadmapSelesai,
+    ensureRoadmap,
+  } = useSiswaData();
   const [jalur, setJalur] = useState('SNBP');
   const [ptn, setPtn] = useState('Semua');
   const [hanyaBelum, setHanyaBelum] = useState(false);
-  const [selesai, setSelesai] = useState([]);
   const [berkasSiap, setBerkasSiap] = useState([]);
 
   useEffect(() => {
     ensureRoadmap().finally(() => {
-      setSelesai(bacaLocalArray(KUNCI_SELESAI));
       setBerkasSiap(bacaLocalArray(KUNCI_BERKAS));
     });
   }, [ensureRoadmap]);
@@ -82,13 +87,6 @@ export default function RoadmapView() {
   const jumlahBerkasSiap = daftarBerkas.filter((b) => berkasSiap.includes(b)).length;
   const persenBerkas =
     daftarBerkas.length > 0 ? Math.round((jumlahBerkasSiap / daftarBerkas.length) * 100) : 0;
-
-  function toggleSelesai(item) {
-    const id = idLangkah(item);
-    const next = selesai.includes(id) ? selesai.filter((x) => x !== id) : [...selesai, id];
-    setSelesai(next);
-    simpanLocalArray(KUNCI_SELESAI, next);
-  }
 
   function toggleBerkas(namaBerkas) {
     const next = berkasSiap.includes(namaBerkas)
@@ -208,6 +206,12 @@ export default function RoadmapView() {
             </div>
           )}
 
+          {roadmapError && (
+            <p role="alert" className="rounded-[10px] bg-danger px-3.5 py-2.5 text-[13px] text-danger-foreground">
+              {roadmapError}
+            </p>
+          )}
+
           {jalur === 'SNBP' && (
             <div className="flex items-start gap-2.5 rounded-[12px] bg-warning px-4 py-3 text-[13px] leading-[18px] text-warning-foreground">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -261,7 +265,7 @@ export default function RoadmapView() {
                     {/* Node stepper menempel di garis timeline kiri */}
                     <button
                       type="button"
-                      onClick={() => toggleSelesai(item)}
+                      onClick={() => toggleRoadmapSelesai(idLangkah(item))}
                       aria-pressed={done}
                       aria-label={`${done ? 'Batalkan' : 'Tandai selesai'}: ${item.judul}`}
                       className={cn(

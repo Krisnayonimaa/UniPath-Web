@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · codex/performa-katalog
 
+- **Ubah** — Progres roadmap tersimpan di akun (`Profile.roadmap_selesai`) lewat `PUT /api/profile`; progres lama di localStorage dipindahkan otomatis sekali. Dashboard menampilkan langkah roadmap berikutnya sesuai jalur dan PTN pilihan.
+- **Perbaiki** — Tombol Tanya Bot Konsul berhenti di atas footer, kartu Refleksi singkat terisi rincian skor, dan menu aktif di beranda mengikuti seksi yang dilihat.
 - **Ubah** — Splash beranda diperlambat dan kecepatannya berparameter: `kecepatan` di `SplashScreen` (bawaan 0.7, 1 = kecepatan lama, 0.5 = dua kali lebih lambat). Semua durasi dan jeda di `splash-screen.css` dikali `--tempo`; lama tampil dan penutupan ikut menyesuaikan.
 - **Ubah** — Hero: siswa kini 20–25 di desktop (8–11 di ponsel), tersebar di 3 baris dengan jarak minimum agar tidak menumpuk. Parameter ada di `KEPADATAN` (`hero-kerumunan.jsx`). Dasar gambar siswa menempel tepi bawah hero, tidak melayang.
 - **Ubah** — Kerumunan hero tidak lagi menumpuk: jumlah siswa di panggung acak 1–15 (maks 8 di ponsel) dan berganti tiap 4–8 detik. Siswa tampil setengah badan utuh, dasar gambar dekat tepi bawah panggung.

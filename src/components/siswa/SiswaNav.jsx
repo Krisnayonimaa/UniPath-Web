@@ -242,11 +242,10 @@ export default function SiswaNav({ children }) {
           <main id="konten" className="flex flex-1 flex-col">
             {children}
           </main>
+          <BotKonsulDrawer />
           <SiteFooter />
         </div>
       </div>
-
-      <BotKonsulDrawer />
     </div>
   );
 }

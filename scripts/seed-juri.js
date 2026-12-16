@@ -11,12 +11,15 @@ import {
   Portfolio,
   Prodi,
   Profile,
+  RoadmapLangkah,
   ShareLink,
   User,
 } from "../src/lib/models/index.js";
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "../src/lib/zona/index.js";
 
 const JURI_EMAIL = "juri.demo@unipath.id";
+// Langkah persiapan yang wajar selesai sebelum jadwal SNPMB 2027 dibuka (29 Des 2026).
+const LANGKAH_SELESAI = ["rm004", "rm014", "rm016", "rm029", "rm051"];
 
 function loadEnvIfPresent() {
   for (const file of [".env.local", ".env"]) {
@@ -102,9 +105,13 @@ async function main() {
     updated_at: new Date(),
   };
 
+  const langkahSelesai = await RoadmapLangkah.find({ kode_langkah: { $in: LANGKAH_SELESAI } })
+    .select("_id")
+    .lean();
+
   await Profile.findOneAndUpdate(
     { user_id: user._id },
-    { $set: profilData },
+    { $set: { ...profilData, roadmap_selesai: langkahSelesai.map((l) => String(l._id)) } },
     { upsert: true, new: true }
   );
 
@@ -222,6 +229,7 @@ async function main() {
   console.log("✔ Akun demo khusus juri siap:");
   console.log(`  - Email    : ${JURI_EMAIL}`);
   console.log(`  - Prodi    : SNBP=${pilihanSnbp.length}, SNBT=${pilihanSnbt.length}, Mandiri=${pilihanMandiri.length}`);
+  console.log(`  - Roadmap  : ${langkahSelesai.length} langkah ditandai selesai`);
   console.log(`  - Ortu URL : /ortu/${JURI_TOKEN_ORTU}`);
 }
 

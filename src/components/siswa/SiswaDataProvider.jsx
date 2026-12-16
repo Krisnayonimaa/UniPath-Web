@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { bacaLocalArray, KUNCI_SELESAI } from './roadmap-progress';
 
 const SiswaDataContext = createContext(null);
 
@@ -30,6 +31,18 @@ async function fetchSiswaSnapshot() {
   };
 }
 
+async function simpanRoadmapSelesai(daftar) {
+  const res = await fetch('/api/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ roadmap_selesai: daftar }),
+  });
+  if (!res.ok) {
+    const json = await res.json().catch(() => null);
+    throw new Error(json?.error || 'Progres roadmap belum tersimpan. Coba lagi ya.');
+  }
+}
+
 /**
  * Cache bersama sesi siswa untuk menghindari fetch ulang /api/profile dan /api/checkin tiap pindah tab.
  */
@@ -44,11 +57,51 @@ export function SiswaDataProvider({ children }) {
   const [roadmapSteps, setRoadmapSteps] = useState([]);
   const [roadmapLoaded, setRoadmapLoaded] = useState(false);
 
+  const [roadmapSelesai, setRoadmapSelesai] = useState([]);
+  const [roadmapError, setRoadmapError] = useState('');
+  const roadmapSelesaiRef = useRef([]);
+  const antreanRoadmapRef = useRef(Promise.resolve());
+  const sudahMigrasiRef = useRef(false);
+
   const [prodiList, setProdiList] = useState([]);
   const [prodiLoading, setProdiLoading] = useState(true);
 
   const roadmapPromiseRef = useRef(null);
   const prodiPromiseRef = useRef(null);
+
+  const terapkanRoadmapSelesai = useCallback((daftar) => {
+    roadmapSelesaiRef.current = daftar;
+    setRoadmapSelesai(daftar);
+  }, []);
+
+  // Simpan berurutan supaya centang cepat tidak saling menimpa di server.
+  const antreSimpanRoadmap = useCallback(() => {
+    const simpan = antreanRoadmapRef.current.then(() =>
+      simpanRoadmapSelesai(roadmapSelesaiRef.current)
+    );
+    antreanRoadmapRef.current = simpan.catch(() => {});
+    return simpan;
+  }, []);
+
+  const toggleRoadmapSelesai = useCallback(
+    (id) => {
+      const balik = () => {
+        const kini = roadmapSelesaiRef.current;
+        terapkanRoadmapSelesai(kini.includes(id) ? kini.filter((x) => x !== id) : [...kini, id]);
+      };
+      setRoadmapError('');
+      balik();
+      antreSimpanRoadmap().catch((err) => {
+        balik();
+        setRoadmapError(
+          err instanceof TypeError
+            ? 'Koneksi bermasalah. Progres roadmap belum tersimpan.'
+            : err.message
+        );
+      });
+    },
+    [antreSimpanRoadmap, terapkanRoadmapSelesai]
+  );
 
   const applySnapshot = useCallback((res) => {
     if (!res) return;
@@ -66,10 +119,21 @@ export function SiswaDataProvider({ children }) {
     setUser(res.user);
     setProfile(res.profile);
     setPortfolio(res.portfolio);
+
+    const dariAkun = res.profile?.roadmap_selesai || [];
+    // Sekali saja: pindahkan progres lama dari localStorage ke akun.
+    const dariPerangkat = sudahMigrasiRef.current ? [] : bacaLocalArray(KUNCI_SELESAI);
+    sudahMigrasiRef.current = true;
+    terapkanRoadmapSelesai([...new Set([...dariAkun, ...dariPerangkat])]);
+    if (dariPerangkat.length > 0) {
+      antreSimpanRoadmap()
+        .then(() => window.localStorage.removeItem(KUNCI_SELESAI))
+        .catch(() => {}); // data lokal tetap ada dan dicoba lagi saat muat berikutnya
+    }
     if (Array.isArray(res.checkins)) {
       setCheckins(res.checkins);
     }
-  }, []);
+  }, [antreSimpanRoadmap, terapkanRoadmapSelesai]);
 
   const refresh = useCallback(async () => {
     try {
@@ -155,6 +219,9 @@ export function SiswaDataProvider({ children }) {
     checkins,
     roadmapSteps,
     roadmapLoading: !roadmapLoaded,
+    roadmapSelesai,
+    roadmapError,
+    toggleRoadmapSelesai,
     prodiList,
     prodiLoading,
     refresh,

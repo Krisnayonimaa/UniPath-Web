@@ -86,6 +86,9 @@ export async function PUT(request) {
     }
     if (parsed.data.utbk_snbt) updateDoc.utbk_snbt = parsed.data.utbk_snbt;
     if (parsed.data.minat) updateDoc.minat = parsed.data.minat;
+    if (parsed.data.roadmap_selesai) {
+      updateDoc.roadmap_selesai = [...new Set(parsed.data.roadmap_selesai)];
+    }
 
     const profile = await Profile.findOneAndUpdate(
       { user_id: session.uid },

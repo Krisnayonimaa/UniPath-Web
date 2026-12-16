@@ -89,6 +89,8 @@ const profileSchema = new mongoose.Schema(
       rumpun_minat: { type: [String], default: [] },
       ptn_diutamakan: { type: [String], default: [] },
     },
+    // Id langkah roadmap yang ditandai selesai oleh siswa.
+    roadmap_selesai: { type: [String], default: [] },
     updated_at: { type: Date, default: Date.now },
   },
   {

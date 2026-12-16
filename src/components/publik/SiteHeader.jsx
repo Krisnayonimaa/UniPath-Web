@@ -93,16 +93,27 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const updateHash = () => setHash(window.location.hash);
-    const id = window.requestAnimationFrame(updateHash);
-    window.addEventListener('hashchange', updateHash);
-    window.addEventListener('popstate', updateHash);
-    return () => {
-      window.cancelAnimationFrame(id);
-      window.removeEventListener('hashchange', updateHash);
-      window.removeEventListener('popstate', updateHash);
-    };
-  }, [pathname]);
+    if (!isHome) return undefined;
+    const seksi = NAV.filter((item) => item.href.startsWith('/#'))
+      .map((item) => document.getElementById(item.href.slice(2)))
+      .filter(Boolean);
+    const terlewati = new Set();
+    // Batas atas dibuat sangat jauh: seksi dihitung "terlewati" selama tepi atasnya
+    // sudah di atas 40% layar, jadi lompatan scroll jauh tetap terdeteksi.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) terlewati.add(target.id);
+          else terlewati.delete(target.id);
+        }
+        const aktif = seksi.filter((el) => terlewati.has(el.id)).at(-1);
+        setHash(aktif ? `#${aktif.id}` : '');
+      },
+      { rootMargin: '100000px 0px -60% 0px' }
+    );
+    seksi.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome]);
 
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {

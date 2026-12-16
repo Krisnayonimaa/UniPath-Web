@@ -17,6 +17,10 @@ const skorUtbkField = z
 
 export const profileSchema = z.object({
   consent_f7: z.boolean().optional(),
+  roadmap_selesai: z
+    .array(z.string().trim().min(1).max(64))
+    .max(200, "Terlalu banyak langkah roadmap.")
+    .optional(),
   sekolah: z
     .object({
       provinsi_kode: z.string().trim().min(1).default("501"),

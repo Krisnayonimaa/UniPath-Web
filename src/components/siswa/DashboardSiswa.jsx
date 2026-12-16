@@ -24,7 +24,7 @@ import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { Slider } from '@/components/ui/slider';
-import { bacaLocalArray, idLangkah, KUNCI_SELESAI } from './roadmap-progress';
+import { cariLangkahBerikutnya, idLangkah } from './roadmap-progress';
 import { cn } from '@/lib/utils';
 
 const LABEL_ARAH = {
@@ -54,18 +54,11 @@ const LABEL_KESIAPAN = {
 export default function DashboardSiswa() {
   const {
     loading, user, profile, portfolio, checkins, addCheckin,
-    ensureRoadmap, roadmapSteps, roadmapLoading,
+    ensureRoadmap, roadmapSteps, roadmapLoading, roadmapSelesai,
   } = useSiswaData();
-  const [roadmapSelesai, setRoadmapSelesai] = useState([]);
 
   useEffect(() => {
-    let aktif = true;
-    ensureRoadmap().then(() => {
-      if (aktif) setRoadmapSelesai(bacaLocalArray(KUNCI_SELESAI));
-    });
-    return () => {
-      aktif = false;
-    };
+    ensureRoadmap();
   }, [ensureRoadmap]);
 
   const [bukaCheckin, setBukaCheckin] = useState(false);
@@ -174,17 +167,71 @@ export default function DashboardSiswa() {
 
   const jumlahRoadmapSelesai = roadmapSteps.filter((item) => roadmapSelesai.includes(idLangkah(item))).length;
   const roadmapTuntas = roadmapSteps.length > 0 && jumlahRoadmapSelesai === roadmapSteps.length;
+  const pilihanPerJalur = [
+    ['SNBP', portfolio?.pilihan_snbp || []],
+    ['SNBT', portfolio?.pilihan_snbt || []],
+    ['Mandiri', portfolio?.pilihan_mandiri || []],
+  ].filter(
+    ([jalur, pilihan]) =>
+      pilihan.length > 0 && !(jalur === 'SNBP' && hasilZona?.gerbang?.snbp?.terbuka === false)
+  );
+  const langkahRoadmap = cariLangkahBerikutnya(
+    roadmapSteps,
+    roadmapSelesai,
+    pilihanPerJalur.map(([jalur]) => jalur),
+    pilihanPerJalur.flatMap(([, pilihan]) => pilihan.map((p) => p.ptn))
+  );
   const langkahAktif = !profilLengkap
-    ? { href: '/profil', label: 'Lengkapi profil' }
+    ? {
+        href: '/profil',
+        label: 'Lengkapi profil',
+        judul: 'Isi nilai rapor atau skor tryout',
+        detail: 'Nilai ini dipakai untuk menghitung perkiraan zonamu.',
+      }
     : targetCount === 0
-      ? { href: '/pilih-prodi', label: 'Pilih prodi' }
+      ? {
+          href: '/pilih-prodi',
+          label: 'Pilih prodi',
+          judul: 'Pilih prodi incaranmu',
+          detail: 'Pilih sampai 6 prodi untuk melihat perkiraan zonanya.',
+        }
       : !hasilZona
-        ? { href: '/pilih-prodi', label: 'Tinjau target untuk menghitung zona' }
+        ? {
+            href: '/pilih-prodi',
+            label: 'Tinjau target',
+            judul: 'Hitung zona dari target prodimu',
+            detail: 'Targetmu sudah ada, tetapi zonanya belum dihitung.',
+          }
         : !snbtSah
-          ? { href: '/portofolio', label: 'Perbaiki pilihan SNBT' }
-        : roadmapTuntas
-          ? { href: '/portofolio', label: 'Tinjau pilihan' }
-          : { href: '/roadmap', label: 'Lanjutkan roadmap' };
+          ? {
+              href: '/portofolio',
+              label: 'Perbaiki pilihan SNBT',
+              judul: 'Susunan pilihan SNBT belum sesuai aturan',
+              detail: 'Sesuaikan jenjang prodi agar pilihanmu bisa dipakai mendaftar.',
+            }
+          : roadmapTuntas
+            ? {
+                href: '/portofolio',
+                label: 'Tinjau pilihan',
+                judul: 'Semua langkah roadmap sudah selesai',
+                detail: 'Tinjau sekali lagi susunan pilihanmu.',
+              }
+            : {
+                href: '/roadmap',
+                label: 'Buka roadmap',
+                judul:
+                  langkahRoadmap?.judul ||
+                  (roadmapLoading ? 'Memuat langkah roadmap…' : 'Lihat langkah tiap jalur'),
+                detail: langkahRoadmap
+                  ? [
+                      langkahRoadmap.jalur,
+                      langkahRoadmap.ptn,
+                      langkahRoadmap.jadwal_referensi_2026 || 'Jadwal menyusul',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : '',
+              };
 
   const sliderRefleksi = [
     {
@@ -288,10 +335,18 @@ export default function DashboardSiswa() {
       </div>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
-        <h2 className="text-[16px] font-semibold text-[#123B70]">Langkah berikutnya</h2>
+        <div className="min-w-0 flex-1 basis-[260px]">
+          <h2 className="text-[13px] font-semibold text-[#0266B0]">Langkah berikutnya</h2>
+          <p className="mt-1 text-[17px] leading-[24px] font-semibold text-[#123B70]">
+            {langkahAktif.judul}
+          </p>
+          {langkahAktif.detail && (
+            <p className="mt-0.5 text-[13px] leading-[19px] text-[#475569]">{langkahAktif.detail}</p>
+          )}
+        </div>
         <Link
           href={langkahAktif.href}
-          className="inline-flex items-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0266B0]"
+          className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0266B0]"
         >
           {langkahAktif.label}
           <ArrowRight className="size-4" aria-hidden />
@@ -482,14 +537,14 @@ export default function DashboardSiswa() {
             </Link>
             <p className="mt-1 text-sm text-[#475569]">
               {roadmapSteps.length > 0
-                ? `${jumlahRoadmapSelesai} dari ${roadmapSteps.length} langkah ditandai selesai di perangkat ini.`
+                ? `${jumlahRoadmapSelesai} dari ${roadmapSteps.length} langkah ditandai selesai.`
                 : roadmapLoading ? 'Memuat langkah roadmap…' : 'Data langkah roadmap terbatas.'}
             </p>
           </div>
         </article>
 
         {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5">
+        <article className="flex flex-col gap-4 rounded-[16px] border border-[#DCE6F2] bg-[#F3F8FE] p-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[16px] font-semibold text-[#123B70]">
@@ -501,10 +556,27 @@ export default function DashboardSiswa() {
             </div>
             <p className="text-[13px] leading-[19px] text-[#475569]">
               {ciSesudah
-                ? `Tercatat: Arah ${ciSesudah.kejelasan_arah}/5 · Tekanan ${ciSesudah.tekanan_lingkungan}/5 · Siap ${ciSesudah.kesiapan_memutuskan}/5.`
+                ? 'Catatan terakhirmu setelah melihat peta zona:'
                 : 'Setelah melihat peta zonamu, seberapa tenang kamu melangkah sekarang?'}
             </p>
           </div>
+
+          {ciSesudah && !bukaCheckin && (
+            <dl className="space-y-2.5 text-[13px]">
+              {[
+                ['Kejelasan arah', ciSesudah.kejelasan_arah, LABEL_ARAH],
+                ['Tekanan pilihan', ciSesudah.tekanan_lingkungan, LABEL_TEKANAN],
+                ['Kesiapan melangkah', ciSesudah.kesiapan_memutuskan, LABEL_KESIAPAN],
+              ].map(([label, nilai, teks]) => (
+                <div key={label} className="flex items-center justify-between gap-2">
+                  <dt className="text-[#123B70]">{label}</dt>
+                  <dd className="font-semibold text-[#0266B0] tabular-nums">
+                    {nilai}/5 · {teks[nilai]}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
 
           {bukaCheckin ? (
             <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#DCE6F2] pt-3">
@@ -574,7 +646,7 @@ export default function DashboardSiswa() {
 
       {/* Kartu Arahan Pathy & Insight */}
       <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#DCE6F2] bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
+        <div className="flex flex-col items-start gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <Image
               src="/images/pathy/ikon-semangat.svg"
