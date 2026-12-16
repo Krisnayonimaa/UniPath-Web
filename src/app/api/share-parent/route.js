@@ -4,12 +4,18 @@ import { requireStudent } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { ShareLink } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { shareParentCreateSchema } from "@/lib/validasi/share";
 
 export async function POST(request) {
   try {
     const { session, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
+
+    const rate = await checkRateLimit(`share-parent:${session.uid}`, { limit: 10, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => ({}));
     const parsed = shareParentCreateSchema.safeParse(body);

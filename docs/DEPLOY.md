@@ -57,7 +57,7 @@ services:
   npm:
     image: jc21/nginx-proxy-manager:latest
     restart: unless-stopped
-    ports: ["80:80", "443:443", "81:81"]
+    ports: ["80:80", "443:443", "127.0.0.1:81:81"]
     volumes: ["./npm/data:/data", "./npm/letsencrypt:/etc/letsencrypt"]
 ```
 

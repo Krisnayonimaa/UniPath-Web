@@ -1,18 +1,13 @@
-import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
-import { AturanJalur, MapelPendukungTka, Prodi } from "@/lib/models";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { getCachedZoneData } from "@/lib/zone-data";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { buildPreviewProfil, zonePreviewSchema } from "@/lib/validasi/preview";
 import { DEFAULT_ATURAN_JALUR, hitungStrategiZona } from "@/lib/zona";
 
 export async function POST(request) {
   try {
-    const ipHeader =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "anon";
-
-    const rl = checkRateLimit(`zone-preview:${ipHeader}`, {
+    const ipHeader = getClientIp(request);
+    const rl = await checkRateLimit(`zone-preview:${ipHeader}`, {
       limit: 60,
       windowMs: 60_000,
     });
@@ -29,13 +24,7 @@ export async function POST(request) {
       return jsonZodError(parsed.error);
     }
 
-    await connectDB();
-
-    const [daftarProdi, petaMapelTka, aturanDb] = await Promise.all([
-      Prodi.find({}).lean(),
-      MapelPendukungTka.find({}).lean(),
-      AturanJalur.findOne({ kode: "default_2026" }).lean(),
-    ]);
+    const { daftarProdi, petaMapelTka, aturanDb } = await getCachedZoneData();
 
     const umum = parsed.data.pilihan_prodi || [];
     const pilihan = {

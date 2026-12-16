@@ -41,12 +41,9 @@ export function SiswaDataProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [portfolio, setPortfolio] = useState(null);
   const [checkins, setCheckins] = useState([]);
-  const [prodiList, setProdiList] = useState([]);
-  const [prodiLoaded, setProdiLoaded] = useState(false);
   const [roadmapSteps, setRoadmapSteps] = useState([]);
   const [roadmapLoaded, setRoadmapLoaded] = useState(false);
 
-  const prodiPromiseRef = useRef(null);
   const roadmapPromiseRef = useRef(null);
 
   const applySnapshot = useCallback((res) => {
@@ -103,25 +100,6 @@ export function SiswaDataProvider({ children }) {
     setCheckins((prev) => [checkin, ...prev]);
   }, []);
 
-  const ensureProdi = useCallback(() => {
-    if (prodiLoaded) return Promise.resolve(prodiList);
-    if (!prodiPromiseRef.current) {
-      prodiPromiseRef.current = fetch('/api/prodi')
-        .then((res) => res.json().catch(() => ({})))
-        .then((json) => {
-          const list = Array.isArray(json?.data) ? json.data : [];
-          setProdiList(list);
-          setProdiLoaded(true);
-          return list;
-        })
-        .catch(() => {
-          prodiPromiseRef.current = null;
-          return [];
-        });
-    }
-    return prodiPromiseRef.current;
-  }, [prodiLoaded, prodiList]);
-
   const ensureRoadmap = useCallback(() => {
     if (roadmapLoaded) return Promise.resolve(roadmapSteps);
     if (!roadmapPromiseRef.current) {
@@ -149,8 +127,6 @@ export function SiswaDataProvider({ children }) {
     profile,
     portfolio,
     checkins,
-    prodiList,
-    prodiLoading: !prodiLoaded,
     roadmapSteps,
     roadmapLoading: !roadmapLoaded,
     refresh,
@@ -158,7 +134,6 @@ export function SiswaDataProvider({ children }) {
     setProfile,
     setPortfolio,
     addCheckin,
-    ensureProdi,
     ensureRoadmap,
   };
 

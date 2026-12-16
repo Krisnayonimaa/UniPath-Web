@@ -1,13 +1,26 @@
 import { connectDB } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireSession, toUserJson } from "@/lib/auth";
 import {
   destroyImageKitAsset,
   isImageKitConfigured,
+  MAX_AVATAR_BYTES,
   uploadAvatarToImageKit,
   validateAvatarFile,
 } from "@/lib/imagekit";
 import { jsonError, jsonOk } from "@/lib/http";
 import { User } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+const MAX_BODY_BYTES = MAX_AVATAR_BYTES + 64 * 1024; // file + overhead multipart
+
+function isGambarValid(buf) {
+  const h = buf.subarray(0, 12);
+  return (
+    (h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff) || // JPEG
+    h.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) || // PNG
+    (h.subarray(0, 4).toString("latin1") === "RIFF" && h.subarray(8, 12).toString("latin1") === "WEBP")
+  );
+}
 
 export async function POST(request) {
   try {
@@ -19,6 +32,20 @@ export async function POST(request) {
         "Penyimpanan foto ImageKit belum aktif di server. Tambahkan IMAGEKIT_PRIVATE_KEY.",
         503
       );
+    }
+
+    const rate = await checkRateLimit(`avatar:${session.uid}`, {
+      limit: 5,
+      windowMs: 60 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return jsonError("Terlalu sering mengganti foto. Coba lagi nanti.", 429);
+    }
+
+    // Tolak sebelum formData() membaca seluruh body ke memori.
+    const panjang = Number(request.headers.get("content-length"));
+    if (!Number.isFinite(panjang) || panjang <= 0 || panjang > MAX_BODY_BYTES) {
+      return jsonError("Ukuran foto maksimal 2 MB agar halaman tetap cepat.", 413);
     }
 
     const formData = await request.formData().catch(() => null);
@@ -43,6 +70,9 @@ export async function POST(request) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (!isGambarValid(buffer)) {
+      return jsonError("Format foto harus JPG, PNG, atau WebP.", 400);
+    }
     const uploaded = await uploadAvatarToImageKit(buffer, file.type, {
       fileName: `avatar-${user._id.toString()}`,
     });
@@ -58,17 +88,7 @@ export async function POST(request) {
     }
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: user.avatar_url || "",
-        avatar_source: user.avatar_source || "imagekit",
-      },
+      user: toUserJson(user),
     });
   } catch (err) {
     console.error("[API /account/avatar POST]", err);

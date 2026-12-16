@@ -9,7 +9,7 @@ import {
   Prodi,
   RoadmapLangkah,
   User,
-} from "../src/lib/models/index.js";
+} from "../src/lib/models/index.js"; // memuat semua model ke mongoose.models
 import { DEFAULT_ATURAN_JALUR } from "../src/lib/zona/defaults.js";
 
 function loadEnvIfPresent() {
@@ -304,7 +304,10 @@ async function seedMapelTkaDefault() {
 }
 
 async function seedDemoUsers() {
-  const demoPass = process.env.DEMO_USER_PASSWORD || "UniPathDemo2026!";
+  const demoPass = process.env.DEMO_USER_PASSWORD;
+  if (!demoPass) {
+    throw new Error("DEMO_USER_PASSWORD wajib diisi (set di .env.local) untuk seed akun demo.");
+  }
   const hash = await bcrypt.hash(demoPass, 10);
 
   await User.updateOne(
@@ -342,6 +345,11 @@ async function main() {
   const { dataDir, withDemo } = parseArgs(process.argv.slice(2));
 
   await connectDB();
+  // autoIndex mati di produksi (db.js), jadi index unik (email, token, dll.) dibuat di sini. Aditif, tidak menghapus index lain.
+  // Gagal bila data lama sudah memuat duplikat: bersihkan dulu, jangan diabaikan.
+  for (const model of Object.values(mongoose.models)) {
+    await model.createIndexes();
+  }
   await seedAturan();
   await seedProdi(dataDir);
   await seedRoadmap(dataDir);

@@ -8,3 +8,4 @@ export { MapelPendukungTka } from "./MapelPendukungTka.js";
 export { AturanJalur } from "./AturanJalur.js";
 export { RoadmapLangkah } from "./RoadmapLangkah.js";
 export { AiUsageAggregate } from "./AiUsageAggregate.js";
+export { RateLimit } from "./RateLimit.js";
