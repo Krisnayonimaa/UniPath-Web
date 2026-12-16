@@ -23,6 +23,32 @@ function getItemKey(item) {
   return item?.kode_prodi || `${item?.ptn}-${item?.jenjang}-${item?.nama_prodi}`;
 }
 
+function KerangkaHasil() {
+  return (
+    <div className="space-y-5">
+      <p role="status" className="text-[14px] font-medium text-[#123B70]">
+        Menghitung zona dari data peminat dan daya tampung. Biasanya kurang dari 10 detik.
+      </p>
+      <div aria-hidden className="grid animate-pulse gap-4 motion-reduce:animate-none md:grid-cols-2">
+        {['snbp', 'snbt'].map((id) => (
+          <div key={id} className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="h-5 w-28 rounded bg-[#D5DEE9]" />
+              <div className="h-5 w-32 rounded-full bg-[#E8F4FF]" />
+            </div>
+            <div className="space-y-3 rounded-[10px] border border-[#D5DEE9] bg-white p-4 pl-5">
+              <div className="h-5 w-3/5 rounded bg-[#D5DEE9]" />
+              <div className="h-6 w-28 rounded-full bg-[#E8F4FF]" />
+              <div className="h-4 w-4/5 rounded bg-[#EDF0F3]" />
+              <div className="h-4 w-2/3 rounded bg-[#EDF0F3]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function CekZonaCepat({ prodiList = [] }) {
   const [statusEligible, setStatusEligible] = useState('ELIGIBLE');
   const [rataRapor, setRataRapor] = useState('');
@@ -340,7 +366,8 @@ export default function CekZonaCepat({ prodiList = [] }) {
       </form>
 
       {/* Hasil Simulasi */}
-      {hasil && (
+      {loading && <KerangkaHasil />}
+      {!loading && hasil && (
         <div className="ux-fade-up space-y-5">
           <div className="flex items-start gap-2.5 rounded-[10px] bg-[#D5DEE9] px-3.5 py-2.5 text-[13px] leading-[18px] text-[#123B70]">
             <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />

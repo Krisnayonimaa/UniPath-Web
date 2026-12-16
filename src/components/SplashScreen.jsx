@@ -24,11 +24,12 @@ const DEKOR = [
 const JUDUL = 'Pilih jalur PTN dengan kepala dingin'.split(' ');
 const POSE_MELAMBAI = ['/images/pathy/pathy-halo-melambai-1.svg', '/images/pathy/pathy-halo-melambai-2.svg'];
 
-// Parameter kecepatan splash. 1 = kecepatan asli (cepat), 0.7 = bawaan, 0.5 = dua kali lebih lambat.
-// Dikali ke semua gerak di splash-screen.css lewat --tempo dan ke lama tampil di bawah.
-export const KECEPATAN_BAWAAN = 0.7;
-const DASAR_TAMPIL_MS = 2400; // lama tampil pada kecepatan 1
-const DASAR_KELUAR_MS = 600; // lama penutupan pada kecepatan 1
+// Parameter kecepatan splash. 1 = bawaan (total 800 ms), 0.5 = dua kali lebih lambat.
+export const KECEPATAN_BAWAAN = 1;
+const DASAR_TAMPIL_MS = 600; // lama tampil pada kecepatan 1
+const DASAR_KELUAR_MS = 200; // lama penutupan pada kecepatan 1
+// Gerak di splash-screen.css dirancang untuk tampil 2400 ms; --tempo memadatkannya ke lama tampil.
+const RANCANGAN_CSS_MS = 2400;
 
 export default function SplashScreen({
   onSelesai,
@@ -37,10 +38,11 @@ export default function SplashScreen({
   durasiKeluarMs,
   teksStatus = 'Memuat data peminat 2025 dan daya tampung 2026…',
 }) {
-  const tempo = 1 / Math.max(0.25, Math.min(2, kecepatan));
+  const pengali = 1 / Math.max(0.25, Math.min(2, kecepatan));
   // durasiMs dan durasiKeluarMs, bila diberikan, menimpa hitungan dari kecepatan
-  durasiMs ??= Math.round(DASAR_TAMPIL_MS * tempo);
-  durasiKeluarMs ??= Math.round(DASAR_KELUAR_MS * tempo);
+  durasiMs ??= Math.round(DASAR_TAMPIL_MS * pengali);
+  durasiKeluarMs ??= Math.round(DASAR_KELUAR_MS * pengali);
+  const tempo = durasiMs / RANCANGAN_CSS_MS;
   const [sedangKeluar, setSedangKeluar] = useState(false);
   const selesai = useEffectEvent(() => onSelesai?.());
 
@@ -74,7 +76,6 @@ export default function SplashScreen({
         width={260}
         height={78}
         priority
-        unoptimized
         className="splash-logo relative z-10 h-[60px] w-[200px] object-contain md:h-[78px] md:w-[260px]"
       />
 

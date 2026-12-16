@@ -12,7 +12,6 @@ import {
   Mail,
   X,
 } from 'lucide-react';
-import SplashScreen from '@/components/SplashScreen';
 import { BlurText, FadeContent } from '@/components/ui/reactbits';
 
 const DAFTAR_SEKOLAH_BALI = [
@@ -54,9 +53,8 @@ const DAFTAR_SEKOLAH_BALI = [
   'SMKN 1 Negara', 'SMKN 2 Negara', 'SMKN 3 Negara', 'SMKN 4 Negara',
 ];
 
-export default function KrisnaAuthView({ initialMode = 'login', showSplash = false }) {
+export default function KrisnaAuthView({ initialMode = 'login' }) {
   const router = useRouter();
-  const [tampilkanSplash, setTampilkanSplash] = useState(showSplash);
   const [modeHalaman, setModeHalaman] = useState(initialMode);
   const [sedangTransisiHalaman, setSedangTransisiHalaman] = useState(false);
 
@@ -225,16 +223,6 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
       return;
     }
     setTampilkanAlertEmail(true);
-  }
-
-  if (tampilkanSplash) {
-    return (
-      <SplashScreen
-        durasiMs={2400}
-        durasiKeluarMs={400}
-        onSelesai={() => setTampilkanSplash(false)}
-      />
-    );
   }
 
   const adalahDaftar = modeHalaman === 'register';

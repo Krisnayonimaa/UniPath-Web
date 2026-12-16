@@ -147,6 +147,40 @@ function renderFormattedText(text) {
   );
 }
 
+// Fungsi tetap di luar komponen agar hanya menggulir sekali, saat gelembung muncul.
+function gulirKeTampak(el) {
+  el?.scrollIntoView({ block: 'nearest' });
+}
+
+function GelembungMengetik() {
+  return (
+    <div
+      ref={gulirKeTampak}
+      role="status"
+      className="flex items-center gap-2.5 rounded-[12px] bg-[#E8F4FF] px-3.5 py-2.5 text-[13px] leading-[19px] text-[#123B70]"
+    >
+      <Image
+        src="/images/pathy/ikon-halo.svg"
+        alt=""
+        width={236}
+        height={228}
+        unoptimized
+        className="h-8 w-auto shrink-0"
+      />
+      <span>Pathy sedang menyusun jawaban</span>
+      <span aria-hidden className="flex items-center gap-1">
+        {[0, 150, 300].map((jeda) => (
+          <span
+            key={jeda}
+            className="size-1.5 animate-bounce rounded-full bg-[#0277CF] motion-reduce:animate-none"
+            style={{ animationDelay: `${jeda}ms` }}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export default function BotKonsulDrawer({ inline = false }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -435,6 +469,7 @@ export default function BotKonsulDrawer({ inline = false }) {
             </div>
           ))
         )}
+        {kirim && <GelembungMengetik />}
       </div>
 
       {errorMsg && (
