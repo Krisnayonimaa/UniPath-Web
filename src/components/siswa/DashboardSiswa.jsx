@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AlertTriangle,
+  ArrowRight,
   CalendarClock,
   ChevronRight,
   GitCompareArrows,
@@ -153,6 +154,9 @@ export default function DashboardSiswa() {
       href: '/check-in',
     },
   ];
+
+  // Satu langkah berikutnya: item progres pertama yang belum selesai.
+  const langkahAktif = progresItems.find((p) => !p.selesai);
 
   const sliderRefleksi = [
     {
@@ -329,6 +333,18 @@ export default function DashboardSiswa() {
               ))}
             </ul>
           </div>
+
+          <Link
+            href={langkahAktif ? langkahAktif.href : '/rencana-b'}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
+          >
+            <span>
+              {langkahAktif
+                ? `Langkah berikutnya: ${langkahAktif.label}`
+                : 'Langkah dasar beres. Siapkan Rencana B'}
+            </span>
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </article>
 
         {/* Kartu Arahan Pathy & Insight */}
