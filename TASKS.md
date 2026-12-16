@@ -63,4 +63,21 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Pasang key produksi (ImageKit + 3 provider multi-key AI) di Vercel Environment Variables + uji live upload & AI lulus (Satria, 14 Des)
 - [x] Akun demo dengan data contoh (`juri.demo@unipath.id`) (Satria)
 - [ ] Video demo (Dika, sebelum 17 Des)
-- [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB)
+- [ ] Cek tautan publik dari perangkat lain & kumpulkan karya (Semua, sebelum 18 Des 2026, 23.59 WIB) — cek dari laptop/jaringan lain lulus 15 Des (lihat `docs/TEST_PLAN.md` K4), tinggal kumpulkan karya
+
+## Performa beranda (Satria, 15 Des · branch satria/performa-beranda-100)
+
+- [x] Ukur baseline PSI: Performance 61 mobile / 60 desktop, TBT 16.360 ms (`docs/PERFORMA.md`)
+- [x] Hentikan loop WebGL tak berujung dan inisialisasi ganda canvas di `GradientASCII.jsx`
+- [x] `CountUp`/`SpotlightCard` tanpa `setState` per frame; `FadeContent` dibatasi delay/durasi
+- [x] Optimasi gambar `next/image` + `localPatterns`, hapus `unoptimized` pada hero dan LogoLoop
+- [x] `BlurText`, `LogoLoop`, `Reveal` menjadi Server Component murni CSS (`reveal.jsx`)
+- [x] Poster statis ASCII untuk perangkat lemah; animasi hanya saat interaksi pointer
+- [x] Kontras label kecil lolos AA → Accessibility 100 di PSI
+- [x] Median 3 run mobile + 3 run desktop = **100/100/100/100** (15 Des 17:57, LCP mobile 1,3 s, TBT 0–20 ms)
+- [x] Mode gelap & `prefers-reduced-motion` di produksi: poster tetap, animasi tidak hidup (diverifikasi puppeteer)
+- [x] Throttle CPU 6× (Chrome, 390 px): siap ketuk 468 ms, ketuk → pindah 689 ms, LCP 300 ms, 0 long task
+- [ ] Uji HP Android fisik (throttle emulasi tidak mewakili perangkat kelas bawah nyata)
+- [x] Verifikasi PSI di produksi `unipath-gules.vercel.app` — median 100 mobile & desktop
+- [x] PR #28 ke `main`
+- [x] Regresi `docs/TEST_PLAN.md` A–F di produksi, hasil di bagian G: Z/V 25/25 tes, P1–P9, A1–A2 & A4, U1–U6, K1–K5 lulus; A3 menyimpang (25 pesan/jam), K4 belum

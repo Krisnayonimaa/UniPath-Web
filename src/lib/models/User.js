@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    sesi_versi: {
+      type: Number,
+      default: 0,
+    },
     jenis_kelamin: {
       type: String,
       enum: ["L", "P", ""],

@@ -1,10 +1,18 @@
+import { Suspense } from 'react';
 import ProdiExplorer from '@/components/publik/ProdiExplorer';
+import { KerangkaProdi, ProdiGagalMuat } from '@/components/publik/ProdiStatusMuat';
+import { ambilProdiSaatRequest } from '@/lib/prodi-data';
 
 export const metadata = {
   title: 'Data Prodi dan Sumber · UniPath',
   description:
     'Data publik 133 program studi UNUD, Undiksha, dan PNB dari SNPMB dan laman resmi PTN. Bisa dibuka tanpa akun.',
 };
+
+async function DaftarProdi() {
+  const prodi = await ambilProdiSaatRequest('/prodi');
+  return prodi ? <ProdiExplorer initialData={prodi} /> : <ProdiGagalMuat />;
+}
 
 export default function ProdiPublikPage() {
   return (
@@ -18,7 +26,9 @@ export default function ProdiPublikPage() {
         </p>
       </div>
 
-      <ProdiExplorer />
+      <Suspense fallback={<KerangkaProdi />}>
+        <DaftarProdi />
+      </Suspense>
     </div>
   );
 }

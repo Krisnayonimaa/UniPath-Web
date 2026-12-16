@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
@@ -10,13 +10,9 @@ function formatKeketatan(dt, peminat) {
   return `${((dt / peminat) * 100).toFixed(2)}%`;
 }
 
-export default function BandingkanProdiView() {
-  const { portfolio, prodiList, prodiLoading: loading, ensureProdi } = useSiswaData();
+export default function BandingkanProdiView({ prodiList }) {
+  const { portfolio } = useSiswaData();
   const [customSlots, setCustomSlots] = useState(null);
-
-  useEffect(() => {
-    ensureProdi();
-  }, [ensureProdi]);
 
   const defaultSlots = useMemo(() => {
     if (prodiList.length === 0) return ['', '', ''];
@@ -101,7 +97,6 @@ export default function BandingkanProdiView() {
             </span>
             <select
               value={slots[i]}
-              disabled={loading}
               onChange={(e) => {
                 const copy = [...slots];
                 copy[i] = e.target.value;
