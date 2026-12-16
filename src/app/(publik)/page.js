@@ -675,33 +675,24 @@ export default async function LandingPage() {
                   Susun <span className="text-[#0277CF] dark:text-[#028DEE]">Rencana A dan B</span> dari sekarang
                 </h2>
                 <p className="text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                  Masukkan email untuk mulai memetakan peluang UNUD, Undiksha, dan PNB. Datamu tetap milikmu.
+                  Mulai dari nilai rapormu, lalu lihat peluang UNUD, Undiksha, dan PNB. Datamu tetap milikmu.
                 </p>
               </div>
 
               <div className="w-full max-w-[440px]">
-                <form action="/daftar" method="get" className="flex flex-col gap-2.5 sm:flex-row">
-                  <label htmlFor="cta-email" className="sr-only">
-                    Alamat email
-                  </label>
-                  <input
-                    id="cta-email"
-                    name="email"
-                    type="email"
-                    placeholder="nama@email.com"
-                    className="h-12 w-full min-w-0 shrink-0 rounded-[8px] border border-[#D5DEE9] bg-white px-4 text-[16px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none sm:h-11 sm:flex-1 sm:text-[14px] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:placeholder:text-[#9BB5D6]"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[15px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98] sm:h-11 sm:text-[14px]"
-                  >
-                    <span>Buat akun gratis</span>
-                    <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
-                  </button>
-                </form>
+                <Link
+                  href="/daftar"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[15px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98] sm:h-11 sm:text-[14px]"
+                >
+                  <span>Buat akun gratis</span>
+                  <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
+                </Link>
                 <p className="mt-2 text-[12px] text-[#6B6B6B] dark:text-[#9BB5D6]">
                   Sudah punya akun?{' '}
-                  <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]">
+                  <Link
+                    href="/masuk"
+                    className="inline-flex min-h-6 items-center font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]"
+                  >
                     Masuk di sini
                   </Link>
                 </p>
