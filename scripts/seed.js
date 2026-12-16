@@ -134,7 +134,7 @@ async function seedAturan() {
     { $set: DEFAULT_ATURAN_JALUR },
     { upsert: true }
   );
-  console.log("✔ aturan_jalur (default_2026) tersimpan.");
+  console.log(`✔ aturan_jalur (${DEFAULT_ATURAN_JALUR.kode}) tersimpan.`);
 }
 
 async function seedProdi(dataDir) {
