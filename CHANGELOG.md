@@ -4,6 +4,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Perbaikan** — Header beranda di Vercel dirender sebagai halaman biasa lalu berganti saat hidrasi (React error #418), karena server membaca rute `/index`. `SiteHeader` kini menyamakan `/index` dengan `/`.
 - **Ubah** — Maskot Pathy di splash memakai gaya boneka rajut (wol biru, visor gelap, mata pie-cut). Sumber: component set `maskot/Pathy rajut` di Figma, 44 varian pose dan gerak, diekspor ke `public/images/pathy/` sebagai SVG berlatar transparan. Maskot di halaman lain masih versi lama.
 - **Tambah** — Halaman `/splash` dari frame Figma "00a Splash screen" (mobile, tablet, desktop): gradasi biru, logo, maskot Pathy, bilah progres, lalu pindah ke beranda. Tampil sekali per sesi tab di awal beranda (`SplashAwal`) dan tetap bisa dibuka di `/splash`.
 - **Perbaiki** — Foto galeri beranda tidak lagi terpotong: kartu memakai rasio 4:3 (bukan tinggi tetap), posisi gambar condong ke atas agar kepala utuh, dan foto "Menuju kampus tujuan" dipotong ulang agar wajah terlihat.

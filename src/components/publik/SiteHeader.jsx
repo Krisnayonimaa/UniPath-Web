@@ -47,7 +47,9 @@ const NAV = [
 ];
 
 export default function SiteHeader() {
-  const pathname = usePathname();
+  const rute = usePathname();
+  // Prerender ulang di Vercel memberi '/index' untuk beranda; samakan agar hidrasi cocok.
+  const pathname = rute === '/index' ? '/' : rute;
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [menutup, setMenutup] = useState(false);
   const [isDark, setIsDark] = useState(false);
