@@ -24,12 +24,23 @@ const DEKOR = [
 const JUDUL = 'Pilih jalur PTN dengan kepala dingin'.split(' ');
 const POSE_MELAMBAI = ['/images/pathy/pathy-halo-melambai-1.svg', '/images/pathy/pathy-halo-melambai-2.svg'];
 
+// Parameter kecepatan splash. 1 = kecepatan asli (cepat), 0.7 = bawaan, 0.5 = dua kali lebih lambat.
+// Dikali ke semua gerak di splash-screen.css lewat --tempo dan ke lama tampil di bawah.
+export const KECEPATAN_BAWAAN = 0.7;
+const DASAR_TAMPIL_MS = 2400; // lama tampil pada kecepatan 1
+const DASAR_KELUAR_MS = 600; // lama penutupan pada kecepatan 1
+
 export default function SplashScreen({
   onSelesai,
-  durasiMs = 2400,
-  durasiKeluarMs = 600,
+  kecepatan = KECEPATAN_BAWAAN,
+  durasiMs,
+  durasiKeluarMs,
   teksStatus = 'Memuat data resmi SNPMB 2027…',
 }) {
+  const tempo = 1 / Math.max(0.25, Math.min(2, kecepatan));
+  // durasiMs dan durasiKeluarMs, bila diberikan, menimpa hitungan dari kecepatan
+  durasiMs ??= Math.round(DASAR_TAMPIL_MS * tempo);
+  durasiKeluarMs ??= Math.round(DASAR_KELUAR_MS * tempo);
   const [sedangKeluar, setSedangKeluar] = useState(false);
   const selesai = useEffectEvent(() => onSelesai?.());
 
@@ -46,7 +57,7 @@ export default function SplashScreen({
     <div
       data-keluar={sedangKeluar}
       className="splash relative flex min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
-      style={{ '--durasi': `${durasiMs}ms`, '--keluar': `${durasiKeluarMs}ms` }}
+      style={{ '--tempo': tempo, '--durasi': `${durasiMs}ms`, '--keluar': `${durasiKeluarMs}ms` }}
     >
       {DEKOR.map((d) => (
         <div

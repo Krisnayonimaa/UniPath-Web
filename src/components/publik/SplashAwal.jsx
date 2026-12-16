@@ -7,7 +7,10 @@
  * ada kedipan biru. Tab baru memutarnya lagi. Tanpa JavaScript, <noscript> menyembunyikannya.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import SplashScreen from '@/components/SplashScreen';
+import SplashScreen, { KECEPATAN_BAWAAN } from '@/components/SplashScreen';
+
+// Kecepatan splash di beranda: 1 = cepat, makin kecil makin lambat (0.5 = dua kali lebih lambat).
+const KECEPATAN = KECEPATAN_BAWAAN;
 
 const KUNCI = 'unipath-splash-dilihat';
 
@@ -40,6 +43,7 @@ export default function SplashAwal() {
         <style>{'#splash-awal{display:none}'}</style>
       </noscript>
       <SplashScreen
+        kecepatan={KECEPATAN}
         onSelesai={() => {
           try {
             sessionStorage.setItem(KUNCI, '1');
