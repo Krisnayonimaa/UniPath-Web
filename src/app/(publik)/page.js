@@ -302,7 +302,7 @@ export default async function LandingPage() {
           className="pointer-events-none absolute inset-0 z-[1] hidden md:block dark:hidden"
           style={{
             background:
-              'radial-gradient(ellipse 50% 56% at 24% 62%, rgba(247,250,253,0.92) 0%, rgba(247,250,253,0.72) 48%, rgba(247,250,253,0) 84%)',
+              'radial-gradient(ellipse 50% 56% at 24% 62%, rgba(247,250,253,0.96) 0%, rgba(247,250,253,0.84) 48%, rgba(247,250,253,0) 84%)',
           }}
         />
         <div
@@ -318,13 +318,13 @@ export default async function LandingPage() {
           className="pointer-events-none absolute inset-0 z-[1] hidden md:dark:block"
           style={{
             background:
-              'radial-gradient(ellipse 54% 56% at 24% 56%, rgba(11,25,46,0.86) 0%, rgba(11,25,46,0.56) 50%, rgba(11,25,46,0) 86%)',
+              'radial-gradient(ellipse 54% 56% at 24% 56%, rgba(11,25,46,0.93) 0%, rgba(11,25,46,0.68) 50%, rgba(11,25,46,0) 86%)',
           }}
         />
         <div className="relative z-10 mx-auto grid w-full max-w-[1120px] items-center gap-10 px-4 pt-[96px] pb-14 md:grid-cols-12 md:px-8 md:pt-[116px] md:pb-16 xl:px-0">
           {/* Hero Kiri */}
           <div className="flex flex-col gap-4 md:col-span-6">
-            <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] dark:text-[#F7FAFD] md:text-[50px]">
+            <h1 className="font-heading text-[38px] leading-[1.1] text-[#0E2A4F] dark:text-white md:text-[50px]">
               <BlurText text="Pilih jalur PTN" stepMs={55} />
               <br />
               <BlurText text="dengan" delay={140} stepMs={55} />{' '}
@@ -332,7 +332,7 @@ export default async function LandingPage() {
                 text="kepala dingin."
                 delay={210}
                 stepMs={55}
-                className="text-[#028DEE] dark:text-[#7CC8FF]"
+                className="text-[#0266B0] dark:text-[#8ED0FF]"
               />
             </h1>
 
@@ -386,14 +386,14 @@ export default async function LandingPage() {
                   <p className="font-semibold text-[#123B70] dark:text-[#F7FAFD]">
                     {punyaStatSiswa ? (
                       <>
-                        <CountUp to={totalSiswa} suffix="+" duration={800} /> siswa Bali sudah cek peluang
+                        <CountUp to={totalSiswa} suffix="+" duration={800} /> anak SMA/SMK Bali sudah cek peluang
                       </>
                     ) : (
-                      'Dipakai siswa SMA/SMK Bali cek peluang'
+                      'Anak SMA/SMK di Bali sudah cek peluang di sini'
                     )}
                   </p>
                   <p className="text-[#6B6B6B] dark:text-[#9BB5D6]">
-                    SNBP, SNBT, dan Mandiri · 100% gratis
+                    SNBP, SNBT, Mandiri. Semua gratis.
                   </p>
                 </div>
               </div>

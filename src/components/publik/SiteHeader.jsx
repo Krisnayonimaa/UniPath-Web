@@ -341,7 +341,7 @@ export default function SiteHeader() {
               className={cn(
                 'inline-flex size-9 cursor-pointer items-center justify-center rounded-full backdrop-blur-xs transition-colors active:scale-[0.95]',
                 onHeroTop
-                  ? 'bg-white/15 text-white hover:bg-white/25 dark:bg-[#0D213F]/55 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
+                  ? 'bg-transparent text-white hover:bg-white/15 dark:bg-transparent dark:text-[#D2A24E] dark:hover:bg-white/10'
                   : 'bg-white/70 text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
               )}
             >
@@ -393,7 +393,7 @@ export default function SiteHeader() {
               className={cn(
                 'h-9 cursor-pointer items-center justify-center gap-2 rounded-full border px-3.5 font-sans text-[13.5px] font-semibold transition-all active:scale-[0.97] lg:hidden',
                 onHeroTop
-                  ? 'border-white/30 bg-white/15 text-white hover:bg-white/25'
+                  ? 'border-white/25 bg-transparent text-white hover:bg-white/15'
                   : 'border-[#D5DEE9] bg-white text-[#123B70] hover:bg-[#F7FAFD] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD]',
                 polos ? 'hidden' : 'inline-flex'
               )}

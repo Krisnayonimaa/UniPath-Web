@@ -2,6 +2,14 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-16 · satria/performa-beranda-100
+
+- **Perbaiki (beranda):** header tidak lagi memakai latar putih atau chip putih saat berada di atas hero, baik mode terang maupun gelap; latar `bg-white/90` baru muncul setelah scroll 40 px. Tombol tema dan tombol menu memakai latar transparan di posisi ini.
+- **Perbaiki (beranda):** heading hero `#123B70` di atas glyph ASCII biru diganti `#0E2A4F` (terang) dan putih (gelap), kata aksen `#028DEE` → `#0266B0` / `#8ED0FF`; scrim radial di area teks dinaikkan (terang 0,96/0,84; gelap 0,93/0,68) agar teks terbaca.
+- **Ubah (beranda):** copy bukti sosial menjadi "Anak SMA/SMK di Bali sudah cek peluang di sini" dan "SNBP, SNBT, Mandiri. Semua gratis." Lebih dekat ke bahasa harian.
+- **Perbaiki (a11y):** tautan daftar di `PublikFooter.jsx` diberi `min-h-6` agar target ketuk 24 px sesuai WCAG 2.2 SC 2.5.8.
+- **Tambah (dokumen):** `flowchart.md` (alur pengunjung, siswa, admin, orang tua, kontrak API), `docs/UX-RESEARCH.md` (aturan UX tersirat per halaman + sumber primer), `docs/RENCANA-BERANDA.md` (rencana hero dan CTA), dan `docs/figma/*.svg` (ekspor enam diagram untuk Figma).
+
 ## 2026-12-15 · satria/performa-beranda-100
 
 - **Perbaiki (Fase 3 performa):** `GET /api/checkin` dibatasi 200 catatan terbaru; `requireSession`/`requireStudent`/`requireAdmin` kini meneruskan user ramping tanpa `password_hash`, sehingga `GET /api/profile` tidak query user yang sama dua kali. Rate-limit tetap keputusan `shortcut:` per proses. Test `tests/fase3.test.js`, total 37/37 lulus.

@@ -88,7 +88,7 @@ export default function PublikFooter() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="transition-colors hover:text-[#0277CF] dark:hover:text-[#028DEE]"
+                        className="inline-flex min-h-6 items-center transition-colors hover:text-[#0277CF] dark:hover:text-[#028DEE]"
                       >
                         {item.label}
                       </Link>
@@ -109,7 +109,7 @@ export default function PublikFooter() {
                         href={item.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 transition-colors hover:text-[#0277CF] dark:hover:text-[#028DEE]"
+                        className="inline-flex min-h-6 items-center gap-1 transition-colors hover:text-[#0277CF] dark:hover:text-[#028DEE]"
                       >
                         <span>{item.label}</span>
                         <ArrowUpRight className="size-3.5 text-[#94A3B8]" aria-hidden />
@@ -129,7 +129,7 @@ export default function PublikFooter() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="transition-colors hover:text-[#0277CF] dark:hover:text-[#028DEE]"
+                        className="inline-flex min-h-6 items-center transition-colors hover:text-[#0277CF] dark:hover:text-[#028DEE]"
                       >
                         {item.label}
                       </Link>
