@@ -55,21 +55,23 @@ export async function POST(request) {
     if (pilihan.pilihan_mandiri.length > 0) inc.simulasi_mandiri = 1;
     // Dua tulisan independen: jalankan bersamaan agar tidak menunggu dua round-trip ke Atlas.
     await Promise.all([
-      Portfolio.findOneAndUpdate(
-        { user_id: session.uid },
-        {
-          $set: {
-            user_id: session.uid,
-            pilihan_snbp: pilihan.pilihan_snbp,
-            pilihan_snbt: pilihan.pilihan_snbt,
-            pilihan_mandiri: pilihan.pilihan_mandiri,
-            hasil_zona: hasilKalkulasi,
-            hasil_validasi: hasilKalkulasi.validasi,
-            skenario_f3: hasilKalkulasi.skenario_f3,
+      // Hasil simulasi "lolos SNBP" (F3) hanya dikembalikan, tidak disimpan sebagai hasil zona asli.
+      !parsed.data.simulasi_lolos_snbp &&
+        Portfolio.findOneAndUpdate(
+          { user_id: session.uid },
+          {
+            $set: {
+              user_id: session.uid,
+              pilihan_snbp: pilihan.pilihan_snbp,
+              pilihan_snbt: pilihan.pilihan_snbt,
+              pilihan_mandiri: pilihan.pilihan_mandiri,
+              hasil_zona: hasilKalkulasi,
+              hasil_validasi: hasilKalkulasi.validasi,
+              skenario_f3: hasilKalkulasi.skenario_f3,
+            },
           },
-        },
-        { upsert: true, returnDocument: "after" }
-      ),
+          { upsert: true, returnDocument: "after" }
+        ),
       recordDailyAggregate(inc),
     ]);
 
