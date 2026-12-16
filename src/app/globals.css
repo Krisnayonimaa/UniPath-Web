@@ -337,7 +337,8 @@ input[type="search"]::-webkit-search-cancel-button {
   .dark [class~="bg-[#D5DEE9]"]:not([class*="dark:"]) {
     background-color: #1e3a63;
   }
-  .dark [class~="bg-[#E4F3EA]"]:not([class*="dark:"]) {
+  .dark [class~="bg-[#E4F3EA]"]:not([class*="dark:"]),
+  .dark [class~="bg-[#E2F3E9]"]:not([class*="dark:"]) {
     background-color: #143d29;
   }
   .dark [class~="bg-[#F8E9E6]"]:not([class*="dark:"]) {
@@ -364,7 +365,8 @@ input[type="search"]::-webkit-search-cancel-button {
   .dark [class~="text-[#028DEE]"]:not([class*="dark:"]) {
     color: #8ed0ff;
   }
-  .dark [class~="text-[#1D7347]"]:not([class*="dark:"]) {
+  .dark [class~="text-[#1D7347]"]:not([class*="dark:"]),
+  .dark [class~="text-[#216947]"]:not([class*="dark:"]) {
     color: #7be0a8;
   }
   .dark [class~="text-[#8A6420]"]:not([class*="dark:"]) {
