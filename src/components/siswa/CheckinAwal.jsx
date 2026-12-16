@@ -11,15 +11,15 @@ import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 const PERTANYAAN = [
   {
     key: 'kejelasan_arah',
-    label: 'Seberapa bingung kamu memilih jalur?',
+    label: 'Seberapa jelas arah pilihan jalurmu?',
     kiri: 'Sedikit',
     kanan: 'Sangat',
     skalaLabel: {
-      1: 'Sudah cukup jelas',
-      2: 'Sedikit bingung',
+      1: 'Sangat bingung',
+      2: 'Cukup bingung',
       3: 'Masih ragu-ragu',
-      4: 'Cukup bingung',
-      5: 'Sangat bingung',
+      4: 'Sudah cukup jelas',
+      5: 'Sangat jelas',
     },
   },
   {
