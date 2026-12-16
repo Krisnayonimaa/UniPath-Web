@@ -506,7 +506,7 @@ export default function AdminDashboard() {
             )}
             </section>
           </main>
-          <SiteFooter variant="dashboard" />
+          <SiteFooter />
         </div>
       </div>
     </div>

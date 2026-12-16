@@ -7,7 +7,7 @@
   --ink: #123b70;
   position: relative;
   width: 100%;
-  height: 486px;
+  height: 500px;
   overflow: hidden;
   color: var(--ink);
   font-family: inherit;
@@ -34,7 +34,7 @@
   position: absolute;
   z-index: 5;
   left: 50%;
-  top: 0;
+  top: 20px;
   width: 60px;
   height: 60px;
   margin-left: -30px;
@@ -64,7 +64,7 @@
   position: absolute;
   z-index: 5;
   left: 50%;
-  top: 74px;
+  top: 96px;
   pointer-events: none;
 }
 .rch .cen {
@@ -118,10 +118,7 @@
 .rch .crowd {
   position: absolute;
   z-index: 2;
-  left: 0;
-  right: 0;
-  top: 126px;
-  height: 360px;
+  inset: 0;
   pointer-events: none;
 }
 /* garis Open Peeps hitam: di mode gelap dibalik agar terbaca */
@@ -292,6 +289,12 @@
     opacity: 0;
   }
 }
+@media (max-width: 639px) {
+  .rch {
+    height: 400px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rch *,
   .hero-ph::after {

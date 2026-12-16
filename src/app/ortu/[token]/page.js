@@ -29,7 +29,7 @@ export default function OrtuTokenPage({ params }) {
           <OrtuContent params={params} />
         </Suspense>
       </main>
-      <SiteFooter variant="compact" />
+      <SiteFooter />
     </div>
   );
 }

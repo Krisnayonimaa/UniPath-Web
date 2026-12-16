@@ -3,10 +3,11 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
+  Calculator,
 } from 'lucide-react';
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
-import ScrollFAQAccordion from '@/components/ui/scroll-faqaccordion';
+import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
 import { getPublikStats } from '@/lib/publik-stats';
 import {
@@ -109,13 +110,13 @@ export default async function LandingPage() {
           </Reveal>
         </div>
 
-        <div className="relative z-10 mt-8">
+        <div className="relative z-10 mt-4">
           <HeroKerumunanLazy />
-          <p className="pb-5 text-center text-[12px] text-[#6B6B6B] dark:text-[#9BB5D6]">
-            Ilustrasi contoh alur, bukan data siswa sungguhan. Zona selalu berupa perkiraan.
-          </p>
         </div>
       </section>
+      <p className="px-4 py-3.5 text-center text-[13px] leading-[19px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+        Ilustrasi contoh alur, bukan data siswa sungguhan. Zona selalu berupa perkiraan.
+      </p>
 
       {/* 3. Tiga langkah, lima menit. */}
       <section
@@ -273,149 +274,100 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 5. FAQ — ScrollFAQAccordion (Chat-Bubble + 4 Kartu Filter + Single-Open) */}
+      {/* 5. FAQ */}
       <section
         id="faq"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <ScrollFAQAccordion items={FAQ_ITEMS} />
+          <FaqPemandu items={FAQ_ITEMS} />
         </FadeContent>
       </section>
 
-      {/* 6. CTA & Galeri Siswa — Terbuka tanpa kotak pembungkus */}
+      {/* 6. CTA: panel ajakan di tengah, mengikuti 21st.dev/@tommyjepsen/components/call-to-action */}
       <section
         id="tentang"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 pt-4 pb-16 md:px-8 xl:px-0"
       >
         <FadeContent y={14}>
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="max-w-[500px] space-y-2.5">
-                <p className="text-[12px] font-bold tracking-wider text-[#0266B0] uppercase dark:text-[#028DEE]">
-                  Gratis untuk siswa Bali
-                </p>
-                <h2 className="font-heading text-[28px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[34px]">
-                  Susun <span className="text-[#0277CF] dark:text-[#028DEE]">Rencana A dan B</span> dari sekarang
-                </h2>
-                <p className="text-[13.5px] leading-[20px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                  Masukkan email untuk mulai memetakan peluang UNUD, Undiksha, dan PNB. Datamu tetap milikmu.
-                </p>
-              </div>
-
-              <div className="w-full max-w-[440px]">
-                <form action="/daftar" method="get" className="flex flex-col gap-2.5 sm:flex-row">
-                  <label htmlFor="cta-email" className="sr-only">
-                    Alamat email
-                  </label>
-                  <input
-                    id="cta-email"
-                    name="email"
-                    type="email"
-                    placeholder="nama@email.com"
-                    className="h-12 w-full min-w-0 shrink-0 rounded-[8px] border border-[#D5DEE9] bg-white px-4 text-[16px] text-[#123B70] transition-colors placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none sm:h-11 sm:flex-1 sm:text-[14px] dark:border-[#1E3A63] dark:bg-[#0F2647] dark:text-[#F7FAFD] dark:placeholder:text-[#9BB5D6]"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#0277CF] px-5 font-sans text-[15px] font-semibold text-white transition-all hover:bg-[#0266B0] active:scale-[0.98] sm:h-11 sm:text-[14px]"
-                  >
-                    <span>Buat akun gratis</span>
-                    <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
-                  </button>
-                </form>
-                <p className="mt-2 text-[12px] text-[#6B6B6B] dark:text-[#9BB5D6]">
-                  Sudah punya akun?{' '}
-                  <Link href="/masuk" className="font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]">
-                    Masuk di sini
-                  </Link>
-                  {' · '}
-                  <Link href="/privasi" className="font-semibold text-[#0277CF] hover:underline dark:text-[#028DEE]">
-                    Kebijakan privasi
-                  </Link>
-                </p>
-              </div>
+          <div className="flex flex-col items-center rounded-[18px] bg-[#E8F4FF] px-5 py-14 text-center md:py-20 dark:bg-[#0F2647]">
+            <p className="rounded-full bg-[#123B70] px-3.5 py-1 text-[12.5px] font-semibold text-white dark:bg-[#0277CF]">
+              Gratis untuk siswa Bali
+            </p>
+            <h2 className="mt-6 max-w-[640px] font-heading text-[32px] leading-[1.12] text-balance text-[#123B70] md:text-[48px] dark:text-[#F7FAFD]">
+              Susun Rencana A dan B dari sekarang
+            </h2>
+            <p className="mt-4 max-w-[520px] text-[16px] leading-[25px] text-pretty text-[#4A5A6B] dark:text-[#C9D8EA]">
+              Petakan peluangmu di UNUD, Undiksha, dan PNB, lalu simpan rencana dan berkasnya di satu tempat. Datamu
+              tetap milikmu.
+            </p>
+            <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+              <Link
+                href="/prodi"
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[8px] border border-[#D5DEE9] bg-white px-5 text-[15px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#028DEE] dark:border-[#1E3A63] dark:bg-[#0B192E] dark:text-[#F7FAFD]"
+              >
+                Coba tanpa akun
+                <Calculator className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/daftar"
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[8px] bg-[#0277CF] px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#028DEE]"
+              >
+                Buat akun gratis
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </div>
+            <p className="mt-5 text-[13.5px] text-[#4A5A6B] dark:text-[#C9D8EA]">
+              Sudah punya akun?{' '}
+              <Link
+                href="/masuk"
+                className="font-semibold text-[#0266B0] underline-offset-4 hover:underline dark:text-[#7CC8FF]"
+              >
+                Masuk di sini
+              </Link>
+            </p>
+          </div>
+        </FadeContent>
+      </section>
 
-            {/* Bento Gallery 5 Foto Manusia Asli (.webp) */}
-            <div className="mt-8 grid gap-3.5 lg:grid-cols-12">
-              <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-7">
-                <FadeContent delay={60} y={10} className="sm:col-span-2">
-                  <div className="group relative h-[210px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0F2647] sm:h-[230px]">
-                    <Image
-                      src={GALERI_KEGIATAN[0].src}
-                      alt={GALERI_KEGIATAN[0].alt}
-                      width={720}
-                      height={440}
-                      unoptimized
-                      className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
-                    />
-                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11.5px] font-semibold text-[#123B70] shadow-xs backdrop-blur-xs">
-                      {GALERI_KEGIATAN[0].label}
-                    </span>
-                  </div>
-                </FadeContent>
-
-                {GALERI_KEGIATAN.slice(1, 3).map((foto, idx) => (
-                  <FadeContent key={foto.src} delay={120 + idx * 60} y={10}>
-                    <div className="group relative h-[180px] overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0F2647]">
-                      <Image
-                        src={foto.src}
-                        alt={foto.alt}
-                        width={440}
-                        height={360}
-                        unoptimized
-                        className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
-                      />
-                      <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#123B70] shadow-xs backdrop-blur-xs">
-                        {foto.label}
-                      </span>
-                    </div>
-                  </FadeContent>
-                ))}
-              </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-5">
-                <FadeContent delay={180} y={10}>
-                  <div className="group relative h-[260px] overflow-hidden rounded-[14px] border-2 border-[#028DEE] bg-white dark:bg-[#0F2647] sm:h-full sm:min-h-[424px]">
-                    <Image
-                      src={GALERI_KEGIATAN[3].src}
-                      alt={GALERI_KEGIATAN[3].alt}
-                      width={460}
-                      height={780}
-                      unoptimized
-                      className="size-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
-                    />
-                    <span className="absolute bottom-3 left-3 rounded-full bg-[#123B70]/90 px-3 py-1 text-[11.5px] font-semibold text-white backdrop-blur-xs">
-                      {GALERI_KEGIATAN[3].label}
-                    </span>
-                  </div>
-                </FadeContent>
-
-                <FadeContent delay={240} y={10} className="flex flex-col gap-3.5">
-                  <div className="group relative h-[220px] flex-1 overflow-hidden rounded-[14px] border border-[#D5DEE9] bg-white dark:border-[#1E3A63] dark:bg-[#0F2647]">
-                    <Image
-                      src={GALERI_KEGIATAN[4].src}
-                      alt={GALERI_KEGIATAN[4].alt}
-                      width={440}
-                      height={360}
-                      unoptimized
-                      className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.03] motion-reduce:transition-none"
-                    />
-                    <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#123B70] shadow-xs backdrop-blur-xs">
-                      {GALERI_KEGIATAN[4].label}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col justify-between rounded-[14px] border border-[#D5DEE9] bg-[#E8F4FF] p-4 dark:border-[#1E3A63] dark:bg-[#123B70]">
-                    <p className="text-[12px] font-semibold text-[#0266B0] dark:text-[#028DEE]">
-                      Data terbuka &amp; terstruktur
-                    </p>
-                    <p className="mt-1 text-[13.5px] leading-[19px] font-semibold text-[#123B70] dark:text-[#F7FAFD]">
-                      Rapor, TKA, tryout UTBK, dan roadmap berkas rapi di satu tempat.
-                    </p>
-                  </div>
-                </FadeContent>
-              </div>
-            </div>
+      {/* 7. Galeri: satu foto besar dan empat foto kecil, mengikuti 21st.dev/@clevision/components/shadcn-studio-gallery-component-01 */}
+      <section
+        aria-labelledby="galeri"
+        className="mx-auto w-full max-w-[1120px] px-4 pt-4 pb-16 md:px-8 xl:px-0"
+      >
+        <div className="text-center">
+          <h2 id="galeri" className="font-heading text-[28px] leading-[1.2] text-balance text-[#123B70] md:text-[34px] dark:text-[#F7FAFD]">
+            <span className="underline decoration-[#D2A24E] decoration-2 underline-offset-8">Dari diskusi</span> sampai
+            kampus tujuan
+          </h2>
+          <p className="mx-auto mt-4 max-w-[480px] text-[15px] leading-[23px] text-pretty text-[#4A5A6B] dark:text-[#C9D8EA]">
+            Gambaran langkah persiapan masuk PTN yang bisa kamu susun bersama UniPath. Foto hanya ilustrasi.
+          </p>
+        </div>
+        <FadeContent y={14} className="mt-10">
+          <ul className="grid grid-cols-2 gap-3.5 lg:h-[460px] lg:grid-cols-4 lg:grid-rows-2">
+            {GALERI_KEGIATAN.map((foto, i) => (
+              <li
+                key={foto.src}
+                className={`group relative overflow-hidden rounded-[10px] bg-[#E8F4FF] dark:bg-[#0F2647] ${
+                  i === 0 ? 'col-span-2 h-[240px] sm:h-[340px] lg:row-span-2 lg:h-auto' : 'h-[150px] sm:h-[220px] lg:h-auto'
+                }`}
+              >
+                <Image
+                  src={foto.src}
+                  alt={foto.alt}
+                  fill
+                  unoptimized
+                  className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
+                    foto.src.includes('activity-4') ? 'object-top' : ''
+                  }`}
+                />
+                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#123B70] dark:bg-[#0B192E] dark:text-[#F7FAFD]">
+                  {foto.label}
+                </span>
+              </li>
+            ))}
+          </ul>
         </FadeContent>
       </section>
     </div>

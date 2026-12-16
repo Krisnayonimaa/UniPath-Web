@@ -93,7 +93,7 @@ export default function SiswaNav({ children }) {
         <main id="konten" className="flex flex-1 flex-col bg-[#F7FAFD]">
           {children}
         </main>
-        <SiteFooter variant="dashboard" />
+        <SiteFooter />
       </>
     );
   }
@@ -242,7 +242,7 @@ export default function SiswaNav({ children }) {
           <main id="konten" className="flex flex-1 flex-col">
             {children}
           </main>
-          <SiteFooter variant="dashboard" />
+          <SiteFooter />
         </div>
       </div>
 

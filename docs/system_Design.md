@@ -134,9 +134,9 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
 - **Section di Layout:**
   1. **Hero + Preview Zona:** Judul *Pilih jalur PTN dengan kepala dingin*, dua CTA (`/daftar` & `/prodi`), serta kartu visual contoh `Zona peluangmu`.
   2. **Cara Kerjanya (`#cara-kerja`):** 3 kartu langkah berurutan + kotak komparasi jujur `Apa ini, dan bukan apa`.
-  3. **FAQ (`#faq`):** 5 accordion `<details>` penjelasan cara kerja, sumber SNPMB 2026, dan pemakaian nilai estimasi.
-  4. **Footer 4 Kolom:** [`SiteFooter`](../src/components/publik/SiteFooter.jsx) (`variant="landing"`).
-- **Komponen & Fungsi Kunci:** `LandingPage()`, `<SiteHeader />`, `<SiteFooter variant="landing" />`.
+  3. **FAQ (`#faq`):** [`FaqPemandu`](../src/components/publik/FaqPemandu.jsx), akordeon `<details>` di tengah (satu terbuka) dengan ajakan ke Bot Konsul di bawahnya. Setelahnya CTA (`#tentang`): panel ajakan di tengah dengan tombol `/prodi` dan `/daftar`, lalu galeri 5 foto ilustrasi (1 besar, 4 kecil).
+  4. **Footer:** [`PublikFooter`](../src/components/publik/PublikFooter.jsx) memakai [`FooterPanel`](../src/components/publik/FooterPanel.jsx): logo, tautan, dan sumber resmi di tengah, pita arsir selebar layar, lalu keterangan tahun data.
+- **Komponen & Fungsi Kunci:** `LandingPage()`, `<SiteHeader />`, `<FaqPemandu />`, `<PublikFooter />`.
 
 #### Layout 02 — Eksplorasi 133 Prodi & Sandbox Coba Hitung Zona (`/prodi`)
 ![Layout 02 — Explorer 133 Prodi](./screenshots/02-prodi.png)
@@ -340,8 +340,8 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 | Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
 |---|---|---|---|
 | `@/components/publik/SiteHeader` | `SiteHeader()`, `Wordmark({ href='/', variant='light', className, imgClassName })` | `ux-drawer-in` | Header navigasi publik sticky + menu drawer mobile |
-| `@/components/publik/SiteFooter` | `SiteFooter({ variant='compact' })` (`'landing'` \| `'compact'`) | — | Footer 4 kolom penuh atau 1 baris ringkas |
-| `@/components/publik/PublikFooter` | `PublikFooter()` | — | Client wrapper yang memilih `variant="landing"` di seluruh rute publik |
+| `@/components/publik/SiteFooter` | `SiteFooter()` | — | Footer ringkas (`FooterPanel ringkas`) untuk siswa, admin, dan orang tua |
+| `@/components/publik/PublikFooter` | `PublikFooter()` | — | Footer penuh (`FooterPanel`) dan tombol kembali ke atas di seluruh rute publik |
 | `@/components/publik/ProdiExplorer` | `ProdiExplorer()` | — | Tabel/grid 133 prodi publik + filter PTN, jenjang, sort, & tab Sandbox |
 | `@/components/publik/CekZonaCepat` | `CekZonaCepat({ prodiList=[] })` | `ux-fade-up` | Panel *Sandbox* coba hitung zona tanpa login (`POST /api/zone/preview`) |
 | `@/components/publik/KrisnaAuthView` | `KrisnaAuthView({ initialMode='login', showSplash=false })` | `ux-fade-up`, `ux-hover-lift`, `ux-scale-in` | Tampilan login, daftar (+ autocomplete sekolah Bali), & lupa kata sandi |
@@ -439,7 +439,7 @@ Bagian ini mendokumentasikan 5 temuan audit terhadap aplikasi serta status tinda
 
 ### 4. Footer Lengkap Hanya Muncul di Home (`/`)
 - **Status:** **Selesai diperbaiki** ([`src/components/publik/PublikFooter.jsx`](../src/components/publik/PublikFooter.jsx), [`src/components/siswa/SiswaNav.jsx`](../src/components/siswa/SiswaNav.jsx))
-- **Perbaikan Diterapkan:** Kedua wrapper footer kini memakai `<SiteFooter variant="landing" />` agar footer 4 kolom (`UniPath`, `Jelajahi`, `Sumber resmi`, `Tentang kami`) tampil konsisten di seluruh rute publik dan ruang siswa.
+- **Perbaikan Diterapkan:** Kedua wrapper footer memakai `FooterPanel` yang sama: versi penuh di rute publik, versi ringkas di ruang siswa, admin, dan orang tua.
 
 ### 5. Mengapa Image #2 Langsung Menampilkan `100% siap daftar` dan Data Sudah Terisi Semua
 - **Status:** **Terjelaskan (Bukan Bug)** (`DashboardSiswa.jsx` & `scripts/seed-juri.js`)

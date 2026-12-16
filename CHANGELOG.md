@@ -4,6 +4,10 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Perbaiki** — Cincin kotak Pathy di hero tidak lagi terpotong, kerumunan siswa menyentuh tepi bawah hero di desktop dan ponsel, dan keterangan ilustrasi pindah ke bawah hero agar terbaca.
+- **Ubah** — FAQ beranda (`FaqPemandu`) menjadi akordeon di tengah tanpa JavaScript, dengan ajakan ke Bot Konsul. Pencarian dan akordeon lama (`scroll-faqaccordion`) dihapus.
+- **Ubah** — CTA "Gratis untuk siswa Bali" menjadi panel ajakan di tengah dengan tombol "Coba tanpa akun" dan "Buat akun gratis". Formulir email dihapus dari beranda. Galeri foto pindah ke bawah CTA dengan satu foto besar dan empat foto kecil, diberi keterangan ilustrasi.
+- **Ubah** — Footer publik, siswa, admin, dan orang tua memakai `FooterPanel` yang sama: logo dan tautan di tengah, pita arsir selebar layar, lalu keterangan tahun data.
 - **Ubah** — Hero beranda dirancang ulang: judul di tengah dan panggung kerumunan siswa beranimasi (`hero-kerumunan`, dimuat lazy, berhenti saat di luar layar, patuh `prefers-reduced-motion`). Ilustrasi diberi keterangan bukan data sungguhan. Tambah dependensi `motion` untuk animasi.
 - **Ubah** — Susun ulang beranda, dashboard siswa, dan dashboard admin agar sumber data, langkah siswa, dan statistik agregat lebih mudah ditemukan.
 - **Perbaiki** — Sesi yang sah kembali memuat data siswa dan admin. Periode dashboard admin tampil sebelum ringkasan agregat.

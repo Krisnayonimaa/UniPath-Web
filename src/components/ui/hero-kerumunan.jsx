@@ -22,9 +22,8 @@ export const DATA_CONTOH = [
   { tag: 'Rencana B', tc: 'netral', signal: 'Pilihan utama terasa menantang', lab: 'UniPath · Cadangan', line: 'Ada 3 prodi serupa yang lebih longgar —', rtag: 'Aman', rc: 'aman', reply: 'Aku lihat cadangannya.' },
 ];
 
-const BEACON_Y = 30;
-const CROWD_TOP = 126;
-const CROWD_H = 360;
+// titik tengah kotak Pathy; harus sama dengan top + setengah tinggi .beacon di CSS
+const BEACON_Y = 50;
 
 export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
   const ref = useRef(null);
@@ -51,11 +50,11 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     let W = root.clientWidth;
     let H = root.clientHeight;
-    let u = Math.max(0.5, Math.min(1, W / 1100));
+    let u = Math.max(0.68, Math.min(1, W / 1100));
     const size = () => {
       W = root.clientWidth;
       H = root.clientHeight;
-      u = Math.max(0.5, Math.min(1, W / 1100));
+      u = Math.max(0.68, Math.min(1, W / 1100));
       fx.width = W * dpr;
       fx.height = H * dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -77,8 +76,10 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     function place(p, anywhere) {
       p.t = 31 + rnd() * 54;
       p.depth = (p.t - 31) / 54;
-      p.w = (146 + (p.t - 31.8) * 2.62) * u;
+      p.w = (205 + p.depth * 70) * u;
       p.h = p.w * 1.35;
+      // semua gambar melewati tepi bawah panggung; barisan depan lebih turun agar barisan belakang terlihat
+      p.cy = H + 14 + p.depth * p.h * 0.38 - p.h / 2;
       p.dir = rnd() < 0.5 ? 1 : -1;
       p.speed = 108 / (12 + rnd() * 26);
       p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
@@ -90,12 +91,12 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.bob = 0;
       p.px = (p.x / 100) * W;
       p.el.className = 'pw';
-      p.el.style.cssText = `top:${p.t.toFixed(2)}%;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
+      p.el.style.cssText = `top:${p.cy.toFixed(1)}px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
       p.img.src = PEEPS[(rnd() * PEEPS.length) | 0];
       p.img.style.filter = fade(p);
       p.img.style.transform = `scaleX(${p.dir})`;
     }
-    const jumlah = W < 640 ? 22 : 36;
+    const jumlah = W < 640 ? 16 : 36;
     for (let i = 0; i < jumlah; i++) {
       const el = document.createElement('div');
       el.innerHTML =
@@ -110,7 +111,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       place(p, true);
       P.push(p);
     }
-    const head = (p) => [p.px, CROWD_TOP + (CROWD_H * p.t) / 100 - p.h / 2 + p.h * 0.3 + p.bob];
+    const head = (p) => [p.px, p.cy - p.h * 0.2 + p.bob];
 
     // tiga siswa bisa disorot sekaligus
     const S = [0, 1, 2].map(() => {
@@ -193,7 +194,8 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     }
     function start(now) {
       const s = S.find((x) => !x.p);
-      if (!s) {
+      // layar ponsel hanya muat satu balon
+      if (!s || (W < 640 && S.some((x) => x.p))) {
         nextAt = now + 0.2;
         return;
       }
