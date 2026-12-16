@@ -563,10 +563,10 @@ function ProfilForm({ initialProfile, setProfile }) {
 
           <div className="flex items-center gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
             <Image
-              src="/images/maskot-burung.svg"
+              src="/images/pathy/ikon-fokus.svg"
               alt="Maskot Pathy"
-              width={36}
-              height={40}
+              width={220}
+              height={228}
               unoptimized
               className="h-10 w-auto shrink-0"
             />

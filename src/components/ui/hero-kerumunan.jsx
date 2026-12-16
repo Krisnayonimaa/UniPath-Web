@@ -3,7 +3,7 @@
 /*
  * Panggung hero beranda: kerumunan siswa berjalan, satu siswa disorot,
  * UniPath menulis perkiraan zona, kartu terbang di lengkung, lalu balasan kembali.
- * Diadaptasi dari komponen referensi "cold-email-crowd-hero" (Open Peeps, CC0),
+ * Diadaptasi dari komponen referensi "cold-email-crowd-hero",
  * dipindah ke JavaScript dan palet UniPath (docs/system_Design.md).
  * Semua isi bersifat ilustrasi, bukan data siswa sungguhan.
  */
@@ -11,8 +11,10 @@ import { useEffect, useRef } from 'react';
 import { animate } from 'motion';
 import './hero-kerumunan.css';
 
-// Open Peeps (CC0), disalin ke public/images/peeps agar tidak bergantung pada server luar
-const PEEPS = Array.from({ length: 20 }, (_, i) => `/images/peeps/peep-${String(i + 1).padStart(2, '0')}.svg`);
+// Siswa SMA kelas XII gaya garis Open Peeps (Figma: ilustrasi/Siswa SMA)
+const SISWA = Array.from({ length: 20 }, (_, i) => `/images/siswa/siswa-${String(i + 1).padStart(2, '0')}.svg`);
+// Pathy ikut berjalan di antara siswa, tetapi tidak pernah disorot
+const PATHY = ['ikon-halo', 'ikon-semangat', 'ikon-bawa-peta', 'ikon-fokus'].map((n) => `/images/pathy/${n}.svg`);
 
 // tc/rc: warna pil mengikuti ZoneBadge (aman, realistis, menantang) atau netral
 export const DATA_CONTOH = [
@@ -70,16 +72,18 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     // kerumunan: siswa yang tidak disorot dibuat pudar, makin jauh makin ringan
     const crowd = $('.crowd');
     const P = [];
+    let giliran = (rnd() * SISWA.length) | 0;
     crowd.innerHTML = '';
     const fade = (p) =>
-      `blur(${Math.max(0, (74 - p.t) * 0.045).toFixed(2)}px) contrast(${(0.36 + 0.3 * p.depth).toFixed(2)}) brightness(${(1 / (0.68 + 0.15 * p.depth)).toFixed(2)})`;
+      `blur(${Math.max(0, (74 - p.t) * 0.03).toFixed(2)}px) contrast(${(0.55 + 0.35 * p.depth).toFixed(2)}) brightness(${(1.24 - 0.2 * p.depth).toFixed(2)})`;
     function place(p, anywhere) {
-      p.t = 31 + rnd() * 54;
+      // Pathy selalu di barisan depan agar tidak tertutup siswa
+      p.t = p.pathy ? 85 : 31 + rnd() * 54;
       p.depth = (p.t - 31) / 54;
-      p.w = (205 + p.depth * 70) * u;
-      p.h = p.w * 1.35;
+      p.w = (p.pathy ? 190 : 205 + p.depth * 70) * u;
+      p.h = p.pathy ? p.w : p.w * 1.35;
       // semua gambar melewati tepi bawah panggung; barisan depan lebih turun agar barisan belakang terlihat
-      p.cy = H + 14 + p.depth * p.h * 0.38 - p.h / 2;
+      p.cy = H + 14 + (p.pathy ? 0 : p.depth * p.h * 0.38) - p.h / 2;
       p.dir = rnd() < 0.5 ? 1 : -1;
       p.speed = 108 / (12 + rnd() * 26);
       p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
@@ -92,7 +96,9 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.px = (p.x / 100) * W;
       p.el.className = 'pw';
       p.el.style.cssText = `top:${p.cy.toFixed(1)}px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
-      p.img.src = PEEPS[(rnd() * PEEPS.length) | 0];
+      // digilir, bukan diacak, supaya wajah yang sama tidak berdampingan
+      const gambar = p.pathy ? PATHY : SISWA;
+      p.img.src = gambar[giliran++ % gambar.length];
       p.img.style.filter = fade(p);
       p.img.style.transform = `scaleX(${p.dir})`;
     }
@@ -107,6 +113,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
         pe: el.firstChild,
         hp: el.firstChild.firstChild,
         img: el.querySelector('img'),
+        pathy: i % 9 === 4,
       };
       place(p, true);
       P.push(p);
@@ -174,7 +181,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       const act = S.filter((s) => s.p).map((s) => s.p.px);
       const cx = W / 2;
       const ok = (p) => {
-        if (p.state !== 'walk' || p.reached || p.t < 47) return false;
+        if (p.pathy || p.state !== 'walk' || p.reached || p.t < 47) return false;
         const f = p.px + ((p.dir * p.speed) / 100) * W * 2.4;
         return (
           p.px > W * 0.13 &&
@@ -518,7 +525,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       <div className="beacon">
         <div className="btile">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/maskot-burung.svg" alt="" width={34} height={34} />
+          <img src="/images/pathy/ikon-halo.svg" alt="" width={46} height={44} />
         </div>
       </div>
       <div className="compose">

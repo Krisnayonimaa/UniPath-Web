@@ -97,12 +97,13 @@ Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.
 |---|---|
 | `public/images/logo-unipath.svg` | Wordmark mode terang (`SiteHeader`, `SiswaNav` mobile) |
 | `public/images/logo-unipath3.svg` | Wordmark mode gelap (`SiswaNav` sidebar `#123B70`, `AdminDashboard` sidebar) |
-| `public/images/pathy/pathy-*.svg` | Maskot Pathy gaya boneka rajut, 44 pose dan gerak, latar transparan, 300×310 (Figma: `maskot/Pathy rajut`). `pathy-halo.svg` dipakai `SplashScreen.jsx` |
-| `public/images/maskot-burung.svg` | Maskot Pathy versi datar pada drawer konsul dan halaman siswa |
-| `public/images/maskot-rayakan.svg` | Ilustrasi perayaan pada `/konfirmasi` (`KonfirmasiPage`) |
-| `public/images/ilustrasi-daftar.svg` | Ilustrasi halaman autentikasi (`KrisnaAuthView.jsx`) |
-| `public/images/ilustrasi-verifikasi.svg` | Ilustrasi halaman OTP (`/verifikasi`) |
-| `public/images/ilustrasi-lupa-sandi.svg` | Ilustrasi halaman reset sandi (`KrisnaAuthView.jsx` / `/lupa-sandi`) |
+| `public/images/pathy/pathy-*.svg` | Maskot Pathy gaya boneka rajut, 44 pose dan gerak, latar transparan, 300×310 (Figma: `maskot/Pathy rajut`). `pathy-halo-melambai-1/2.svg` dipakai `SplashScreen.jsx` |
+| `public/images/pathy/ikon-*.svg` | Pathy potongan rapat untuk ukuran kecil: kartu tips, drawer konsul, masuk, dan kerumunan beranda |
+| `public/images/siswa/siswa-01..20.svg` | Siswa SMA kelas XII gaya garis Open Peeps pada kerumunan hero beranda (Figma: `ilustrasi/Siswa SMA`) |
+| `public/images/pathy/pathy-rayakan.svg` | Pathy merayakan pada `/konfirmasi` (`KonfirmasiPage`) |
+| `public/images/ilustrasi-daftar.svg` | Siswa SMA melambai bersama Pathy, halaman autentikasi (`KrisnaAuthView.jsx`) |
+| `public/images/ilustrasi-verifikasi.svg` | Siswa SMA membuka ponsel bersama Pathy, halaman OTP (`/verifikasi`) |
+| `public/images/ilustrasi-lupa-sandi.svg` | Siswi berpikir bersama Pathy, halaman reset sandi (`KrisnaAuthView.jsx` / `/lupa-sandi`) |
 
 ### F. Ikon (`lucide-react` v1.77.0)
 
@@ -182,7 +183,7 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
 ![Layout 03e — Konfirmasi](./screenshots/03e-konfirmasi.png)
 - **Rute & Berkas:** `/konfirmasi` — [`src/app/(publik)/konfirmasi/page.js`](../src/app/(publik)/konfirmasi/page.js) (`KonfirmasiPage`)
 - **Fungsi Utama:** Layar selamat datang setelah akun aktif, merangkum 3 langkah awal sebelum menghitung zona peluang.
-- **Section di Layout:** Maskot `maskot-rayakan.svg`, daftar langkah berikutnya (`1–3`), serta dua tombol CTA ke `/persetujuan` dan `/prodi`.
+- **Section di Layout:** Maskot `pathy-rayakan.svg`, daftar langkah berikutnya (`1–3`), serta dua tombol CTA ke `/persetujuan` dan `/prodi`.
 - **Fungsi & API:** `KonfirmasiPage()`.
 
 ---
@@ -380,7 +381,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 |---|---|---|---|
 | `@/components/ortu/OrtuView` | `OrtuView({ token })` | `no-print`, `ux-fade-up`, `ux-scale-in` | Ringkasan strategi read-only untuk orang tua + tombol cetak PDF |
 | `@/components/admin/AdminDashboard` | `AdminDashboard()` | `ux-drawer-in`, `ux-fade-up` | Dashboard metrik agregat tanpa PII & editor data publik |
-| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=2400, durasiKeluarMs=400, teksStatus })`, dipanggil `SplashAwal` sekali per sesi di beranda dan oleh rute `/splash` | — | Layar pembuka animasi gradien `#04409A -> #0266B0` |
+| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=2400, durasiKeluarMs=600, teksStatus })`, dipanggil `SplashAwal` sekali per sesi di beranda dan oleh rute `/splash` | `splash-screen.css` | Layar pembuka animasi gradien `#04409A -> #0266B0` |
 
 #### Snippet Pemanggilan Cepat
 

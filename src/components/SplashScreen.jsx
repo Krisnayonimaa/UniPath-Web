@@ -3,11 +3,13 @@
 /*
  * Splash screen UniPath. Mengikuti frame Figma "00a Splash screen" (Mobile 390, Tablet 834,
  * Desktop 1440): gradasi biru, tiga lingkaran dekor, logo, maskot Pathy, judul, bilah
- * progres, dan teks status.
+ * progres, dan teks status. Geraknya ada di splash-screen.css; komponen ini hanya
+ * mengatur kapan splash keluar.
  */
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useEffectEvent, useState } from 'react';
 import Image from 'next/image';
 import { Fredoka } from 'next/font/google';
+import './splash-screen.css';
 
 // Judul di Figma memakai Fredoka One; Fredoka 700 adalah penerusnya (lisensi OFL)
 const fredoka = Fredoka({ subsets: ['latin'], weight: '700', display: 'swap' });
@@ -19,53 +21,38 @@ const DEKOR = [
   { left: '75vw', top: '-5vh', ukuran: '20vw' },
 ];
 
+const JUDUL = 'Pilih jalur PTN dengan kepala dingin'.split(' ');
+const POSE_MELAMBAI = ['/images/pathy/pathy-halo-melambai-1.svg', '/images/pathy/pathy-halo-melambai-2.svg'];
+
 export default function SplashScreen({
   onSelesai,
   durasiMs = 2400,
-  durasiKeluarMs = 400,
+  durasiKeluarMs = 600,
   teksStatus = 'Memuat data resmi SNPMB 2027…',
 }) {
-  const [progres, setProgres] = useState(0);
   const [sedangKeluar, setSedangKeluar] = useState(false);
+  const selesai = useEffectEvent(() => onSelesai?.());
 
   useEffect(() => {
-    const waktuMulai = performance.now();
-    let frameId;
-    let timeoutId;
-
-    const perbaruiProgres = (waktuSekarang) => {
-      const selisih = waktuSekarang - waktuMulai;
-      setProgres(Math.min(100, Math.round((selisih / durasiMs) * 100)));
-
-      if (selisih < durasiMs) {
-        frameId = requestAnimationFrame(perbaruiProgres);
-      } else {
-        setSedangKeluar(true);
-        timeoutId = setTimeout(() => {
-          if (typeof onSelesai === 'function') onSelesai();
-        }, durasiKeluarMs);
-      }
-    };
-
-    frameId = requestAnimationFrame(perbaruiProgres);
+    const keluar = setTimeout(() => setSedangKeluar(true), durasiMs);
+    const tutup = setTimeout(() => selesai(), durasiMs + durasiKeluarMs);
     return () => {
-      cancelAnimationFrame(frameId);
-      clearTimeout(timeoutId);
+      clearTimeout(keluar);
+      clearTimeout(tutup);
     };
-  }, [durasiMs, durasiKeluarMs, onSelesai]);
+  }, [durasiMs, durasiKeluarMs]);
 
   return (
     <div
-      className={`relative flex min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none transition-opacity ease-out md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)] ${
-        sedangKeluar ? 'opacity-0' : 'opacity-100'
-      }`}
-      style={{ transitionDuration: `${durasiKeluarMs}ms` }}
+      data-keluar={sedangKeluar}
+      className="splash relative flex min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
+      style={{ '--durasi': `${durasiMs}ms`, '--keluar': `${durasiKeluarMs}ms` }}
     >
       {DEKOR.map((d) => (
         <div
           key={d.left}
           aria-hidden="true"
-          className="pointer-events-none absolute rounded-full bg-white/[0.07]"
+          className="splash-dekor pointer-events-none absolute rounded-full bg-white/[0.07]"
           style={{ left: d.left, top: d.top, width: d.ukuran, height: d.ukuran }}
         />
       ))}
@@ -77,37 +64,33 @@ export default function SplashScreen({
         height={78}
         priority
         unoptimized
-        className="relative z-10 h-[60px] w-[200px] object-contain md:h-[78px] md:w-[260px]"
+        className="splash-logo relative z-10 h-[60px] w-[200px] object-contain md:h-[78px] md:w-[260px]"
       />
 
-      <Image
-        src="/images/pathy/pathy-halo.svg"
-        alt=""
-        width={300}
-        height={310}
-        priority
-        unoptimized
-        className="relative z-10 h-[190px] w-auto transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:-rotate-3 motion-reduce:transition-none md:h-[240px]"
-      />
+      <div className="splash-pathy relative z-10 h-[210px] md:h-[260px]">
+        {POSE_MELAMBAI.map((src) => (
+          <Image key={src} src={src} alt="" width={300} height={310} priority unoptimized className="h-full w-auto" />
+        ))}
+      </div>
 
       <h1
         className={`${fredoka.className} relative z-10 w-full max-w-[358px] text-center text-[24px] leading-normal text-balance text-white md:max-w-[560px] md:text-[32px]`}
       >
-        Pilih jalur PTN dengan kepala dingin
+        {JUDUL.map((kata, i) => (
+          <Fragment key={kata}>
+            <span className="splash-kata" style={{ '--i': i }}>
+              {kata}
+            </span>{' '}
+          </Fragment>
+        ))}
       </h1>
 
-      <div
-        role="progressbar"
-        aria-label="Memuat"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progres}
-        className="relative z-10 h-[6px] w-[160px] overflow-hidden rounded-[3px] bg-white/25"
-      >
-        <div className="h-full rounded-[3px] bg-white transition-[width] duration-75 ease-out" style={{ width: `${progres}%` }} />
+      <div className="splash-bilah relative z-10 flex flex-col items-center gap-5">
+        <div role="progressbar" aria-label="Memuat" className="h-[6px] w-[160px] overflow-hidden rounded-[3px] bg-white/25">
+          <div className="splash-isi h-full rounded-[3px] bg-white" />
+        </div>
+        <p className="font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
       </div>
-
-      <p className="relative z-10 font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
     </div>
   );
 }

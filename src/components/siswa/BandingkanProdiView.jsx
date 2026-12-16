@@ -69,10 +69,10 @@ export default function BandingkanProdiView({ prodiList }) {
 
       <div className="flex items-center gap-4 rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
         <Image
-          src="/images/maskot-burung.svg"
+          src="/images/pathy/ikon-mencari.svg"
           alt="Maskot Pathy UniPath"
-          width={51}
-          height={56}
+          width={239}
+          height={228}
           unoptimized
           className="h-14 w-auto shrink-0"
         />

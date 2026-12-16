@@ -251,9 +251,9 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
           <section className="flex w-full max-w-[380px] flex-col items-center text-center md:max-w-[480px]">
             <Image
               src="/images/ilustrasi-lupa-sandi.svg"
-              alt="Ilustrasi seseorang mengelus anjing di sampingnya"
-              width={162}
-              height={164}
+              alt="Siswi berhijab duduk berpikir di samping Pathy"
+              width={329}
+              height={300}
               unoptimized
               className="h-[124px] w-auto object-contain md:h-[164px]"
             />
@@ -684,10 +684,10 @@ export default function KrisnaAuthView({ initialMode = 'login', showSplash = fal
                 </p>
                 <div className="mt-6 flex justify-center pt-2 pb-1">
                   <Image
-                    src={adalahDaftar ? '/images/ilustrasi-daftar.svg' : '/images/maskot-burung.svg'}
-                    alt={adalahDaftar ? 'Ilustrasi Buat Akun UniPath' : 'Maskot UniPath'}
-                    width={adalahDaftar ? 306 : 132}
-                    height={144}
+                    src={adalahDaftar ? '/images/ilustrasi-daftar.svg' : '/images/pathy/ikon-halo.svg'}
+                    alt={adalahDaftar ? 'Siswa SMA melambai di samping Pathy' : 'Maskot UniPath'}
+                    width={adalahDaftar ? 347 : 236}
+                    height={adalahDaftar ? 300 : 228}
                     unoptimized
                     className="h-32 w-auto object-contain transition-transform duration-500 hover:-translate-y-1 md:h-36"
                   />

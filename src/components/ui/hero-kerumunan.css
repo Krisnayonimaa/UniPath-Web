@@ -56,8 +56,8 @@
     0 18px 34px -12px rgba(var(--ac), 0.5);
 }
 .rch .btile img {
-  width: 34px;
-  height: 34px;
+  width: 46px;
+  height: 44px;
   display: block;
 }
 .rch .compose {
@@ -121,10 +121,6 @@
   inset: 0;
   pointer-events: none;
 }
-/* garis Open Peeps hitam: di mode gelap dibalik agar terbaca */
-.dark .rch .crowd {
-  filter: invert(1) hue-rotate(180deg);
-}
 .rch .pw {
   position: absolute;
   left: 0;
@@ -144,6 +140,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: bottom;
   transition: filter 0.45s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .rch .ok {

@@ -76,10 +76,10 @@ export default function OrtuView({ token }) {
     return (
       <div role="alert" className="ux-scale-in rounded-[10px] border border-dashed border-[#8E8E8E] bg-white p-5 text-[#123B70]">
         <Image
-          src="/images/maskot-burung.svg"
+          src="/images/pathy/ikon-bingung.svg"
           alt="Maskot Pathy UniPath"
-          width={58}
-          height={64}
+          width={244}
+          height={261}
           unoptimized
           className="h-16 w-auto"
         />

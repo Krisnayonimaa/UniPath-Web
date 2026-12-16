@@ -9,12 +9,12 @@ export default function KonfirmasiPage() {
   return (
     <div className="ux-fade-up mx-auto flex w-full max-w-[512px] flex-1 flex-col items-center justify-center px-4 py-10 text-center md:py-16">
       <Image
-        src="/images/maskot-rayakan.svg"
+        src="/images/pathy/pathy-rayakan.svg"
         alt="Maskot Pathy merayakan akun yang sudah siap"
-        width={164}
-        height={180}
+        width={300}
+        height={310}
         unoptimized
-        className="h-[180px] w-auto object-contain"
+        className="h-[220px] w-auto object-contain"
       />
       <h1 className="mt-8 font-heading text-[32px] leading-none text-[#123B70] md:text-[36px]">
         Akun <span className="text-[#028DEE]">siap!</span>

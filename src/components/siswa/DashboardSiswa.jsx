@@ -59,7 +59,6 @@ export default function DashboardSiswa() {
   const [roadmapSelesai, setRoadmapSelesai] = useState([]);
 
   useEffect(() => {
-    if (loading || !user) return;
     let aktif = true;
     ensureRoadmap().then(() => {
       if (aktif) setRoadmapSelesai(bacaLocalArray(KUNCI_SELESAI));
@@ -67,7 +66,7 @@ export default function DashboardSiswa() {
     return () => {
       aktif = false;
     };
-  }, [loading, user, ensureRoadmap]);
+  }, [ensureRoadmap]);
 
   const [bukaCheckin, setBukaCheckin] = useState(false);
   const [arah, setArah] = useState(4);
@@ -575,10 +574,10 @@ export default function DashboardSiswa() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <Image
-              src="/images/maskot-burung.svg"
+              src="/images/pathy/ikon-semangat.svg"
               alt="Maskot Pathy UniPath"
-              width={52}
-              height={58}
+              width={253}
+              height={232}
               unoptimized
               className="h-12 w-auto shrink-0"
             />

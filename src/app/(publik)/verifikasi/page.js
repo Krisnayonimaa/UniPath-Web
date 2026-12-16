@@ -8,11 +8,11 @@ export default function VerifikasiPage() {
     <div className="ux-fade-up mx-auto flex w-full max-w-[512px] flex-1 flex-col items-center justify-center px-4 py-10 text-center md:py-16">
       <Image
         src="/images/ilustrasi-verifikasi.svg"
-        alt="Ilustrasi seseorang rebahan sambil membuka email di ponsel"
-        width={229}
-        height={123}
+        alt="Siswa SMA membuka email di ponsel di samping Pathy"
+        width={339}
+        height={300}
         unoptimized
-        className="h-[66px] w-auto object-contain md:h-[123px]"
+        className="h-[124px] w-auto object-contain md:h-[164px]"
       />
       <h1 className="mt-8 font-heading text-[32px] leading-none text-[#123B70] md:text-[36px]">
         Cek <span className="text-[#028DEE]">email kamu</span>

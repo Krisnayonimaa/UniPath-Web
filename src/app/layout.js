@@ -29,6 +29,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: `try {
               document.documentElement.classList.toggle('dark', localStorage.getItem('unipath-theme') === 'dark');
+              if (sessionStorage.getItem('unipath-splash-dilihat') === '1') document.documentElement.dataset.splash = 'selesai';
             } catch {}`,
           }}
         />

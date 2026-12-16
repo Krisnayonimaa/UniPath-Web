@@ -1,0 +1,114 @@
+/* Gerak splash ditulis di CSS agar mulai sejak HTML tampil, tanpa menunggu JavaScript. */
+.splash {
+  --pegas: linear(0, 0.22 7%, 0.78 18%, 1.09 27%, 1.14 33%, 1.06 43%, 0.98 55%, 0.99 66%, 1);
+  --halus: cubic-bezier(0.22, 1, 0.36, 1);
+  clip-path: circle(150% at 50% 42%);
+}
+.splash-dekor {
+  animation: splash-dekor 900ms var(--halus) both, splash-apung 5s 900ms ease-in-out infinite alternate;
+}
+.splash-logo {
+  animation: splash-turun 600ms 80ms var(--halus) both;
+}
+.splash-pathy {
+  animation: splash-lompat 900ms 220ms var(--pegas) both;
+}
+.splash-pathy img {
+  transform-origin: 50% 92%;
+  animation: splash-napas 1.1s 1.1s ease-in-out infinite alternate;
+}
+/* dua pose melambai bergantian */
+.splash-pathy img + img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation-name: splash-napas, splash-ganti;
+  animation-duration: 1.1s, 440ms;
+  animation-delay: 1.1s, 900ms;
+  animation-timing-function: ease-in-out, step-end;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, normal;
+}
+.splash-pathy img:first-child {
+  animation-name: splash-napas, splash-ganti-balik;
+  animation-duration: 1.1s, 440ms;
+  animation-delay: 1.1s, 900ms;
+  animation-timing-function: ease-in-out, step-end;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, normal;
+}
+.splash-kata {
+  display: inline-block;
+  animation: splash-naik 520ms calc(520ms + var(--i) * 70ms) var(--halus) both;
+}
+.splash-bilah {
+  animation: splash-naik 420ms 900ms var(--halus) both;
+}
+.splash-isi {
+  transform-origin: 0 50%;
+  animation: splash-isi var(--durasi) cubic-bezier(0.5, 0.1, 0.3, 1) both;
+}
+
+/* keluar: Pathy melompat, lalu layar menutup membentuk lingkaran ke arahnya */
+.splash[data-keluar='true'] {
+  clip-path: circle(0% at 50% 42%);
+  transition: clip-path var(--keluar) cubic-bezier(0.7, 0, 0.3, 1);
+}
+.splash[data-keluar='true'] .splash-pathy {
+  translate: 0 -18px;
+  scale: 1.08;
+  transition: translate 260ms var(--halus), scale 260ms var(--halus);
+}
+
+@keyframes splash-dekor {
+  from { opacity: 0; scale: 0.6; }
+}
+@keyframes splash-apung {
+  to { translate: 1.5vw -2vh; }
+}
+@keyframes splash-turun {
+  from { opacity: 0; translate: 0 -28px; }
+}
+@keyframes splash-lompat {
+  from { opacity: 0; translate: 0 90px; scale: 0.7; }
+  25% { opacity: 1; }
+}
+@keyframes splash-napas {
+  to { transform: scale(1.025, 0.975); }
+}
+@keyframes splash-ganti {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+}
+@keyframes splash-ganti-balik {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes splash-naik {
+  from { opacity: 0; translate: 0 18px; }
+}
+@keyframes splash-isi {
+  from { transform: scaleX(0); }
+}
+
+/* splash sudah dilihat di tab ini: disembunyikan sebelum layar digambar (atribut dari layout.js) */
+html[data-splash='selesai'] #splash-awal {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash *,
+  .splash-pathy img,
+  .splash-pathy img:first-child {
+    animation: none;
+  }
+  .splash[data-keluar='true'] {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity var(--keluar) ease-out;
+  }
+  .splash[data-keluar='true'] .splash-pathy {
+    translate: none;
+    scale: none;
+  }
+}

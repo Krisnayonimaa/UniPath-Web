@@ -2,8 +2,9 @@
 
 /*
  * Menampilkan SplashScreen sekali per sesi tab di atas beranda. Overlay ikut dirender di
- * server supaya tidak ada kedipan beranda sebelum splash; pengunjung yang sudah melihatnya
- * langsung disembunyikan saat hidrasi. Tanpa JavaScript, <noscript> menyembunyikan overlay.
+ * server supaya tidak ada kedipan beranda sebelum splash. Muat ulang (Ctrl+R) di tab yang sama
+ * tidak memutarnya lagi: skrip di layout.js menandai <html> sebelum layar digambar, jadi tidak
+ * ada kedipan biru. Tab baru memutarnya lagi. Tanpa JavaScript, <noscript> menyembunyikannya.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import SplashScreen from '@/components/SplashScreen';

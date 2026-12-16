@@ -303,10 +303,10 @@ export default function BotKonsulDrawer({ inline = false }) {
       {/* Greeting Pathy bubble */}
       <div className="flex items-start gap-3 rounded-[12px] bg-[#E8F4FF] p-3.5">
         <Image
-          src="/images/maskot-burung.svg"
+          src="/images/pathy/ikon-halo.svg"
           alt="Pathy"
-          width={36}
-          height={40}
+          width={236}
+          height={228}
           unoptimized
           className="h-10 w-auto shrink-0"
         />
@@ -376,10 +376,10 @@ export default function BotKonsulDrawer({ inline = false }) {
             >
               {m.role === 'bot' && (
                 <Image
-                  src="/images/maskot-burung.svg"
+                  src="/images/pathy/ikon-halo.svg"
                   alt=""
-                  width={28}
-                  height={31}
+                  width={236}
+                  height={228}
                   unoptimized
                   className="mt-0.5 h-8 w-auto shrink-0"
                 />

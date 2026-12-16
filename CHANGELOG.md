@@ -4,8 +4,13 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Ubah** — Kerumunan hero beranda kini berisi 20 siswa SMA berseragam (`public/images/siswa`) dan Pathy. Siswa digambar sebagai vektor dengan AI Figma mengikuti gaya Open Peeps dan palet UniPath. Berkas peeps lama dihapus.
+- **Ubah** — Ilustrasi `/daftar`, `/lupa-sandi`, dan `/verifikasi` diganti siswa SMA bersama Pathy.
+- **Ubah** — Semua halaman memakai Pathy gaya rajut. `maskot-burung.svg` dan `maskot-rayakan.svg` dihapus.
+- **Ubah** — Splash bergerak: Pathy melompat masuk lalu melambai, judul muncul per kata, dan layar menutup membentuk lingkaran. Ditulis dengan CSS agar mulai sebelum JavaScript termuat.
+- **Perbaikan** — Muat ulang beranda tidak lagi menampilkan kedipan biru splash yang sudah dilihat.
 - **Perbaikan** — Header beranda di Vercel dirender sebagai halaman biasa lalu berganti saat hidrasi (React error #418), karena server membaca rute `/index`. `SiteHeader` kini menyamakan `/index` dengan `/`.
-- **Ubah** — Maskot Pathy di splash memakai gaya boneka rajut (wol biru, visor gelap, mata pie-cut). Sumber: component set `maskot/Pathy rajut` di Figma, 44 varian pose dan gerak, diekspor ke `public/images/pathy/` sebagai SVG berlatar transparan. Maskot di halaman lain masih versi lama.
+- **Ubah** — Maskot Pathy di splash memakai gaya boneka rajut (wol biru, visor gelap, mata pie-cut). Sumber: component set `maskot/Pathy rajut` di Figma, 44 varian pose dan gerak, diekspor ke `public/images/pathy/` sebagai SVG berlatar transparan.
 - **Tambah** — Halaman `/splash` dari frame Figma "00a Splash screen" (mobile, tablet, desktop): gradasi biru, logo, maskot Pathy, bilah progres, lalu pindah ke beranda. Tampil sekali per sesi tab di awal beranda (`SplashAwal`) dan tetap bisa dibuka di `/splash`.
 - **Perbaiki** — Foto galeri beranda tidak lagi terpotong: kartu memakai rasio 4:3 (bukan tinggi tetap), posisi gambar condong ke atas agar kepala utuh, dan foto "Menuju kampus tujuan" dipotong ulang agar wajah terlihat.
 - **Ubah** — Teks footer ditulis ulang agar lebih lugas.
