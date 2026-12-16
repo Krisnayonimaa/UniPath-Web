@@ -7,7 +7,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 - **Ubah:** aturan seleksi memakai SNPMB 2027 (`default_2027`, `src/lib/zona/defaults.js`): SNBT menerima lulusan 2025–2027, `tahun_lulus` bawaan profil 2027, kode aturan di loader, admin, dan seed ikut `default_2027`. Dokumen `docs/PRD.md` diganti dengan PRD 2027.
 - **Tambah:** profil punya `sekolah.riwayat_lulus_snbp` (`null | 2025 | 2026 | 2027`) dan form "Pengaturan lanjutan" punya pilihan tahun lulus serta riwayat SNBP. Riwayat 2025/2026/2027 menutup SNBT; riwayat 2027 juga menutup Mandiri.
 - **Perbaiki:** SNBP tertutup untuk tahun lulus selain 2027. Validator SNBT menolak 4 pilihan tanpa prodi akademik. Roadmap SNBP/SNBT nasional memakai tanggal 2027 (Mandiri tetap referensi 2026). Label "SNPMB 2026" yang menyesatkan diganti; daya tampung 2026 dan peminat 2025 tetap diberi label tahun aslinya.
-- **Catatan rilis:** akun lama bertahun lulus 2026 (bawaan lama) harus memilih tahun lulus 2027 di Pengaturan lanjutan agar SNBP terbuka. Jalankan `npm run seed` agar roadmap 2027 masuk database.
+- **Catatan rilis:** akun lama bertahun lulus 2026 (bawaan lama) harus memilih tahun lulus 2027 di Pengaturan lanjutan agar SNBP terbuka. Jalankan `node scripts/seed.js` (dengan `MONGODB_URI` di environment) agar roadmap 2027 masuk database.
 
 ## 2026-12-15 · rencana-b-cari-cadangan
 
