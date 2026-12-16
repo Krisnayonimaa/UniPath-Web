@@ -3,12 +3,12 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
-  Calculator,
 } from 'lucide-react';
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
+import PanahCta from '@/components/publik/PanahCta';
 import { getPublikStats } from '@/lib/publik-stats';
 import {
   HERO_REVIEWERS,
@@ -284,50 +284,43 @@ export default async function LandingPage() {
         </FadeContent>
       </section>
 
-      {/* 6. CTA: panel ajakan di tengah, mengikuti 21st.dev/@tommyjepsen/components/call-to-action */}
-      <section
-        id="tentang"
-        className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 pt-4 pb-16 md:px-8 xl:px-0"
-      >
-        <FadeContent y={14}>
-          <div className="flex flex-col items-center rounded-[18px] bg-[#E8F4FF] px-5 py-14 text-center md:py-20 dark:bg-[#0F2647]">
-            <p className="rounded-full bg-[#123B70] px-3.5 py-1 text-[12.5px] font-semibold text-white dark:bg-[#0277CF]">
-              Gratis untuk siswa Bali
-            </p>
-            <h2 className="mt-6 max-w-[640px] font-heading text-[32px] leading-[1.12] text-balance text-[#123B70] md:text-[48px] dark:text-[#F7FAFD]">
+      {/* 6. CTA: panah dari kursor menunjuk tombol daftar */}
+      <section id="tentang" className="scroll-mt-20">
+        <PanahCta className="px-4 py-16 md:px-8 md:py-28">
+          <FadeContent y={14} className="mx-auto flex max-w-[760px] flex-col items-center text-center">
+            <p className="text-[15px] font-semibold text-[#0266B0] dark:text-[#7CC8FF]">Gratis untuk siswa Bali</p>
+            <h2 className="mt-3 font-heading text-[36px] leading-[1.1] text-balance text-[#123B70] md:text-[56px] dark:text-[#F7FAFD]">
               Susun Rencana A dan B dari sekarang
             </h2>
-            <p className="mt-4 max-w-[520px] text-[16px] leading-[25px] text-pretty text-[#4A5A6B] dark:text-[#C9D8EA]">
+            <p className="mt-4 max-w-[520px] text-[16px] leading-[25px] text-pretty text-[#4A5A6B] md:text-[18px] md:leading-[28px] dark:text-[#C9D8EA]">
               Petakan peluangmu di UNUD, Undiksha, dan PNB, lalu simpan rencana dan berkasnya di satu tempat. Datamu
               tetap milikmu.
             </p>
-            <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+            <Link
+              href="/daftar"
+              data-panah-target
+              className="mt-9 inline-flex min-h-13 items-center justify-center gap-2.5 rounded-[10px] bg-[#0277CF] px-7 text-[16px] font-semibold text-white transition-colors hover:bg-[#0266B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#028DEE]"
+            >
+              Buat akun gratis
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <p className="mt-5 text-[14px] leading-[22px] text-[#4A5A6B] dark:text-[#C9D8EA]">
               <Link
                 href="/prodi"
-                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[8px] border border-[#D5DEE9] bg-white px-5 text-[15px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#028DEE] dark:border-[#1E3A63] dark:bg-[#0B192E] dark:text-[#F7FAFD]"
+                className="font-semibold text-[#0266B0] underline-offset-4 hover:underline dark:text-[#7CC8FF]"
               >
                 Coba tanpa akun
-                <Calculator className="size-4" aria-hidden />
-              </Link>
-              <Link
-                href="/daftar"
-                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[8px] bg-[#0277CF] px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#0266B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#028DEE]"
-              >
-                Buat akun gratis
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </div>
-            <p className="mt-5 text-[13.5px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-              Sudah punya akun?{' '}
+              </Link>{' '}
+              atau{' '}
               <Link
                 href="/masuk"
                 className="font-semibold text-[#0266B0] underline-offset-4 hover:underline dark:text-[#7CC8FF]"
               >
-                Masuk di sini
+                masuk ke akunmu
               </Link>
             </p>
-          </div>
-        </FadeContent>
+          </FadeContent>
+        </PanahCta>
       </section>
 
       {/* 7. Galeri: satu foto besar dan empat foto kecil, mengikuti 21st.dev/@clevision/components/shadcn-studio-gallery-component-01 */}

@@ -286,6 +286,25 @@ input[type="search"]::-webkit-search-cancel-button {
   animation-delay: 60ms;
 }
 
+/* Isi FAQ membuka dan menutup dengan halus; browser lama langsung terbuka */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 240ms ease-out,
+      content-visibility 240ms allow-discrete;
+  }
+
+  .faq-item[open]::details-content {
+    height: auto;
+  }
+}
+
 /* Pita arsir di footer; garisnya bergeser mengikuti gulir halaman */
 .footer-arsir {
   background-image: repeating-linear-gradient(315deg, currentColor 0, currentColor 1px, transparent 0, transparent 50%);

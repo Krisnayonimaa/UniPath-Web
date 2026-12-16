@@ -186,6 +186,7 @@ export const FAQ_ITEMS = [
   {
     kategori: 'akun',
     q: 'Bisa mencoba hitung peluang dulu tanpa membuat akun?',
+    aksi: { href: '/prodi', label: 'Coba tanpa akun' },
     a: 'Bisa langsung lewat menu Data prodi dengan tab Coba Cepat, lalu daftar akun gratis kalau ingin menyimpan 6 prodi dan membuka roadmap lengkap.',
   },
 ];

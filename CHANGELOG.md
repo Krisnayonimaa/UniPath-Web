@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · main
 
+- **Ubah** — CTA beranda menjadi judul besar tanpa kotak dengan satu tombol utama. Di desktop, panah putus-putus mengikuti kursor dan menunjuk tombol "Buat akun gratis" (`PanahCta`); tidak tampil di layar sentuh atau saat gerak dikurangi.
+- **Ubah** — FAQ beranda memakai akordeon berbingkai: ikon plus/minus, isi dua kolom dengan topik terkait, dan tombol ke halaman yang sesuai di tiap jawaban. Kartu "Masih ada pertanyaan?" dihapus.
 - **Perbaiki** — Cincin kotak Pathy di hero tidak lagi terpotong, kerumunan siswa menyentuh tepi bawah hero di desktop dan ponsel, dan keterangan ilustrasi pindah ke bawah hero agar terbaca.
 - **Ubah** — FAQ beranda (`FaqPemandu`) menjadi akordeon di tengah tanpa JavaScript, dengan ajakan ke Bot Konsul. Pencarian dan akordeon lama (`scroll-faqaccordion`) dihapus.
 - **Ubah** — CTA "Gratis untuk siswa Bali" menjadi panel ajakan di tengah dengan tombol "Coba tanpa akun" dan "Buat akun gratis". Formulir email dihapus dari beranda. Galeri foto pindah ke bawah CTA dengan satu foto besar dan empat foto kecil, diberi keterangan ilustrasi.
