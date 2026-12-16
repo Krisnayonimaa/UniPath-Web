@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-16 · codex/performa-katalog
 
+- **Ubah** — Kerumunan hero tidak lagi menumpuk: jumlah siswa di panggung acak 1–15 (maks 8 di ponsel) dan berganti tiap 4–8 detik. Siswa tampil setengah badan utuh, dasar gambar dekat tepi bawah panggung.
+- **Ubah** — Tanya-jawab di hero diacak tanpa pengulangan dan kini 6 pasangan yang jawabannya cocok dengan zona (pertanyaan siswa, jawaban UniPath, balasan siswa).
 - **Hapus** — Pathy tidak lagi berjalan di kerumunan siswa hero beranda. Kerumunan hanya berisi siswa SMA. Logika `pathy` di `hero-kerumunan.jsx` dibuang (posisi, ukuran, pemilihan sorotan).
 - **Perbaiki** — Katalog menampilkan 20 prodi pertama dengan pencarian pada seluruh hasil. Dashboard dan katalog kini membaca koleksi roadmap dan prodi secara terpisah. Dashboard memuat roadmap bersamaan dengan profil dan check-in.
 

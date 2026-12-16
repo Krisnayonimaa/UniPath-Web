@@ -14,12 +14,15 @@ import './hero-kerumunan.css';
 // Siswa SMA kelas XII gaya garis Open Peeps (Figma: ilustrasi/Siswa SMA)
 const SISWA = Array.from({ length: 20 }, (_, i) => `/images/siswa/siswa-${String(i + 1).padStart(2, '0')}.svg`);
 
-// tc/rc: warna pil mengikuti ZoneBadge (aman, realistis, menantang) atau netral
+// Tiap entri satu percakapan: pertanyaan siswa (signal) → jawaban UniPath (line) → zona (rtag) → balasan siswa (reply).
+// Balasan harus cocok dengan zona. tc/rc: warna pil mengikuti ZoneBadge (aman, realistis, menantang) atau netral.
 export const DATA_CONTOH = [
-  { tag: 'SNBP', tc: 'netral', signal: 'Rapor rata-rata 86 · UNUD Hukum', lab: 'UniPath · Perkiraan', line: 'Zona Realistis untuk SNBP —', rtag: 'Realistis', rc: 'realistis', reply: 'Oke, aku siapkan berkas rapor.' },
-  { tag: 'SNBT', tc: 'netral', signal: 'Skor UTBK 640 · Undiksha PGSD', lab: 'UniPath · Perkiraan', line: 'Peluang SNBT tergolong Aman —', rtag: 'Aman', rc: 'aman', reply: 'Lega, lanjut latihan soal.' },
-  { tag: 'Mandiri', tc: 'netral', signal: 'Ingin PNB Teknik Sipil', lab: 'UniPath · Skema biaya', line: 'Cek skema Mandiri dulu —', rtag: 'Menantang', rc: 'menantang', reply: 'Siapkan Rencana B dulu.' },
-  { tag: 'Rencana B', tc: 'netral', signal: 'Pilihan utama terasa menantang', lab: 'UniPath · Cadangan', line: 'Ada 3 prodi serupa yang lebih longgar —', rtag: 'Aman', rc: 'aman', reply: 'Aku lihat cadangannya.' },
+  { tag: 'SNBP', tc: 'netral', signal: 'Rapor 86, peluang UNUD Hukum?', lab: 'UniPath · Perkiraan', line: 'Zona Realistis untuk SNBP —', rtag: 'Realistis', rc: 'realistis', reply: 'Oke, aku siapkan berkas rapor.' },
+  { tag: 'SNBP', tc: 'netral', signal: 'Rapor 78, boleh coba UNUD Kedokteran?', lab: 'UniPath · Perkiraan', line: 'Zona Menantang untuk SNBP —', rtag: 'Menantang', rc: 'menantang', reply: 'Aku siapkan prodi cadangan.' },
+  { tag: 'SNBT', tc: 'netral', signal: 'Skor UTBK 640, Undiksha PGSD?', lab: 'UniPath · Perkiraan', line: 'Peluang SNBT tergolong Aman —', rtag: 'Aman', rc: 'aman', reply: 'Lega, lanjut latihan soal.' },
+  { tag: 'SNBT', tc: 'netral', signal: 'Skor UTBK 560, PNB Akuntansi bisa?', lab: 'UniPath · Perkiraan', line: 'Zona Realistis untuk SNBT —', rtag: 'Realistis', rc: 'realistis', reply: 'Siap, tambah latihan soal.' },
+  { tag: 'Mandiri', tc: 'netral', signal: 'Ingin PNB Teknik Sipil lewat Mandiri?', lab: 'UniPath · Skema biaya', line: 'Cek skema Mandiri dulu —', rtag: 'Menantang', rc: 'menantang', reply: 'Siapkan Rencana B dulu.' },
+  { tag: 'Rencana B', tc: 'netral', signal: 'Pilihan utama terasa menantang, ada cadangan?', lab: 'UniPath · Cadangan', line: 'Ada 3 prodi serupa yang lebih longgar —', rtag: 'Aman', rc: 'aman', reply: 'Aku lihat cadangannya.' },
 ];
 
 // titik tengah kotak Pathy; harus sama dengan top + setengah tinggi .beacon di CSS
@@ -77,10 +80,10 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     function place(p, anywhere) {
       p.t = 31 + rnd() * 54;
       p.depth = (p.t - 31) / 54;
-      p.w = (205 + p.depth * 70) * u;
+      p.w = (170 + p.depth * 60) * u;
       p.h = p.w * 1.35;
-      // semua gambar melewati tepi bawah panggung; barisan depan lebih turun agar barisan belakang terlihat
-      p.cy = H + 14 + p.depth * p.h * 0.38 - p.h / 2;
+      // setengah badan terlihat utuh: dasar gambar dekat tepi bawah, barisan belakang sedikit lebih naik
+      p.cy = H - 6 - (1 - p.depth) * 40 * u - p.h / 2;
       p.dir = rnd() < 0.5 ? 1 : -1;
       p.speed = 108 / (12 + rnd() * 26);
       p.x = anywhere ? -4 + rnd() * 108 : p.dir > 0 ? -10 : 110;
@@ -98,8 +101,17 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.img.style.filter = fade(p);
       p.img.style.transform = `scaleX(${p.dir})`;
     }
-    const jumlah = W < 640 ? 16 : 36;
-    for (let i = 0; i < jumlah; i++) {
+    // jumlah siswa di panggung acak 1..maks; sisanya menunggu di luar layar
+    const maks = W < 640 ? 8 : 15;
+    const targetBaru = () => (frozen ? 8 : 1 + ((rnd() * maks) | 0));
+    let target = targetBaru();
+    let targetAt = 4;
+    const sembunyi = (p) => {
+      p.state = 'off';
+      p.wait = rnd() * 4;
+      p.el.style.display = 'none';
+    };
+    for (let i = 0; i < maks; i++) {
       const el = document.createElement('div');
       el.innerHTML =
         '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
@@ -111,6 +123,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
         img: el.querySelector('img'),
       };
       place(p, true);
+      if (i >= target) sembunyi(p);
       P.push(p);
     }
     const head = (p) => [p.px, p.cy - p.h * 0.2 + p.bob];
@@ -169,8 +182,20 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       e.classList.add('hit');
     };
 
+    // tanya-jawab diacak tanpa pengulangan sampai semua entri terpakai
+    let kantong = [];
+    const ambilData = () => {
+      if (!kantong.length) {
+        kantong = data.map((_, k) => k);
+        for (let k = kantong.length - 1; k > 0; k--) {
+          const j = (rnd() * (k + 1)) | 0;
+          [kantong[k], kantong[j]] = [kantong[j], kantong[k]];
+        }
+      }
+      return data[kantong.pop()];
+    };
+
     let side = 1;
-    let di = 0;
     let nextAt = 0.6;
     function pick() {
       const act = S.filter((s) => s.p).map((s) => s.p.px);
@@ -207,7 +232,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
         return;
       }
       s.p = p;
-      s.d = data[di++ % data.length];
+      s.d = ambilData();
       s.t0 = now;
       s.st = 0;
       s.ly = 0;
@@ -376,11 +401,28 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     addEventListener('pointermove', onMove, { passive: true });
     function tick(now, dt, draw) {
       mx += (tmx - mx) * Math.min(1, dt * 4);
+      if (now >= targetAt) {
+        target = targetBaru();
+        targetAt = now + 4 + rnd() * 4;
+      }
+      let aktif = P.filter((q) => q.state !== 'off').length;
       for (const p of P) {
+        if (p.state === 'off') {
+          p.wait -= dt;
+          if (p.wait <= 0 && aktif < target) {
+            place(p, false);
+            aktif++;
+          }
+          continue;
+        }
         const tv = p.state === 'walk' ? 1 : p.state === 'locked' ? 0.45 : 0;
         p.v += (tv - p.v) * Math.min(1, dt * 5);
         p.x += p.dir * p.speed * p.v * dt;
-        if ((p.x > 111 || p.x < -11) && p.state === 'walk') place(p, false);
+        if ((p.x > 111 || p.x < -11) && p.state === 'walk') {
+          sembunyi(p);
+          aktif--;
+          continue;
+        }
         const s = Math.sin(now * Math.PI * p.f + p.ph);
         p.bob = -Math.abs(s) * (1.5 + 2.5 * p.depth) * p.v;
         p.px = (p.x / 100) * W - mx * p.depth * W * 0.02;
