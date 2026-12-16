@@ -36,6 +36,7 @@ export default function PengaturanAkun() {
 
   const [bukaDialogHapus, setBukaDialogHapus] = useState(false);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState('');
+  const [sandiHapus, setSandiHapus] = useState('');
   const [busyDelete, setBusyDelete] = useState(false);
   const [deleteErr, setDeleteErr] = useState('');
   const [sandiInfo, setSandiInfo] = useState('');
@@ -179,10 +180,18 @@ export default function PengaturanAkun() {
       setDeleteErr('Ketik persis HAPUS untuk mengonfirmasi.');
       return;
     }
+    if (!sandiHapus) {
+      setDeleteErr('Masukkan kata sandi untuk menghapus akun.');
+      return;
+    }
     setBusyDelete(true);
     setDeleteErr('');
     try {
-      const res = await fetch('/api/account', { method: 'DELETE' });
+      const res = await fetch('/api/account', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: sandiHapus }),
+      });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setDeleteErr(json?.error || 'Gagal menghapus akun.');
@@ -459,6 +468,18 @@ export default function PengaturanAkun() {
                   className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-2.5 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B]"
                 />
               </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-medium text-[#123B70]">
+                  Kata sandi
+                </span>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={sandiHapus}
+                  onChange={(e) => setSandiHapus(e.target.value)}
+                  className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-2.5 text-[15px] text-[#123B70]"
+                />
+              </label>
               {deleteErr && (
                 <p role="alert" className="text-[13px] text-danger-foreground">
                   {deleteErr}
@@ -470,6 +491,7 @@ export default function PengaturanAkun() {
                   onClick={() => {
                     setBukaDialogHapus(false);
                     setKonfirmasiHapus('');
+                    setSandiHapus('');
                     setDeleteErr('');
                   }}
                   className="cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#0277CF] hover:bg-[#F7FAFD]"

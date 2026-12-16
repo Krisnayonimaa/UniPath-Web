@@ -139,12 +139,12 @@ test("buildPreviewProfil + hitungStrategiZona: hasil deterministik tanpa PII", (
   assert.equal(hasil.hasil.snbp[0].label, "Perkiraan");
 });
 
-test("checkRateLimit: memblokir permintaan preview setelah batas terlampaui", () => {
+test("checkRateLimit: memblokir permintaan preview setelah batas terlampaui", async () => {
   const key = "zone-preview:test-ip";
   resetRateLimit(key);
   for (let i = 0; i < 3; i += 1) {
-    assert.equal(checkRateLimit(key, { limit: 3, windowMs: 60_000 }).allowed, true);
+    assert.equal((await checkRateLimit(key, { limit: 3, windowMs: 60_000 })).allowed, true);
   }
-  assert.equal(checkRateLimit(key, { limit: 3, windowMs: 60_000 }).allowed, false);
+  assert.equal((await checkRateLimit(key, { limit: 3, windowMs: 60_000 })).allowed, false);
   resetRateLimit(key);
 });

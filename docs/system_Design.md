@@ -11,7 +11,7 @@ Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**
 | `/` | [Layout 01](#layout-01--beranda-) | `LandingPage`, `SiteHeader`, `SiteFooter` |
 | `/prodi` | [Layout 02](#layout-02--eksplorasi-133-prodi--sandbox-coba-hitung-zona-prodi) | `ProdiExplorer`, `CekZonaCepat` |
 | `/masuk`, `/daftar`, `/lupa-sandi` | [Layout 03a–03c](#layout-03a--masuk-akun-masuk) | `KrisnaAuthView` |
-| `/verifikasi`, `/konfirmasi` | [Layout 03d–03e](#layout-03d--verifikasi-kode-otp-verifikasi) | `AuthShell`, `AuthForm`, `KodeOtp` |
+| `/verifikasi`, `/konfirmasi` | [Layout 03d–03e](#layout-03d--verifikasi-kode-otp-verifikasi) | `VerifikasiPage` (halaman statis), `KonfirmasiPage` |
 | `/persetujuan`, `/check-in` | [Layout 04a–04b](#layout-04a--persetujuan-privasi-f7-persetujuan) | `PersetujuanData`, `CheckinAwal` |
 | `/profil`, `/pilih-prodi` | [Layout 05–06](#layout-05--profil-akademik-berlabel-jalur-profil) | `ProfilWireframe`, `PilihTargetProdi` |
 | `/hasil`, `/hasil/mandiri` | [Layout 07a–07b](#layout-07a--hasil-zona-3-jalur-glass-box--what-if-hasil) | `HasilZonaView`, `GlassBoxBreakdown`, `WhatIfSlider`, `SkemaMandiriView` |
@@ -172,10 +172,10 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
 
 #### Layout 03d — Verifikasi Kode OTP (`/verifikasi`)
 ![Layout 03d — Verifikasi](./screenshots/03d-verifikasi.png)
-- **Rute & Berkas:** `/verifikasi` — [`src/app/(publik)/verifikasi/page.js`](../src/app/(publik)/verifikasi/page.js) (`VerifikasiPage`, [`AuthForm`](../src/components/publik/AuthForm.jsx), [`KodeOtp`](../src/components/publik/KodeOtp.jsx))
-- **Fungsi Utama:** Antarmuka verifikasi kode 6 digit dengan navigasi fokus keyboard otomatis antar kotak angka dan dukungan paste OTP sekaligus.
-- **Section di Layout:** Ilustrasi `ilustrasi-verifikasi.svg`, 6 kotak input digit (`KodeOtp`), tombol `Verifikasi`, serta tautan `/daftar` (`Ganti email`).
-- **Fungsi & API:** `isi()`, `tekan()` -> meneruskan ke `/konfirmasi`.
+- **Rute & Berkas:** `/verifikasi` — [`src/app/(publik)/verifikasi/page.js`](../src/app/(publik)/verifikasi/page.js) (`VerifikasiPage`)
+- **Fungsi Utama:** Pemberitahuan statis bahwa verifikasi email belum aktif; akun langsung aktif setelah daftar.
+- **Section di Layout:** Ilustrasi `ilustrasi-verifikasi.svg`, teks pemberitahuan, serta tautan `/daftar`.
+- **Fungsi & API:** Tidak ada panggilan API (backend email belum dibuat).
 
 #### Layout 03e — Akun Siap / Konfirmasi (`/konfirmasi`)
 ![Layout 03e — Konfirmasi](./screenshots/03e-konfirmasi.png)
@@ -345,9 +345,6 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 | `@/components/publik/ProdiExplorer` | `ProdiExplorer()` | — | Tabel/grid 133 prodi publik + filter PTN, jenjang, sort, & tab Sandbox |
 | `@/components/publik/CekZonaCepat` | `CekZonaCepat({ prodiList=[] })` | `ux-fade-up` | Panel *Sandbox* coba hitung zona tanpa login (`POST /api/zone/preview`) |
 | `@/components/publik/KrisnaAuthView` | `KrisnaAuthView({ initialMode='login', showSplash=false })` | `ux-fade-up`, `ux-hover-lift`, `ux-scale-in` | Tampilan login, daftar (+ autocomplete sekolah Bali), & lupa kata sandi |
-| `@/components/publik/AuthShell` | `AuthShell({ title, accent, lead, center=false, children })`, `Field({ id, label, hint })`, `Divider()`, `btnPrimary`, `btnOutline` | — | Layout shell + tombol & field standar halaman auth sekunder |
-| `@/components/publik/AuthForm` | `AuthForm({ mode, next, children, className })` | — | Form wrapper submit autentikasi & redirect sesuai `mode` |
-| `@/components/publik/KodeOtp` | `KodeOtp()` | — | 6 kotak input digit OTP dengan auto-focus & paste |
 
 #### 3. Ruang Kerja & Visualisasi Siswa (`src/components/siswa/` — 22 berkas)
 

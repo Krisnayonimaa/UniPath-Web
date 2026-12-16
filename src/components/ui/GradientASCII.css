@@ -12,3 +12,29 @@
   width: 100%;
   height: 100%;
 }
+
+.gradient-ascii-poster {
+  display: none;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Poster ikut dalam HTML awal untuk layar kecil dan reduced-motion, sehingga browser
+   mengunduhnya sebelum JavaScript selesai. Ini menghilangkan LCP load delay yang muncul
+   ketika poster baru dipasang setelah hidrasi. */
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+  .gradient-ascii-poster {
+    display: block;
+  }
+  .gradient-ascii-live {
+    display: none;
+  }
+}
+
+.gradient-ascii-container.mode-statis .gradient-ascii-poster {
+  display: block;
+}
+
+.gradient-ascii-container.mode-statis .gradient-ascii-live {
+  display: none;
+}

@@ -76,6 +76,10 @@ export default function SplashScreen({
         <img
           src="/images/logo-unipath.svg"
           alt="Unipath Logo"
+          width={131}
+          height={44}
+          fetchPriority="high"
+          decoding="async"
           className="h-11 w-auto object-contain md:h-12"
         />
 
@@ -102,7 +106,7 @@ export default function SplashScreen({
       </div>
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center">
-        <p className="font-[family-name:var(--font-inter)] text-[10px] leading-none font-normal tracking-wider text-white/80 uppercase">
+        <p className="font-[family-name:var(--font-inter)] text-[10px] leading-none font-normal tracking-wider text-white uppercase">
           {teksFooter}
         </p>
       </footer>

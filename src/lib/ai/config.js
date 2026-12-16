@@ -72,10 +72,10 @@ export function resolveAiRuntimeConfig(env = process.env) {
     collectProviderKeys(env, "GROQ").length > 0 ||
     collectProviderKeys(env, "OPENROUTER").length > 0;
 
-  // Beri budget total 20s untuk rantai multi-provider; hormati AI_TIMEOUT_MS jika mode single-key lama.
-  let totalTimeoutMs = 20000;
+  // Beri budget total 12s untuk rantai multi-provider; hormati AI_TIMEOUT_MS jika mode single-key lama.
+  let totalTimeoutMs = 12000;
   if (env.AI_TOTAL_TIMEOUT_MS !== undefined && env.AI_TOTAL_TIMEOUT_MS !== "") {
-    totalTimeoutMs = parsePositiveInt(env.AI_TOTAL_TIMEOUT_MS, 20000);
+    totalTimeoutMs = parsePositiveInt(env.AI_TOTAL_TIMEOUT_MS, 12000);
   } else if (!hasMultiProviderKeys && env.AI_TIMEOUT_MS !== undefined && env.AI_TIMEOUT_MS !== "") {
     totalTimeoutMs = parsePositiveInt(env.AI_TIMEOUT_MS, 6000);
   }
