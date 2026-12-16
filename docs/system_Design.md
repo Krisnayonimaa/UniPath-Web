@@ -97,7 +97,8 @@ Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.
 |---|---|
 | `public/images/logo-unipath.svg` | Wordmark mode terang (`SiteHeader`, `SiswaNav` mobile) |
 | `public/images/logo-unipath3.svg` | Wordmark mode gelap (`SiswaNav` sidebar `#123B70`, `AdminDashboard` sidebar) |
-| `public/images/maskot-burung.svg` | Maskot Pathy pada `SplashScreen.jsx` dan drawer konsul |
+| `public/images/pathy/pathy-*.svg` | Maskot Pathy gaya boneka rajut, 44 pose dan gerak, latar transparan, 300×310 (Figma: `maskot/Pathy rajut`). `pathy-halo.svg` dipakai `SplashScreen.jsx` |
+| `public/images/maskot-burung.svg` | Maskot Pathy versi datar pada drawer konsul dan halaman siswa |
 | `public/images/maskot-rayakan.svg` | Ilustrasi perayaan pada `/konfirmasi` (`KonfirmasiPage`) |
 | `public/images/ilustrasi-daftar.svg` | Ilustrasi halaman autentikasi (`KrisnaAuthView.jsx`) |
 | `public/images/ilustrasi-verifikasi.svg` | Ilustrasi halaman OTP (`/verifikasi`) |
@@ -379,7 +380,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 |---|---|---|---|
 | `@/components/ortu/OrtuView` | `OrtuView({ token })` | `no-print`, `ux-fade-up`, `ux-scale-in` | Ringkasan strategi read-only untuk orang tua + tombol cetak PDF |
 | `@/components/admin/AdminDashboard` | `AdminDashboard()` | `ux-drawer-in`, `ux-fade-up` | Dashboard metrik agregat tanpa PII & editor data publik |
-| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=2400, durasiKeluarMs=400, teksStatus, teksFooter })` | — | Layar pembuka animasi gradien `#04409A -> #0266B0` |
+| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=2400, durasiKeluarMs=400, teksStatus })`, dipanggil `SplashAwal` sekali per sesi di beranda dan oleh rute `/splash` | — | Layar pembuka animasi gradien `#04409A -> #0266B0` |
 
 #### Snippet Pemanggilan Cepat
 

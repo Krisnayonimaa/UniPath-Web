@@ -3,12 +3,11 @@
 /*
  * Splash screen UniPath. Mengikuti frame Figma "00a Splash screen" (Mobile 390, Tablet 834,
  * Desktop 1440): gradasi biru, tiga lingkaran dekor, logo, maskot Pathy, judul, bilah
- * progres, dan teks status. Di belakang konten, GlyphSonar menyapu medan glif.
+ * progres, dan teks status.
  */
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Fredoka } from 'next/font/google';
-import GlyphSonar from '@/components/ui/GlyphSonar';
 
 // Judul di Figma memakai Fredoka One; Fredoka 700 adalah penerusnya (lisensi OFL)
 const fredoka = Fredoka({ subsets: ['latin'], weight: '700', display: 'swap' });
@@ -71,8 +70,6 @@ export default function SplashScreen({
         />
       ))}
 
-      <GlyphSonar />
-
       <Image
         src="/images/splash/logo-unipath-putih.png"
         alt="UniPath"
@@ -84,10 +81,10 @@ export default function SplashScreen({
       />
 
       <Image
-        src="/images/maskot-burung.svg"
+        src="/images/pathy/pathy-halo.svg"
         alt=""
-        width={219}
-        height={240}
+        width={300}
+        height={310}
         priority
         unoptimized
         className="relative z-10 h-[190px] w-auto transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:-rotate-3 motion-reduce:transition-none md:h-[240px]"

@@ -9,6 +9,7 @@ import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
 import PanahCta from '@/components/publik/PanahCta';
+import SplashAwal from '@/components/publik/SplashAwal';
 import BlurHighlight from '@/components/ui/BlurHighlight';
 import { getPublikStats } from '@/lib/publik-stats';
 import {
@@ -27,6 +28,7 @@ export default async function LandingPage() {
   const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
   return (
     <div className="bg-white transition-colors dark:bg-[#0B192E]">
+      <SplashAwal />
       {/* 1. Hero: judul + kerumunan siswa beranimasi (ilustrasi, bukan data siswa) */}
       <section
         data-hero
