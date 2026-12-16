@@ -20,9 +20,9 @@ test("?roadmap=1 hanya mengirim roadmap, bukan seluruh prodi", () => {
   assert.match(route, /jsonOk\(\{ roadmap: await getCachedRoadmap\(\) \}\)/);
 });
 
-test("pilih-prodi & bandingkan menerima prodi dari server, bukan fetch di browser", () => {
-  for (const page of ["src/app/(siswa)/pilih-prodi/page.js", "src/app/(siswa)/bandingkan/page.js"]) {
-    assert.match(readFileSync(page, "utf8"), /ambilProdiSaatRequest/);
+test("pilih-prodi, bandingkan & rencana-b menerima prodi dari server, bukan fetch di browser", () => {
+  for (const page of ["pilih-prodi", "bandingkan", "rencana-b"]) {
+    assert.match(readFileSync(`src/app/(siswa)/${page}/page.js`, "utf8"), /ambilProdiSaatRequest/);
   }
   const provider = readFileSync("src/components/siswa/SiswaDataProvider.jsx", "utf8");
   assert.ok(!provider.includes("ensureProdi"), "SiswaDataProvider masih fetch daftar prodi");

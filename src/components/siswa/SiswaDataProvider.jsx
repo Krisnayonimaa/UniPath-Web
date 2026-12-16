@@ -63,11 +63,7 @@ export function SiswaDataProvider({ children }) {
   const antreanRoadmapRef = useRef(Promise.resolve());
   const sudahMigrasiRef = useRef(false);
 
-  const [prodiList, setProdiList] = useState([]);
-  const [prodiLoading, setProdiLoading] = useState(true);
-
   const roadmapPromiseRef = useRef(null);
-  const prodiPromiseRef = useRef(null);
 
   const terapkanRoadmapSelesai = useCallback((daftar) => {
     roadmapSelesaiRef.current = daftar;
@@ -187,28 +183,6 @@ export function SiswaDataProvider({ children }) {
     return roadmapPromiseRef.current;
   }, [roadmapLoaded, roadmapSteps]);
 
-  const ensureProdi = useCallback(() => {
-    if (!prodiPromiseRef.current) {
-      prodiPromiseRef.current = fetch('/api/prodi')
-        .then((res) => {
-          if (!res.ok) throw new Error('Gagal memuat daftar prodi.');
-          return res.json();
-        })
-        .then((json) => {
-          const list = Array.isArray(json?.data) ? json.data : [];
-          setProdiList(list);
-          return list;
-        })
-        .catch(() => {
-          prodiPromiseRef.current = null;
-          setError('Daftar prodi belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.');
-          return [];
-        })
-        .finally(() => setProdiLoading(false));
-    }
-    return prodiPromiseRef.current;
-  }, []);
-
   const value = {
     loading,
     unauthorized,
@@ -222,15 +196,12 @@ export function SiswaDataProvider({ children }) {
     roadmapSelesai,
     roadmapError,
     toggleRoadmapSelesai,
-    prodiList,
-    prodiLoading,
     refresh,
     setUser,
     setProfile,
     setPortfolio,
     addCheckin,
     ensureRoadmap,
-    ensureProdi,
   };
 
   return <SiswaDataContext.Provider value={value}>{children}</SiswaDataContext.Provider>;

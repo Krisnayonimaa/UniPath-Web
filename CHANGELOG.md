@@ -2,6 +2,10 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-17 · codex/performa-katalog
+
+- **Perbaiki** — Rencana B menerima daftar prodi dari server seperti Pilih prodi dan Bandingkan, tidak lagi mengambilnya di browser. `ensureProdi` dihapus dari `SiswaDataProvider`, dan tes `prodi-perf` kini juga menjaga `/rencana-b`.
+
 ## 2026-12-16 · codex/performa-katalog
 
 - **Ubah** — Progres roadmap tersimpan di akun (`Profile.roadmap_selesai`) lewat `PUT /api/profile`; progres lama di localStorage dipindahkan otomatis sekali. Dashboard menampilkan langkah roadmap berikutnya sesuai jalur dan PTN pilihan.

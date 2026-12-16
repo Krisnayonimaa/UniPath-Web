@@ -12,7 +12,8 @@ import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
 
 const keyProdi = (p) => p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
 
-export default function RencanaBView() {
+// prodiList null berarti daftar prodi gagal dimuat; saran cadangan tetap bisa dipakai.
+export default function RencanaBView({ prodiList }) {
   const router = useRouter();
   const {
     loading,
@@ -20,22 +21,15 @@ export default function RencanaBView() {
     error: dataError,
     portfolio,
     setPortfolio,
-    prodiList,
-    prodiLoading,
-    ensureProdi,
   } = useSiswaData();
   const [savingKode, setSavingKode] = useState('');
   // Pesan hasil simpan ditampilkan di kartu yang diklik, bukan di atas halaman.
   const [pesanKartu, setPesanKartu] = useState(null);
   const [cari, setCari] = useState('');
 
-  useEffect(() => {
-    ensureProdi?.();
-  }, [ensureProdi]);
-
   const hasilCari = useMemo(() => {
     const q = cari.trim().toLowerCase();
-    if (q.length < 2) return [];
+    if (!prodiList || q.length < 2) return [];
     return prodiList
       .filter(
         (p) =>
@@ -327,8 +321,10 @@ export default function RencanaBView() {
             </label>
 
             {cari.trim().length >= 2 &&
-              (prodiLoading ? (
-                <p className="text-[14px] text-[#6B6B6B]">Memuat data prodi…</p>
+              (!prodiList ? (
+                <p role="alert" className="text-[14px] text-[#6B6B6B]">
+                  Daftar prodi belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.
+                </p>
               ) : hasilCari.length === 0 ? (
                 <p className="text-[14px] text-[#6B6B6B]">
                   Tidak ada prodi yang cocok dengan kata kunci tersebut.
