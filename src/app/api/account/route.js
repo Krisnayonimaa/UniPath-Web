@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import { clearSessionCookie, requireSession } from "@/lib/auth";
+import { clearSessionCookie, requireSession, toUserJson, verifyPassword } from "@/lib/auth";
 import { buildInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
 import { destroyImageKitAsset } from "@/lib/imagekit";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
@@ -10,12 +10,18 @@ import {
   ShareLink,
   User,
 } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { accountUpdateSchema } from "@/lib/validasi/auth";
 
 export async function PATCH(request) {
   try {
     const { session, errorResponse } = await requireSession();
     if (errorResponse) return errorResponse;
+
+    const rate = await checkRateLimit(`account-patch:${session.uid}`, { limit: 30, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = accountUpdateSchema.safeParse(body);
@@ -68,17 +74,7 @@ export async function PATCH(request) {
     }
 
     return jsonOk({
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-        username: user.username,
-        role: user.role,
-        consent_f7_at: user.consent_f7_at,
-        jenis_kelamin: user.jenis_kelamin || "",
-        avatar_seed: user.avatar_seed || "",
-        avatar_url: user.avatar_url || "",
-        avatar_source: user.avatar_source || "inkfolk",
-      },
+      user: toUserJson(user),
     });
   } catch (err) {
     console.error("[API /account PATCH]", err);
@@ -86,12 +82,27 @@ export async function PATCH(request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request) {
   try {
     const { session, errorResponse } = await requireSession();
     if (errorResponse) return errorResponse;
 
+    // Sesi yang dicuri saja tidak cukup untuk menghapus akun: wajib kata sandi.
+    const rate = await checkRateLimit(`account-delete:${session.uid}`, {
+      limit: 5,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.", 429);
+    }
+    const body = await request.json().catch(() => null);
+    const password = typeof body?.password === "string" ? body.password : "";
+
     await connectDB();
+    const pemilik = await User.findById(session.uid).select("+password_hash").lean();
+    if (!pemilik || !(await verifyPassword(password, pemilik.password_hash))) {
+      return jsonError("Kata sandi belum cocok.", 403);
+    }
 
     const userId = session.uid;
     const existingUser = await User.findById(userId)
@@ -101,13 +112,14 @@ export async function DELETE() {
       await destroyImageKitAsset(existingUser.avatar_public_id);
     }
 
+    // User dihapus terakhir: bila satu penghapusan gagal, siswa masih bisa login dan mengulang.
     await Promise.all([
       Profile.deleteMany({ user_id: userId }),
       Portfolio.deleteMany({ user_id: userId }),
       Checkin.deleteMany({ user_id: userId }),
       ShareLink.deleteMany({ user_id: userId }),
-      User.deleteOne({ _id: userId }),
     ]);
+    await User.deleteOne({ _id: userId });
 
     await clearSessionCookie();
 

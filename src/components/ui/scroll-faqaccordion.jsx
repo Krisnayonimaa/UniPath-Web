@@ -134,7 +134,7 @@ export function ScrollFAQAccordion({
   return (
     <div className={cn('mx-auto w-full max-w-[820px] space-y-6', className)}>
       <div className="space-y-3 text-center">
-        <span className="inline-flex rounded-full border border-[#D5DEE9] bg-[#E8F4FF] px-3 py-1 text-[11px] font-bold tracking-wider text-[#0277CF] uppercase dark:border-[#1E3A63] dark:bg-[#123B70] dark:text-[#7CC8FF]">
+        <span className="inline-flex rounded-full border border-[#D5DEE9] bg-[#E8F4FF] px-3 py-1 text-[11px] font-bold tracking-wider text-[#0266B0] uppercase dark:border-[#1E3A63] dark:bg-[#123B70] dark:text-[#7CC8FF]">
           FAQ
         </span>
         <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
