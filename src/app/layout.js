@@ -40,11 +40,30 @@ export default function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `(() => {
-              let theme = 'light';
-              try {
-                if (localStorage.getItem('unipath-theme') === 'dark') theme = 'dark';
-              } catch {}
-              document.documentElement.classList.toggle('dark', theme === 'dark');
+              const key = 'unipath-theme';
+              const root = document.documentElement;
+              const normalize = value => value === 'dark' ? 'dark' : 'light';
+              function apply(value) {
+                root.classList.toggle('dark', normalize(value) === 'dark');
+                window.dispatchEvent(new Event('unipath-theme-change'));
+              }
+              function sync() {
+                let value = null;
+                try { value = localStorage.getItem(key); } catch {}
+                apply(value);
+              }
+              window.toggleUniPathTheme = () => {
+                const next = root.classList.contains('dark') ? 'light' : 'dark';
+                try { localStorage.setItem(key, next); } catch {}
+                apply(next);
+              };
+              window.addEventListener('storage', event => {
+                if (event.key === key || event.key === null) sync();
+              });
+              window.addEventListener('pageshow', event => {
+                if (event.persisted) sync();
+              });
+              sync();
             })();
             try {
               if (sessionStorage.getItem('unipath-splash-dilihat') === '1') document.documentElement.dataset.splash = 'selesai';

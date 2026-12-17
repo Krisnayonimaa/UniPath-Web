@@ -1,10 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Moon, Sun, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+function subscribeTheme(onChange) {
+  window.addEventListener('unipath-theme-change', onChange);
+  return () => window.removeEventListener('unipath-theme-change', onChange);
+}
+
+const readDark = () => document.documentElement.classList.contains('dark');
+const serverDark = () => false;
 
 export function Wordmark({
   href = '/',
@@ -52,7 +60,7 @@ export default function SiteHeader() {
   const pathname = rute === '/index' ? '/' : rute;
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [menutup, setMenutup] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const isDark = useSyncExternalStore(subscribeTheme, readDark, serverDark);
   const [scrolled, setScrolled] = useState(false);
   const [hash, setHash] = useState('');
   const itemRefs = useRef({});
@@ -77,14 +85,6 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
-      // Skrip di head sudah menerapkan tema sebelum halaman ditampilkan.
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, []);
-
-  useEffect(() => {
     if (!isHome) return undefined;
     const seksi = NAV.filter((item) => item.href.startsWith('/#'))
       .map((item) => document.getElementById(item.href.slice(2)))
@@ -106,19 +106,6 @@ export default function SiteHeader() {
     seksi.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [isHome]);
-
-  const toggleTheme = useCallback(() => {
-    setIsDark((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      try {
-        window.localStorage.setItem('unipath-theme', next ? 'dark' : 'light');
-      } catch {
-        // Abaikan bila storage diblokir
-      }
-      return next;
-    });
-  }, []);
 
   const syncPillToHref = useCallback((href) => {
     const el = href ? itemRefs.current[href] : null;
@@ -329,7 +316,7 @@ export default function SiteHeader() {
               type="button"
               data-testid="theme-toggle"
               aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-              onClick={toggleTheme}
+              onClick={() => window.toggleUniPathTheme()}
               className={cn(
                 'inline-flex size-9 cursor-pointer items-center justify-center rounded-full backdrop-blur-xs transition-colors active:scale-[0.95]',
                 'bg-white/70 text-[#123B70] hover:bg-[#E8F4FF] dark:bg-[#0D213F]/65 dark:text-[#D2A24E] dark:hover:bg-[#123B70]/80'
