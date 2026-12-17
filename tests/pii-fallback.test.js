@@ -788,3 +788,15 @@ test("A12: Aturan keketatan (lebih kecil = lebih ketat) dan fakta resmi SNPMB & 
 
   for (const isi of Object.values(JUKNIS_2027)) assert.ok(SYSTEM_PROMPT.includes(isi));
 });
+
+test("A13: Prompt membedakan rapor dari TKA dan melarang tebakan mapel pendukung", async () => {
+  const { SYSTEM_PROMPT } = await import("../src/lib/ai/context-builder.js");
+  assert.match(SYSTEM_PROMPT, /nilai rapor adalah komponen seleksi SNBP/);
+  assert.match(SYSTEM_PROMPT, /nilai TKA Kemendikdasmen adalah syarat wajib eligible SNBP 2027/);
+  assert.match(SYSTEM_PROMPT, /jangan pernah menulis 'nilai rapor \(TKA\)'/);
+  assert.match(SYSTEM_PROMPT, /hanya jika tertulis di tka_mapel_disarankan/);
+  assert.match(SYSTEM_PROMPT, /DILARANG menebak \(contoh terlarang: 'biasanya Matematika & Fisika\/Kimia'\)/);
+  assert.match(SYSTEM_PROMPT, /ditetapkan masing-masing PTN dan minta siswa mengeceknya di snpmb\.id/);
+  // Nama kunci di prompt harus sama dengan kunci yang benar-benar dikirim konteks
+  assert.ok("tka_mapel_disarankan" in SAMPLE_CONTEXT.snbp[0]);
+});
