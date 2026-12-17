@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-17 · main
+
+- **Ubah** — Ritme splash diperlambat ke 3,5 detik dalam empat fase: masuk 0–750 ms (logo, Pathy, judul, bilah bertahap dengan `cubic-bezier(0.22, 1, 0.36, 1)`), progres 750–2550 ms (melambat di 65–85%), tahan di 100% sampai 2950 ms, lalu memudar 550 ms. Durasi hanya ditulis di konstanta `SplashScreen.jsx` dan dibaca CSS lewat `--masuk`, `--progres`, `--keluar`. Timer keluar memperhitungkan animasi yang sudah berjalan sebelum hydration. Dengan reduced motion splash tampil diam 850 ms lalu memudar 250 ms.
+- **Hapus** — Parameter `kecepatan`/`--tempo` splash dan override splash di `globals.css` (logo memantul 520 ms dan aturan keluar) yang menimpa ritme di atas.
+- **Perbaiki** — Seed avatar Inkfolk lama yang diturunkan dari `username` dimigrasi ke seed netral (`scripts/migrate-legacy-avatars.mjs`, sudah dijalankan di database production), dan fallback `username` sebagai seed avatar dihapus dari API akun, masuk, profil, `PengaturanAkun`, dan `SiswaNav` (`b9cc9bc`).
+
 ## 2026-12-17 · codex/performa-katalog
 
 - **Ubah** — Hero memakai 20 pose siswa asli dengan variasi putih-abu, batik, pramuka, jaket angkatan, warna kulit dan aksesori; stroke dirapikan, viewBox diberi ruang aman, dan mask pemotong torso siswa 13 dihapus. URL aset v2 diberi versi cache. Idle/hover memakai CSS transform, berhenti di luar viewport, dan menghormati perubahan reduced motion.

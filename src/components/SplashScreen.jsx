@@ -3,10 +3,10 @@
 /*
  * Splash screen UniPath. Mengikuti frame Figma "00a Splash screen" (Mobile 390, Tablet 834,
  * Desktop 1440): gradasi biru, tiga lingkaran dekor, logo, maskot Pathy, judul, bilah
- * progres, dan teks status. Geraknya ada di splash-screen.css dan globals.css (pegas logo dan
- * animasi keluar); komponen ini hanya mengatur kapan splash keluar. Klik untuk melewati.
+ * progres, dan teks status. Geraknya ada di splash-screen.css; komponen ini memegang durasi
+ * setiap fase dan mengatur kapan splash keluar. Klik untuk melewati.
  */
-import { Fragment, useEffect, useEffectEvent, useState } from 'react';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { Fredoka } from 'next/font/google';
 import './splash-screen.css';
@@ -24,42 +24,51 @@ const DEKOR = [
 const JUDUL = 'Pilih jalur PTN dengan kepala dingin'.split(' ');
 const POSE_MELAMBAI = ['/images/pathy/pathy-halo-melambai-1.svg', '/images/pathy/pathy-halo-melambai-2.svg'];
 
-// Parameter kecepatan splash. 1 = bawaan (total 1550 ms), 0.5 = dua kali lebih lambat.
-export const KECEPATAN_BAWAAN = 1;
-const DASAR_TAMPIL_MS = 1200; // lama tampil pada kecepatan 1
-const DASAR_KELUAR_MS = 350; // lama penutupan pada kecepatan 1
-// Gerak di splash-screen.css dirancang untuk tampil 2400 ms; --tempo memadatkannya ke lama tampil.
-const RANCANGAN_CSS_MS = 2400;
+// Satu-satunya sumber durasi splash. CSS membacanya lewat --masuk, --progres, dan --keluar.
+// Ritme: masuk 0–750 ms, progres 750–2550 ms, tahan di 100% sampai 2950 ms, pudar sampai 3500 ms.
+const MASUK_MS = 750;
+const PROGRES_MS = 1800;
+const TAHAN_MS = 400;
+const KELUAR_MS = 550;
+const TAMPIL_MS = MASUK_MS + PROGRES_MS + TAHAN_MS;
+// prefers-reduced-motion: tanpa animasi masuk, tampil diam lalu pudar singkat (total 1100 ms)
+const REDUKSI_TAMPIL_MS = 850;
+const REDUKSI_KELUAR_MS = 250;
 
-export default function SplashScreen({
-  onSelesai,
-  kecepatan = KECEPATAN_BAWAAN,
-  durasiMs,
-  durasiKeluarMs,
-  teksStatus = 'Memuat data peminat 2025 dan daya tampung 2026…',
-}) {
-  const pengali = 1 / Math.max(0.25, Math.min(2, kecepatan));
-  // durasiMs dan durasiKeluarMs, bila diberikan, menimpa hitungan dari kecepatan
-  durasiMs ??= Math.round(DASAR_TAMPIL_MS * pengali);
-  durasiKeluarMs ??= Math.round(DASAR_KELUAR_MS * pengali);
-  const tempo = durasiMs / RANCANGAN_CSS_MS;
+const KUERI_REDUKSI = '(prefers-reduced-motion: reduce)';
+const pantauReduksi = (ubah) => {
+  const mq = window.matchMedia(KUERI_REDUKSI);
+  mq.addEventListener('change', ubah);
+  return () => mq.removeEventListener('change', ubah);
+};
+const bacaReduksi = () => window.matchMedia(KUERI_REDUKSI).matches;
+
+export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data peminat 2025 dan daya tampung 2026…' }) {
+  const kurangiGerak = useSyncExternalStore(pantauReduksi, bacaReduksi, () => false);
+  const tampilMs = kurangiGerak ? REDUKSI_TAMPIL_MS : TAMPIL_MS;
+  const keluarMs = kurangiGerak ? REDUKSI_KELUAR_MS : KELUAR_MS;
   const [sedangKeluar, setSedangKeluar] = useState(false);
+  const isiRef = useRef(null);
   const selesai = useEffectEvent(() => onSelesai?.());
 
+  // Satu timer aktif per fase; cleanup membersihkannya saat fase berganti atau komponen dilepas.
   useEffect(() => {
+    // Animasi CSS mulai sejak HTML tampil, sebelum hydration; kurangi waktu yang sudah lewat
+    // supaya jeda tahan di 100% tetap 400 ms.
+    const lewat = sedangKeluar ? 0 : (isiRef.current?.getAnimations?.()[0]?.currentTime ?? 0);
     const timer = setTimeout(
       () => (sedangKeluar ? selesai() : setSedangKeluar(true)),
-      sedangKeluar ? durasiKeluarMs : durasiMs
+      sedangKeluar ? keluarMs : Math.max(0, tampilMs - lewat)
     );
     return () => clearTimeout(timer);
-  }, [sedangKeluar, durasiMs, durasiKeluarMs]);
+  }, [sedangKeluar, tampilMs, keluarMs]);
 
   return (
     <div
       data-keluar={sedangKeluar}
       onClick={() => setSedangKeluar(true)}
       className="splash relative flex cursor-pointer min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
-      style={{ '--tempo': tempo, '--durasi': `${durasiMs}ms`, '--keluar': `${durasiKeluarMs}ms` }}
+      style={{ '--masuk': `${MASUK_MS}ms`, '--progres': `${PROGRES_MS}ms`, '--keluar': `${keluarMs}ms` }}
     >
       {DEKOR.map((d) => (
         <div
@@ -99,7 +108,7 @@ export default function SplashScreen({
 
       <div className="splash-bilah relative z-10 flex flex-col items-center gap-5">
         <div role="progressbar" aria-label="Memuat" className="h-[6px] w-[160px] overflow-hidden rounded-[3px] bg-white/25">
-          <div className="splash-isi h-full rounded-[3px] bg-white" />
+          <div ref={isiRef} className="splash-isi h-full rounded-[3px] bg-white" />
         </div>
         <p className="font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
       </div>

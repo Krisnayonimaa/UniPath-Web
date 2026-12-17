@@ -288,35 +288,6 @@ html:has(.ux-slide-over[open]) {
   overflow: hidden;
 }
 
-/* Splash: logo masuk dengan pegas, lalu seluruh layar memudar sambil sedikit membesar.
-   Selektor ganda sengaja lebih kuat dari splash-screen.css. */
-@keyframes splashLogoPegas {
-  from {
-    opacity: 0;
-    transform: translateY(-24px) scale(0.8);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .splash .splash-logo {
-    animation: splashLogoPegas 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  .splash.splash[data-keluar='true'] {
-    clip-path: none;
-    opacity: 0;
-    scale: 1.03;
-    transition:
-      opacity var(--keluar) ease-out,
-      scale var(--keluar) ease-out;
-  }
-
-  .splash.splash[data-keluar='true'] .splash-pathy {
-    translate: none;
-    scale: none;
-  }
-}
-
 .ux-hover-lift {
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
