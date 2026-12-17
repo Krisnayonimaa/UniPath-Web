@@ -114,3 +114,26 @@ html[data-splash='selesai'] #splash-awal {
     transition: opacity var(--keluar) ease-out;
   }
 }
+
+/* Layar pembuka beranda mengikuti tema sejak render pertama. */
+html:not(.dark) #splash-awal .splash {
+  background: var(--background);
+  color: #123b70;
+}
+
+html:not(.dark) #splash-awal .splash-logo {
+  filter: brightness(0) saturate(100%) invert(20%) sepia(30%) saturate(2300%) hue-rotate(175deg);
+}
+
+html:not(.dark) #splash-awal :is(h1, p) {
+  color: inherit;
+}
+
+html:not(.dark) #splash-awal .splash-dekor,
+html:not(.dark) #splash-awal [role='progressbar'] {
+  background-color: rgb(2 119 207 / 10%);
+}
+
+html:not(.dark) #splash-awal .splash-isi {
+  background-color: #0277cf;
+}
