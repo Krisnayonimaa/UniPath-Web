@@ -703,3 +703,41 @@ test("A10: Pesan user dikirim sebagai teks biasa; data siswa hanya di pesan sist
   // Pesan lanjutan pendek tetap rute standar (Groq), bukan model penalaran yang lambat
   assert.equal(body.model, "openai/gpt-oss-120b");
 });
+
+test("A11: System prompt melarang mengarang angka dan memuat aturan SNPMB 2027 yang benar", async () => {
+  const { SYSTEM_PROMPT, JUKNIS_2027 } = await import("../src/lib/ai/context-builder.js");
+
+  // Guardrail angka (aturan 6 & 8 AGENTS.md)
+  assert.match(SYSTEM_PROMPT, /DILARANG MENGARANG ANGKA/);
+  assert.match(SYSTEM_PROMPT, /passing grade/);
+  assert.match(SYSTEM_PROMPT, /data tidak tersedia/);
+  assert.match(SYSTEM_PROMPT, /belum ada data resmi/);
+  assert.match(SYSTEM_PROMPT, /90–95%/, "contoh angka terlarang harus tertulis eksplisit");
+
+  // SNBP: rapor + TKA, tanpa UTBK, lockout
+  assert.match(JUKNIS_2027.aturan_snbp, /nilai lengkap TKA Kemendikdasmen/);
+  assert.match(JUKNIS_2027.aturan_snbp, /TIDAK memakai skor UTBK/);
+  assert.match(JUKNIS_2027.aturan_snbp, /Maksimal 2 prodi/);
+  assert.match(JUKNIS_2027.aturan_snbp, /A 40%, B 30%, C dan lainnya 20%/);
+  assert.match(JUKNIS_2027.aturan_snbp, /tambahan kuota 5%/);
+  assert.match(JUKNIS_2027.aturan_snbp, /tidak dapat mendaftar UTBK-SNBT 2027 maupun Seleksi Mandiri/);
+  assert.match(SYSTEM_PROMPT, /BUKAN skor UTBK/);
+
+  // SNBT & UTBK 2027
+  assert.match(JUKNIS_2027.aturan_snbt, /Maksimal 4 prodi/);
+  for (const subtes of [
+    "Penalaran Umum",
+    "Pengetahuan dan Pemahaman Umum",
+    "Pemahaman Bacaan dan Menulis",
+    "Pengetahuan Kuantitatif",
+    "Literasi Ilmu Pengetahuan",
+    "Literasi Bahasa Inggris",
+    "Penalaran Matematika",
+  ]) {
+    assert.ok(JUKNIS_2027.utbk.includes(subtes), `subtes ${subtes} wajib disebut`);
+  }
+  assert.match(JUKNIS_2027.utbk, /Tidak ada tes TKA Saintek\/Soshum/);
+
+  // Semua aturan resmi ikut masuk ke prompt
+  for (const isi of Object.values(JUKNIS_2027)) assert.ok(SYSTEM_PROMPT.includes(isi));
+});

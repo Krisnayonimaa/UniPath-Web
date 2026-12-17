@@ -19,11 +19,11 @@ const MAPEL_TKA_OPSI = [
 
 const SUBTES_FIELDS = [
   { key: 'pu', label: 'PU (Penalaran Umum)' },
-  { key: 'ppu', label: 'PPU (Pemahaman Umum)' },
+  { key: 'ppu', label: 'PPU (Pengetahuan & Pemahaman Umum)' },
   { key: 'pbm', label: 'PBM (Bacaan & Menulis)' },
   { key: 'pk', label: 'PK (Pengetahuan Kuantitatif)' },
   { key: 'lbi', label: 'LBI (Literasi Ilmu Pengetahuan)' },
-  { key: 'lbe', label: 'LBE (Literasi B. Inggris)' },
+  { key: 'lbe', label: 'LBE (Literasi Bahasa Inggris)' },
   { key: 'pm', label: 'PM (Penalaran Matematika)' },
 ];
 

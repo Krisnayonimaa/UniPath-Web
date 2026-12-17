@@ -33,7 +33,7 @@ const SUBTES_META = [
   { key: 'pbm', kode: 'PBM', nama: 'Pemahaman Bacaan & Menulis' },
   { key: 'pk', kode: 'PK', nama: 'Pengetahuan Kuantitatif' },
   { key: 'lbi', kode: 'LBI', nama: 'Literasi Ilmu Pengetahuan' },
-  { key: 'lbe', kode: 'LBE', nama: 'Literasi B. Inggris' },
+  { key: 'lbe', kode: 'LBE', nama: 'Literasi Bahasa Inggris' },
   { key: 'pm', kode: 'PM', nama: 'Penalaran Matematika' },
 ];
 
