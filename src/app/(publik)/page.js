@@ -17,7 +17,7 @@ import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
-import ZoneBadge, { getZoneSoftClass } from '@/components/siswa/ZoneBadge';
+import ZoneBadge, { getZoneAccentClass, getZoneSoftClass } from '@/components/siswa/ZoneBadge';
 import PanahCta from '@/components/publik/PanahCta';
 import SplashAwal from '@/components/publik/SplashAwal';
 import BlurHighlight from '@/components/ui/BlurHighlight';
@@ -445,22 +445,28 @@ export default async function LandingPage() {
                 <FadeContent key={item.zona} delay={idx * 75} y={14} className="h-full">
                   <SpotlightCard
                     spotlightColor="rgba(2, 119, 207, 0.10)"
-                    className="h-full rounded-[14px] border border-[#D5DEE9] bg-white transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
+                    className="h-full rounded-[10px] border border-[#CBD5E1] bg-white shadow-[0_1px_3px_rgba(18,59,112,0.06)] transition-transform duration-200 ease-out hover:-translate-y-0.5 dark:border-[#1E3A63] dark:bg-[#0F2647]"
                   >
-                    <article className="flex h-full flex-col justify-between gap-4 p-5">
+                    <article className="relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-[9px] p-5 pt-6">
+                      <div
+                        aria-hidden
+                        className={`absolute inset-x-0 top-0 h-1 ${getZoneAccentClass(item.zona)}`}
+                      />
                       <div className="space-y-3">
-                        <ZoneBadge zona={item.zona} size="lg" />
-                        <p className="text-[15px] leading-[22px] font-medium text-[#123B70] dark:text-[#F7FAFD]">
+                        <h3>
+                          <ZoneBadge zona={item.zona} size="lg" />
+                        </h3>
+                        <p className="text-[15px] leading-[22px] text-[#123B70] dark:text-[#F7FAFD]">
                           {item.isi}
                         </p>
                       </div>
 
-                      <div className={`rounded-[10px] p-3 ${getZoneSoftClass(item.zona)}`}>
+                      <div className={`rounded-[8px] p-3.5 ${getZoneSoftClass(item.zona)}`}>
                         <p className="flex items-center gap-1.5 text-[13px] font-semibold">
                           <Lightbulb className="size-4 shrink-0" aria-hidden />
                           Saran langkah
                         </p>
-                        <p className="mt-1 text-[13.5px] leading-[20px] text-[#123B70]">
+                        <p className="mt-1 text-[15px] leading-[21px] font-semibold text-[#123B70] dark:text-[#123B70]">
                           {item.saran}
                         </p>
                       </div>

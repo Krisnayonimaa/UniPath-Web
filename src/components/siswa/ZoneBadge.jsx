@@ -73,7 +73,7 @@ export default function ZoneBadge({
     <span
       title={hasLabel ? `${cfg.text} (${label})` : cfg.text}
       className={cn(
-        'inline-flex w-fit items-center rounded-full leading-none',
+        'inline-flex w-fit items-center rounded-full leading-none ring-1 ring-current/20 ring-inset',
         size === 'lg'
           ? 'gap-2 py-1 pr-3.5 pl-1 text-[15px] font-semibold'
           : 'gap-1.5 py-[3px] pr-[10px] pl-[3px] text-[12px] font-medium',

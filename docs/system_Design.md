@@ -1,6 +1,6 @@
 # System Design & Component Gallery — UniPath
 
-Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **38 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
+Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **40 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
 
 ---
 
@@ -31,6 +31,8 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 | Kelompok | CSS Variable (`:root`) | Hex | Tailwind Class Siap Panggil | Pemakaian |
 |---|---|---|---|---|
 | Kanvas & Teks | `--background` / `--foreground` | `#F7FAFD` / `#123B70` | `bg-background` / `text-foreground` | Kanvas lembut & teks utama Navy Kompas |
+| Kanvas Dashboard | — (hex langsung) | `#F4F7FB` | `bg-[#F4F7FB]` | Latar `/dashboard`, sedikit lebih gelap dari `#F7FAFD` agar kartu putih terpisah jelas |
+| Garis & Bayangan Kartu Siswa | — (hex langsung) | `#CBD5E1` | `border border-[#CBD5E1] bg-white shadow-[0_1px_3px_rgba(18,59,112,0.06)]` | Kartu di `DashboardSiswa`, kedua grafik, `AlurLanjutBar`, dan Panduan Hasil Zona. Garis pemisah di dalam kartu tetap `#D5DEE9` |
 | Kartu & Popover | `--card` / `--card-foreground` | `#FFFFFF` / `#123B70` | `bg-card` / `text-card-foreground` | Permukaan kartu & modal (`popover` identik) |
 | Aksi Utama | `--primary` / `--primary-foreground` | `#0277CF` / `#FFFFFF` | `bg-primary` / `text-primary` / `text-primary-foreground` | Tombol utama, link, garis aksen |
 | Hover Utama | `--primary-hover` | `#0266B0` | `hover:bg-primary-hover` | Hover tombol utama |
@@ -46,7 +48,7 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 | Sidebar Siswa | `--sidebar` / `--sidebar-foreground` | `#123B70` / `#C9D8EA` | `bg-sidebar` / `text-sidebar-foreground` | Latar & teks sidebar kiri `SiswaNav` |
 | Sidebar Aktif | `--sidebar-primary` / `--sidebar-primary-foreground` | `#D2A24E` / `#123B70` | `bg-sidebar-primary` / `text-sidebar-primary-foreground` | Item menu aktif di sidebar |
 | Sidebar Hover & Garis | `--sidebar-accent` / `--sidebar-border` / `--sidebar-ring` | `#0266B0` / `#0277CF` / `#D2A24E` | `bg-sidebar-accent` / `border-sidebar-border` / `ring-sidebar-ring` | Hover, divider, dan fokus sidebar |
-| Grafik (`:root` & Nordic Pastel) | `--chart-1..5` | `#0277CF`, `#028DEE`, `#216947`, `#85520F`, `#6B6B6B` | `var(--chart-1)` .. `var(--chart-5)` | Token grafik dasar; grafik UTBK/Check-in memakai Nordic Pastel (`#3D9A9B`, `#5B7CFA`, `#D67D6B`) |
+| Grafik (`:root` & Nordic Pastel) | `--chart-1..5` | `#0277CF`, `#028DEE`, `#216947`, `#85520F`, `#6B6B6B` | `var(--chart-1)` .. `var(--chart-5)` | Token grafik dasar; grafik UTBK/Check-in memakai Nordic Pastel yang digelapkan satu tingkat (`#2F8687`, `#4462D6`, `#C9634F`) |
 
 ### B. Skala Radius & Tipografi (`src/app/layout.js` & `src/app/globals.css`)
 
@@ -68,8 +70,10 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 | `.ux-fade-up` | `uxFadeUp` 130ms (`translateY(4px) -> 0`, `opacity 0 -> 1`) | Pasang di `<section className="ux-fade-up ...">` pembungkus halaman |
 | `.ux-scale-in` | `uxScaleIn` 120ms (`scale(0.985) -> 1`, `opacity 0 -> 1`) | Untuk modal, dialog konfirmasi, banner alert, atau kartu kosong |
 | `.ux-drawer-in` | `uxDrawerIn` 150ms (`translateX(10px) -> 0`, `opacity 0 -> 1`) | Untuk mobile menu drawer & `BotKonsulDrawer` |
-| `.ux-hover-lift` | `translateY(-2px)` + `box-shadow: 0 8px 20px rgba(18,59,112,0.08)` (160ms) | Pasang di kartu interaktif (`RencanaBView`, `HasilZonaView`, `DashboardSiswa`) |
+| `.ux-hover-lift` | `translateY(-2px)` + `box-shadow: 0 8px 20px rgba(18,59,112,0.1)` (160ms, termasuk `scale` dan `border-color`) | Pasang di kartu interaktif (`RencanaBView`, `HasilZonaView`, `DashboardSiswa`) |
+| `transition-all duration-200 ease-out active:scale-[0.99]` | Tombol dan tautan mengecil 1% saat ditekan | Utilitas Tailwind, tanpa library. Dipakai di `DashboardSiswa` & `AlurLanjutBar` |
 | `.ux-stagger` | Anak ke-1..4 otomatis `uxFadeUp` delay `15ms / 30ms / 45ms / 60ms` | Pasang di parent grid/list (`<div className="ux-stagger grid ...">`) |
+| `.dark .recharts-*` | Teks sumbu dan label grafik `#C9D8EA`, pita target transparan 10%, latar batang `#173659` | Otomatis untuk semua grafik Recharts di mode gelap |
 | `.no-print` | Disembunyikan (`display: none !important`) saat `@media print` | Untuk tombol aksi cetak & elemen kontrol pada `OrtuView` |
 | `select` (global) | `appearance: none`, `padding-right: 2.5rem`, ikon panah `#123B70` di kanan `0.75rem` | Otomatis aktif di seluruh `<select>` (di luar `@layer` agar tidak tertimpa `px-*`) |
 | `input[type="search"]` | Menyembunyikan tombol clear bawaan WebKit (`-webkit-search-cancel-button`) | Otomatis aktif di kolom pencarian |
@@ -78,7 +82,7 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 
 ### D. Status `ZoneBadge.jsx` & Pola Aksen Garis Kiri Kartu
 
-Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.jsx) (`ZoneBadge` & helper `getZoneAccentClass(zona)`):
+Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.jsx) (`ZoneBadge`, helper `getZoneAccentClass(zona)` untuk garis aksen, dan `getZoneSoftClass(zona)` untuk blok lembut). Pill memakai `ring-1 ring-inset ring-current/20` agar tepinya terlihat di atas putih. Ukuran: `md` (bawaan) dan `lg`:
 
 | Status (`zona`) | Pill Latar (`pillCls`) | Pill Teks & Ikon (`iconBgCls`) | Aksen Kartu (`accentCls`) | Ikon Lucide |
 |---|---|---|---|---|
@@ -136,8 +140,9 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
 - **Section di Layout:**
   1. **Hero + Preview Zona:** Judul *Pilih jalur PTN dengan kepala dingin*, dua CTA (`/daftar` & `/prodi`), serta kartu visual contoh `Zona peluangmu`.
   2. **Cara Kerjanya (`#cara-kerja`):** 3 kartu langkah berurutan + kotak komparasi jujur `Apa ini, dan bukan apa`.
-  3. **FAQ (`#faq`):** [`FaqPemandu`](../src/components/publik/FaqPemandu.jsx), akordeon `<details>` tanpa garis tepi, baris berupa kartu berlatar warna (satu terbuka) dengan ikon plus/minus, isi dua kolom (jawaban dan topik terkait), dan tombol di pojok kanan bawah. Setelahnya CTA (`#tentang`): judul besar di tengah dengan tombol `/daftar`; di desktop, panah putus-putus ([`PanahCta`](../src/components/publik/PanahCta.jsx)) mengikuti kursor dan menunjuk tombol itu, lalu galeri 5 foto ilustrasi (1 besar, 4 kecil).
-  4. **Footer:** [`PublikFooter`](../src/components/publik/PublikFooter.jsx) memakai [`FooterPanel`](../src/components/publik/FooterPanel.jsx): logo dan keterangan di kiri, tiga kolom tautan (Jelajahi, Mulai, Sumber resmi) di kanan yang muncul dari kabur saat digulir ([`MunculBlur`](../src/components/ui/MunculBlur.jsx)), lalu catatan tahun data. Versi ringkas (siswa, admin, orang tua) satu baris.
+  3. **Panduan Hasil Zona (`#peluang`):** 4 kartu `rounded-[10px]` (`Aman`, `Realistis`, `Menantang`, `Data terbatas`). Tiap kartu berisi garis aksen atas `h-1` dari `getZoneAccentClass()`, `ZoneBadge size="lg"` berikon, satu kalimat arti, dan blok **Saran langkah** berlatar `getZoneSoftClass()`.
+  4. **FAQ (`#faq`):** [`FaqPemandu`](../src/components/publik/FaqPemandu.jsx), akordeon `<details>` tanpa garis tepi, baris berupa kartu berlatar warna (satu terbuka) dengan ikon plus/minus, isi dua kolom (jawaban dan topik terkait), dan tombol di pojok kanan bawah. Setelahnya CTA (`#tentang`): judul besar di tengah dengan tombol `/daftar`; di desktop, panah putus-putus ([`PanahCta`](../src/components/publik/PanahCta.jsx)) mengikuti kursor dan menunjuk tombol itu, lalu galeri 5 foto ilustrasi (1 besar, 4 kecil).
+  5. **Footer:** [`PublikFooter`](../src/components/publik/PublikFooter.jsx) memakai [`FooterPanel`](../src/components/publik/FooterPanel.jsx): logo dan keterangan di kiri, tiga kolom tautan (Jelajahi, Mulai, Sumber resmi) di kanan yang muncul dari kabur saat digulir ([`MunculBlur`](../src/components/ui/MunculBlur.jsx)), lalu catatan tahun data. Versi ringkas (siswa, admin, orang tua) satu baris.
 - **Komponen & Fungsi Kunci:** `LandingPage()`, `<SiteHeader />`, `<FaqPemandu />`, `<PublikFooter />`.
 
 #### Layout 02 — Eksplorasi 133 Prodi & Sandbox Coba Hitung Zona (`/prodi`)
@@ -214,7 +219,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
   1. Identitas sekolah, jurusan, dan status eligible SNBP.
   2. Nilai rapor semester 1–5 (untuk jalur SNBP).
   3. Mapel pendukung TKA pilihan.
-  4. Estimasi skor UTBK + panel **7 Subtes UTBK** (`PU, PPU, PBM, PK, LBI, LBE, PM`).
+  4. Estimasi skor UTBK + panel **7 Subtes UTBK** (`PU, PPU, PBM, PK, LBI, LBE, PM`). Mulai 2027 `LBI` berlabel **Literasi Ilmu Pengetahuan**; kunci data `lbi` tidak berubah.
 - **Fungsi & API:** `GET /api/profile`, `PUT /api/profile` -> navigasi ke `/pilih-prodi`.
 
 #### Layout 06 — Pilih Target Prodi (`/pilih-prodi`)
@@ -275,12 +280,13 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 - **Rute & Berkas:** `/dashboard` — [`src/app/(siswa)/dashboard/page.js`](../src/app/(siswa)/dashboard/page.js) ([`DashboardSiswa`](../src/components/siswa/DashboardSiswa.jsx), [`RadarSubtesUtbk`](../src/components/siswa/RadarSubtesUtbk.jsx), [`CheckinTrendChart`](../src/components/siswa/CheckinTrendChart.jsx))
 - **Fungsi Utama:** Pusat kendali siswa menampilkan kesiapan daftar (% ring), ringkasan Insight AI, hasil zona 3 jalur, grafik kekuatan 7 subtes UTBK, perbandingan check-in `SEBELUM` vs `SESUDAH`, serta navigasi langkah lanjutan.
 - **Section di Layout:**
-  1. Header sapaan & banner maskot penyemangat.
-  2. Kartu **Progres target PTN** (ring SVG % + 4 item checklist) & kartu **Insight AI**.
-  3. Banner **Check-in refleksi sekarang** (form skor `SESUDAH` inline).
-  4. Dua kartu grafik **shadcn/ui Charts** (*Nordic Pastel*): **Nilai 7 subtes UTBK** (`Range Bar` | `Radar`) dan **Perasaanmu dari awal sampai sekarang** (`Range Bar` | `Tren Garis`).
-  5. Grid **Hasil terakhir** (SNBP, SNBT, Mandiri) + peringatan aturan lockout.
-  6. Panel **Langkah berikutnya** & CTA cepat ubah profil/prodi.
+  1. Header sapaan & tombol cepat ubah profil/target prodi.
+  2. Kartu **Inti Hasilmu & Aksi Sekarang** ([`KartuIntiHasil`](../src/components/siswa/KartuIntiHasil.jsx)): 1 kalimat kondisi pilihan + 1 tombol aksi utama.
+  3. **Alur 5 Langkah UniPath** (dari `ALUR_LANGKAH`) + tautan **Update Nilai**.
+  4. **Perkiraan peluang terakhir** (SNBP, SNBT, Mandiri) + peringatan aturan lockout.
+  5. **Progres persiapan** (ring SVG % + 4 item checklist) & **Refleksi singkat** (form skor `SESUDAH` inline).
+  6. Dua kartu grafik **shadcn/ui Charts**: **Nilai 7 subtes UTBK** (`Batang` | `Radar`) dan **Perasaanmu dari awal sampai sekarang** (`Batang` | `Garis`). Batang mendatar, ujung kanan membulat `radius={[0, 6, 6, 0]}`, label angka 13px tebal.
+  7. Arahan Pathy & pintasan **Strategi dan berbagi**.
 - **Fungsi & API:** `GET /api/profile`, `GET /api/checkin`, `simpanCheckinSesudah()` -> `POST /api/checkin`.
 
 #### Layout 13 — Profil Akun, Avatar, Privasi F7 & Tautan Orang Tua (`/profil-akun` & `/pengaturan`)
@@ -326,7 +332,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 
 ## 4. Direktori Komponen Siap Panggil & Modul Backend
 
-### A. Direktori Lengkap 38 Komponen UI (`src/components/`)
+### A. Direktori Lengkap 40 Komponen UI (`src/components/`)
 
 #### 1. Primitif UI (`src/components/ui/` — 4 berkas)
 
@@ -348,19 +354,21 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 | `@/components/publik/CekZonaCepat` | `CekZonaCepat({ prodiList=[] })` | `ux-fade-up` | Panel *Sandbox* coba hitung zona tanpa login (`POST /api/zone/preview`) |
 | `@/components/publik/KrisnaAuthView` | `KrisnaAuthView({ initialMode='login', showSplash=false })` | `ux-fade-up`, `ux-hover-lift`, `ux-scale-in` | Tampilan login, daftar (+ autocomplete sekolah Bali), & lupa kata sandi |
 
-#### 3. Ruang Kerja & Visualisasi Siswa (`src/components/siswa/` — 22 berkas)
+#### 3. Ruang Kerja & Visualisasi Siswa (`src/components/siswa/` — 24 berkas)
 
 | Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
 |---|---|---|---|
 | `@/components/siswa/SiswaDataProvider` | `SiswaDataProvider({ children })`, `useSiswaData()` | — | Context cache `user`, `profile`, `portfolio`, `checkins`, `ensureProdi()`, `ensureRoadmap()` |
 | `@/components/siswa/SiswaNav` | `SiswaNav({ children })` | `ux-drawer-in` | Shell sidebar sticky `#123B70` (9 menu + kartu avatar) & topbar mobile |
-| `@/components/siswa/ZoneBadge` | `ZoneBadge({ zona, label='Perkiraan', showEstimateText=false, className })`, `getZoneAccentClass(zona)` | — | Pill status zona + helper kelas warna aksen strip kiri kartu |
-| `@/components/siswa/RadarSubtesUtbk` | `RadarSubtesUtbk({ subtes7 })`, `getBarColor()`, `formatDelta()` | — | Grafik 7 subtes UTBK (`Range Bar` vs `Radar`, *Nordic Pastel*) |
-| `@/components/siswa/CheckinTrendChart` | `CheckinTrendChart({ checkins=[] })`, `getRangeCapsuleColor()` | — | Grafik check-in `SEBELUM` vs `SESUDAH` (`Range Bar` vs `Tren Garis`) |
+| `@/components/siswa/ZoneBadge` | `ZoneBadge({ zona, label='Perkiraan', showEstimateText=false, size='md', className })`, `getZoneAccentClass(zona)`, `getZoneSoftClass(zona)` | — | Pill status zona + helper kelas warna aksen strip kiri kartu |
+| `@/components/siswa/RadarSubtesUtbk` | `RadarSubtesUtbk({ subtes7 })` | — | Grafik 7 subtes UTBK (`Batang` atau `Radar`) |
+| `@/components/siswa/CheckinTrendChart` | `CheckinTrendChart({ checkins=[] })` | — | Grafik check-in `SEBELUM` dan `SESUDAH` (`Batang` atau `Garis`) |
 | `@/components/siswa/GlassBoxBreakdown` | `GlassBoxBreakdown({ item, jalur, pitaInfo })` | — | Accordion rincian transparan kalkulasi zona per prodi |
 | `@/components/siswa/WhatIfSlider` | `WhatIfSlider({ jalur, profile, daftarProdiHasil=[], pilihanAktif=[] })` | — | Simulator geser nilai rapor/UTBK lokal berbasis `Slider` |
 | `@/components/siswa/BotKonsulDrawer` | `BotKonsulDrawer({ inline=false })` | `ux-drawer-in`, `ux-fade-up`, `ux-hover-lift` | FAB + drawer chat AI (atau mode full-page `inline={true}` di `/konsul`) |
 | `@/components/siswa/DashboardSiswa` | `DashboardSiswa()` | `ux-fade-up`, `ux-hover-lift` | Ring progres 4 tonggak, Insight AI, check-in inline, grafik, & hasil zona |
+| `@/components/siswa/KartuIntiHasil` | `KartuIntiHasil({ kalimat, judulAksi, detail, href, label, adaHasil })`, `ringkasHasil(hasilZona)` | — | Kartu **Inti Hasilmu & Aksi Sekarang** di `/dashboard` & `/hasil`: 1 kalimat + 1 CTA |
+| `@/components/siswa/AlurLanjutBar` | `AlurLanjutBar({ langkah })` (1–5), `ALUR_LANGKAH` | — | Navigasi 1 arah Hasil Zona, Rencana B, Portofolio, Simulasi, Roadmap, lalu kembali ke Dashboard |
 | `@/components/siswa/ProfilWireframe` | `ProfilWireframe()` | `ux-fade-up` | Form sekolah, rapor semester 1–5, mapel TKA, & 7 subtes UTBK |
 | `@/components/siswa/PilihTargetProdi` | `PilihTargetProdi()` | `ux-fade-up`, `ux-stagger` | Pemilihan maks 6 target prodi lintas UNUD/Undiksha/PNB |
 | `@/components/siswa/HasilZonaView` | `HasilZonaView()` | `ux-fade-up`, `ux-hover-lift`, `ux-scale-in` | Hasil zona 3 jalur + `GlassBoxBreakdown` + `WhatIfSlider` |
@@ -415,6 +423,20 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 | **Skema Database (MongoDB)** (`src/lib/models/`) | `User`, `Profile`, `Portfolio`, `Checkin`, `ShareLink`, `Prodi`, `MapelPendukungTka`, `AturanJalur`, `RoadmapLangkah`, `AiUsageAggregate` | Terhubung via `connectDB()` (`src/lib/db.js`). Data privat terikat `user_id`; admin hanya mengakses `AiUsageAggregate` + hasil `$group`. |
 | **Validasi Zod** (`src/lib/validasi/`) | `auth.js`, `profile.js`, `portfolio.js`, `preview.js`, `checkin.js`, `konsul.js`, `share.js`, `admin.js` | Validasi payload ketat di seluruh API route. |
 | **Route Handlers** (`src/app/api/`) | `/api/auth/{daftar,masuk,keluar}`, `/api/account`, `/api/account/avatar`, `/api/profile`, `/api/prodi`, `/api/zone/{calculate,preview}`, `/api/checkin`, `/api/ai/konsul`, `/api/share-parent`, `/api/share-parent/[token]`, `/api/admin/{aggregates,public-data}` | REST JSON endpoint memakai helper `jsonOk()`, `jsonError()`, `jsonZodError()`, `handleRouteError()` (`src/lib/http.js`). |
+
+---
+
+### C. Acuan Juknis SNPMB & KIP Kuliah 2027
+
+Diterapkan di `ProfilWireframe`, `RadarSubtesUtbk`, `src/lib/ai/context-builder.js`, dan `src/lib/ai/fallback.js`.
+
+| Topik | Isi acuan |
+|---|---|
+| **SNBP 2027** | Kuota sekolah 29 Des 2026, pendaftaran 2–16 Feb 2027, pengumuman 30 Mar 2027. Wajib punya nilai lengkap TKA Kemendikdasmen |
+| **UTBK-SNBT 2027** | Pendaftaran 29 Mar – 5 Apr, biaya Rp200.000, UTBK 20–29 Apr, masa sanggah 7–11 Mei, pengumuman 1 Jun 2027 |
+| **Subtes `LBI`** | Berlabel **Literasi Ilmu Pengetahuan**, menggantikan Literasi Bahasa Indonesia |
+| **Nilai TKA** | Isian dan validasi profil memakai skala 200–800 |
+| **KIP Kuliah 2027** | Berbasis DTSEN, prioritas maksimum Desil 4. Portal: `https://kip-kuliah.kemdiktisaintek.go.id/`, pembaruan desil: `https://dtsen-form.bps.go.id/` |
 
 ---
 

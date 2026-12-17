@@ -38,15 +38,15 @@ const SUBTES_META = [
 ];
 
 const UTBK_CHART_CONFIG = {
-  kuat: { label: 'Pita Kuat (650)', color: '#3D9A9B' },
-  sedang: { label: 'Pita Sedang (550)', color: '#D67D6B' },
-  skor: { label: 'Skor kamu', color: '#5B7CFA' },
+  kuat: { label: 'Pita Kuat (650)', color: '#2F8687' },
+  sedang: { label: 'Pita Sedang (550)', color: '#C9634F' },
+  skor: { label: 'Skor kamu', color: '#4462D6' },
 };
 
 function getBarColor(skor) {
-  if (skor >= 650) return '#3D9A9B';
-  if (skor >= 550) return '#5B7CFA';
-  return '#D67D6B';
+  if (skor >= 650) return '#2F8687';
+  if (skor >= 550) return '#4462D6';
+  return '#C9634F';
 }
 
 function getPitaMeta(skor) {
@@ -123,11 +123,11 @@ export default function RadarSubtesUtbk({ subtes7 }) {
     });
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D5DEE9] bg-white p-6 text-[#123B70]">
+    <section className="flex h-full flex-col gap-5 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] text-[#123B70] md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[16px] font-semibold">Nilai 7 subtes UTBK</h2>
+            <h2 className="text-[17px] leading-[24px] font-bold">Nilai 7 subtes UTBK</h2>
             <span
               className={cn(
                 'rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
@@ -217,10 +217,10 @@ export default function RadarSubtesUtbk({ subtes7 }) {
               axisLine={false}
               tickLine={false}
             />
-            <ReferenceLine x={550} stroke="#D67D6B" strokeWidth={1.5} strokeDasharray="4 4" />
-            <ReferenceLine x={650} stroke="#3D9A9B" strokeWidth={1.5} strokeDasharray="4 4" />
+            <ReferenceLine x={550} stroke="#C9634F" strokeWidth={1.5} strokeDasharray="4 4" />
+            <ReferenceLine x={650} stroke="#2F8687" strokeWidth={1.5} strokeDasharray="4 4" />
             <ChartTooltip
-              cursor={{ fill: 'rgba(91,124,250,0.06)' }}
+              cursor={{ fill: 'rgba(68,98,214,0.06)' }}
               content={
                 <ChartTooltipContent
                   labelFormatter={(_, payload) =>
@@ -234,7 +234,7 @@ export default function RadarSubtesUtbk({ subtes7 }) {
             />
             <Bar
               dataKey="skor"
-              barSize={18}
+              barSize={20}
               radius={[0, 6, 6, 0]}
               isAnimationActive={false}
             >
@@ -245,8 +245,8 @@ export default function RadarSubtesUtbk({ subtes7 }) {
                 dataKey="skor"
                 position="right"
                 fill="#123B70"
-                fontSize={12}
-                fontWeight={600}
+                fontSize={13}
+                fontWeight={700}
                 stroke="#FFFFFF"
                 strokeWidth={4}
                 style={{ paintOrder: 'stroke' }}
@@ -303,17 +303,17 @@ export default function RadarSubtesUtbk({ subtes7 }) {
       </ChartContainer>
 
       {mode === 'batang' && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[#475569]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#3D9A9B]" />
+            <span className="size-3 rounded-[3px] bg-[#2F8687]" />
             Sudah kuat (650 ke atas)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#5B7CFA]" />
+            <span className="size-3 rounded-[3px] bg-[#4462D6]" />
             Cukup aman (550 sampai 649)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#D67D6B]" />
+            <span className="size-3 rounded-[3px] bg-[#C9634F]" />
             Perlu latihan lagi (di bawah 550)
           </span>
         </div>

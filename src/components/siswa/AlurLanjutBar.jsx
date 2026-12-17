@@ -36,13 +36,13 @@ export default function AlurLanjutBar({ langkah }) {
   return (
     <nav
       aria-label="Alur 5 langkah"
-      className="flex flex-col gap-4 rounded-[10px] border border-[#D5DEE9] bg-white p-4 md:flex-row md:items-center md:justify-between"
+      className="flex flex-col gap-4 rounded-[10px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:flex-row md:items-center md:justify-between"
     >
       <div className="min-w-0">
         <p className="text-[13px] leading-[18px] font-semibold text-[#0266B0]">
           Langkah {langkah} dari {ALUR_LANGKAH.length}
         </p>
-        <p className="mt-0.5 text-[14px] leading-[20px] text-[#475569]">
+        <p className="mt-1 text-[15px] leading-[22px] text-[#123B70]">
           {ALUR_LANGKAH[langkah - 1].alasan}
         </p>
       </div>
@@ -50,7 +50,7 @@ export default function AlurLanjutBar({ langkah }) {
         {sebelumnya && (
           <Link
             href={sebelumnya.href}
-            className="inline-flex items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
           >
             <ArrowLeft className="size-4" aria-hidden />
             <span>Sebelumnya</span>
@@ -58,7 +58,7 @@ export default function AlurLanjutBar({ langkah }) {
         )}
         <Link
           href={berikutnya?.href || '/dashboard'}
-          className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#0266B0]"
+          className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 font-sans text-[14px] font-semibold text-white transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#0266B0]"
         >
           {berikutnya ? (
             <>

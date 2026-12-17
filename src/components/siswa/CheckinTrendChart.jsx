@@ -22,12 +22,12 @@ import {
 import { cn } from '@/lib/utils';
 
 const CHECKIN_CHART_CONFIG = {
-  kejelasan_arah: { label: 'Kejelasan arah', color: '#5B7CFA' },
-  tekanan_lingkungan: { label: 'Tekanan pilihan', color: '#D67D6B' },
-  kesiapan_memutuskan: { label: 'Kesiapan melangkah', color: '#3D9A9B' },
+  kejelasan_arah: { label: 'Kejelasan arah', color: '#4462D6' },
+  tekanan_lingkungan: { label: 'Tekanan pilihan', color: '#C9634F' },
+  kesiapan_memutuskan: { label: 'Kesiapan melangkah', color: '#2F8687' },
   awal: { label: 'Awal', color: '#8E8E8E' },
   akhir: { label: 'Sekarang', color: '#0277CF' },
-  skor: { label: 'Skor', color: '#5B7CFA' },
+  skor: { label: 'Skor', color: '#4462D6' },
 };
 
 function formatDelta(val) {
@@ -112,10 +112,10 @@ export default function CheckinTrendChart({ checkins = [] }) {
   });
 
   return (
-    <section className="flex flex-col gap-5 rounded-[12px] border border-[#D5DEE9] bg-white p-6 text-[#123B70]">
+    <section className="flex h-full flex-col gap-5 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] text-[#123B70] md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[16px] font-semibold">
+          <h2 className="text-[17px] leading-[24px] font-bold">
             Perasaanmu dari awal sampai sekarang
           </h2>
           <p className="mt-1 text-[13px] text-[#475569]">
@@ -187,7 +187,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
               tickLine={false}
             />
             <ChartTooltip
-              cursor={{ fill: 'rgba(91,124,250,0.06)' }}
+              cursor={{ fill: 'rgba(68,98,214,0.06)' }}
               content={
                 <ChartTooltipContent
                   labelFormatter={(_, payload) =>
@@ -198,9 +198,9 @@ export default function CheckinTrendChart({ checkins = [] }) {
             />
             <Bar
               dataKey="skor"
-              barSize={18}
+              barSize={20}
               radius={[0, 6, 6, 0]}
-              background={{ fill: '#E8F1FA' }}
+              background={{ fill: '#E8F1FA', radius: [0, 6, 6, 0] }}
               isAnimationActive={false}
             >
               <Cell fill="var(--color-kejelasan_arah)" />
@@ -211,8 +211,8 @@ export default function CheckinTrendChart({ checkins = [] }) {
                 position="right"
                 offset={8}
                 fill="#123B70"
-                fontSize={12}
-                fontWeight={600}
+                fontSize={13}
+                fontWeight={700}
               />
             </Bar>
           </BarChart>
@@ -242,7 +242,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
               tickLine={false}
             />
             <ChartTooltip
-              cursor={{ fill: 'rgba(91,124,250,0.06)' }}
+              cursor={{ fill: 'rgba(68,98,214,0.06)' }}
               content={
                 <ChartTooltipContent
                   labelFormatter={(_, payload) =>
@@ -260,6 +260,7 @@ export default function CheckinTrendChart({ checkins = [] }) {
                 fill={`var(--color-${kunci})`}
                 barSize={16}
                 radius={[0, 6, 6, 0]}
+                background={{ fill: '#E8F1FA', radius: [0, 6, 6, 0] }}
                 isAnimationActive={false}
               >
                 <LabelList
@@ -267,8 +268,8 @@ export default function CheckinTrendChart({ checkins = [] }) {
                   position="right"
                   offset={8}
                   fill="#123B70"
-                  fontSize={12}
-                  fontWeight={600}
+                  fontSize={13}
+                  fontWeight={700}
                 />
               </Bar>
             ))}

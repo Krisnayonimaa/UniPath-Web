@@ -54,6 +54,14 @@ const LABEL_KESIAPAN = {
 };
 
 export default function DashboardSiswa() {
+  return (
+    <div className="w-full flex-1 bg-[#F4F7FB]">
+      <IsiDashboard />
+    </div>
+  );
+}
+
+function IsiDashboard() {
   const {
     loading, user, profile, portfolio, checkins, addCheckin,
     ensureRoadmap, roadmapSteps, roadmapLoading, roadmapSelesai,
@@ -99,11 +107,11 @@ export default function DashboardSiswa() {
 
   if (loading) {
     return (
-      <section className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-10 md:px-8 xl:px-0" aria-busy="true">
+      <section className="mx-auto w-full max-w-[1184px] space-y-4 px-4 py-10 md:px-8" aria-busy="true">
         <div className="h-20 animate-pulse rounded-[16px] bg-white" />
         <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-56 animate-pulse rounded-[16px] border border-[#D5DEE9] bg-white lg:col-span-5" />
-          <div className="h-56 animate-pulse rounded-[16px] border border-[#D5DEE9] bg-white lg:col-span-7" />
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-white lg:col-span-5" />
+          <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-white lg:col-span-7" />
         </div>
       </section>
     );
@@ -305,7 +313,7 @@ export default function DashboardSiswa() {
     checkins.length > 0;
 
   return (
-    <section className="ux-fade-up mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 pt-8 pb-12 md:px-8 xl:px-0">
+    <section className="ux-fade-up mx-auto flex w-full max-w-[1184px] flex-col gap-6 px-4 pt-8 pb-12 md:px-8">
       {/* Header Bar + Aksi Cepat */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -320,14 +328,14 @@ export default function DashboardSiswa() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/profil"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#D5DEE9] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#CBD5E1] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#123B70] transition-all duration-200 ease-out active:scale-[0.99] hover:border-[#028DEE] hover:bg-[#E8F4FF]"
           >
             <Pencil className="size-3.5 text-[#0277CF]" aria-hidden />
             <span>Ubah profil</span>
           </Link>
           <Link
             href="/pilih-prodi"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
           >
             <Pencil className="size-3.5" aria-hidden />
             <span>Ubah target prodi</span>
@@ -335,7 +343,7 @@ export default function DashboardSiswa() {
           {user?.role === 'admin' && (
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#123B70] px-3.5 py-2 font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#0D2E59]"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#123B70] px-3.5 py-2 font-sans text-[13px] font-semibold text-white transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#0D2E59]"
             >
               <ShieldCheck className="size-3.5" aria-hidden />
               <span>Dashboard Admin</span>
@@ -356,9 +364,9 @@ export default function DashboardSiswa() {
       {/* Alur 5 langkah */}
       <nav
         aria-labelledby="judul-alur"
-        className="rounded-[16px] border border-[#D5DEE9] bg-white p-5"
+        className="rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6"
       >
-        <h2 id="judul-alur" className="text-[16px] font-semibold text-[#123B70]">
+        <h2 id="judul-alur" className="text-[17px] leading-[24px] font-bold text-[#123B70]">
           Alur 5 Langkah UniPath
         </h2>
         <p className="mt-0.5 text-[13px] leading-[19px] text-[#475569]">
@@ -369,7 +377,7 @@ export default function DashboardSiswa() {
             <li key={item.href} className="flex items-center gap-2">
               <Link
                 href={item.href}
-                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] py-2 pr-3 pl-2 text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] py-2 pr-3 pl-2 text-[13px] font-semibold text-[#123B70] transition-all duration-200 ease-out active:scale-[0.99] hover:border-[#028DEE] hover:bg-[#E8F4FF]"
               >
                 <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#0277CF] text-[11px] text-white tabular-nums">
                   {i + 1}
@@ -382,7 +390,7 @@ export default function DashboardSiswa() {
           <li>
             <Link
               href="/profil"
-              className="inline-flex items-center gap-2 rounded-[10px] border border-dashed border-[#028DEE] bg-white px-3 py-2 text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-dashed border-[#028DEE] bg-white px-3 py-2 text-[13px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
             >
               <RotateCcw className="size-4 shrink-0" aria-hidden />
               Update Nilai
@@ -392,10 +400,10 @@ export default function DashboardSiswa() {
       </nav>
 
       {/* Perkiraan Peluang Terakhir */}
-      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
+      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-semibold text-[#123B70]">
+            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
               Perkiraan peluang terakhir
             </h2>
             <p className="mt-1 text-[13px] font-medium text-[#475569]">
@@ -427,7 +435,7 @@ export default function DashboardSiswa() {
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
             {/* SNBP */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD]/60 p-4 pl-5">
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
               <div
                 aria-hidden
                 className={cn(
@@ -451,7 +459,7 @@ export default function DashboardSiswa() {
             </div>
 
             {/* SNBT */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD]/60 p-4 pl-5">
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
               <div
                 aria-hidden
                 className={cn(
@@ -475,7 +483,7 @@ export default function DashboardSiswa() {
             </div>
 
             {/* Mandiri */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD]/60 p-4 pl-5">
+            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
               <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
               <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
               {mandiriHasil.length === 0 ? (
@@ -504,8 +512,8 @@ export default function DashboardSiswa() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Kartu Progres Target PTN */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
-          <h2 className="text-[16px] font-semibold text-[#123B70]">
+        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
+          <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
             Progres persiapan
           </h2>
 
@@ -582,13 +590,13 @@ export default function DashboardSiswa() {
         </article>
 
         {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
-        <article className="flex flex-col gap-4 rounded-[16px] border border-[#D5DEE9] bg-[#F3F8FE] p-5">
+        <article className="flex flex-col gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[16px] font-semibold text-[#123B70]">
+              <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
                 Refleksi singkat
               </h2>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0266B0]">
+              <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0266B0]">
                 Sesudah
               </span>
             </div>
@@ -645,14 +653,14 @@ export default function DashboardSiswa() {
                 <button
                   type="submit"
                   disabled={savingCi}
-                  className="flex-1 cursor-pointer rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold text-white hover:bg-[#0266B0] disabled:opacity-60"
+                  className="flex-1 cursor-pointer rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold text-white transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#0266B0] disabled:opacity-60"
                 >
                   {savingCi ? 'Menyimpan…' : 'Simpan refleksi'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setBukaCheckin(false)}
-                  className="cursor-pointer rounded-[10px] border border-[#D5DEE9] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] hover:text-[#123B70]"
+                  className="cursor-pointer rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] transition-all duration-200 ease-out active:scale-[0.99] hover:text-[#123B70]"
                 >
                   Tutup
                 </button>
@@ -662,7 +670,7 @@ export default function DashboardSiswa() {
             <button
               type="button"
               onClick={() => setBukaCheckin(true)}
-              className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+              className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
             >
               {ciSesudah ? 'Perbarui refleksi' : 'Isi refleksi sekarang'}
             </button>
@@ -686,7 +694,7 @@ export default function DashboardSiswa() {
       )}
 
       {/* Kartu Arahan Pathy & Insight */}
-      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
+      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
         <div className="flex flex-col items-start gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <Image
@@ -698,10 +706,10 @@ export default function DashboardSiswa() {
               className="h-12 w-auto shrink-0"
             />
             <div className="min-w-0">
-              <p className="text-[14px] font-bold text-[#123B70]">
+              <p className="text-[14px] font-bold text-[#123B70] dark:text-[#123B70]">
                 Semangat, {namaSiswa}!
               </p>
-              <p className="text-[13px] leading-[19px] text-[#475569]">
+              <p className="text-[13px] leading-[19px] text-[#475569] dark:text-[#475569]">
                 {hasilZona
                   ? 'Perkiraan zonamu sudah tersimpan. Lanjut ke roadmap atau coba simulasi.'
                   : 'Isi nilai dan pilih sampai 6 prodi untuk melihat perkiraan zonamu.'}
@@ -710,7 +718,7 @@ export default function DashboardSiswa() {
           </div>
           <Link
             href="/konsul"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
           >
             <Sparkles className="size-3.5" aria-hidden />
             <span>Tanya Bot Konsul</span>
@@ -748,7 +756,7 @@ export default function DashboardSiswa() {
       </article>
       {/* Pintasan siswa */}
       <div className="space-y-3">
-        <h2 className="text-[16px] font-semibold text-[#123B70]">
+        <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
           Strategi dan berbagi
         </h2>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -758,7 +766,7 @@ export default function DashboardSiswa() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#D5DEE9] bg-white p-4 transition-colors hover:border-[#028DEE]"
+                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#CBD5E1] bg-white p-4 shadow-[0_1px_3px_rgba(18,59,112,0.06)] active:scale-[0.99] hover:border-[#028DEE]"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#E8F4FF] text-[#0277CF]">
                   <Icon className="size-5" aria-hidden />
@@ -767,7 +775,7 @@ export default function DashboardSiswa() {
                   <p className="text-[14.5px] leading-[20px] font-semibold text-[#123B70]">
                     {item.judul}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] leading-[18px] text-[#475569]">
+                  <p className="mt-0.5 text-[13px] leading-[18px] text-[#475569]">
                     {item.desc}
                   </p>
                 </div>
