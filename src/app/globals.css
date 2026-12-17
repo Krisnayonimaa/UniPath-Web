@@ -446,3 +446,37 @@ footer [class*='transition-[opacity,filter,translate]'] {
     box-shadow: none !important;
   }
 }
+
+/* Indikator "Pathy berpikir" di Bot Konsul: denyut lembut, diam saat reduced motion */
+@keyframes pathyDenyut {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes pathyKilau {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pathy-berpikir {
+    animation: pathyDenyut 1.8s ease-in-out infinite;
+    transform-origin: 50% 80%;
+  }
+
+  .pathy-kilau {
+    animation: pathyKilau 1.8s ease-in-out infinite;
+  }
+}

@@ -800,3 +800,67 @@ test("A13: Prompt membedakan rapor dari TKA dan melarang tebakan mapel pendukung
   // Nama kunci di prompt harus sama dengan kunci yang benar-benar dikirim konteks
   assert.ok("tka_mapel_disarankan" in SAMPLE_CONTEXT.snbp[0]);
 });
+
+const JAWABAN_BERANGKA_KARANGAN = [
+  "Peluangmu di **Teknologi Informasi UNUD**:",
+  "",
+  "- **SNBP**: zona Realistis dengan keketatan 8,4 % (peminat 476, daya tampung 40). Persaingan cukup ketat.",
+  "",
+  "**Tips singkat**",
+  "1. Jika nilai rapor ≥ 80 % dan TKA lengkap, fokus ke SNBP.",
+  "2. Jika skor UTBK ≥ 650 poin, pertimbangkan SNBT. Minimal 85 untuk aman.",
+  "3. Cek pilihan 2 di Babak 3 simulasi untuk tahun 2027.",
+  "4. Biaya UTBK Rp200.000, bayar sampai 6 April 2027.",
+].join("\n");
+
+test("A14: Pemeriksa angka membuang kalimat berangka karangan, data resmi & penomoran tetap lolos", async () => {
+  const { kumpulkanAngkaSah, saringAngkaKarangan } = await import("../src/lib/ai/index.js");
+  const { JUKNIS_2027 } = await import("../src/lib/ai/context-builder.js");
+  const sah = kumpulkanAngkaSah(JSON.stringify(SAMPLE_CONTEXT), Object.values(JUKNIS_2027).join(" "));
+
+  const hasil = saringAngkaKarangan(JAWABAN_BERANGKA_KARANGAN, sah);
+
+  assert.deepEqual(hasil.angka_dibuang, ["80", "650", "85"]);
+  assert.equal(hasil.kalimat_dibuang, 3);
+  assert.doesNotMatch(hasil.teks, /80 %|650|Minimal 85/);
+  // Data resmi, tahun, rujukan urutan, dan penomoran tetap ada; daftar dinomori ulang
+  assert.match(hasil.teks, /keketatan 8,4 % \(peminat 476, daya tampung 40\)\. Persaingan cukup ketat\./);
+  assert.match(hasil.teks, /^1\. Cek pilihan 2 di Babak 3 simulasi untuk tahun 2027\.$/m);
+  assert.match(hasil.teks, /^2\. Biaya UTBK Rp200\.000, bayar sampai 6 April 2027\.$/m);
+  assert.match(hasil.teks, /\*\*Tips singkat\*\*/);
+
+  // Jawaban tanpa angka asing tidak diubah
+  const bersih = "SNBP 2027 memakai nilai rapor.\n1. Cek /simulasi.\n2. Cek /rencana-b.";
+  assert.equal(saringAngkaKarangan(bersih, sah).teks, bersih);
+});
+
+test("A15: Jawaban model disaring di server; bila hampir semuanya karangan, pakai fallback deterministik", async () => {
+  const jalankan = async (uid, content) => {
+    resetAiQuotaState();
+    resetRateLimit(`ai_konsul_user:${uid}`);
+    return jawabKonsulAi({
+      pertanyaan: "peluangku di TI UNUD gimana?",
+      konteks: SAMPLE_CONTEXT,
+      riwayat: [{ role: "user", content: "halo" }, { role: "assistant", content: "Halo!" }],
+      userId: uid,
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ choices: [{ message: { content } }] }),
+      }),
+      env: MULTI_PROVIDER_ENV,
+    });
+  };
+
+  const sebagian = await jalankan("test-a15-a", JAWABAN_BERANGKA_KARANGAN);
+  assert.equal(sebagian.mode, "ai");
+  assert.equal(sebagian.is_fallback, false);
+  assert.doesNotMatch(sebagian.jawaban, /80 %|650/);
+  assert.match(sebagian.jawaban, /8,4 %/);
+  assert.deepEqual(sebagian.angka_disaring, ["80", "650", "85"]);
+
+  const karangan = await jalankan("test-a15-b", "Kamu butuh skor UTBK minimal 720 dan rapor 92 supaya peluangmu 75%.");
+  assert.equal(karangan.is_fallback, true);
+  assert.equal(karangan.alasan_fallback, "angka_tidak_terverifikasi");
+  assert.doesNotMatch(karangan.jawaban, /720|75%/);
+});

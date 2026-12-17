@@ -4,7 +4,7 @@ import {
   resolveAiRuntimeConfig,
   resolveAiTiers,
 } from "./config.js";
-import { buildAiContext, SYSTEM_PROMPT } from "./context-builder.js";
+import { buildAiContext, JUKNIS_2027, SYSTEM_PROMPT } from "./context-builder.js";
 import {
   buildFallbackAnswer,
   isGreetingQuestion,
@@ -115,6 +115,83 @@ function orderTiersForRouting(tiers, complexity, smartRouting) {
  * Pesan user dikirim sebagai teks biasa (bukan JSON berisi seluruh data siswa) agar model
  * menanggapi pertanyaannya, bukan memuntahkan konteks. Lampiran ditulis sebagai catatan singkat.
  */
+// Angka di jawaban model wajib ada di DATA SISWA, JUKNIS_2027, atau pesan siswa (aturan 6 & 8 AGENTS.md).
+const POLA_ANGKA = /(?<![\p{L}\d])\d+(?:[.,]\d+)*(?![\p{L}\d])/gu;
+const TAHUN_RESMI = new Set(["2025", "2026", "2027"]);
+// Angka urutan, bukan klaim statistik: "pilihan 2", "Babak 3", "langkah 1", "semester 5".
+const POLA_URUTAN = /(?:pilihan|babak|langkah|tahap|opsi|nomor|no\.|semester|ke-)\s*#?$/i;
+const POLA_PREFIKS_DAFTAR = /^(\s*(?:[-*•]|\d{1,2}[.)])\s+)/;
+
+function nilaiAngka(token) {
+  // 200.000 / 1.250 = ribuan; selain itu koma/titik dibaca sebagai desimal (9,8 = 9.8).
+  if (/^\d{1,3}(?:[.,]\d{3})+$/.test(token)) return String(Number(token.replace(/[.,]/g, "")));
+  return String(Number(token.replace(",", ".")));
+}
+
+export function kumpulkanAngkaSah(...sumber) {
+  const sah = new Set(TAHUN_RESMI);
+  for (const teks of sumber) {
+    for (const [token] of String(teks ?? "").matchAll(POLA_ANGKA)) {
+      sah.add(nilaiAngka(token));
+      sah.add(String(Number(token.replace(/[.,]/g, "")))); // "Rp200.000" ditulis model sebagai 200000
+    }
+  }
+  return sah;
+}
+
+function angkaAsing(kalimat, angkaSah) {
+  const asing = [];
+  for (const m of kalimat.matchAll(POLA_ANGKA)) {
+    const token = m[0];
+    if (TAHUN_RESMI.has(token)) continue;
+    if (POLA_URUTAN.test(kalimat.slice(Math.max(0, m.index - 12), m.index))) continue;
+    if (!angkaSah.has(nilaiAngka(token))) asing.push(token);
+  }
+  return asing;
+}
+
+/**
+ * Membuang kalimat yang memuat angka tanpa dasar data. Penomoran daftar dan tahun resmi tetap lolos.
+ * Mengembalikan { teks, angka_dibuang, kalimat_dibuang }.
+ */
+export function saringAngkaKarangan(jawaban = "", angkaSah = new Set(TAHUN_RESMI)) {
+  const angkaDibuang = [];
+  let kalimatDibuang = 0;
+  const baris = String(jawaban).split("\n").flatMap((line) => {
+    const prefiks = line.match(POLA_PREFIKS_DAFTAR)?.[1] || "";
+    const isi = line.slice(prefiks.length);
+    if (!isi.trim()) return [line];
+    const kalimat = isi.split(/(?<=[.!?])\s+(?=\S)/);
+    const tersisa = kalimat.filter((k) => {
+      const asing = angkaAsing(k, angkaSah);
+      if (asing.length === 0) return true;
+      angkaDibuang.push(...asing);
+      kalimatDibuang += 1;
+      return false;
+    });
+    if (tersisa.length === 0) return [];
+    return [prefiks + tersisa.join(" ")];
+  });
+
+  // Nomori ulang daftar bernomor yang item-nya terbuang, lalu rapikan baris kosong.
+  let nomor = 0;
+  const teks = baris
+    .map((line) => {
+      const m = line.match(/^(\s*)\d{1,2}([.)]\s+)/);
+      if (!m) {
+        if (line.trim()) nomor = 0;
+        return line;
+      }
+      nomor += 1;
+      return `${m[1]}${nomor}${m[2]}${line.slice(m[0].length)}`;
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return { teks, angka_dibuang: angkaDibuang, kalimat_dibuang: kalimatDibuang };
+}
+
 function buildUserMessage(pertanyaan, lampiran) {
   if (!lampiran) return pertanyaan;
   const jenis = lampiran.is_image ? "gambar_tidak_dibaca" : "dokumen";
@@ -286,8 +363,40 @@ export async function jawabKonsulAi({
 
       if (res.ok) {
         recordTierSuccess(tier, keyIndex, userKey);
+        const angkaSah = kumpulkanAngkaSah(
+          JSON.stringify(cleanKonteks),
+          Object.values(JUKNIS_2027).join(" "),
+          cleanPertanyaan,
+          ...cleanRiwayat.filter((m) => m.role === "user").map((m) => m.content)
+        );
+        const saring = saringAngkaKarangan(res.content, angkaSah);
+        // Bila sebagian besar jawaban terbuang, jawaban tidak utuh: pakai panduan deterministik.
+        if (
+          saring.kalimat_dibuang > 0 &&
+          (saring.teks.length < 60 || saring.teks.length < res.content.length * 0.4)
+        ) {
+          console.warn("[AI Konsul] jawaban memuat angka tanpa dasar data:", saring.angka_dibuang.join(", "));
+          const fb = buildFallbackAnswer({
+            pertanyaan: cleanPertanyaan,
+            konteks: cleanKonteks,
+            alasan: "angka_tidak_terverifikasi",
+            limitInfo: { limit: runtime.userHourlyLimit },
+            lampiran: cleanLampiran,
+          });
+          return {
+            ...fb,
+            is_fallback: true,
+            latensi_ms: Date.now() - startMs,
+            sisa_pesan: limitRes.remaining,
+            batas_per_jam: runtime.userHourlyLimit,
+            dari_cache: false,
+            angka_disaring: saring.angka_dibuang,
+            payload_terkirim: res.payload,
+          };
+        }
         const resultObj = {
-          jawaban: res.content,
+          jawaban: saring.teks,
+          angka_disaring: saring.angka_dibuang,
           mode: "ai",
           badge: "Perkiraan · API Resmi SNPMB 2026",
           is_fallback: false,

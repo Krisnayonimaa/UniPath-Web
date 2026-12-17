@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -152,27 +152,52 @@ function gulirKeTampak(el) {
   el?.scrollIntoView({ block: 'nearest' });
 }
 
+const TAHAP_BERPIKIR = [
+  'Pathy sedang mengecek data prodi & Juknis 2027…',
+  'Membandingkan zona dan keketatan pilihanmu…',
+  'Menyusun analisis untukmu…',
+];
+const JEDA_TAHAP_MS = 1800;
+
 function GelembungMengetik() {
+  const [tahap, setTahap] = useState(0);
+
+  // Teks status maju bertahap lalu berhenti di tahap terakhir; timer dibersihkan saat jawaban tiba (unmount).
+  useEffect(() => {
+    if (tahap >= TAHAP_BERPIKIR.length - 1) return undefined;
+    const id = setTimeout(() => setTahap((t) => t + 1), JEDA_TAHAP_MS);
+    return () => clearTimeout(id);
+  }, [tahap]);
+
   return (
     <div
       ref={gulirKeTampak}
       role="status"
-      className="flex items-center gap-2.5 rounded-[12px] bg-[#E8F4FF] px-3.5 py-2.5 text-[13px] leading-[19px] text-[#123B70]"
+      aria-live="polite"
+      className="flex items-center gap-3 rounded-[12px] border border-[#CFE6FA] bg-[#E8F4FF] px-3.5 py-2.5 text-[13px] leading-[19px] text-[#123B70] dark:border-[#2B5480] dark:bg-[#173659] dark:text-[#E6F1FC]"
     >
-      <Image
-        src="/images/pathy/ikon-halo.svg"
-        alt=""
-        width={236}
-        height={228}
-        unoptimized
-        className="h-8 w-auto shrink-0"
-      />
-      <span>Pathy sedang menyusun jawaban</span>
-      <span aria-hidden className="flex items-center gap-1">
+      <span className="relative shrink-0">
+        <Image
+          src="/images/pathy/ikon-halo.svg"
+          alt=""
+          width={236}
+          height={228}
+          unoptimized
+          className="pathy-berpikir h-8 w-auto"
+        />
+        <Sparkles
+          aria-hidden
+          className="pathy-kilau absolute -top-1 -right-1.5 size-3.5 text-[#0277CF] dark:text-[#7CC4FF]"
+        />
+      </span>
+      <span key={tahap} className="ux-fade-up min-w-0 flex-1">
+        {TAHAP_BERPIKIR[tahap]}
+      </span>
+      <span aria-hidden className="flex shrink-0 items-center gap-1">
         {[0, 150, 300].map((jeda) => (
           <span
             key={jeda}
-            className="size-1.5 animate-bounce rounded-full bg-[#0277CF] motion-reduce:animate-none"
+            className="size-1.5 animate-bounce rounded-full bg-[#0277CF] motion-reduce:animate-none dark:bg-[#7CC4FF]"
             style={{ animationDelay: `${jeda}ms` }}
           />
         ))}
