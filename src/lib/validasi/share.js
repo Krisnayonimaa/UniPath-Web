@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-id.js"; // pesan bawaan Zod berbahasa Indonesia
 
 export const BAGIAN_SHARE_VALID = [
   "zona",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-id.js"; // pesan bawaan Zod berbahasa Indonesia
 
 const pilihanPreviewItemSchema = z.object({
   kode_prodi: z.string().trim().optional(),

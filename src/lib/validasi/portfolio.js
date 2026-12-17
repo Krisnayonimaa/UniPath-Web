@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-id.js"; // pesan bawaan Zod berbahasa Indonesia
 import { pesanBlokirSnbt, validasiPilihanSnbt } from "../zona/validator.js";
 import { profileSchema } from "./profile.js";
 

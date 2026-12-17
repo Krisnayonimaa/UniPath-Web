@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-id.js"; // pesan bawaan Zod berbahasa Indonesia
 
 const nilaiRaporField = z
   .number({ error: "Nilai rapor harus berupa angka." })

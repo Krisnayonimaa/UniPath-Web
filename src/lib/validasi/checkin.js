@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "./zod-id.js"; // pesan bawaan Zod berbahasa Indonesia
 
 const skorCheckin = z
   .number({ error: "Skor harus berupa angka 1 sampai 5." })
