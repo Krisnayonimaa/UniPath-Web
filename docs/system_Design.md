@@ -105,11 +105,14 @@ Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.
 | `public/images/logo-unipath3.svg` | Wordmark mode gelap (`SiswaNav` sidebar `#123B70`, `AdminDashboard` sidebar) |
 | `public/images/pathy/pathy-*.svg` | Maskot Pathy gaya boneka rajut, 44 pose dan gerak, latar transparan, 300×310 (Figma: `maskot/Pathy rajut`). `pathy-halo-melambai-1/2.svg` dipakai `SplashScreen.jsx` |
 | `public/images/pathy/ikon-*.svg` | Pathy potongan rapat untuk ukuran kecil: kartu tips, drawer konsul, masuk, dan kerumunan beranda |
-| `public/images/siswa-v2/siswa-01..20.svg` | Salinan 20 ilustrasi asli Open Peeps (Figma: `ilustrasi/Siswa SMA`), 17 Desember 2026. Hanya garis hidung tambahan dibersihkan pada 01, 03–12, 15–20; 02, 13, 14 identik dengan asli. Pada 01, 05, 07, 12, 17, hanya subpath hidung dihapus dari path gabungan agar telinga/senyum tetap utuh. Seluruh wajah, outline, warna, aksesori, dan pose asli dipertahankan. `src/components/ui/hero-kerumunan.jsx` tetap menggilir 20 pose dan memakai path v2 untuk menghindari cache immutable satu tahun. |
+| `public/images/siswa-v2/siswa-01..20.svg` | Refactor kultur 17 Desember 2026, mempertahankan 20 pose asli Open Peeps dan pembersihan 17 garis hidung tambahan. Distribusi bergantian: putih-abu (01,05,09,13,17), batik geometris ringan (02,06,10,14,18), pramuka (03,07,11,15,19), jaket angkatan (04,08,12,16,20). Lima warna kulit; hijab netral 03/07/15, udeng 06, peci 02/18, kacamata, buku, tas, headphone, lanyard 12/16. Kontur 2.75, fitur 1.96, detail 1.41–1.57; viewBox diberi ruang aman dan mask pemotong torso 13 dihapus. Komponen memakai URL versi `?v=kultur-20261217` untuk membedakan cache aset sebelumnya. |
 | `public/images/pathy/pathy-rayakan.svg` | Pathy merayakan pada `/konfirmasi` (`KonfirmasiPage`) |
 | `public/images/ilustrasi-daftar.svg` | Siswa SMA melambai bersama Pathy, halaman autentikasi (`KrisnaAuthView.jsx`) |
 | `public/images/ilustrasi-verifikasi.svg` | Siswa SMA membuka ponsel bersama Pathy, halaman OTP (`/verifikasi`) |
 | `public/images/ilustrasi-lupa-sandi.svg` | Siswi berpikir bersama Pathy, halaman reset sandi (`KrisnaAuthView.jsx` / `/lupa-sandi`) |
+
+
+**Gerak kerumunan:** `hero-kerumunan.jsx` mempertahankan pergiliran 20 pose, mengutamakan pose yang belum terlihat, dan menjauhkan kembaran bila seluruh pose terpakai. Lapisan `.student-idle` memakai CSS `transform` (napas/ayunan kecil 3.8–5 detik, delay negatif bertahap 0.37 detik); `.student-hover` terangkat 3px dan berskala 1.015 pada pointer halus. Tidak ada dependensi animasi baru. Idle berhenti saat keluar viewport, hover, otomasi statis, atau `prefers-reduced-motion`; perubahan preferensi gerak juga membangun ulang adegan statis. Verifikasi: preview 20 SVG, 0 piksel alpha menyentuh tepi kanvas, hero lokal tanpa gambar rusak/error browser, serta transform hover sesuai. Pemeriksaan reduced motion melalui aturan CSS dan listener; belum diuji pada perangkat ponsel fisik.
 
 ### F. Ikon (`lucide-react` v1.77.0)
 

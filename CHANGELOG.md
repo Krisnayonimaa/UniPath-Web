@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · codex/performa-katalog
 
+- **Ubah** — Hero memakai 20 pose siswa asli dengan variasi putih-abu, batik, pramuka, jaket angkatan, warna kulit dan aksesori; stroke dirapikan, viewBox diberi ruang aman, dan mask pemotong torso siswa 13 dihapus. URL aset v2 diberi versi cache. Idle/hover memakai CSS transform, berhenti di luar viewport, dan menghormati perubahan reduced motion.
+
 - **Perbaiki** — Rencana B menerima daftar prodi dari server seperti Pilih prodi dan Bandingkan, tidak lagi mengambilnya di browser. `ensureProdi` dihapus dari `SiswaDataProvider`, dan tes `prodi-perf` kini juga menjaga `/rencana-b`.
 
 ## 2026-12-16 · codex/performa-katalog

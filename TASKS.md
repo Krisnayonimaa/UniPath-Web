@@ -19,6 +19,8 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 ## 1. Desain (Dika, 27 Nov)
 
+- [x] Audit 20 SVG siswa hero, pertahankan pose asli, tambah variasi kultur dan idle/hover CSS dengan dukungan reduced motion; cek preview dan browser lokal (17 Des).
+
 - [x] Wireframe 18 layar ukuran mobile, tablet, desktop di Figma
 - [x] Prototipe yang bisa diklik (alur siswa, admin, orang tua)
 - [x] Desain visual final dengan logo UniPath dan token warna

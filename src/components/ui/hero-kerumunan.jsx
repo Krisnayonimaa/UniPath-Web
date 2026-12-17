@@ -7,12 +7,12 @@
  * dipindah ke JavaScript dan palet UniPath (docs/system_Design.md).
  * Semua isi bersifat ilustrasi, bukan data siswa sungguhan.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { animate } from 'motion';
 import './hero-kerumunan.css';
 
-// Dua puluh pose asli siswa kelas XII; v2 hanya membersihkan garis hidung tambahan.
-const SISWA = Array.from({ length: 20 }, (_, i) => `/images/siswa-v2/siswa-${String(i + 1).padStart(2, '0')}.svg`);
+// Dua puluh pose asli, empat jenis pakaian bergantian. Versi URL memutus cache aset lama.
+const SISWA = Array.from({ length: 20 }, (_, i) => `/images/siswa-v2/siswa-${String(i + 1).padStart(2, '0')}.svg?v=kultur-20261217`);
 
 // Tiap entri satu percakapan: pertanyaan siswa (signal) → jawaban UniPath (line) → zona (rtag) → balasan siswa (reply).
 // Balasan harus cocok dengan zona. tc/rc: warna pil mengikuti ZoneBadge (aman, realistis, menantang) atau netral.
@@ -40,14 +40,24 @@ const KEPADATAN = {
 
 export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
   const ref = useRef(null);
+  const [reduceMotion, setReduceMotion] = useState(null);
+
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduceMotion(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const root = ref.current;
-    if (!root) return undefined;
+    if (!root || reduceMotion === null) return undefined;
     const $ = (s) => root.querySelector(s);
     const hero = root.closest('[data-hero]');
     const frozen =
-      !!navigator.webdriver || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      !!navigator.webdriver || reduceMotion;
+    root.classList.toggle('rch-static', frozen);
     const A = frozen ? null : animate;
     let seed = frozen ? 11 : (Math.random() * 1e9) | 0;
     const rnd = () => {
@@ -120,7 +130,22 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.el.className = 'pw';
       p.el.style.cssText = `top:${p.cy.toFixed(1)}px;width:${p.w.toFixed(1)}px;height:${p.h.toFixed(1)}px;z-index:${p.t | 0}`;
       // digilir, bukan diacak, supaya wajah yang sama tidak berdampingan
-      p.img.src = SISWA[giliran++ % SISWA.length];
+      // Utamakan pose yang belum tampil; jika 20 pose terpakai, jauhkan kembarannya.
+      let pilihan = giliran % SISWA.length;
+      let jarakTerbaik = -1;
+      for (let i = 0; i < SISWA.length; i++) {
+        const kandidat = (giliran + i) % SISWA.length;
+        const kembar = P.filter((q) => q !== p && q.state !== 'off' && q.asset === kandidat);
+        const jarak = kembar.length ? Math.min(...kembar.map((q) => Math.abs(q.x - p.x))) : Infinity;
+        if (jarak > jarakTerbaik) {
+          pilihan = kandidat;
+          jarakTerbaik = jarak;
+        }
+        if (!kembar.length) break;
+      }
+      giliran = pilihan + 1;
+      p.asset = pilihan;
+      p.img.src = SISWA[pilihan];
       p.img.style.filter = fade(p);
       p.img.style.transform = `scaleX(${p.dir})`;
       return true;
@@ -139,7 +164,10 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     for (let i = 0; i < maks; i++) {
       const el = document.createElement('div');
       el.innerHTML =
-        '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
+        '<div class="pe"><div class="hp"><div class="student-hover"><div class="student-idle motion-reduce:animate-none"><img alt="" draggable="false" decoding="async"></div></div><i class="ok"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
+      const idle = el.querySelector('.student-idle');
+      idle.style.animationDelay = `${-(i * 0.37).toFixed(2)}s`;
+      idle.style.animationDuration = `${3.8 + (i % 4) * 0.4}s`;
       crowd.appendChild(el);
       const p = {
         el,
@@ -542,6 +570,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     let tampak = true;
     const io = new IntersectionObserver(([e]) => {
       tampak = e.isIntersecting;
+      root.classList.toggle('is-paused', !tampak);
     });
     io.observe(root);
     if (frozen) {
@@ -575,10 +604,11 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       ro.disconnect();
       io.disconnect();
       removeEventListener('pointermove', onMove);
+      root.classList.remove('rch-static', 'is-paused');
       S.forEach((s) => s.tip.remove());
       crowd.innerHTML = '';
     };
-  }, [data]);
+  }, [data, reduceMotion]);
 
   return (
     <div ref={ref} className={`rch ${className}`} aria-hidden="true">
