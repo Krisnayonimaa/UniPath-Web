@@ -22,7 +22,7 @@ const SUBTES_FIELDS = [
   { key: 'ppu', label: 'PPU (Pemahaman Umum)' },
   { key: 'pbm', label: 'PBM (Bacaan & Menulis)' },
   { key: 'pk', label: 'PK (Pengetahuan Kuantitatif)' },
-  { key: 'lbi', label: 'LBI (Literasi B. Indonesia)' },
+  { key: 'lbi', label: 'LBI (Literasi Ilmu Pengetahuan)' },
   { key: 'lbe', label: 'LBE (Literasi B. Inggris)' },
   { key: 'pm', label: 'PM (Penalaran Matematika)' },
 ];
@@ -197,14 +197,14 @@ function ProfilForm({ initialProfile, setProfile }) {
         };
 
     const tkaFallback = nilaiTkaUmum.trim() === '' ? null : Number(nilaiTkaUmum);
-    if (tkaFallback !== null && (Number.isNaN(tkaFallback) || tkaFallback < 0 || tkaFallback > 1000)) {
-      setProfileErr('Nilai TKA harus antara 0 dan 1000.');
-      return;
-    }
 
     const mapelPilihan = [];
     const s1 = tkaSkor1.trim() !== '' ? Number(tkaSkor1) : tkaFallback;
     const s2 = tkaSkor2.trim() !== '' ? Number(tkaSkor2) : tkaFallback;
+    if ([tkaFallback, s1, s2].some((n) => n !== null && !(n >= 200 && n <= 800))) {
+      setProfileErr('Nilai TKA harus antara 200 dan 800.');
+      return;
+    }
     if (tkaMapel1 && s1 !== null && !Number.isNaN(s1)) {
       mapelPilihan.push({ nama_mapel: tkaMapel1, skor: s1 });
     }
@@ -358,9 +358,12 @@ function ProfilForm({ initialProfile, setProfile }) {
                 type="number"
                 value={nilaiTkaUmum}
                 onChange={(e) => setNilaiTkaUmum(e.target.value)}
-                placeholder="Contoh: 72"
+                placeholder="Contoh: 680"
                 className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
               />
+              <span className="text-[12px] leading-[17px] text-[#6B6B6B]">
+                Pakai skala 200–800.
+              </span>
             </label>
 
             {/* Skor UTBK / estimasi tryout */}
@@ -557,7 +560,7 @@ function ProfilForm({ initialProfile, setProfile }) {
           <div className="flex items-start gap-3 rounded-[10px] bg-[#D5DEE9] px-3 py-2 text-[13px] leading-[18px] text-[#123B70]">
             <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
             <span>
-              Belum punya nilai TKA? Isi perkiraan dulu. Hasilnya diberi label &quot;memakai estimasi&quot;.
+              Belum punya nilai TKA? Isi perkiraanmu dulu, nanti bisa diganti.
             </span>
           </div>
 
@@ -571,7 +574,7 @@ function ProfilForm({ initialProfile, setProfile }) {
               className="h-10 w-auto shrink-0"
             />
             <span>
-              Rapor diisi 0–100, skor UTBK 0–1000.
+              Rapor 0–100, TKA 200–800, UTBK 0–1000. Yang belum ada boleh dikosongkan.
             </span>
           </div>
 
@@ -603,7 +606,7 @@ function ProfilForm({ initialProfile, setProfile }) {
             Kenapa ada label jalur?
           </h2>
           <div className="mt-2 space-y-0 text-[15px] leading-[22px]">
-            <p>SNBP memakai rapor dan peringkat.</p>
+            <p>SNBP memakai rapor dan peringkat, plus wajib punya nilai TKA lengkap.</p>
             <p>SNBT memakai TKA dan skor UTBK.</p>
             <p>Mandiri mengikuti skema tiap PTN.</p>
           </div>

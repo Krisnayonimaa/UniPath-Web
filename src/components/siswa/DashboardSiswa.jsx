@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AlertTriangle,
-  ArrowRight,
   CalendarClock,
   ChevronRight,
   GitCompareArrows,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 import { ALUR_LANGKAH } from '@/components/siswa/AlurLanjutBar';
 import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
+import KartuIntiHasil, { ringkasHasil } from '@/components/siswa/KartuIntiHasil';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
@@ -183,6 +183,7 @@ export default function DashboardSiswa() {
     pilihanPerJalur.map(([jalur]) => jalur),
     pilihanPerJalur.flatMap(([, pilihan]) => pilihan.map((p) => p.ptn))
   );
+  const inti = ringkasHasil(hasilZona);
   const langkahAktif = !profilLengkap
     ? {
         href: '/profil',
@@ -211,6 +212,13 @@ export default function DashboardSiswa() {
               judul: 'Susunan pilihan SNBT belum sesuai aturan',
               detail: 'Sesuaikan jenjang prodi agar pilihanmu bisa dipakai mendaftar.',
             }
+          : inti.perluCadangan
+            ? {
+                href: '/rencana-b',
+                label: 'Cari prodi cadangan',
+                judul: 'Tambah 1 prodi zona Aman atau Realistis',
+                detail: 'Pilihan utamamu tidak perlu dihapus.',
+              }
           : roadmapTuntas
             ? {
                 href: '/portofolio',
@@ -336,6 +344,15 @@ export default function DashboardSiswa() {
         </div>
       </div>
 
+      <KartuIntiHasil
+        kalimat={hasilZona ? inti.kalimat : 'Zona peluangmu belum dihitung.'}
+        judulAksi={langkahAktif.judul}
+        detail={langkahAktif.detail}
+        href={langkahAktif.href}
+        label={langkahAktif.label}
+        adaHasil={Boolean(hasilZona)}
+      />
+
       {/* Alur 5 langkah */}
       <nav
         aria-labelledby="judul-alur"
@@ -373,25 +390,6 @@ export default function DashboardSiswa() {
           </li>
         </ol>
       </nav>
-
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
-        <div className="min-w-0 flex-1 basis-[260px]">
-          <h2 className="text-[13px] font-semibold text-[#0266B0]">Langkah berikutnya</h2>
-          <p className="mt-1 text-[17px] leading-[24px] font-semibold text-[#123B70]">
-            {langkahAktif.judul}
-          </p>
-          {langkahAktif.detail && (
-            <p className="mt-0.5 text-[13px] leading-[19px] text-[#475569]">{langkahAktif.detail}</p>
-          )}
-        </div>
-        <Link
-          href={langkahAktif.href}
-          className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0266B0]"
-        >
-          {langkahAktif.label}
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </section>
 
       {/* Perkiraan Peluang Terakhir */}
       <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
@@ -675,6 +673,9 @@ export default function DashboardSiswa() {
       {/* Bento Baris 3: Radar 7 Subtes (7) & Tren Check-in (5) */}
       {adaAnalitik && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <p className="text-[14px] leading-[21px] text-[#475569] lg:col-span-12">
+            Cek subtes yang perlu kamu latih dan perubahan perasaanmu sejauh ini.
+          </p>
           <div className="lg:col-span-7">
             <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
           </div>

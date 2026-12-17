@@ -1,4 +1,4 @@
-import { SUMBER_DATA } from "./context-builder.js";
+import { JUKNIS_2027, SUMBER_DATA } from "./context-builder.js";
 
 const DIAGNOSIS_TERMS_REGEX =
   /\b(diagnosis|mendiagnosis|gangguan\s*(mental|jiwa|kecemasan|psikologis)?|depresi|skizofrenia|bipolar|psikosis|psikiatri|kelainan\s*jiwa|patologis)\b/gi;
@@ -7,7 +7,7 @@ const GREETING_REGEX =
   /^(halo+|hai+|hei+|hello|hi|pagi|selamat\s*(pagi|siang|sore|malam)|ass?alamu'?alaikum|permisi|tes+|test+|siapa\s*kamu|kamu\s*siapa|pathy\??|bisa\s*bantu\s*apa\??)[\s!?.]*$/i;
 
 const PTN_KEYWORDS_REGEX =
-  /\b(ptn|snbp|snbt|utbk|mandiri|smbjm|unud|undiksha|pnb|prodi|jurusan|kampus|kuliah|universitas|politeknik|zona|keketatan|daya\s*tampung|peminat|kuota|peluang|rapor|tka|mapel|mata\s*pelajaran|eligible|lockout|terkunci|kunci|rencana\s*b|portofolio|siswa|sma|smk|lulus|lolos|daftar|seleksi|snpmb|strategi|pilihan|unipath|skor|nilai|tryout|subtes|pu|ppu|pbm|pk|lbi|lbe|pm|bingung|stres|tekanan|lampiran|foto|gambar|dokumen|file|banding|aman|realistis|menantang|ukt|beasiswa|jadwal|roadmap|persiapan|belajar|informatika|kedokteran|teknik|vokasi|d3|d4|s1|akreditasi|erapor|e-rapor)\b/i;
+  /\b(ptn|snbp|snbt|utbk|mandiri|smbjm|unud|undiksha|pnb|prodi|jurusan|kampus|kuliah|universitas|politeknik|zona|keketatan|daya\s*tampung|peminat|kuota|peluang|rapor|tka|mapel|mata\s*pelajaran|eligible|lockout|terkunci|kunci|rencana\s*b|portofolio|siswa|sma|smk|lulus|lolos|daftar|seleksi|snpmb|strategi|pilihan|unipath|skor|nilai|tryout|subtes|pu|ppu|pbm|pk|lbi|lbe|pm|bingung|stres|tekanan|lampiran|foto|gambar|dokumen|file|banding|aman|realistis|menantang|ukt|beasiswa|kip|kipk|dtsen|desil|sanggah|pdss|juknis|jadwal|roadmap|persiapan|belajar|informatika|kedokteran|teknik|vokasi|d3|d4|s1|akreditasi|erapor|e-rapor)\b/i;
 
 /**
  * Mendeteksi sapaan atau perkenalan singkat ke Pathy.
@@ -125,7 +125,19 @@ export function buildFallbackAnswer({
   const tanyaBandingJalur =
     /\b(snbp.*snbt|snbt.*snbp|lebih\s*aman.*snbt|kuota.*snbt)\b/i.test(qLower);
 
-  if (tanyaSkorKecil) {
+  const tanyaKip = /\b(kip|kipk|dtsen|desil|beasiswa)\b/i.test(qLower);
+  const tanyaJadwal =
+    /\b(jadwal|tanggal|kapan|sanggah|pengumuman|juknis|biaya\s*(utbk|snbt)|bayar\s*(utbk|snbt))\b/i.test(
+      qLower
+    );
+
+  if (tanyaKip) {
+    bagian.push(JUKNIS_2027.kip);
+  } else if (tanyaJadwal) {
+    bagian.push(
+      `- ${JUKNIS_2027.snbp}\n- ${JUKNIS_2027.snbt}\n- Jadwal Mandiri mengikuti pengumuman resmi tiap PTN.`
+    );
+  } else if (tanyaSkorKecil) {
     bagian.push(
       "Kalau skor tryout SNBT masih terasa pas-pasan, tenang — masih ada 3 langkah yang bisa langsung kamu pakai:\n- Cek prodi dengan keketatan lebih longgar (D4/D3 vokasi PNB atau prodi berzona Aman/Realistis) di halaman Rencana B (/rencana-b).\n- Kalau nilai rapormu stabil dan status eligible, tetap maksimalkan SNBP untuk 1–2 prodi prioritas.\n- Siapkan jalur Mandiri PTN (seperti SMBJM Undiksha atau Mandiri UNUD/PNB) sambil menaikkan subtes terlemahmu."
     );
@@ -145,6 +157,7 @@ export function buildFallbackAnswer({
       return `- ${item.jalur} · ${item.ptn} ${item.nama_prodi}: kecocokan mapel TKA ${item.tka_cocok || "Data terbatas"}${saran}.`;
     });
     bagian.push(barisTka.join("\n"));
+    bagian.push("Untuk SNBP 2027, siswa wajib memiliki nilai lengkap TKA Kemendikdasmen.");
   } else if (tanyaLockout) {
     bagian.push(
       konteks?.aturan_lockout ||
@@ -228,7 +241,7 @@ export function buildFallbackAnswer({
     );
   }
 
-  bagian.push(`Sumber data: ${SUMBER_DATA} dan Juknis Mandiri PTN 2026.`);
+  bagian.push(`Sumber data: ${SUMBER_DATA}, Juknis SNPMB 2027, KIP Kuliah 2027, dan Juknis Mandiri PTN 2026.`);
 
   return {
     jawaban: sanitizeDiagnosisWords(bagian.join("\n\n")),

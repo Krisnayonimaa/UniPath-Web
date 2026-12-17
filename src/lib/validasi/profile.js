@@ -6,9 +6,9 @@ const nilaiRaporField = z
   .max(100, "Nilai rapor maksimal 100.");
 
 const skorTkaField = z
-  .number({ error: "Skor TKA harus berupa angka." })
-  .min(200, "Skor TKA minimal 200.")
-  .max(800, "Skor TKA maksimal 800.");
+  .number({ error: "Nilai TKA harus berupa angka." })
+  .min(200, "Nilai TKA memakai skala 200–800, jadi minimal 200.")
+  .max(800, "Nilai TKA memakai skala 200–800, jadi maksimal 800.");
 
 const skorUtbkField = z
   .number({ error: "Skor UTBK harus berupa angka." })

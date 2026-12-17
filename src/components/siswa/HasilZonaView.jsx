@@ -8,6 +8,7 @@ import { ArrowRight, ExternalLink, Info } from 'lucide-react';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import GlassBoxBreakdown from '@/components/siswa/GlassBoxBreakdown';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
+import KartuIntiHasil, { ringkasHasil } from '@/components/siswa/KartuIntiHasil';
 import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import WhatIfSlider from '@/components/siswa/WhatIfSlider';
@@ -51,6 +52,13 @@ export default function HasilZonaView() {
   const daftarSnbp = hasilZona?.hasil?.snbp || [];
   const daftarSnbt = hasilZona?.hasil?.snbt || [];
   const daftarMandiri = hasilZona?.hasil?.mandiri || [];
+  const inti = ringkasHasil(hasilZona);
+  const aksi =
+    hasilZona?.validasi?.snbt?.sah === false
+      ? { judulAksi: 'Perbaiki susunan pilihan SNBT-mu', href: '/portofolio', label: 'Perbaiki pilihan SNBT' }
+      : inti.perluCadangan
+        ? { judulAksi: 'Tambah 1 prodi zona Aman atau Realistis', href: '/rencana-b', label: 'Cari prodi cadangan' }
+        : { judulAksi: 'Lihat apa yang terjadi kalau kamu lolos atau belum lolos SNBP', href: '/simulasi', label: 'Coba simulasi' };
   const tanpaPeminat = (tabAktif === 'snbp' ? daftarSnbp : tabAktif === 'snbt' ? daftarSnbt : [])
     .filter((item) => !item.keketatan?.peminat_2025)
     .map((item) => `${item.nama_prodi} · ${item.ptn}`);
@@ -106,6 +114,8 @@ export default function HasilZonaView() {
               <h1 className="font-heading text-[32px] leading-tight text-[#123B70] md:text-[36px]">
                 Perkiraan <span className="text-[#028DEE]">peluangmu</span>
               </h1>
+
+              <KartuIntiHasil kalimat={inti.kalimat} {...aksi} />
 
             <div className="flex items-center gap-4 xl:hidden rounded-[16px] border border-[#9CCBF2] bg-[#E8F4FF] px-4 py-3">
               <Image

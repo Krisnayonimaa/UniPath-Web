@@ -1,6 +1,15 @@
 import { handleRouteError, jsonOk } from "@/lib/http";
 import { getCachedProdiList, getCachedRoadmap } from "@/lib/prodi-data";
 
+// Data publik tanpa sesi: aman disimpan di CDN. Galat tidak ikut di-cache.
+function cacheCdn(res) {
+  res.headers.set(
+    "Cache-Control",
+    "public, s-maxage=3600, stale-while-revalidate=86400"
+  );
+  return res;
+}
+
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -12,7 +21,7 @@ export async function GET(request) {
 
     // RoadmapView hanya membaca roadmap; jangan ikut kirim 133 prodi.
     if (includeRoadmap) {
-      return jsonOk({ roadmap: await getCachedRoadmap() });
+      return cacheCdn(jsonOk({ roadmap: await getCachedRoadmap() }));
     }
     let list = await getCachedProdiList();
 
@@ -38,12 +47,14 @@ export async function GET(request) {
       );
     }
 
-    return jsonOk({
-      total: list.length,
-      sumber: "API Resmi SNPMB 2026",
-      tahun: 2026,
-      data: list,
-    });
+    return cacheCdn(
+      jsonOk({
+        total: list.length,
+        sumber: "API Resmi SNPMB 2026",
+        tahun: 2026,
+        data: list,
+      })
+    );
   } catch (err) {
     return handleRouteError(
       "[API /prodi GET]",
