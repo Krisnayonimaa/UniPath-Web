@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bot, Camera, FileText, Link2, Paperclip, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { Bot, FileText, Link2, Paperclip, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { cn } from '@/lib/utils';
 
@@ -22,86 +22,26 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function compressImageFile(file) {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new window.Image();
-    img.onload = () => {
-      try {
-        const maxDim = 1280;
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          const ratio = Math.min(maxDim / width, maxDim / height);
-          width = Math.max(1, Math.round(width * ratio));
-          height = Math.max(1, Math.round(height * ratio));
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas tidak tersedia.'));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-        resolve(dataUrl);
-      } catch (err) {
-        reject(err);
-      } finally {
-        URL.revokeObjectURL(objectUrl);
-      }
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error('Gagal membaca gambar.'));
-    };
-    img.src = objectUrl;
-  });
-}
+// Gambar dan PDF tidak dibaca AI (foto rapor memuat nama & NISN), jadi hanya catatan teks yang diterima.
+const AKSEP_LAMPIRAN = '.txt,.csv,.md,.json';
 
 async function prepareAttachment(file) {
   if (!file) return null;
   if (file.size > MAX_ATTACHMENT_BYTES) {
     throw new Error('Ukuran lampiran maksimal 5 MB agar tetap cepat diproses.');
   }
-  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const nama = file.name || 'lampiran';
-  const tipe = file.type || 'application/octet-stream';
-
-  if (tipe.startsWith('image/')) {
-    const dataUrl = await compressImageFile(file);
-    return {
-      id,
-      nama,
-      tipe: 'image/jpeg',
-      ukuran: file.size,
-      is_image: true,
-      data_url: dataUrl,
-    };
+  if (!/\.(txt|csv|md|json)$/i.test(nama)) {
+    throw new Error('Saat ini hanya catatan teks (.txt, .csv, .md, .json) yang bisa dibaca. Nilai rapor atau UTBK bisa langsung kamu ketik di pertanyaan.');
   }
-
-  const isTextLike =
-    tipe.startsWith('text/') || /\.(txt|csv|md|json|log)$/i.test(nama);
-  if (isTextLike) {
-    const rawText = await file.text();
-    return {
-      id,
-      nama,
-      tipe: tipe || 'text/plain',
-      ukuran: file.size,
-      is_image: false,
-      teks_ekstrak: rawText.slice(0, 3500),
-    };
-  }
-
+  const rawText = await file.text();
   return {
-    id,
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     nama,
-    tipe,
+    tipe: file.type || 'text/plain',
     ukuran: file.size,
     is_image: false,
-    teks_ekstrak: `Dokumen "${nama}" (${formatBytes(file.size)}) dilampirkan di memori sementara. Jika dokumen berisi tabel/foto nilai, kamu juga dapat memfotonya langsung dengan tombol kamera.`,
+    teks_ekstrak: rawText.slice(0, 3500),
   };
 }
 
@@ -218,7 +158,6 @@ export default function BotKonsulDrawer({ inline = false }) {
   const [lampiran, setLampiran] = useState(null);
   const [membacaFile, setMembacaFile] = useState(false);
   const fileInputRef = useRef(null);
-  const cameraInputRef = useRef(null);
   const uploadRequestIdRef = useRef(0);
 
   // Konteks (jalur, prodi, zona) hanya ditampilkan di halaman penuh /konsul
@@ -310,8 +249,6 @@ export default function BotKonsulDrawer({ inline = false }) {
           ? {
               id: lampiranAktif.id,
               nama: lampiranAktif.nama,
-              isImage: lampiranAktif.is_image,
-              dataUrl: lampiranAktif.data_url || '',
               ukuran: lampiranAktif.ukuran,
             }
           : null,
@@ -467,18 +404,7 @@ export default function BotKonsulDrawer({ inline = false }) {
                   <div className="space-y-1.5">
                     {m.attachment && (
                       <div className="flex items-center gap-2 rounded-[8px] bg-white/15 px-2 py-1.5 text-[11px]">
-                        {m.attachment.isImage && m.attachment.dataUrl ? (
-                          <Image
-                            src={m.attachment.dataUrl}
-                            alt={m.attachment.nama}
-                            width={32}
-                            height={32}
-                            unoptimized
-                            className="size-8 shrink-0 rounded object-cover"
-                          />
-                        ) : (
-                          <FileText className="size-4 shrink-0" aria-hidden />
-                        )}
+                        <FileText className="size-4 shrink-0" aria-hidden />
                         <span className="truncate font-medium">{m.attachment.nama}</span>
                       </div>
                     )}
@@ -513,23 +439,11 @@ export default function BotKonsulDrawer({ inline = false }) {
           className="flex items-center justify-between gap-2 rounded-[10px] border border-[#BDE0FE] bg-[#E8F4FF] px-3 py-2 text-[12px] text-[#123B70]"
         >
           <div className="flex min-w-0 items-center gap-2">
-            {lampiran.is_image && lampiran.data_url ? (
-              <Image
-                key={lampiran.id}
-                src={lampiran.data_url}
-                alt={lampiran.nama}
-                width={32}
-                height={32}
-                unoptimized
-                className="size-8 shrink-0 rounded object-cover"
-              />
-            ) : (
-              <FileText className="size-4 shrink-0 text-[#0277CF]" aria-hidden />
-            )}
+            <FileText className="size-4 shrink-0 text-[#0277CF]" aria-hidden />
             <div className="min-w-0">
               <p className="truncate font-semibold">{lampiran.nama}</p>
               <p className="text-[11px] text-[#6B6B6B]">
-                {lampiran.is_image ? 'Gambar tidak dibaca AI demi privasi' : 'Dokumen sementara'} · {formatBytes(lampiran.ukuran)}
+                Catatan teks · {formatBytes(lampiran.ukuran)}
               </p>
             </div>
           </div>
@@ -557,37 +471,19 @@ export default function BotKonsulDrawer({ inline = false }) {
         className="flex items-center gap-2"
       >
         <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handlePilihFile}
-          className="hidden"
-          aria-hidden="true"
-        />
-        <input
           ref={fileInputRef}
           type="file"
+          accept={AKSEP_LAMPIRAN}
           onChange={handlePilihFile}
           className="hidden"
           aria-hidden="true"
         />
-        <button
-          type="button"
-          disabled={kirim || membacaFile}
-          onClick={() => cameraInputRef.current?.click()}
-          title="Foto dengan kamera HP (tidak dibaca AI)"
-          aria-label="Foto dengan kamera HP untuk dianalisis AI"
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-50"
-        >
-          <Camera className="size-4" aria-hidden />
-        </button>
         <button
           type="button"
           disabled={kirim || membacaFile}
           onClick={() => fileInputRef.current?.click()}
-          title="Lampirkan gambar atau dokumen"
-          aria-label="Lampirkan gambar atau dokumen"
+          title="Lampirkan catatan teks"
+          aria-label="Lampirkan catatan teks"
           className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#D5DEE9] bg-white text-[#0277CF] transition-colors hover:bg-[#E8F4FF] disabled:opacity-50"
         >
           <Paperclip className="size-4" aria-hidden />
@@ -610,7 +506,7 @@ export default function BotKonsulDrawer({ inline = false }) {
         </button>
       </form>
       <p className="text-[11px] text-[#6B6B6B]">
-        Lampiran diproses sementara di memori AI (tidak disimpan ke server/project). Jangan kirim nama, NISN, atau data sensitif.
+        Catatan teks dikirim ke AI untuk menjawab dan tidak disimpan UniPath. Hapus nama, NISN, dan asal sekolah sebelum melampirkan.
       </p>
     </div>
   );

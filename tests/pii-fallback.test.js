@@ -234,6 +234,9 @@ test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", 
 
   assert.equal(res.is_fallback, false);
   assert.equal(res.mode, "ai");
+  // M3: label balasan tetap "Pathy" dan sumber memakai keterangan data asli, bukan "API Resmi".
+  assert.equal(res.badge, "Pathy");
+  assert.equal(res.sumber, (await import("../src/lib/ai/context-builder.js")).SUMBER_DATA);
   assert.ok(res.jawaban.includes("8.4%"));
   assert.ok(!/diagnosis|gangguan|depresi/i.test(res.jawaban));
 });

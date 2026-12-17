@@ -41,7 +41,7 @@ export default function OrtuView({ token }) {
         if (!res.ok) {
           throw new Error(
             json?.error ||
-              'Tautan ini sudah tidak aktif atas permintaan pemilik akun.'
+              'Tautan ini tidak ditemukan, sudah dicabut, atau kedaluwarsa. Minta tautan baru ke siswa.'
           );
         }
         return json;
@@ -84,7 +84,7 @@ export default function OrtuView({ token }) {
           className="h-16 w-auto"
         />
         <h1 className="mt-3 text-[17px] leading-[24px] font-bold">
-          Tautan sudah dicabut atau kedaluwarsa
+          Tautan tidak bisa dibuka
         </h1>
         <p className="mt-1 text-[14px] leading-[21px] text-[#6B6B6B]">
           {error || 'Halaman ini tidak lagi bisa dibuka. Minta tautan baru ke anak Anda.'}

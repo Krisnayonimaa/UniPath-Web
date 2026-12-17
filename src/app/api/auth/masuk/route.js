@@ -8,7 +8,7 @@ import { masukSchema } from "@/lib/validasi/auth";
 
 const LOGIN_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-// Hanya percobaan GAGAL yang dihitung: satu Wi-Fi berisi banyak juri/peserta yang login benar tidak ikut terkunci.
+// Hanya percobaan GAGAL yang dihitung: satu Wi-Fi berisi banyak siswa satu sekolah yang login benar tidak ikut terkunci.
 const GAGAL_PER_EMAIL = 10; // tebakan terdistribusi dari banyak IP ke satu akun
 const GAGAL_PER_IP = 30; // password spraying satu IP ke banyak email
 

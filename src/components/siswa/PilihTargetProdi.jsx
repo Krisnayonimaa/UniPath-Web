@@ -7,10 +7,14 @@ import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { formatFakultas } from '@/lib/prodi-label';
 import { cn } from '@/lib/utils';
-import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
+import { bagiPilihanJalur, pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
 
 const PTN_FILTERS = ['Semua', 'UNUD', 'Undiksha', 'PNB'];
 const MAKS_PILIHAN = 6;
+
+function getKey(p) {
+  return p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
+}
 
 export default function PilihTargetProdi({ prodiList }) {
   const router = useRouter();
@@ -69,9 +73,11 @@ export default function PilihTargetProdi({ prodiList }) {
     });
   }, [prodiList, filterPtn, cari]);
 
-  function getKey(p) {
-    return p.kode_prodi || `${p.ptn}-${p.nama_prodi}`;
-  }
+  // Penanda SNBT di kartu Pilihanmu memakai pembagian yang sama dengan saat menghitung zona.
+  const kunciSnbt = useMemo(
+    () => new Set(bagiPilihanJalur(asal, terpilih, getKey).snbt.map(getKey)),
+    [asal, terpilih]
+  );
 
   function togglePilihan(prodi) {
     setPesanError('');
@@ -107,20 +113,7 @@ export default function PilihTargetProdi({ prodiList }) {
 
     setMenghitung(true);
     try {
-      // Pilihan lama yang masih dicentang tetap di jalurnya; prodi baru mengisi slot yang masih kosong.
-      const dipilih = new Set(terpilih.map(getKey));
-      const jalur = {
-        snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
-        snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
-        mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
-      };
-      const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
-      for (const p of terpilih) {
-        if (sudahAda.has(getKey(p))) continue;
-        if (jalur.snbp.length < 2) jalur.snbp.push(p);
-        if (jalur.snbt.length < 4) jalur.snbt.push(p);
-        if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
-      }
+      const jalur = bagiPilihanJalur(asal, terpilih, getKey);
       const payloadPilihan = {
         pilihan_snbp: jalur.snbp.map(keItem),
         pilihan_snbt: jalur.snbt.map(keItem),
@@ -133,7 +126,7 @@ export default function PilihTargetProdi({ prodiList }) {
           .map((p) => `• ${p.nama_prodi} · ${p.ptn} (${p.jenjang})`)
           .join('\n');
         setPesanError(
-          `${blokir}\n\nYang masuk SNBT sekarang:\n${daftar}\n\nLepas centang prodi yang berlebih, lalu coba lagi.`
+          `${blokir}\n\nYang masuk SNBT sekarang:\n${daftar}\n\nLepas centang salah satu prodi SNBT di atas, lalu coba lagi. Prodi pengganti hanya masuk SNBT bila susunannya sudah sah.`
         );
         return;
       }
@@ -286,6 +279,10 @@ export default function PilihTargetProdi({ prodiList }) {
             )}
           </div>
 
+          <p className="mt-1 text-[12px] leading-[17px] text-[#6B6B6B]">
+            SNBT 2027: 3 pilihan maks. 2 S1 (bila ketiganya vokasi, wajib ada D3); 4 pilihan wajib 1–2 S1 dan minimal 1 D3. D4 tidak dihitung sebagai D3.
+          </p>
+
           {terpilih.length === 0 ? (
             <p className="mt-2 text-[14px] leading-[21px] text-[#6B6B6B]">
               Klik prodi di sebelah kiri untuk memasukkannya ke daftar perhitungan zona.
@@ -293,8 +290,18 @@ export default function PilihTargetProdi({ prodiList }) {
           ) : (
             <ol className="mt-2 space-y-1 text-[15px] leading-[22px] text-[#123B70]">
               {terpilih.map((p, idx) => (
-                <li key={getKey(p)} className="truncate">
-                  {idx + 1}. {p.nama_prodi} · {p.ptn}
+                <li key={getKey(p)} className="flex items-center gap-1.5">
+                  <span className="min-w-0 truncate">
+                    {idx + 1}. {p.nama_prodi} · {p.ptn}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-[#E8F4FF] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-[#0266B0]">
+                    {p.jenjang || 'S1'}
+                  </span>
+                  {kunciSnbt.has(getKey(p)) && (
+                    <span className="shrink-0 rounded-full border border-[#D5DEE9] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-[#123B70]">
+                      SNBT
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>

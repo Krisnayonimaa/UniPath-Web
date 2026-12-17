@@ -60,7 +60,7 @@ const prodiSchema = new mongoose.Schema(
     riwayat: { type: [riwayatSchema], default: [] },
     skema_mandiri: { type: [skemaMandiriSchema], default: [] },
     tautan_resmi: { type: String, default: "", trim: true },
-    sumber: { type: String, default: "API Resmi SNPMB 2026", trim: true },
+    sumber: { type: String, default: "Data terbatas", trim: true },
     tahun_data: { type: Number, default: 2026 },
     keterangan_tahun_data: { type: String, default: "", trim: true },
     status_data: { type: String, default: "", trim: true },

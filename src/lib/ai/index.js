@@ -4,7 +4,7 @@ import {
   resolveAiRuntimeConfig,
   resolveAiTiers,
 } from "./config.js";
-import { buildAiContext, JUKNIS_2027, SYSTEM_PROMPT } from "./context-builder.js";
+import { buildAiContext, JUKNIS_2027, SUMBER_DATA, SYSTEM_PROMPT } from "./context-builder.js";
 import {
   buildFallbackAnswer,
   isGreetingQuestion,
@@ -454,13 +454,13 @@ export async function jawabKonsulAi({
           koreksi_label_keketatan: label.koreksi_label,
           angka_disaring: saring.angka_dibuang,
           mode: "ai",
-          badge: "Perkiraan · API Resmi SNPMB 2026",
+          badge: "Pathy",
           is_fallback: false,
           alasan_fallback: null,
           latensi_ms: Date.now() - startMs,
           sisa_pesan: limitRes.remaining,
           batas_per_jam: runtime.userHourlyLimit,
-          sumber: "API Resmi SNPMB 2026",
+          sumber: SUMBER_DATA,
           model_digunakan: tier.model,
           tier_digunakan: tier.tier,
           provider_digunakan: tier.provider,

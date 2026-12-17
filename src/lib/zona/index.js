@@ -134,7 +134,7 @@ export function hitungStrategiZona({
       pita: pitaRapor.pita,
       keketatan,
       ...pendamping,
-      sumber: prodi.sumber || "API Resmi SNPMB 2026",
+      sumber: prodi.sumber || "Data terbatas",
       tahun_data: prodi.tahun_data || 2026,
     };
   });
@@ -169,7 +169,7 @@ export function hitungStrategiZona({
       pita: pitaUtbk.pita,
       keketatan,
       ...pendamping,
-      sumber: prodi.sumber || "API Resmi SNPMB 2026",
+      sumber: prodi.sumber || "Data terbatas",
       tahun_data: prodi.tahun_data || 2026,
     };
   });

@@ -83,7 +83,7 @@ export async function GET(request) {
     return cacheCdn(
       jsonOk({
         total: list.length,
-        sumber: "API Resmi SNPMB 2026",
+        sumber: "SNPMB (peminat 2025, daya tampung 2026)",
         tahun: 2026,
         data: list,
       })

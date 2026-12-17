@@ -127,6 +127,29 @@ export function validasiPilihanSnbt(
 }
 
 /**
+ * Membagi prodi incaran ke tiga jalur. Pilihan tersimpan tetap di jalurnya; prodi baru mengisi slot kosong.
+ * Prodi baru hanya masuk SNBT bila susunannya tetap sah, jadi 3-4 prodi S1 tidak memblokir hitung zona.
+ */
+export function bagiPilihanJalur(asal, terpilih, getKey) {
+  const dipilih = new Set(terpilih.map(getKey));
+  const jalur = {
+    snbp: asal.snbp.filter((p) => dipilih.has(getKey(p))),
+    snbt: asal.snbt.filter((p) => dipilih.has(getKey(p))),
+    mandiri: asal.mandiri.filter((p) => dipilih.has(getKey(p))),
+  };
+  const sudahAda = new Set([...jalur.snbp, ...jalur.snbt, ...jalur.mandiri].map(getKey));
+  for (const p of terpilih) {
+    if (sudahAda.has(getKey(p))) continue;
+    if (jalur.snbp.length < 2) jalur.snbp.push(p);
+    if (jalur.snbt.length < 4 && (jalur.snbt.length < 2 || validasiPilihanSnbt([...jalur.snbt, p]).sah)) {
+      jalur.snbt.push(p);
+    }
+    if (jalur.mandiri.length < 2) jalur.mandiri.push(p);
+  }
+  return jalur;
+}
+
+/**
  * Pesan penolakan simpan bila 3 pilihan SNBT atau lebih melanggar aturan, atau null bila boleh disimpan.
  * Aturan komposisi baru berlaku mulai 3 pilihan, jadi 1-2 pilihan selalu bisa disimpan.
  */
@@ -275,7 +298,7 @@ export function cariRencanaB(
         label: "Perkiraan",
         keketatan,
         diutamakan: ptnPrioritas.has(item.ptn),
-        sumber: item.sumber || "API Resmi SNPMB 2026",
+        sumber: item.sumber || "Data terbatas",
         tahun_data: item.tahun_data || 2026,
       };
     })

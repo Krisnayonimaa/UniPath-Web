@@ -2,6 +2,14 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-17 · main
+
+- **Perbaiki** — Zona gagal dihitung untuk 19 dari 133 prodi ("Maksimal 40 karakter."): batas `kode_prodi` di `src/lib/validasi/portfolio.js` dinaikkan ke 180 dengan pesan "Kode prodi terlalu panjang."; kode terpanjang hasil seed 66 karakter. Test memvalidasi seluruh 133 kode dari `data/data_prodi.csv`.
+- **Perbaiki** — Memilih 3–4 prodi S1 di `/pilih-prodi` tidak lagi memblokir hitung zona: pembagian otomatis (`bagiPilihanJalur` di `src/lib/zona/validator.js`) hanya memasukkan prodi ke SNBT bila susunannya tetap sah. Kartu "Pilihanmu" menampilkan jenjang, penanda SNBT, dan aturan SNBT 2027 (3 pilihan: maks. 2 S1, wajib D3 bila ketiganya vokasi; 4 pilihan: 1–2 S1 dan minimal 1 D3; D4 tidak dihitung sebagai D3).
+- **Perbaiki** — Bot Konsul: label balasan AI tetap "Pathy" dan sumbernya "SNPMB (peminat 2025, daya tampung 2026)", bukan "API Resmi SNPMB 2026" yang tampil dua kali. Tombol kamera dihapus dan lampiran dibatasi ke catatan teks (.txt, .csv, .md, .json) karena gambar memang tidak dibaca AI demi privasi.
+- **Perbaiki** — Halaman terang menjadi bawaan dengan `color-scheme: only light` di `:root` (mencegah auto-dark browser); toggle gelap tetap memakai `.dark`.
+- **Ubah** — Teks publik tanpa nuansa lomba: label sub-tema/SDG di beranda, footer "dibuat untuk TECHCOMFEST 2027", dan label Masalah/Solusi/Dampak diganti. Pesan tautan orang tua tidak aktif kini netral. Fallback sumber "API Resmi SNPMB 2026" di lib zona, `/api/prodi`, dan model `Prodi` diganti keterangan data yang benar.
+
 ## 2026-12-17 · satria/rapikan-repo
 
 - **Hapus** — Artefak kerja lokal dan perkakas editor dari repo: `.claude/launch.json`, `graphify-out/` (884 KB), `plan.md`, `rulebook.md`, dan `public/images/siswa/` (20 SVG lama yang tidak dipakai kode; hero memakai `siswa-v2`, aslinya tetap di riwayat git `9ed68ce`). Pola berkas ini masuk `.gitignore`.

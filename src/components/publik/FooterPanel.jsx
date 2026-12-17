@@ -64,7 +64,7 @@ function Logo({ tinggi }) {
 }
 
 const CATATAN = 'Sumber data: aturan SNPMB 2027, daya tampung 2026, peminat 2025.';
-const HAK = '© 2026 Tim UniPath, dibuat untuk TECHCOMFEST 2027.';
+const HAK = '© 2026 UniPath.';
 
 export default function FooterPanel({ ringkas = false }) {
   if (ringkas) {

@@ -5,11 +5,11 @@ import { checkRateLimit, getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { getCachedZoneData } from "@/lib/zone-data";
 
 const PESAN_TIDAK_AKTIF =
-  "Tautan ringkasan ini sudah tidak aktif atas permintaan pemilik akun.";
+  "Tautan ini tidak ditemukan, sudah dicabut, atau kedaluwarsa. Minta tautan baru ke siswa.";
 const PESAN_TERLALU_SERING =
   "Halaman ini terlalu sering dibuka dari jaringan yang sama. Tunggu 15 menit lalu coba lagi.";
 const JENDELA_MS = 15 * 60 * 1000;
-// Akses sah longgar (satu Wi-Fi bisa dipakai banyak orang tua/juri); tebakan token salah dibatasi ketat.
+// Akses sah longgar (satu Wi-Fi bisa dipakai banyak orang tua atau wali); tebakan token salah dibatasi ketat.
 const BATAS_AKSES_IP = 300;
 const BATAS_GAGAL_IP = 20;
 

@@ -33,7 +33,7 @@ import {
 
 const ALUR_WELLBEING = [
   {
-    label: 'Masalah',
+    label: 'Yang sering terjadi',
     Icon: Layers,
     judul: 'Info menumpuk, pikiran ikut penuh',
     isi: 'Ada 133 prodi di 3 PTN Bali, dan tiap jalur punya aturan sendiri. Memilih di tengah tekanan sekitar gampang bikin cemas.',
@@ -42,13 +42,13 @@ const ALUR_WELLBEING = [
     href: 'https://ugm.ac.id/id/berita/23086-hasil-survei-i-namhs-satu-dari-tiga-remaja-indonesia-memiliki-masalah-kesehatan-mental/',
   },
   {
-    label: 'Solusi',
+    label: 'Cara UniPath membantu',
     Icon: Compass,
     judul: 'Satu tempat, hitungan terbuka',
     isi: 'UniPath menghitung perkiraan zona dengan aturan tetap dari data resmi. Kamu bisa lihat asal angkanya dan menyiapkan Rencana B.',
   },
   {
-    label: 'Dampak',
+    label: 'Yang kamu dapat',
     Icon: Smile,
     judul: 'Lebih tenang saat memutuskan',
     isi: 'Kamu tahu posisimu, langkah berikutnya, dan cadangannya. Refleksi singkat membantumu melihat perubahan dari waktu ke waktu.',
@@ -226,7 +226,7 @@ export default async function LandingPage() {
         ]}
       />
 
-      {/* 2. Masalah, solusi, dampak (Sub-tema 3, SDG 3) dan pratinjau Refleksi */}
+      {/* 2. Masalah, solusi, dampak, dan pratinjau Refleksi */}
       <section
         id="wellbeing"
         aria-labelledby="judul-wellbeing"
@@ -234,7 +234,7 @@ export default async function LandingPage() {
       >
         <div className="mx-auto w-full max-w-[1120px] px-4 py-14 md:px-8 xl:px-0">
           <p className="text-[13px] leading-[19px] font-semibold text-[#0266B0] dark:text-[#7CC8FF]">
-            Sub-tema 3: Smart Lifestyle &amp; Digital Wellbeing · SDG 3 (Good Health and Well-being)
+            Tenang memilih kampus
           </p>
           <h2
             id="judul-wellbeing"

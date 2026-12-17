@@ -8,7 +8,8 @@ export const MAKS_PILIHAN = { snbp: 2, snbt: 4, mandiri: 6 };
 const MAKS_NAMA_PRODI = 160; // nama prodi terpanjang di data 133 prodi: 54 karakter
 
 const pilihanItemSchema = z.object({
-  kode_prodi: z.string().trim().max(40).optional(),
+  // Kode dari seed: `${ptn}-${jenjang}-${slug nama}`, terpanjang 66 karakter di data 133 prodi.
+  kode_prodi: z.string().trim().max(MAKS_NAMA_PRODI + 20, "Kode prodi terlalu panjang.").optional(),
   ptn: z.enum(["UNUD", "Undiksha", "PNB"], {
     error: "PTN harus salah satu dari UNUD, Undiksha, atau PNB.",
   }),

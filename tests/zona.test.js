@@ -358,3 +358,25 @@ test("A4: SNBT 4 pilihan wajib minimal 1 akademik", () => {
   assert.equal(v.sah, false);
   assert.ok(v.peringatan.some((p) => p.kode === "SNBT_4_MIN_AKADEMIK"));
 });
+
+test("M2: pembagian otomatis tidak menyusun SNBT yang melanggar aturan 3-4 pilihan", async () => {
+  const { bagiPilihanJalur } = await import("../src/lib/zona/validator.js");
+  const kosong = { snbp: [], snbt: [], mandiri: [] };
+  const key = (p) => p.kode_prodi;
+  const p = (kode, jenjang) => ({ kode_prodi: kode, ptn: "UNUD", nama_prodi: kode, jenjang });
+  const jenjangSnbt = (terpilih) => bagiPilihanJalur(kosong, terpilih, key).snbt.map((x) => x.jenjang).join(",");
+
+  // 3-5 prodi S1: SNBT berhenti di 2 S1, sehingga zona tetap bisa dihitung.
+  const limaS1 = ["A", "B", "C", "D", "E"].map((k) => p(k, "S1"));
+  const jalur = bagiPilihanJalur(kosong, limaS1, key);
+  assert.equal(jenjangSnbt(limaS1.slice(0, 3)), "S1,S1");
+  assert.equal(jalur.snbt.length, 2);
+  assert.equal(jalur.snbp.length, 2);
+  assert.equal(validasiPilihanSnbt(jalur.snbt).sah, true);
+  // D4 tidak menggantikan D3: pilihan ke-4 berupa D4 dilewati, D3 diterima.
+  assert.equal(jenjangSnbt([p("A", "S1"), p("B", "S1"), p("C", "D4"), p("D", "D4")]), "S1,S1,D4");
+  assert.equal(jenjangSnbt([p("A", "S1"), p("B", "S1"), p("C", "D4"), p("D", "D3")]), "S1,S1,D4,D3");
+  // Pilihan tersimpan tetap di jalurnya.
+  const asal = { snbp: [], snbt: [p("X", "D3")], mandiri: [] };
+  assert.equal(bagiPilihanJalur(asal, [p("X", "D3"), p("A", "S1")], key).snbt.map(key).join(","), "X,A");
+});

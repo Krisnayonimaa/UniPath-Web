@@ -61,6 +61,11 @@
 }
 
 :root {
+  /* Halaman terang secara bawaan; mencegah auto-dark browser (Chrome Android). Toggle tetap memakai .dark. */
+  color-scheme: only light;
+}
+
+:root {
   /* Palet "Navy Kompas" dari Figma, paint style `Unipath / *` (Style Direction). */
   --background: #F7FAFD; /* UP / Canvas */
   --foreground: #123B70; /* UP / Navy */
