@@ -4,6 +4,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · main
 
+- **Ubah** — Hero memakai 20 SVG final Figma yang transparan dengan prefix ID s01–s20; mata siswa-18 dipulihkan dari bentuk mata siswa-17. Aset asli tetap utuh. Perubahan komponen hanya mengganti path /images/siswa/ menjadi /images/siswa-v2/; animasi, CSS, tata letak, struktur komponen, dan logika bawaan tetap sama.
+
 - **Tambah** — Bagian "Atribusi & Pustaka UI" di `README.md`: daftar berkas yang mengambil pola dari 21st.dev, React Bits, dan shadcn/ui, asal `hero-kerumunan.jsx` (referensi terbuka "cold-email-crowd-hero", URL belum terverifikasi; gaya siswa mengikuti Open Peeps CC0), serta lisensi pustaka npm dari `package.json` tiap paket.
 - **Perbaiki** — Pesan validasi bawaan Zod kini berbahasa Indonesia ringkas (`src/lib/validasi/zod-id.js`, misalnya "Wajib diisi.", "Minimal 2 karakter.", "Format email belum tepat.", "Maksimal 4 pilihan."). Sebelumnya pesan seperti "Invalid input: expected object, received null" tampil ke pengguna. Pesan khusus di schema, logika validasi, dan status 400 tidak berubah; kasus lain jatuh ke locale `id` milik Zod. Test `zod-id.test.js`.
 - **Perbaiki** — Batas validasi `POST /api/zone/calculate`: pilihan SNBP maks 2, SNBT maks 4 (SNPMB 2027), Mandiri maks 6 (sama dengan batas prodi incaran di UI), `nama_prodi` maks 160 karakter, `kode_prodi` maks 40. Sebelumnya array tanpa batas dan string 200 KB lolos lalu tersimpan. Data production dicek: 3 portofolio, tidak ada yang melebihi batas. Test `a3-a13-batas.test.js`.

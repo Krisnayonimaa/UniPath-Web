@@ -19,6 +19,8 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 ## 1. Desain (Dika, 27 Nov)
 
+- [x] Audit akhir 20 karakter Figma termasuk mata siswa-18; ekspor SVG transparan dengan prefix ID unik ke siswa-v2 dan hanya ganti path aset HeroKerumunan tanpa mengubah animasi, CSS, tata letak, atau logika (17 Des).
+
 - [x] Refactor hero dan 20 master Figma menjadi badan penuh tanpa clone, pisahkan rig, perbaiki mata/lengan/kamen, dan ukur baseline 0 px pada desktop/ponsel (17 Des; bukti di docs/HERO_AUDIT.md).
 
 - [x] Batalkan rig dan seluruh geometri buatan siswa-v2; salin kembali 20 aset asli, terapkan fill/pattern-only, bersihkan hidung tambahan, bandingkan 20 pasangan asli-v2, dan bangun ulang figma-sheet (17 Des).
