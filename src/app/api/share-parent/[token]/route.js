@@ -71,7 +71,7 @@ export async function GET(_request, { params }) {
       nama_panggilan: owner?.username || "Siswa",
       bagian_dibagikan: link.bagian_dibagikan,
       kedaluwarsa_at: link.kedaluwarsa_at,
-      sumber: "API Resmi SNPMB 2026",
+      sumber: "SNPMB · peminat 2025, daya tampung 2026",
       catatan: "Ringkasan bersifat perkiraan, bukan penentu kelulusan.",
     };
 

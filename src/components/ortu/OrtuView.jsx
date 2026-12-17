@@ -111,7 +111,7 @@ export default function OrtuView({ token }) {
             Rencana kuliah {data.nama_panggilan}
           </h1>
           <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
-            Dibagikan oleh {data.nama_panggilan} · {data.sumber || 'SNPMB 2026'}
+            Dibagikan oleh {data.nama_panggilan} · {data.sumber || 'SNPMB · peminat 2025, daya tampung 2026'}
           </p>
         </div>
         <button
@@ -171,7 +171,7 @@ export default function OrtuView({ token }) {
             </ul>
           )}
           <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
-            Perkiraan kasar · Sumber: {data.sumber || 'SNPMB 2025 · referensi seleksi 2026'}
+            Perkiraan kasar · Sumber: {data.sumber || 'SNPMB · peminat 2025, daya tampung 2026'}
           </p>
         </section>
       )}

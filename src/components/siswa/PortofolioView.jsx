@@ -261,7 +261,7 @@ export default function PortofolioView() {
             <span>Peringatan: lulus SNBP berarti tidak bisa ikut SNBT dan Mandiri tahun itu.</span>
           </div>
           <p className="text-[13px] leading-[18px] text-[#6B6B6B]">
-            Perkiraan kasar · Sumber: SNPMB 2026 · referensi seleksi 2026
+            Perkiraan kasar · Sumber: SNPMB · peminat 2025, daya tampung 2026
           </p>
         </div>
 

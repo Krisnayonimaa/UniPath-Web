@@ -105,7 +105,7 @@ const FITUR = [
 const METRIK = [
   { to: 3, label: 'PTN di Bali' },
   { to: 133, label: 'Prodi Terdata' },
-  { to: 71, label: 'Langkah Roadmap' },
+  { to: 72, label: 'Langkah Roadmap' },
   { to: 3, label: 'Jalur Seleksi' },
 ];
 

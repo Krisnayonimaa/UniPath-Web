@@ -123,7 +123,7 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
           {/* Status TKA */}
           <div className="rounded-[10px] border border-[#DCE6F2] bg-white p-2.5">
             <p className="font-semibold text-[#0266B0]">
-              Kesesuaian mapel TKA (aturan 2025):{' '}
+              Kesesuaian mapel TKA (acuan Kepmendikdasmen 102/M/2025):{' '}
               <span className="text-[#123B70]">
                 {item?.tka?.label || 'Data terbatas'}
               </span>
