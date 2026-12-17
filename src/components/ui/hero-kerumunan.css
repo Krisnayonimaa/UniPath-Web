@@ -1,74 +1,302 @@
-/* Baris tunggal, tanpa clone, pencerminan, absolute offset, atau gerak pada sepatu. */
-.hero-roster {
-  height: 420px;
+/* Panggung hero beranda. Palet mengikuti docs/system_Design.md. */
+.rch {
+  --ac: 2, 119, 207;
+  --route: rgb(var(--ac));
+  --tint: #e8f4ff;
+  --panel: #fff;
+  --ink: #123b70;
   position: relative;
-  display: flex;
-  flex-direction: column;
   width: 100%;
-  overflow: visible;
+  height: 500px;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: inherit;
 }
-.hero-roster-controls {
+.dark .rch {
+  --ac: 86, 184, 255;
+  --tint: #123b70;
+  --panel: #0f2647;
+  --ink: #f7fafd;
+}
+.rch,
+.rch * {
+  box-sizing: border-box;
+}
+.rch .fx {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rch .beacon {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 20px;
+  width: 60px;
   height: 60px;
-  flex: 0 0 60px;
+  margin-left: -30px;
+}
+.rch .btile {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+  border: 1px solid #d5dee9;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.6), 0 0 0 7px rgba(var(--ac), 0.2),
+    0 18px 34px -12px rgba(var(--ac), 0.6);
+}
+.dark .rch .btile {
+  border-color: #1e3a63;
+  box-shadow: 0 0 0 6px rgba(15, 38, 71, 0.7), 0 0 0 7px rgba(var(--ac), 0.3),
+    0 18px 34px -12px rgba(var(--ac), 0.5);
+}
+.rch .btile img {
+  width: 46px;
+  height: 44px;
+  display: block;
+}
+.rch .compose {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 96px;
+  pointer-events: none;
+}
+.rch .cen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(-50%);
+  width: max-content;
+}
+.rch .cbox {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: min(100% - 32px, 1100px);
-  margin-inline: auto;
-  color: #4a5a6b;
-  font-size: 12px;
-}
-.hero-roster-buttons { display: flex; gap: 8px; }
-.hero-roster-buttons button {
-  width: 44px;
-  height: 44px;
-  border: 1px solid #d5dee9;
+  gap: 8px;
+  height: 30px;
+  padding: 0 13px 0 5px;
   border-radius: 999px;
-  background: #fff;
-  color: #123b70;
-  font-size: 20px;
-  cursor: pointer;
+  background: var(--panel);
+  border: 1px solid #d5dee9;
+  box-shadow: 0 14px 30px -14px rgba(18, 59, 112, 0.4);
+  font-size: 13px;
+  white-space: nowrap;
+  transform: scale(0);
+  transform-origin: 50% 0;
 }
-.hero-roster-buttons button:disabled { opacity: .35; cursor: default; }
-.hero-roster-buttons button:focus-visible { outline: 3px solid #0277cf; outline-offset: 3px; }
-.hero-character-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-evenly;
-  gap: clamp(6px, 1.2vw, 20px);
-  min-height: 0;
-  flex: 1;
-  padding: 0 12px;
-  margin: 0;
+.dark .rch .cbox {
+  border-color: #1e3a63;
 }
-.hero-character-slot {
-  flex: 1 1 0;
-  max-width: 160px;
-  min-width: 0;
+.rch .cbox .lab {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: #0266b0;
+  font: 500 11px/20px var(--font-geist-mono, ui-monospace, monospace);
+}
+.dark .rch .cbox .lab {
+  color: #c9d8ea;
+}
+.rch .caret {
+  width: 1.5px;
+  height: 14px;
+  margin-left: -6px;
+  background: var(--route);
+  animation: rch-blink 1s steps(1) infinite;
+}
+@keyframes rch-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.rch .crowd {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+.rch .pw {
+  position: absolute;
+  left: 0;
+}
+.rch .pe {
+  width: 100%;
   height: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
+  will-change: transform;
+  transform-origin: 50% 88%;
 }
-.hero-student {
+.rch .hp {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.rch .pw img {
   display: block;
-  height: auto;
-  max-height: 100%;
-  aspect-ratio: 240 / 527.6943359375;
-  overflow: visible;
-  flex-shrink: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transition: filter 0.45s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.dark .hero-roster-controls { color: #c9d8ea; }
-.dark .hero-roster-buttons button { background: #0f2647; color: #f7fafd; border-color: #1e3a63; }
+.rch .ok {
+  position: absolute;
+  left: 64%;
+  top: 8%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--route);
+  box-shadow: 0 0 0 2.5px #fff, 0 6px 12px -4px rgba(var(--ac), 0.6);
+  display: grid;
+  place-items: center;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.rch .ok svg {
+  width: 13px;
+  height: 13px;
+}
+.rch .pw.done .ok {
+  transform: scale(1);
+}
+.rch .tip {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.rch .tip .cen {
+  top: auto;
+  bottom: 0;
+}
+.rch .tbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px 0 7px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid #d5dee9;
+  box-shadow: 0 18px 40px -16px rgba(18, 59, 112, 0.42), 0 2px 6px -2px rgba(18, 59, 112, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: scale(0);
+  transform-origin: 50% 100%;
+}
+.dark .rch .tbox {
+  border-color: #1e3a63;
+}
+.rch .tbox::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  background: var(--panel);
+  border-right: 1px solid #d5dee9;
+  border-bottom: 1px solid #d5dee9;
+  transform: rotate(45deg);
+}
+.dark .rch .tbox::after {
+  border-color: #1e3a63;
+}
+.rch .tbox.reply {
+  font-weight: 500;
+}
+.rch .tg {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* warna pil mengikuti ZoneBadge */
+.rch .tg.aman {
+  color: #1d7347;
+  background: #e4f3ea;
+}
+.rch .tg.realistis {
+  color: #2456d3;
+  background: #eaf0fd;
+}
+.rch .tg.menantang {
+  color: #a84b14;
+  background: #fcede2;
+}
+.rch .tg.netral {
+  color: #4a5a6b;
+  background: #edf0f3;
+}
+
+/* penanda pada judul beranda, dinyalakan dari panggung */
+.hero-ph {
+  position: relative;
+  white-space: nowrap;
+}
+.hero-ph::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.09em;
+  height: 0.3em;
+  border-radius: 0.08em;
+  background: rgba(2, 141, 238, 0.22);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.dark .hero-ph::after {
+  background: rgba(86, 184, 255, 0.3);
+}
+.hero-ph.hit::after {
+  animation: hero-mark 1.8s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.hero-ph.lit::after {
+  transform: none;
+  opacity: 1;
+}
+@keyframes hero-mark {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  28%,
+  76% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
 @media (max-width: 639px) {
-  .hero-roster { height: 360px; }
-  /* Stabil selama hidrasi: hanya tiga slot terlihat sebelum media query React tersinkron. */
-  .hero-character-slot:nth-child(n + 4) { display: none; }
-  .hero-roster-caption { font-size: 11px; }
+  .rch {
+    height: 400px;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-roster *, .hero-roster svg * { animation: none !important; transition: none !important; }
+  .rch *,
+  .hero-ph::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
