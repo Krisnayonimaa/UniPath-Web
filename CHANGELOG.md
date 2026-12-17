@@ -4,6 +4,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · main
 
+- **Perbaiki** — Pemeriksa label keketatan kini juga menangkap format `(label = …)`, `(label *…*)`, `(pita: …)`, dan persentase bertanda tebal (`**9.8 %**`). Prompt Bot Konsul membedakan zona peluang prodi (Aman / Realistis / Menantang) dari pita nilai rapor/UTBK (Kuat / Sedang / Kurang), karena bot sempat menyebut zona Informatika UNUD sebagai "Sedang". Test A20.
 - **Perbaiki** — Pemeriksa label keketatan mengenali tanda hubung Unicode (U+2010–U+2013) yang dipakai model, misalnya "Moderat‑ketat". Sebelumnya label benar seperti itu bisa terbaca sebagai "Moderat" dan berubah menjadi "Moderat-ketat‑ketat".
 - **Perbaiki** — Bot Konsul melabeli keketatan Informatika UNUD 9,8% dan 12,68% sebagai "longgar" (data: Moderat-ketat). Server kini memeriksa label keketatan yang menempel pada persentase keketatan (`koreksiLabelKeketatan` di `src/lib/ai/index.js`) dan menggantinya dengan `keketatan_pita` dari data tanpa memotong kalimat. Perbandingan relatif ("lebih longgar dibanding SNBP", "cukup ketat") dan persentase yang bukan keketatan tidak disentuh. Test A17–A19.
 - **Perbaiki** — Bot Konsul menyarankan portofolio "untuk menambah nilai" SNBT pada Informatika UNUD. Prompt kini menegaskan portofolio SNBP 2027 maupun SNBT 2027 hanya wajib untuk prodi seni dan/atau olahraga, dan melarang menyebut atau menyarankan portofolio untuk prodi lain; prestasi opsional SNBP dibedakan dari portofolio. Test A16.

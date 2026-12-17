@@ -944,3 +944,31 @@ test("A19: Jawaban model dengan label keketatan salah dikoreksi sebelum dikirim"
   assert.match(hasil.jawaban, /8,4 % \(moderat-ketat\)/);
   assert.equal(hasil.koreksi_label_keketatan, 1);
 });
+
+test("A20: Pola '(label = ...)' ikut dikoreksi dan prompt membedakan zona dari pita nilai", async () => {
+  const { koreksiLabelKeketatan, petaLabelKeketatan } = await import("../src/lib/ai/index.js");
+  const { SYSTEM_PROMPT } = await import("../src/lib/ai/context-builder.js");
+  const peta = petaLabelKeketatan(KONTEKS_KEKETATAN);
+
+  const teks = [
+    "- **SNBP** : keketatan = **9.8 %** (label *Longgar*).",
+    "- **SNBT** : keketatan = 12.68 % (label = longgar)",
+    "- Cadangan: 35% (pita: Ketat)",
+    "- **SNBP** : keketatan = 9.8 % (label = Moderat‑ketat)",
+  ].join("\n");
+  const hasil = koreksiLabelKeketatan(teks, peta);
+  assert.equal(hasil.koreksi_label, 3);
+  assert.equal(
+    hasil.teks,
+    [
+      "- **SNBP** : keketatan = **9.8 %** (label *Moderat-ketat*).",
+      "- **SNBT** : keketatan = 12.68 % (label = moderat-ketat)",
+      "- Cadangan: 35% (pita: Longgar)",
+      "- **SNBP** : keketatan = 9.8 % (label = Moderat‑ketat)",
+    ].join("\n")
+  );
+
+  assert.match(SYSTEM_PROMPT, /Zona peluang per prodi hanya Aman \/ Realistis \/ Menantang/);
+  assert.match(SYSTEM_PROMPT, /Pita nilai rapor\/UTBK siswa hanya Kuat \/ Sedang \/ Kurang/);
+  assert.match(SYSTEM_PROMPT, /Jangan pernah menyebut zona sebagai 'Sedang'/);
+});

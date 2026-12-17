@@ -196,9 +196,11 @@ export function saringAngkaKarangan(jawaban = "", angkaSah = new Set(TAHUN_RESMI
 // Model kadang memakai tanda hubung Unicode (U+2010/U+2011/U+2012/U+2013) di "Moderat‑ketat".
 const HUBUNG = "\\-\u2010\u2011\u2012\u2013";
 const LABEL_PITA = `(ketat|moderat[\\s${HUBUNG}]ketat|moderat|longgar)`;
-const PENGHUBUNG = "\\s*(?:\\(|[-–—:,]\\s*|(?:yang\\s+)?(?:tergolong|termasuk|kategori)\\s+)?\\s*\\**";
+// Termasuk "**9.8 %** (label = *Moderat-ketat*)" dan "(pita: ketat)".
+const PENGHUBUNG =
+  "\\**\\s*(?:\\(|[-–—:,]\\s*|(?:yang\\s+)?(?:tergolong|termasuk|kategori)\\s+)?\\s*\\**(?:(?:label|pita)\\s*[=:]?\\s*\\**)?";
 const POLA_PERSEN = "(\\d+(?:[.,]\\d+)?)\\s*%\\s*\\)?";
-// "9,8 % (longgar)", "9,8% — longgar", "9,8% tergolong longgar"
+// "9,8 % (longgar)", "9,8% — longgar", "9,8% tergolong longgar", "9,8 % (label = longgar)"
 const POLA_LABEL_SESUDAH = new RegExp(`${POLA_PERSEN}${PENGHUBUNG}${LABEL_PITA}(?![\\p{L}${HUBUNG}])`, "giu");
 // "Longgar (9,8%)", "longgar, 9,8%"
 const POLA_LABEL_SEBELUM = new RegExp(`(?<![\\p{L}${HUBUNG}])${LABEL_PITA}\\**\\s*(?:\\(|[-–—:,]\\s*)\\s*(?:keketatan\\s+)?(\\d+(?:[.,]\\d+)?)\\s*%`, "giu");
