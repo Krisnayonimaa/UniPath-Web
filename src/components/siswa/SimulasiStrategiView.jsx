@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   Unlock,
 } from 'lucide-react';
+import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
@@ -501,6 +502,8 @@ export default function SimulasiStrategiView() {
           </div>
         </div>
       </div>
+
+      <AlurLanjutBar langkah={4} />
     </section>
   );
 }

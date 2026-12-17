@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowDown, ArrowUp, Info, Pencil, Plus, Trash2 } from 'lucide-react';
+import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
@@ -287,6 +288,8 @@ export default function PortofolioView() {
           </Link>
         </aside>
       </div>
+
+      <AlurLanjutBar langkah={3} />
     </section>
   );
 }

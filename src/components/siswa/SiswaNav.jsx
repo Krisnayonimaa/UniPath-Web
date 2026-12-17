@@ -9,7 +9,6 @@ import {
   GitCompareArrows,
   LayoutDashboard,
   Lightbulb,
-  ListChecks,
   Menu,
   Route as RouteIcon,
   Split,
@@ -34,27 +33,24 @@ const ONBOARDING_STEPS = {
 const SISWA_SIDEBAR = [
   {
     judul: 'Utama',
+    items: [{ href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard }],
+  },
+  {
+    judul: 'Alur Strategi',
     items: [
-      { href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-      { href: '/pilih-prodi', label: 'Pilih prodi', Icon: ListChecks },
-      { href: '/hasil', label: 'Hasil zona', Icon: Target },
-      { href: '/portofolio', label: 'Portofolio pilihan', Icon: Briefcase },
+      { href: '/hasil', label: '1. Hasil Zona', Icon: Target },
+      { href: '/rencana-b', label: '2. Rencana B', Icon: Lightbulb },
+      { href: '/portofolio', label: '3. Portofolio', Icon: Briefcase },
+      { href: '/simulasi', label: '4. Simulasi', Icon: Split },
+      { href: '/roadmap', label: '5. Roadmap', Icon: RouteIcon },
     ],
   },
   {
-    judul: 'Strategi',
+    judul: 'Alat & Pendamping',
     items: [
-      { href: '/rencana-b', label: 'Rencana B', Icon: Lightbulb },
-      { href: '/simulasi', label: 'Simulasi strategi', Icon: Split },
-      { href: '/bandingkan', label: 'Bandingkan prodi', Icon: GitCompareArrows },
-      { href: '/roadmap', label: 'Roadmap', Icon: RouteIcon },
-    ],
-  },
-  {
-    judul: 'Bantuan',
-    items: [
+      { href: '/bandingkan', label: 'Bandingkan Prodi', Icon: GitCompareArrows },
       { href: '/konsul', label: 'Bot Konsul AI', Icon: Bot },
-      { href: '/halaman-orang-tua', matchPath: '/ortu', label: 'Halaman orang tua', Icon: Users },
+      { href: '/halaman-orang-tua', matchPath: '/ortu', label: 'Halaman Orang Tua', Icon: Users },
     ],
   },
 ];

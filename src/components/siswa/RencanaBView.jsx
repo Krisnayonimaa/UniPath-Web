@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Bookmark, Check, Info, Lightbulb, Search, Target } from 'lucide-react';
+import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import { cn } from '@/lib/utils';
@@ -363,6 +364,8 @@ export default function RencanaBView({ prodiList }) {
           </p>
         </div>
       )}
+
+      <AlurLanjutBar langkah={2} />
     </section>
   );
 }

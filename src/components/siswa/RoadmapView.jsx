@@ -10,6 +10,7 @@ import {
   Info,
   ListFilter,
 } from 'lucide-react';
+import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import { bacaLocalArray, idLangkah } from './roadmap-progress';
 import { cn } from '@/lib/utils';
@@ -398,6 +399,8 @@ export default function RoadmapView() {
           </button>
         </aside>
       </div>
+
+      <AlurLanjutBar langkah={5} />
     </section>
   );
 }

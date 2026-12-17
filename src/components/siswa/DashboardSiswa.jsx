@@ -12,6 +12,7 @@ import {
   Info,
   Lightbulb,
   Pencil,
+  RotateCcw,
   Route as RouteIcon,
   ShieldCheck,
   Sparkles,
@@ -19,6 +20,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
+import { ALUR_LANGKAH } from '@/components/siswa/AlurLanjutBar';
 import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
@@ -333,6 +335,44 @@ export default function DashboardSiswa() {
           )}
         </div>
       </div>
+
+      {/* Alur 5 langkah */}
+      <nav
+        aria-labelledby="judul-alur"
+        className="rounded-[16px] border border-[#D5DEE9] bg-white p-5"
+      >
+        <h2 id="judul-alur" className="text-[16px] font-semibold text-[#123B70]">
+          Alur 5 Langkah UniPath
+        </h2>
+        <p className="mt-0.5 text-[13px] leading-[19px] text-[#475569]">
+          Ikuti berurutan. Setiap habis tryout, perbarui nilaimu lalu mulai lagi dari langkah 1.
+        </p>
+        <ol className="mt-3 flex flex-wrap items-center gap-2">
+          {ALUR_LANGKAH.map((item, i) => (
+            <li key={item.href} className="flex items-center gap-2">
+              <Link
+                href={item.href}
+                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] py-2 pr-3 pl-2 text-[13px] font-semibold text-[#123B70] transition-colors hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+              >
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#0277CF] text-[11px] text-white tabular-nums">
+                  {i + 1}
+                </span>
+                {item.nama}
+              </Link>
+              <ChevronRight className="size-4 shrink-0 text-[#8E8E8E]" aria-hidden />
+            </li>
+          ))}
+          <li>
+            <Link
+              href="/profil"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-dashed border-[#028DEE] bg-white px-3 py-2 text-[13px] font-semibold text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            >
+              <RotateCcw className="size-4 shrink-0" aria-hidden />
+              Update Nilai
+            </Link>
+          </li>
+        </ol>
+      </nav>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#D5DEE9] bg-white p-5">
         <div className="min-w-0 flex-1 basis-[260px]">

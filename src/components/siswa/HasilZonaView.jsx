@@ -8,6 +8,7 @@ import { ArrowRight, ExternalLink, Info } from 'lucide-react';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
 import GlassBoxBreakdown from '@/components/siswa/GlassBoxBreakdown';
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
+import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import WhatIfSlider from '@/components/siswa/WhatIfSlider';
 import { cn } from '@/lib/utils';
@@ -397,6 +398,8 @@ export default function HasilZonaView() {
           </div>
         </>
       )}
+
+      <AlurLanjutBar langkah={1} />
     </section>
   );
 }
