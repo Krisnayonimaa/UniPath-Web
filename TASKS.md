@@ -19,6 +19,8 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 ## 1. Desain (Dika, 27 Nov)
 
+- [x] Ukur artwork saat bob/hop berjalan terhadap divider Hero: beri bleed statis 32 px dan perbarui anchor saat resize; verifikasi 480 sampel desktop + 480 sampel ponsel dengan gap 0 px tanpa perubahan animasi/SVG (17 Des).
+
 - [x] Pangkas padding bawah viewBox 20 SVG siswa-v2 sesuai batas artwork/stroke dan mask, kunci anchor bawah HeroKerumunan, serta verifikasi baseline desktop/ponsel tanpa perubahan animasi (17 Des).
 
 - [x] Audit akhir 20 karakter Figma termasuk mata siswa-18; ekspor SVG transparan dengan prefix ID unik ke siswa-v2 dan hanya ganti path aset HeroKerumunan tanpa mengubah animasi, CSS, tata letak, atau logika (17 Des).

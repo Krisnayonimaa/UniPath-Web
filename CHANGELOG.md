@@ -10,6 +10,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · main
 
+- **Perbaiki** — Celah ilustrasi hero saat animasi berjalan: anchor lama hanya rata saat diam, sementara hop -26 px, bob, dan rotasi mengangkat artwork. Ditambahkan bleed statis 32 px yang terklip di divider dan anchor dihitung ulang saat resize; SVG, durasi/kurva/transform animasi, tinggi hero, dan section lain tetap utuh. Pengukuran raster + DOM selama 24 detik per viewport menghasilkan gap 0 px pada 960 sampel.
+
 - **Perbaiki** — Ilustrasi bawah hero tidak lagi memiliki padding bawah SVG yang berbeda-beda: viewBox dan tinggi intrinsik 20 aset dipangkas mengikuti batas artwork termasuk stroke (siswa-13 mengikuti mask). Wrapper meratakan gambar ke bawah tanpa margin/padding dan offset dasar +1 px dihapus. Path, warna, mata, proporsi, serta semua parameter dan logika animasi tetap utuh.
 
 - **Ubah** — Hero memakai 20 SVG final Figma yang transparan dengan prefix ID s01–s20; mata siswa-18 dipulihkan dari bentuk mata siswa-17. Aset asli tetap utuh. Perubahan komponen hanya mengganti path /images/siswa/ menjadi /images/siswa-v2/; animasi, CSS, tata letak, struktur komponen, dan logika bawaan tetap sama.

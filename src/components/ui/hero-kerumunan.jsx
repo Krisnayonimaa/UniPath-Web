@@ -28,6 +28,10 @@ export const DATA_CONTOH = [
 // titik tengah kotak Pathy; harus sama dengan top + setengah tinggi .beacon di CSS
 const BEACON_Y = 50;
 
+// Area yang terklip di bawah divider: hop maksimal 26 px + bob/rotasi 6 px.
+// Offset statis ini tidak mengubah transform atau parameter animasi.
+const BLEED_BAWAH = 32;
+
 // Parameter kepadatan kerumunan. Terasa menumpuk: kecilkan min/maks atau lebar, besarkan jarak.
 const KEPADATAN = {
   desktop: { min: 20, maks: 25 }, // jumlah siswa di panggung, acak di rentang ini
@@ -64,6 +68,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
     let W = root.clientWidth;
     let H = root.clientHeight;
     let u = Math.max(0.68, Math.min(1, W / 1100));
+    const P = [];
     const size = () => {
       W = root.clientWidth;
       H = root.clientHeight;
@@ -71,6 +76,11 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       fx.width = W * dpr;
       fx.height = H * dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const p of P) {
+        if (!p.h) continue;
+        p.cy = H + BLEED_BAWAH - p.h / 2;
+        p.el.style.top = `${p.cy.toFixed(1)}px`;
+      }
     };
     size();
     const ro = new ResizeObserver(size);
@@ -82,7 +92,6 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
 
     // kerumunan: siswa yang tidak disorot dibuat pudar, makin jauh makin ringan
     const crowd = $('.crowd');
-    const P = [];
     let giliran = (rnd() * SISWA.length) | 0;
     crowd.innerHTML = '';
     const fade = (p) =>
@@ -105,8 +114,8 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.t = 31 + depth * 54;
       p.w = w;
       p.h = w * 1.35;
-      // dasar gambar menempel tepi bawah panggung, tidak melayang
-      p.cy = H - p.h / 2;
+      // Artwork tetap melewati divider saat bob/hop, sisanya terklip oleh panggung.
+      p.cy = H + BLEED_BAWAH - p.h / 2;
       p.dir = dir;
       p.speed = 108 / (12 + rnd() * 26);
       p.x = x;
