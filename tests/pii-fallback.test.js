@@ -874,3 +874,70 @@ test("A16: Prompt mengunci portofolio SNBP/SNBT hanya untuk prodi seni dan olahr
   assert.match(SYSTEM_PROMPT, /Informatika, Ilmu Komputer, Kedokteran\), DILARANG menyebut atau menyarankan unggah portofolio/);
   assert.match(SYSTEM_PROMPT, /Prestasi \(opsional\) pada SNBP bukan portofolio/);
 });
+
+const KONTEKS_KEKETATAN = {
+  snbp: [{ keketatan_pita: "Moderat-ketat (9.8%)" }],
+  snbt: [{ keketatan_pita: "Moderat-ketat (12.68%)" }, { keketatan_pita: "Longgar (35%)" }],
+  mandiri: [],
+};
+
+test("A17: Label keketatan absolut yang salah diganti label pita dari data", async () => {
+  const { koreksiLabelKeketatan, petaLabelKeketatan } = await import("../src/lib/ai/index.js");
+  const peta = petaLabelKeketatan(KONTEKS_KEKETATAN);
+
+  const salah = [
+    "SNBP berada di zona Realistis dengan keketatan 9,8 % (longgar), dan SNBT 12,68 % (longgar).",
+    "- SNBT: keketatan 12.68% — Ketat.",
+    "Pita Longgar (9,8%) untuk SNBP.",
+    "Prodi cadangan 35% tergolong moderat.",
+  ].join("\n");
+  const hasil = koreksiLabelKeketatan(salah, peta);
+  assert.equal(hasil.koreksi_label, 5);
+  assert.equal(
+    hasil.teks,
+    [
+      "SNBP berada di zona Realistis dengan keketatan 9,8 % (moderat-ketat), dan SNBT 12,68 % (moderat-ketat).",
+      "- SNBT: keketatan 12.68% — Moderat-ketat.",
+      "Pita Moderat-ketat (9,8%) untuk SNBP.",
+      "Prodi cadangan 35% tergolong longgar.",
+    ].join("\n")
+  );
+});
+
+test("A18: Perbandingan relatif, label yang benar, dan persentase non-keketatan tidak diubah", async () => {
+  const { koreksiLabelKeketatan, petaLabelKeketatan } = await import("../src/lib/ai/index.js");
+  const peta = petaLabelKeketatan(KONTEKS_KEKETATAN);
+  const aman = [
+    "SNBT 12,68 % lebih longgar dibanding SNBP 9,8 %.",
+    "SNBP 9,8% lebih ketat daripada SNBT.",
+    "SNBP 9,8 % (Moderat-ketat) dan SNBT 12,68 % (moderat ketat).",
+    "Keketatan 9,8 %, cukup ketat untuk prodi favorit.",
+    "Rapor minimal 50% (longgar) itu aturan komponen, bukan keketatan.",
+  ].join("\n");
+  const hasil = koreksiLabelKeketatan(aman, peta);
+  assert.equal(hasil.koreksi_label, 0);
+  assert.equal(hasil.teks, aman);
+});
+
+test("A19: Jawaban model dengan label keketatan salah dikoreksi sebelum dikirim", async () => {
+  resetAiQuotaState();
+  const uid = "test-a19-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+  const hasil = await jawabKonsulAi({
+    pertanyaan: "peluangku di TI UNUD gimana?",
+    konteks: SAMPLE_CONTEXT,
+    riwayat: [{ role: "user", content: "halo" }, { role: "assistant", content: "Halo!" }],
+    userId: uid,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: "Di SNBP, Teknologi Informasi UNUD berada di zona Realistis dengan keketatan 8,4 % (longgar). Tetap jaga rapormu ya." } }],
+      }),
+    }),
+    env: MULTI_PROVIDER_ENV,
+  });
+  assert.equal(hasil.is_fallback, false);
+  assert.match(hasil.jawaban, /8,4 % \(moderat-ketat\)/);
+  assert.equal(hasil.koreksi_label_keketatan, 1);
+});

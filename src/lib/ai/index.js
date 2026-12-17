@@ -192,6 +192,56 @@ export function saringAngkaKarangan(jawaban = "", angkaSah = new Set(TAHUN_RESMI
   return { teks, angka_dibuang: angkaDibuang, kalimat_dibuang: kalimatDibuang };
 }
 
+// Label keketatan absolut yang ditempel model pada persentase harus sama dengan keketatan_pita data.
+const LABEL_PITA = "(ketat|moderat[- ]ketat|moderat|longgar)";
+const PENGHUBUNG = "\\s*(?:\\(|[-–—:,]\\s*|(?:yang\\s+)?(?:tergolong|termasuk|kategori)\\s+)?\\s*\\**";
+const POLA_PERSEN = "(\\d+(?:[.,]\\d+)?)\\s*%\\s*\\)?";
+// "9,8 % (longgar)", "9,8% — longgar", "9,8% tergolong longgar"
+const POLA_LABEL_SESUDAH = new RegExp(`${POLA_PERSEN}${PENGHUBUNG}${LABEL_PITA}(?![\\p{L}-])`, "giu");
+// "Longgar (9,8%)", "longgar, 9,8%"
+const POLA_LABEL_SEBELUM = new RegExp(`(?<![\\p{L}-])${LABEL_PITA}\\**\\s*(?:\\(|[-–—:,]\\s*)\\s*(?:keketatan\\s+)?(\\d+(?:[.,]\\d+)?)\\s*%`, "giu");
+// Kata pembanding/penguat sebelum label = deskripsi relatif ("lebih longgar"), bukan label pita.
+const POLA_RELATIF = /(?:lebih|paling|kurang|cukup|sangat|agak|sedikit|relatif)\s*\**\s*$/i;
+
+export function petaLabelKeketatan(konteks = {}) {
+  const peta = new Map();
+  for (const jalur of ["snbp", "snbt", "mandiri"]) {
+    for (const item of konteks?.[jalur] || []) {
+      const m = String(item?.keketatan_pita || "").match(/^(.+?) \((\d+(?:\.\d+)?)%\)$/);
+      if (m) peta.set(nilaiAngka(m[2]), m[1]);
+    }
+  }
+  return peta;
+}
+
+function samakanGaya(asli, label) {
+  return asli === asli.toLowerCase() ? label.toLowerCase() : label;
+}
+
+/**
+ * Mengganti label keketatan yang salah pada persentase keketatan dengan label dari data.
+ * Perbandingan relatif ("lebih longgar dibanding SNBP") tidak disentuh.
+ */
+export function koreksiLabelKeketatan(teks = "", peta = new Map()) {
+  let koreksi = 0;
+  const ganti = (cocok, label, angka, offsetLabel, sumber, offsetCocok) => {
+    const benar = peta.get(nilaiAngka(angka));
+    if (!benar) return cocok;
+    const posLabel = offsetCocok + offsetLabel;
+    if (POLA_RELATIF.test(sumber.slice(Math.max(0, posLabel - 16), posLabel))) return cocok;
+    if (label.toLowerCase().replace(" ", "-") === benar.toLowerCase()) return cocok;
+    koreksi += 1;
+    return cocok.slice(0, offsetLabel) + samakanGaya(label, benar) + cocok.slice(offsetLabel + label.length);
+  };
+  let hasil = String(teks).replace(POLA_LABEL_SESUDAH, (cocok, angka, label, offset, sumber) =>
+    ganti(cocok, label, angka, cocok.lastIndexOf(label), sumber, offset)
+  );
+  hasil = hasil.replace(POLA_LABEL_SEBELUM, (cocok, label, angka, offset, sumber) =>
+    ganti(cocok, label, angka, 0, sumber, offset)
+  );
+  return { teks: hasil, koreksi_label: koreksi };
+}
+
 function buildUserMessage(pertanyaan, lampiran) {
   if (!lampiran) return pertanyaan;
   const jenis = lampiran.is_image ? "gambar_tidak_dibaca" : "dokumen";
@@ -394,8 +444,10 @@ export async function jawabKonsulAi({
             payload_terkirim: res.payload,
           };
         }
+        const label = koreksiLabelKeketatan(saring.teks, petaLabelKeketatan(cleanKonteks));
         const resultObj = {
-          jawaban: saring.teks,
+          jawaban: label.teks,
+          koreksi_label_keketatan: label.koreksi_label,
           angka_disaring: saring.angka_dibuang,
           mode: "ai",
           badge: "Perkiraan · API Resmi SNPMB 2026",
