@@ -167,12 +167,12 @@ export const FAQ_ITEMS = [
   {
     kategori: 'fitur',
     q: 'Apa fungsi Bot Konsul AI dan apakah ngikutin data nilaiku?',
-    a: 'Bot Konsul membantumu membaca arti angka peluang, mengecek syarat mapel, dan menyiapkan berkas memakai bahasa sehari-hari yang gampang diikuti.',
+    a: 'Ya, tapi bukan angka mentahnya. Bot Konsul membaca pilihan prodimu, zona hasil sistem, dan kategori pita nilai (Kuat, Sedang, atau Kurang), tanpa angka rapor atau skor UTBK. Nama, email, NISN, dan sekolahmu tidak dikirim.',
   },
   {
     kategori: 'fitur',
     q: 'Roadmap berkas dan check-in mingguan dipakai untuk apa?',
-    a: 'Roadmap merangkum jadwal dan syarat dokumen tiap jalur agar tidak ada yang terlewat, sementara check-in membantu menjaga fokus belajarmu tanpa stres.',
+    a: 'Roadmap merangkum jadwal dan syarat dokumen tiap jalur agar tidak ada yang terlewat, sementara check-in mencatat tiga skala perasaanmu (1–5) supaya kamu bisa melihat perubahannya.',
   },
   {
     kategori: 'akun',

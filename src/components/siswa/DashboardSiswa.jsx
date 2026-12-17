@@ -155,7 +155,7 @@ function IsiDashboard() {
       href: '/pilih-prodi',
     },
     {
-      label: 'Portofolio pilihan',
+      label: 'Portofolio pilihan prodi',
       selesai: portofolioSiap,
       href: '/portofolio',
     },

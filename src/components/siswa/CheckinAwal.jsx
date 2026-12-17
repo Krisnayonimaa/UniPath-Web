@@ -141,7 +141,7 @@ export default function CheckinAwal() {
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
             <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
-              Jawab sejujurnya, ini bukan ujian. Jawabanmu membantu Pathy menyusun jalur yang pas.
+              Jawaban ini tidak memengaruhi zonamu. Kamu bisa membandingkannya lagi setelah melihat hasil.
             </p>
           </div>
         </div>

@@ -666,7 +666,7 @@ export default function BotKonsulDrawer({ inline = false }) {
                 Privasi: data anonim
               </span>
               <p className="leading-[19px] text-[#6B6B6B]">
-                Tidak dikirim: nama, email, NISN, nama sekolah. Jika kuota AI habis, bot beralih otomatis ke FAQ berbasis aturan resmi.
+                Juga dikirim: semua pilihan prodi dan zonanya, kategori pita nilai, status eligible SNBP, kecocokan mapel TKA, dan Rencana B. Tidak dikirim: nama, email, NISN, nama sekolah, angka rapor, dan skor UTBK. Jika kuota AI habis, bot beralih otomatis ke FAQ berbasis aturan resmi.
               </p>
             </div>
 

@@ -129,7 +129,7 @@ export default function HasilZonaView() {
               <div className="min-w-0">
                 <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
                 <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
-                  Pathy menghitung peluangmu dari data resmi SNPMB: peminat 2025, daya tampung 2026.
+                  Zona dihitung sistem dengan aturan tetap dari data SNPMB (peminat 2025, daya tampung 2026). Buka &quot;Kenapa zona ini muncul?&quot; untuk melihat hitungannya.
                 </p>
               </div>
             </div>
@@ -344,7 +344,7 @@ export default function HasilZonaView() {
               <div className="rounded-[16px] border border-[#DCE6F2] bg-white p-5 text-[#123B70]">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-[17px] leading-[24px] font-bold">
-                    Portofolio pilihan
+                    Portofolio pilihan prodi
                   </h2>
                   <Link href="/portofolio" className="text-[12px] font-medium text-[#0277CF] hover:underline">
                     Atur
@@ -402,7 +402,7 @@ export default function HasilZonaView() {
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-[#0266B0]">Tips dari Pathy</p>
               <p className="mt-0.5 text-[14px] leading-[1.5] text-[#123B70]">
-                Pathy menghitung peluangmu dari data resmi SNPMB: peminat 2025, daya tampung 2026.
+                Zona dihitung sistem dengan aturan tetap dari data SNPMB (peminat 2025, daya tampung 2026). Buka &quot;Kenapa zona ini muncul?&quot; untuk melihat hitungannya.
               </p>
             </div>
           </div>

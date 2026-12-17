@@ -358,7 +358,7 @@ export default async function LandingPage() {
         </ul>
       </section>
 
-      {/* 4. Tiga langkah, lima menit. */}
+      {/* 4. Tiga langkah dari nilai ke rencana. */}
       <section
         id="cara-kerja"
         className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-4 py-14 md:px-8 xl:px-0"
@@ -366,7 +366,7 @@ export default async function LandingPage() {
         <FadeContent y={12}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-heading text-[30px] leading-tight text-[#123B70] dark:text-[#F7FAFD] md:text-[36px]">
-              Tiga langkah, lima menit.
+              Tiga langkah dari nilai ke rencana
             </h2>
             <p className="max-w-[300px] text-[13px] leading-[19px] text-[#64748B] dark:text-[#9BB5D6]">
               Belum punya semua nilai? Mulai dari rapor saja.
