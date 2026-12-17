@@ -51,7 +51,7 @@ export async function PATCH(request) {
     let switchedToInkfolk = false;
 
     if (acak_avatar || !user.avatar_url) {
-      const nextAvatar = pickRandomAvatar(nextGender, user.username);
+      const nextAvatar = pickRandomAvatar(nextGender);
       user.avatar_seed = nextAvatar.avatar_seed;
       user.avatar_url = nextAvatar.avatar_url;
       user.avatar_public_id = "";
@@ -59,7 +59,7 @@ export async function PATCH(request) {
       switchedToInkfolk = true;
     } else if (genderChanged) {
       user.avatar_url = buildInkfolkAvatarUrl(
-        user.avatar_seed || user.username,
+        user.avatar_seed,
         nextGender
       );
       user.avatar_public_id = "";

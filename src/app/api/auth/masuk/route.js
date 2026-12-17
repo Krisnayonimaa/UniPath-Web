@@ -44,7 +44,7 @@ export async function POST(request) {
     }
 
     if (!user.avatar_url) {
-      const assigned = pickRandomAvatar(user.jenis_kelamin || "", user.username);
+      const assigned = pickRandomAvatar(user.jenis_kelamin || "");
       user.avatar_seed = assigned.avatar_seed;
       user.avatar_url = assigned.avatar_url;
       user.avatar_source = "inkfolk";
@@ -52,7 +52,7 @@ export async function POST(request) {
     } else if ((user.avatar_source || "inkfolk") === "inkfolk") {
       const normalized = normalizeInkfolkAvatarUrl(
         user.avatar_url,
-        user.avatar_seed || user.username,
+        user.avatar_seed,
         user.jenis_kelamin || ""
       );
       if (normalized !== user.avatar_url) {

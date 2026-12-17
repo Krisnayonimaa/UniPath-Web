@@ -2,6 +2,9 @@ import crypto from "crypto";
 
 const INKFOLK_SVG_BASE = "https://ink-folk.vercel.app/api/v1/folk/svg";
 
+// Seed netral saat avatar_seed kosong: jangan pernah memakai username/nama user.
+export const DEFAULT_AVATAR_SEED = "unipath-siswa";
+
 const SEED_POOL_COWOK = [
   "arya-bali",
   "made-denpasar",
@@ -24,7 +27,7 @@ const SEED_POOL_CEWEK = [
   "ratna-klungkung",
 ];
 
-const SEED_POOL_NETRAL = [...SEED_POOL_COWOK, ...SEED_POOL_CEWEK];
+export const SEED_POOL_NETRAL = [...SEED_POOL_COWOK, ...SEED_POOL_CEWEK];
 
 /**
  * Konversi jenis kelamin internal ('L'/'P'/'') ke parameter gender API Inkfolk.
@@ -40,7 +43,7 @@ export function resolveInkfolkGender(jenisKelamin = "") {
  * Memakai mode Folk (style=folk) dan latar #F7FAFD agar selaras dengan tema UniPath.
  */
 export function buildInkfolkAvatarUrl(seed, jenisKelamin = "") {
-  const cleanSeed = String(seed || "unipath-siswa").trim() || "unipath-siswa";
+  const cleanSeed = String(seed || DEFAULT_AVATAR_SEED).trim() || DEFAULT_AVATAR_SEED;
   const params = new URLSearchParams({
     seed: cleanSeed,
     style: "folk",

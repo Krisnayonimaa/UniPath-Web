@@ -26,7 +26,7 @@ export async function GET() {
       avatarSource === "inkfolk"
         ? normalizeInkfolkAvatarUrl(
             user.avatar_url,
-            user.avatar_seed || user.username,
+            user.avatar_seed,
             user.jenis_kelamin || ""
           )
         : user.avatar_url || "";

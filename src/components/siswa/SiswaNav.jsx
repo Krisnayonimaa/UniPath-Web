@@ -66,7 +66,7 @@ export default function SiswaNav({ children }) {
     pathname.startsWith('/profil-akun/');
   const avatarSrc =
     user?.avatar_url ||
-    buildInkfolkAvatarUrl(user?.username || 'unipath-siswa', user?.jenis_kelamin || '');
+    buildInkfolkAvatarUrl(user?.avatar_seed, user?.jenis_kelamin || '');
 
   const stepLabel = Object.entries(ONBOARDING_STEPS).find(
     ([route]) => pathname === route || pathname.startsWith(`${route}/`)

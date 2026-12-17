@@ -247,7 +247,7 @@ export default function PengaturanAkun() {
                 <img
                   src={
                     user?.avatar_url ||
-                    buildInkfolkAvatarUrl(user?.username || 'unipath-siswa', user?.jenis_kelamin || '')
+                    buildInkfolkAvatarUrl(user?.avatar_seed, user?.jenis_kelamin || '')
                   }
                   alt={user?.username ? `Avatar ${user.username}` : 'Avatar siswa UniPath'}
                   width={64}
