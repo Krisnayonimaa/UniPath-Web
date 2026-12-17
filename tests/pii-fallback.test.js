@@ -741,3 +741,50 @@ test("A11: System prompt melarang mengarang angka dan memuat aturan SNPMB 2027 y
   // Semua aturan resmi ikut masuk ke prompt
   for (const isi of Object.values(JUKNIS_2027)) assert.ok(SYSTEM_PROMPT.includes(isi));
 });
+
+test("A12: Aturan keketatan (lebih kecil = lebih ketat) dan fakta resmi SNPMB & KIP Kuliah 2027 terkunci di prompt", async () => {
+  const { SYSTEM_PROMPT, JUKNIS_2027 } = await import("../src/lib/ai/context-builder.js");
+
+  // Cara membaca keketatan
+  assert.match(SYSTEM_PROMPT, /keketatan = daya tampung ÷ peminat × 100%/);
+  assert.match(SYSTEM_PROMPT, /LEBIH KECIL berarti LEBIH KETAT/);
+  assert.match(SYSTEM_PROMPT, /9,8% lebih ketat daripada 12,68%/);
+  assert.match(SYSTEM_PROMPT, /Ketat \/ Moderat-ketat \/ Moderat \/ Longgar/);
+  // Konteks mengirim label pita, termasuk Moderat-ketat untuk rasio 5–15%
+  assert.equal(SAMPLE_CONTEXT.snbp[0].keketatan_pita, "Moderat-ketat (8.4%)");
+
+  // Kuota jalur
+  assert.match(JUKNIS_2027.kuota_jalur, /PTN BLU dan Satker — SNBP paling sedikit 20%, SNBT paling sedikit 40%/);
+  assert.match(JUKNIS_2027.kuota_jalur, /PTNBH — SNBP paling sedikit 20%, SNBT paling sedikit 30%/);
+
+  // Jadwal SNPMB 2027
+  for (const [kunci, isi] of [
+    ["snbp", "registrasi akun sekolah 4 – 22 Januari 2027"],
+    ["snbp", "unduh kartu peserta 2 Februari – 30 April 2027"],
+    ["snbp", "pengumuman 30 Maret 2027"],
+    ["snbt", "registrasi akun siswa 13 Januari – 5 April 2027"],
+    ["snbt", "masa sanggah keikutsertaan UTBK (baru) 7 – 11 Mei 2027"],
+    ["snbt", "unduh sertifikat UTBK 1 Juni – 23 Juli 2027"],
+  ]) {
+    assert.ok(JUKNIS_2027[kunci].includes(isi), `${kunci}: ${isi}`);
+  }
+
+  // SNBP & UTBK
+  assert.match(JUKNIS_2027.aturan_snbp, /jika memilih 1 prodi, PTN boleh di provinsi mana pun/);
+  assert.match(JUKNIS_2027.aturan_snbt, /pilihan 1–2 bebas, pilihan 3–4 wajib mengikuti kombinasi akademik dan vokasi\/D3/);
+  assert.match(JUKNIS_2027.utbk, /1 gelombang selama 10 hari/);
+  assert.match(JUKNIS_2027.utbk, /induktif 10, deduktif 10, kuantitatif 10 soal/);
+  assert.match(JUKNIS_2027.utbk, /Literasi Ilmu Pengetahuan \(30 soal/);
+
+  // KIP Kuliah 2027
+  assert.match(JUKNIS_2027.kip, /Inpres No\. 4 Tahun 2025 dan Permendiktisaintek No\. 2 Tahun 2026/);
+  assert.match(JUKNIS_2027.kip, /target 220\.000 mahasiswa baru 2027/);
+  assert.match(JUKNIS_2027.kip, /penerima PIP Pendidikan Menengah yang terdata di DTSEN maksimum Desil 4/);
+  assert.match(JUKNIS_2027.kip, /panti sosial\/panti asuhan/);
+  assert.match(JUKNIS_2027.kip, /tidak melebihi UMP/);
+  assert.match(JUKNIS_2027.kip, /lolos SNBP\/SNBT dan terdata di DTSEN maksimum Desil 4/);
+  assert.ok(JUKNIS_2027.kip.includes("https://kip-kuliah.kemdiktisaintek.go.id/"));
+  assert.ok(JUKNIS_2027.kip.includes("https://dtsen-form.bps.go.id/"));
+
+  for (const isi of Object.values(JUKNIS_2027)) assert.ok(SYSTEM_PROMPT.includes(isi));
+});
