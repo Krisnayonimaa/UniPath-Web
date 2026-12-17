@@ -3,6 +3,7 @@ import { requireStudent, toUserJson } from "@/lib/auth";
 import { normalizeInkfolkAvatarUrl } from "@/lib/avatar";
 import { handleRouteError, jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { profileSchema } from "@/lib/validasi/profile";
 
 export async function GET() {
@@ -49,6 +50,12 @@ export async function PUT(request) {
   try {
     const { session, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
+
+    // Longgar: tiap centang roadmap (72 langkah) memanggil PUT ini.
+    const rate = await checkRateLimit(`profile-put:${session.uid}`, { limit: 120, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak perubahan dalam satu jam. Tunggu sebentar lalu coba lagi.", 429);
+    }
 
     const body = await request.json().catch(() => null);
     const parsed = profileSchema.safeParse(body);

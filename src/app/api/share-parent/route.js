@@ -66,6 +66,11 @@ export async function DELETE() {
     const { session, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
 
+    const rate = await checkRateLimit(`share-parent-delete:${session.uid}`, { limit: 30, windowMs: 60 * 60 * 1000 });
+    if (!rate.allowed) {
+      return jsonError("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", 429);
+    }
+
     await connectDB();
 
     const result = await ShareLink.updateMany(

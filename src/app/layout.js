@@ -1,5 +1,6 @@
 import { Google_Sans } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site-url";
 
 // Google Sans di-host sendiri oleh next/font (diunduh saat build, tanpa blokir render)
 const googleSans = Google_Sans({
@@ -8,9 +9,20 @@ const googleSans = Google_Sans({
   display: "swap",
 });
 
+const DESKRIPSI = "Pemandu jalur masuk PTN (SNBP, SNBT, Mandiri) dan prodi di Bali untuk siswa kelas XII.";
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "UniPath",
-  description: "Pemandu jalur masuk PTN (SNBP, SNBT, Mandiri) dan prodi di Bali untuk siswa kelas XII.",
+  description: DESKRIPSI,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "UniPath",
+    title: "UniPath",
+    description: DESKRIPSI,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {

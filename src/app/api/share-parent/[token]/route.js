@@ -1,16 +1,37 @@
 import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/http";
 import { Checkin, Portfolio, ShareLink, User } from "@/lib/models";
+import { checkRateLimit, getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { getCachedZoneData } from "@/lib/zone-data";
 
 const PESAN_TIDAK_AKTIF =
   "Tautan ringkasan ini sudah tidak aktif atas permintaan pemilik akun.";
+const PESAN_TERLALU_SERING =
+  "Halaman ini terlalu sering dibuka dari jaringan yang sama. Tunggu 15 menit lalu coba lagi.";
+const JENDELA_MS = 15 * 60 * 1000;
+// Akses sah longgar (satu Wi-Fi bisa dipakai banyak orang tua/juri); tebakan token salah dibatasi ketat.
+const BATAS_AKSES_IP = 300;
+const BATAS_GAGAL_IP = 20;
 
-export async function GET(_request, { params }) {
+async function tolakTidakAktif(ip) {
+  await checkRateLimit(`ortu-gagal-ip:${ip}`, { limit: BATAS_GAGAL_IP, windowMs: JENDELA_MS });
+  return jsonError(PESAN_TIDAK_AKTIF, 404);
+}
+
+export async function GET(request, { params }) {
   try {
+    const ip = getClientIp(request, "global");
+    const [gagalPenuh, akses] = await Promise.all([
+      isRateLimited(`ortu-gagal-ip:${ip}`, BATAS_GAGAL_IP),
+      checkRateLimit(`ortu-ip:${ip}`, { limit: BATAS_AKSES_IP, windowMs: JENDELA_MS }),
+    ]);
+    if (gagalPenuh || !akses.allowed) {
+      return jsonError(PESAN_TERLALU_SERING, 429);
+    }
+
     const { token } = await params;
     if (!token || token.length < 32) {
-      return jsonError(PESAN_TIDAK_AKTIF, 404);
+      return tolakTidakAktif(ip);
     }
 
     await connectDB();
@@ -21,7 +42,7 @@ export async function GET(_request, { params }) {
       link.is_revoked ||
       new Date(link.kedaluwarsa_at).getTime() < Date.now()
     ) {
-      return jsonError(PESAN_TIDAK_AKTIF, 404);
+      return tolakTidakAktif(ip);
     }
 
     const bagian = new Set(link.bagian_dibagikan || []);
