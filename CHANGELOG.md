@@ -10,6 +10,12 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · codex/performa-katalog
 
+- **Perbaiki** — Hero tidak lagi membuat clone/pencerminan, bobbing, atau lompatan. Kini enam karakter unik desktop/tiga ponsel berganti per halaman dan telapak menempel divider. Dua puluh master Figma dan SVG badan penuh memakai rig semantik; mata peci dan siswa 17 dipulihkan, lengan/sleeve 03/14/15 dibersihkan, siswa udeng memakai kamen. Gerak Motion hanya pada tubuh atas/kepala/mata, dengan reduced motion dan ID SVG per instance.
+
+- **Perbaiki** — Batalkan seluruh rig/geometri buatan dan karakter 21–24. Siswa-v2 kembali dari salinan asli dengan hanya fill/pattern seragam serta penghapusan garis hidung tambahan. Seluruh koordinat yang tersisa, outline, pose, warna kulit/aksesori, urutan layer, dan viewBox asli dipertahankan. Sheet dibangun ulang; hero kembali ke rasio setengah badan dengan URL versi baru.
+
+- **Ubah** — Ilustrasi siswa hero dikerjakan dan diperiksa pada file Figma baru, lalu 20 SVG diekspor ke siswa-v2: 6 harian, 4 batik, 2 pramuka, 2 almamater, 2 kotak-kotak, 2 olahraga, 1 Paskibra, 1 PDH. Pose asli dipertahankan, bawahan/sepatu dan tangan pada crop dilengkapi, bidang mask duplikat siswa 13 dihapus. Ditambahkan figma-sheet.svg, rasio badan penuh, versi URL cache, serta pemilihan seragam berbeda dari tetangga terdekat saat penempatan.
+
 - **Ubah** — Hero memakai 20 pose siswa asli dengan variasi putih-abu, batik, pramuka, jaket angkatan, warna kulit dan aksesori; stroke dirapikan, viewBox diberi ruang aman, dan mask pemotong torso siswa 13 dihapus. URL aset v2 diberi versi cache. Idle/hover memakai CSS transform, berhenti di luar viewport, dan menghormati perubahan reduced motion.
 
 - **Perbaiki** — Rencana B menerima daftar prodi dari server seperti Pilih prodi dan Bandingkan, tidak lagi mengambilnya di browser. `ensureProdi` dihapus dari `SiswaDataProvider`, dan tes `prodi-perf` kini juga menjaga `/rencana-b`.

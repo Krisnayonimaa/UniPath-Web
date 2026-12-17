@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="527.6943359375" viewBox="0 0 240 527.6943359375" fill="none">
+<g id="character-root">
+<g id="legs" data-rig="legs" style="transform-box:view-box;transform-origin:120px 500px">
+<g id="legs / bagian">
+<path id="Vector_44" d="M67.772 317.927H180.933L193.368 426.114C147.357 434.404 101.347 434.404 55.3368 426.114L67.772 317.927Z" fill="#7A8596" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_45" d="M83.3161 329.119L75.2332 424.871M124.352 329.119V429.845M165.389 329.119L173.471 424.871" stroke-width="1.21865" stroke="#4A5567" />
+<path id="Vector_46" d="M90.7772 429.845L110.052 430.466L115.026 501.969H98.2383L90.7772 429.845Z" fill="#B8815F" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_47" d="M135.544 430.466L154.819 429.845L153.575 501.969H136.788L135.544 430.466Z" fill="#B8815F" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+</g>
+<path id="Vector_48" d="M97.6166 495.13H115.648L116.891 509.43L92.0208 511.295L97.6166 495.13Z" fill="#F1F3F6" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_49" d="M136.166 495.13H154.197L159.793 510.674L134.301 510.052L136.166 495.13Z" fill="#F1F3F6" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+</g>
+<g id="shoes" data-rig="shoes" style="transform-box:view-box;transform-origin:120px 527.6943359375px">
+<path id="Vector" d="M94.5078 503.213C92.0207 508.601 87.4611 512.953 80.829 516.27C78.342 522.073 79.5855 525.596 84.5596 526.839H115.648L114.404 504.456L94.5078 503.213Z" fill="#1D2024" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_2" d="M136.166 504.456L134.922 526.839H167.254C170.984 525.596 171.192 522.28 167.876 516.891L156.062 503.213L136.166 504.456Z" fill="#1D2024" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_3" d="M85.8031 521.865H112.539M138.653 521.865H165.389" stroke-width="0.976166" stroke="#77808C" />
+</g>
+<g id="upper-body" data-rig="upper-body" style="transform-box:view-box;transform-origin:120px 320px"><g id="torso" data-rig="torso" style="transform-box:view-box;transform-origin:120px 320px">
+<g id="Karakter / harian">
+<g id="Group">
+<g id="Head">
+<path id="Vector_4" d="M111.208 141.142L110.232 170.533C106.315 176.408 96.0249 178.858 89.1731 181.793L119.049 207.26L147.451 181.308C137.167 177.384 133.25 170.041 136.191 152.9L111.208 141.142Z" fill="#B8815F" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Face">
+<path id="Vector_5" d="M121.492 154.858C126.392 159.266 131.291 161.225 135.208 161.716" stroke-width="1.70984" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform">
+<path id="Vector_6" d="M98.4746 176.408C83.7824 179.343 66.6404 183.751 58.8062 193.55C50.972 204.325 47.5399 221.952 44.6052 238.118C50.972 243.994 61.7471 247.42 71.5399 247.42L68.599 326.278H180.759L179.285 247.911C187.125 246.935 193.977 243.994 199.368 240.077C194.96 221.952 189.569 205.302 181.244 196C172.918 187.675 154.309 180.817 141.575 176.9L122.475 194.526L98.4746 176.408Z" fill="white" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_2">
+<g id="Group_2">
+<path id="Vector_7" d="M139.275 215.337H151.088V219.067H139.275V215.337Z" fill="#C81E2B" />
+<path id="Vector_8" d="M139.275 219.068H151.088V222.798H139.275V219.068Z" fill="white" stroke-width="0.435233" stroke="#7C8798" />
+</g>
+</g>
+<g id="Uniform_3">
+<path id="Vector_9" d="M72.5223 206.775C71.0487 219.018 71.5399 233.219 71.5399 247.42M172.918 207.26C176.835 219.018 177.818 231.751 179.285 247.911M48.5223 232.728C54.8891 237.136 62.7233 239.094 70.5575 239.586M181.735 241.544C186.634 240.077 191.527 238.118 195.451 235.177M79.8653 278.278C77.9067 288.562 77.9067 298.361 78.8891 306.195M170.468 303.745L172.918 317.952" stroke-width="1.70984" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform_4">
+<path id="Vector_10" d="M122.475 224.402L124.924 318.437" stroke-width="1.21865" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform_5">
+<path id="Vector_11" d="M106.8 170.533L121.007 192.077L109.741 209.71L92.1078 180.325L106.8 170.533Z" fill="white" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_6">
+<path id="Vector_12" d="M137.658 172L121.007 192.077L135.208 205.793L146.96 180.325L137.658 172Z" fill="white" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_7">
+<path id="Vector_13" d="M116.108 192.077L125.901 191.592L129.824 199.426L123.457 208.243L116.108 201.876V192.077Z" fill="#7C8798" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_8">
+<path id="Vector_14" d="M118.558 206.284L123.942 206.775L133.25 275.828L123.942 288.07L115.125 277.295L118.558 206.284Z" fill="#7C8798" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_9">
+<path id="Vector_15" d="M121.983 211.668L124.924 234.686" stroke-width="0.976166" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform_10">
+<path id="Vector_16" d="M140.108 221.952L164.593 220.485V245.952C156.759 252.158 148.924 252.481 141.084 246.935L140.108 221.952Z" fill="white" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_11">
+<path id="Vector_17" d="M140.593 226.852L164.102 225.385" stroke-width="1.21865" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform_12">
+<path id="Vector_18" d="M147.451 229.302L158.717 228.81V240.568C157.082 243.832 155.291 245.952 153.326 246.935C150.715 245.629 148.924 243.832 147.942 241.544L147.451 229.302Z" fill="#7D3443" stroke-width="0.876684" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_13">
+<path id="Vector_19" d="M152.841 231.26L154.309 234.686H157.735L154.8 237.136L155.776 240.568L152.841 238.609L149.901 240.568L150.883 237.136L147.942 235.177L151.859 234.686L152.841 231.26Z" fill="#D2A24E" />
+</g>
+<g id="Uniform_14">
+<path id="Vector_20" d="M154.309 254.278L180.267 186.692C181.735 182.284 196.427 187.183 195.451 191.592L169.983 259.668C167.534 263.585 152.841 258.195 154.309 254.278Z" fill="#D2A24E" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_15">
+<path id="Vector_21" d="M180.267 186.692C182.717 183.266 196.427 187.675 195.451 191.592C193.977 196 178.794 190.609 180.267 186.692Z" fill="#D2A24E" stroke-width="1.70984" stroke="black" />
+</g>
+<g id="Uniform_16">
+<path id="Vector_22" d="M184.185 187.668C188.102 187.184 193.001 189.633 191.528 191.101C189.569 191.753 187.94 191.424 186.634 190.118M182.717 199.426L165.084 246.444" stroke-width="0.976166" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform_17">
+<path id="Vector_23" d="M167.043 219.994C171.942 223.258 176.835 224.893 181.735 224.893L179.285 231.26C174.392 230.931 169.492 229.302 164.593 226.361L167.043 219.994Z" fill="#123B70" stroke-width="1.21865" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Uniform_18">
+<path id="Vector_24" d="M157.735 247.42L154.8 253.302C155.776 256.236 157.903 258.033 161.167 258.686M160.676 261.627C163.287 262.933 166.39 263.586 169.983 263.586M187.61 279.745L192.019 286.112M150.392 245.461C151.368 246.767 152.841 247.588 154.8 247.911" stroke-width="1.21865" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Uniform_19">
+<path id="Vector_25" d="M41.6642 325.787H180.759" stroke-width="1.70984" stroke="black" />
+</g>
+</g>
+<g id="Uniform_20">
+<path id="Vector_26" d="M67.772 315.44H180.933V326.01H67.772V315.44Z" fill="#1F242B" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_27" d="M120.622 317.927H128.083V323.523H120.622V317.927Z" fill="#1F242B" stroke-width="0.876684" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+</g>
+</g>
+<g id="Uniform / logo dasi">
+<g id="Group_3">
+<path id="Vector_28" d="M119.838 208.243L121.704 210.73L119.838 213.217L117.973 210.73L119.838 208.243Z" fill="#D2A24E" stroke-width="0.683938" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<path id="Vector_29" d="M122.288 222.45L124.153 224.937L122.288 227.424L120.423 224.937L122.288 222.45Z" fill="#D2A24E" stroke-width="0.683938" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+</g>
+</g>
+<g id="head" data-rig="head" style="transform-box:view-box;transform-origin:128px 164px">
+<g id="Hair_Hijab_Accessories">
+<path id="Vector_30" d="M106.8 72.0892C95.5399 68.1721 89.6581 57.8881 93.0902 47.113C95.0487 39.2788 102.883 36.8291 108.759 38.7876C111.208 28.0125 124.433 27.5213 131.291 34.3793C141.084 31.4384 150.883 39.7638 149.901 49.5627C157.25 59.8467 149.901 72.0892 138.634 76.9886L106.8 72.0892Z" fill="black" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Face_2">
+<path id="Vector_31" d="M100.924 49.5627C98.9658 55.9295 102.392 62.2963 108.274 64.7461M116.108 37.3202C123.457 35.8466 129.333 42.2135 129.824 48.0891M140.108 44.6632C144.025 51.03 142.558 57.8881 138.634 61.8052" stroke-width="0.976166" stroke-linecap="round" stroke="white" />
+</g>
+<g id="Hair_Hijab_Accessories_2">
+<path id="Vector_32" d="M96.0249 142.124C86.7233 126.941 86.2321 102.947 92.1078 87.7637C97.9896 70.6217 115.125 63.7637 133.25 67.6808C150.392 68.6632 162.634 79.4383 164.102 95.1067L151.368 141.148L121.983 157.308L96.0249 142.124Z" fill="black" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Head_2">
+<path id="Vector_33" d="M109.741 90.6984C123.457 95.5979 136.676 90.2072 144.025 81.8818C152.35 84.8228 158.717 92.657 159.693 102.456L161.167 112.249C163.125 117.639 169.001 122.041 172.427 124.006C173.08 125.965 171.121 127.594 166.551 128.899L164.593 129.391C165.575 138.698 162.634 148.982 156.267 155.349C151.368 160.734 141.084 162.207 132.267 158.775C122.475 155.349 115.125 147.024 111.208 137.716C105.824 141.142 99.457 136.249 98.4746 129.391C96.0249 122.041 98.4746 114.698 103.865 114.698C106.147 114.369 108.106 115.351 109.741 117.639C108.274 106.864 108.274 98.0476 109.741 90.6984Z" fill="#B8815F" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Hair_Hijab_Accessories_3">
+<path id="Vector_34" d="M95.5399 108.823C95.5399 90.6984 103.374 77.4798 117.575 73.5565C130.309 69.6394 141.084 75.03 145.492 81.8819C140.108 92.172 124.924 99.515 110.232 97.0653L108.759 119.598L103.865 117.148L102.883 106.373L95.5399 108.823Z" fill="black" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+<g id="Face_3">
+<path id="Vector_35" d="M100.924 93.1481C105.824 81.8818 116.599 78.4559 125.901 79.4383M110.723 87.7637C117.575 82.8642 123.942 82.8642 130.309 83.8404" stroke-width="0.976166" stroke-linecap="round" stroke="white" />
+</g>
+<g id="Face_4">
+<path id="Vector_36" d="M102.392 123.515C105.009 120.904 106.968 122.042 108.274 126.941L105.824 129.882M133.25 110.29C136.191 108.655 138.964 108.655 141.575 110.29M152.841 107.84L157.25 108.823" stroke-width="1.21865" stroke-linecap="round" stroke="black" />
+</g>
+<g id="Face_5">
+<path id="Vector_37" d="M149.901 140.657C154.147 142.286 157.735 141.472 160.676 138.207" stroke-width="1.21865" stroke-linecap="round" stroke="black" />
+</g>
+<g id="eyes" data-rig="eyes" style="transform-box:view-box;transform-origin:147.8705px 115.749px">
+<path id="Vector_38" d="M139.125 118.124C139.94 118.124 140.593 117.472 140.593 116.657C140.593 115.849 139.94 115.19 139.125 115.19C138.317 115.19 137.658 115.849 137.658 116.657C137.658 117.472 138.317 118.124 139.125 118.124Z" fill="black" />
+<path id="Vector_39" d="M156.759 116.023C157.486 116.023 158.083 115.426 158.083 114.699C158.083 113.971 157.486 113.374 156.759 113.374C156.025 113.374 155.434 113.971 155.434 114.699C155.434 115.426 156.025 116.023 156.759 116.023Z" fill="black" />
+</g>
+</g>
+<g id="arm-left" data-rig="arm-left" style="transform-box:view-box;transform-origin:170px 190px">
+<g id="Body">
+<path id="Vector_40" d="M180.267 247.42C187.449 246.444 193.324 244.323 197.894 241.053C203.776 258.686 209.652 277.787 205.244 289.544C202.794 297.869 195.936 302.769 188.102 301.295C177.326 299.828 165.084 284.153 159.208 273.378L152.35 259.177C147.942 255.26 147.451 249.869 150.392 244.976L155.776 237.136C157.082 235.507 158.388 235.339 159.693 236.651C161.005 237.957 161.167 239.586 160.184 241.544L157.735 247.42L164.102 250.852C164.593 246.444 165.575 241.053 167.534 238.118C168.839 236.483 170.145 236.16 171.451 237.136C172.756 237.789 172.918 239.747 171.942 243.018L170.468 250.361C172.757 246.444 174.715 245.138 176.35 246.444C177.979 247.42 177.818 249.708 175.859 253.302C173.901 258.195 171.451 261.627 169.983 263.586L187.61 279.745L180.267 247.42Z" fill="#B8815F" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+</g>
+</g>
+<g id="arm-right" data-rig="arm-right" style="transform-box:view-box;transform-origin:60px 190px">
+<path id="Vector_41" d="M41.658 321.036H74.6114L75.8549 340.933C66.114 347.565 60.2072 349.637 58.1347 347.15C54.8186 350.466 52.3316 349.637 50.6736 344.663L40.4145 335.337L41.658 321.036Z" fill="#B8815F" stroke-width="1.70984" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+<g id="Body_2">
+<path id="Vector_42" d="M56.3565 230.769C49.9896 249.378 45.5814 272.887 43.1316 292.97L41.6642 326.278H74.9658L80.8477 241.544L56.3565 230.769Z" fill="#B8815F" stroke-width="1.70984" stroke-linejoin="round" stroke="black" />
+</g>
+</g>
+<g id="bagian">
+<path id="Vector_43" d="M117.513 315.44H131.192V326.01H117.513V315.44Z" fill="#D2A24E" stroke-width="0.976166" stroke-linecap="round" stroke-linejoin="round" stroke="#172332" />
+</g>
+</g>
+</g></g>
+</svg>

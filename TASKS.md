@@ -19,6 +19,12 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 ## 1. Desain (Dika, 27 Nov)
 
+- [x] Refactor hero dan 20 master Figma menjadi badan penuh tanpa clone, pisahkan rig, perbaiki mata/lengan/kamen, dan ukur baseline 0 px pada desktop/ponsel (17 Des; bukti di docs/HERO_AUDIT.md).
+
+- [x] Batalkan rig dan seluruh geometri buatan siswa-v2; salin kembali 20 aset asli, terapkan fill/pattern-only, bersihkan hidung tambahan, bandingkan 20 pasangan asli-v2, dan bangun ulang figma-sheet (17 Des).
+
+- [x] Buat file Figma UniPath - Hero Siswa XII v2, verifikasi 20 frame vektor, ekspor SVG seragam katalog dan grid Figma, sesuaikan hero badan penuh serta cek aplikasi lokal (17 Des).
+
 - [x] Audit 20 SVG siswa hero, pertahankan pose asli, tambah variasi kultur dan idle/hover CSS dengan dukungan reduced motion; cek preview dan browser lokal (17 Des).
 
 - [x] Wireframe 18 layar ukuran mobile, tablet, desktop di Figma

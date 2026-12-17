@@ -35,12 +35,17 @@ Dibuat 17 Des 2026. Batas: tidak ada `git push`, tidak ada perubahan data produc
 - [x] Commit lanjutan audit: `fix(security): migrasi seed avatar lama dan hapus fallback username` (Fix 1–9 sendiri sudah ada di `f235b1a`/`6b41934`).
 - [ ] (Menunggu konfirmasi) `git push`.
 
-## Fase 3 — Pasca-deploy (JANGAN dieksekusi dulu)
+## Fase 3 — Verifikasi production (17 Des, `unipath-gules.vercel.app`)
 
-- [ ] Header `x-vercel-id` mengandung `sin1`.
-- [ ] Ukur ulang latensi `/api/share-parent` (sebelumnya 2,8–6,4 detik).
-- [ ] Rate limit `/api/auth/daftar` (10 req/IP/jam): request ke-11 → `429`. Pastikan penyimpanan hitungan aman di serverless (bukan memori proses).
-- [ ] Guard `/admin`: akun siswa → `/dashboard`, tanpa sesi → `/masuk`.
+Catatan: project Vercel `unipath` **tidak terhubung ke Git**. Push `b9cc9bc` ke `origin/main` tidak memicu deploy. Pengujian awal Fase 3 memakai deploy CLI 12.58 (sudah berisi Fix 1–9). `b9cc9bc` kemudian di-deploy manual pukul 13.47 (lihat di bawah).
+
+- [x] `x-vercel-id` = `sin1::sin1::…` untuk halaman, `/api/prodi`, dan `/api/share-parent`.
+- [x] Latensi `GET /api/share-parent/<token>` (token acak 48 hex, lewat lookup DB, 404): 0,18–0,23 detik dalam 6 percobaan (sebelumnya 2,8–6,4 detik). `POST` tanpa sesi → 401 dalam 0,23 detik. Jalur token valid dengan data penuh belum diukur.
+- [x] Rate limit `/api/auth/daftar`: 2 request memakai email yang sudah terdaftar → 409 (tidak ada user baru, tidak ada 500). Dokumen `daftar-ip:<ip>` dan `daftar:<email>` tercatat di koleksi `rate_limits` (count 2, index `key_1` unique + `resetAt_1` TTL). Header `x-real-ip` palsu diabaikan Vercel: tidak ada key untuk IP palsu. Uji request ke-11 → 429 sengaja tidak dijalankan agar tidak membebani DB production.
+- [ ] Guard `/admin`: tamu → `/masuk?next=%2Fadmin` (307) ✔; `/dashboard` → `/masuk?next=%2Fdashboard` ✔. Siswa → `/dashboard` hanya terverifikasi di lokal; di production perlu login akun siswa.
+- [ ] Avatar akun hasil migrasi: 4 URL Inkfolk baru dimuat di halaman production `/masuk` dengan CSP asli, semua termuat, 0 pesan CSP. Tampilan di dashboard setelah login belum dicek.
+- [x] Deploy `b9cc9bc` ke production (17 Des 13.47 WITA) dari worktree bersih `origin/main`, tanpa berkas hero yang belum di-commit. Deployment `https://unipath-ggn03dix0-stactraproject.vercel.app` READY, alias `unipath-gules.vercel.app`. Worktree sementara sudah dihapus.
+- [x] Cek cepat setelah deploy: `/` dan `/masuk` 200 (header CSP ada, `x-vercel-id` `sin1`), `GET /api/share-parent/<token acak>` 404 dalam 0,18–0,21 detik (request pertama 1,16 detik, cold start), `POST` tanpa sesi 401, region `sin1::sin1`. Playwright: 0 pesan CSP di `/` dan `/masuk`, 0 respons gambar ≥400 (12 gambar `loading="lazy"` di luar viewport memang belum dimuat).
 
 ## Catatan temuan
 
