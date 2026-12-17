@@ -710,7 +710,7 @@ test("A10: Pesan user dikirim sebagai teks biasa; data siswa hanya di pesan sist
 test("A11: System prompt melarang mengarang angka dan memuat aturan SNPMB 2027 yang benar", async () => {
   const { SYSTEM_PROMPT, JUKNIS_2027 } = await import("../src/lib/ai/context-builder.js");
 
-  // Guardrail angka (aturan 6 & 8, docs/ATURAN_KERJA.md)
+  // Guardrail angka: model tidak boleh mengarang angka
   assert.match(SYSTEM_PROMPT, /DILARANG MENGARANG ANGKA/);
   assert.match(SYSTEM_PROMPT, /passing grade/);
   assert.match(SYSTEM_PROMPT, /data tidak tersedia/);

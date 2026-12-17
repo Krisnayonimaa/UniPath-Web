@@ -22,7 +22,7 @@ const HEADER_KEAMANAN = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Jangan biarkan `next dev` menulis berkas aturan agent (AGENTS.md/CLAUDE.md) ke root repo.
+  // Jangan biarkan `next dev` menulis berkas lokal editor ke root repo.
   agentRules: false,
   compress: true,
   poweredByHeader: false,

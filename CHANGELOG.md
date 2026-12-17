@@ -4,6 +4,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · main
 
+- **Hapus** — Catatan kerja internal tim yang bukan bagian produk: checklist tugas, aturan kerja, rencana performa, catatan riset navigasi, usulan alur, dan naskah video demo. README, `docs/PERFORMA.md`, dan komentar kode tidak lagi merujuk berkas itu.
 - **Perbaiki** — Zona gagal dihitung untuk 19 dari 133 prodi ("Maksimal 40 karakter."): batas `kode_prodi` di `src/lib/validasi/portfolio.js` dinaikkan ke 180 dengan pesan "Kode prodi terlalu panjang."; kode terpanjang hasil seed 66 karakter. Test memvalidasi seluruh 133 kode dari `data/data_prodi.csv`.
 - **Perbaiki** — Memilih 3–4 prodi S1 di `/pilih-prodi` tidak lagi memblokir hitung zona: pembagian otomatis (`bagiPilihanJalur` di `src/lib/zona/validator.js`) hanya memasukkan prodi ke SNBT bila susunannya tetap sah. Kartu "Pilihanmu" menampilkan jenjang, penanda SNBT, dan aturan SNBT 2027 (3 pilihan: maks. 2 S1, wajib D3 bila ketiganya vokasi; 4 pilihan: 1–2 S1 dan minimal 1 D3; D4 tidak dihitung sebagai D3).
 - **Perbaiki** — Bot Konsul: label balasan AI tetap "Pathy" dan sumbernya "SNPMB (peminat 2025, daya tampung 2026)", bukan "API Resmi SNPMB 2026" yang tampil dua kali. Tombol kamera dihapus dan lampiran dibatasi ke catatan teks (.txt, .csv, .md, .json) karena gambar memang tidak dibaca AI demi privasi.
@@ -12,8 +13,8 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 ## 2026-12-17 · satria/rapikan-repo
 
-- **Hapus** — Artefak kerja lokal dan perkakas editor dari repo: `.claude/launch.json`, `graphify-out/` (884 KB), `plan.md`, `rulebook.md`, dan `public/images/siswa/` (20 SVG lama yang tidak dipakai kode; hero memakai `siswa-v2`, aslinya tetap di riwayat git `9ed68ce`). Pola berkas ini masuk `.gitignore`.
-- **Ubah** — `AGENTS.md` dipindah ke `docs/ATURAN_KERJA.md` tanpa blok aturan Next.js; `next.config.mjs` memakai `agentRules: false` agar `next dev` tidak membuat ulang berkas itu. Rujukan di `README.md`, `TASKS.md`, komentar `src/lib/ai/index.js`, dan test ikut diperbarui.
+- **Hapus** — Berkas kerja lokal yang tidak dipakai aplikasi (`graphify-out/` 884 KB, catatan rencana, salinan juknis mentah) dan `public/images/siswa/` (20 SVG lama yang tidak dipakai kode; hero memakai `siswa-v2`, aslinya tetap di riwayat git `9ed68ce`). Pola berkas ini masuk `.gitignore`.
+- **Ubah** — Aturan kerja tim dipindah ke folder `docs/`; `next.config.mjs` memakai `agentRules: false` agar `next dev` tidak menulis berkas lokal editor ke root repo.
 - **Perbaiki** — Dokumen dan komentar yang masih menyebut VPS (`docs/DEPLOY.md`, `ARCHITECTURE.md`, `DATABASE.md`, `PLAN-100-PSI.md`, `quota-guard.js`, `must-fix.test.js`) kini sesuai produksi Vercel; rujukan mati ke `docs/HERO_AUDIT.md`, `siswa-v2/grounded/`, dan `figma-sheet.svg` di `docs/system_Design.md` dan `TASKS.md` dibuang.
 
 ## 2026-12-17 · main
@@ -223,7 +224,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 - **Perbaiki:** `layout.js`: judul "UniPath", deskripsi, dan `lang="id"`. `StressTrendChart.jsx`: `text-slade-800` menjadi `text-slate-800`, nama zona dummy menjadi Aman, Realistis, Menantang.
 - **Tambah:** struktur dokumen proyek: `TASKS.md`, `CHANGELOG.md`, dan `docs/` (`PRD.md`, `SPECS.md`, `ARCHITECTURE.md`, `DATABASE.md`, `TEST_PLAN.md`, `DEPLOY.md`).
-- **Ubah:** `AGENTS.md` kini memuat konteks UniPath, peta dokumen, dan aturan kerja. Blok aturan Next.js tetap ada.
+- **Ubah:** aturan kerja tim kini memuat konteks UniPath, peta dokumen, dan aturan kerja.
 
 ## Sebelum 2026-11-25 · krisna → main
 

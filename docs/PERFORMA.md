@@ -1,6 +1,6 @@
 # Hasil Pengukuran Performa Beranda
 
-Branch: `satria/performa-beranda-100`. Rencana: `docs/PLAN-100-PSI.md`.
+Branch: `satria/performa-beranda-100`.
 Semua angka resmi dari **PageSpeed Insights** (Lighthouse 13.8, Moto G Power, Slow 4G), bukan Lighthouse lokal — hasil lokal terbukti menyesatkan untuk TBT karena GPU aktif.
 
 ## Riwayat run (mobile)

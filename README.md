@@ -38,8 +38,6 @@ npm run build
 
 ## Peta Dokumen
 
-- [`docs/ATURAN_KERJA.md`](docs/ATURAN_KERJA.md) — Aturan kerja tim dan batasan produk
-- [`TASKS.md`](TASKS.md) — Daftar tugas pengerjaan
 - [`CHANGELOG.md`](CHANGELOG.md) — Riwayat perubahan
 - [`docs/`](docs/) — `PRD.md`, `SPECS.md`, `ARCHITECTURE.md`, `DATABASE.md`, `TEST_PLAN.md`, `DEPLOY.md`
 
