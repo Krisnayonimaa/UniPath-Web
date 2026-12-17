@@ -1,9 +1,10 @@
 'use client';
 
-import { Fragment, memo, useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, ExternalLink, RotateCcw } from 'lucide-react';
+import { KerangkaProdi } from '@/components/publik/ProdiStatusMuat';
 import { cn } from '@/lib/utils';
 import { formatAkreditasi, formatFakultas, formatTahunData } from '@/lib/prodi-label';
 import { formatKeketatan, hitungKeketatan, labelKeketatan } from '@/lib/zona/keketatan';
@@ -80,8 +81,46 @@ function bandingkanRasio(a, b, jalur, arah) {
   return arah === 'longgar' ? rb - ra : ra - rb;
 }
 
-export default function ProdiExplorer({ initialData = [] }) {
-  const prodiList = initialData;
+/** Ambil JSON dengan batas waktu dan satu kali coba ulang singkat. */
+async function ambilDenganUlang(url) {
+  const ambil = async () => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+  try {
+    return await ambil();
+  } catch {
+    await new Promise((lanjut) => setTimeout(lanjut, 800));
+    return ambil();
+  }
+}
+
+export default function ProdiExplorer({ initialData }) {
+  // Data biasanya sudah dikirim server; bila kosong, ambil sendiri dari /api/prodi.
+  const adaDataServer = initialData?.length > 0;
+  const [dataKlien, setDataKlien] = useState([]);
+  const [statusMuat, setStatusMuat] = useState(adaDataServer ? 'siap' : 'memuat');
+  const prodiList = adaDataServer ? initialData : dataKlien;
+
+  useEffect(() => {
+    if (statusMuat !== 'memuat') return undefined;
+    let aktif = true;
+    ambilDenganUlang('/api/prodi')
+      .then((json) => {
+        if (!json?.data?.length) throw new Error('Data prodi kosong');
+        if (!aktif) return;
+        setDataKlien(json.data);
+        setStatusMuat('siap');
+      })
+      .catch(() => {
+        if (aktif) setStatusMuat('gagal');
+      });
+    return () => {
+      aktif = false;
+    };
+  }, [statusMuat]);
+
   const prodiSiap = useMemo(() => prodiList.map(siapkanProdi), [prodiList]);
 
   const [batasTampil, setBatasTampil] = useState(JUMLAH_PER_TAHAP);
@@ -130,6 +169,24 @@ export default function ProdiExplorer({ initialData = [] }) {
   }, [prodiSiap, ptn, jenjang, rumpun, jalur, sortBy, queryTunda]);
 
   const prodiTampil = hasilFilter.slice(0, batasTampil);
+
+  if (!adaDataServer && statusMuat === 'memuat') return <KerangkaProdi />;
+  if (!adaDataServer && statusMuat === 'gagal') {
+    return (
+      <div role="alert" className="rounded-[12px] border border-[#D5DEE9] bg-white p-8 text-center">
+        <p className="font-heading font-semibold text-[#123B70]">Data prodi belum berhasil dimuat</p>
+        <p className="mt-1 text-[13px] text-[#6B6B6B]">Koneksi sedang terganggu. Coba lagi sebentar ya.</p>
+        <button
+          type="button"
+          onClick={() => setStatusMuat('memuat')}
+          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#0277CF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0266B0]"
+        >
+          <RotateCcw className="size-4" aria-hidden />
+          Muat ulang data
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">

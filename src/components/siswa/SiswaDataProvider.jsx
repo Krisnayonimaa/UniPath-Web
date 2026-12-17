@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { bacaLocalArray, KUNCI_SELESAI } from './roadmap-progress';
 
 const SiswaDataContext = createContext(null);
@@ -31,6 +32,21 @@ async function fetchSiswaSnapshot() {
   };
 }
 
+/** Ambil JSON dengan batas waktu dan satu kali coba ulang singkat. */
+async function ambilDenganUlang(url) {
+  const ambil = async () => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+  try {
+    return await ambil();
+  } catch {
+    await new Promise((lanjut) => setTimeout(lanjut, 800));
+    return ambil();
+  }
+}
+
 async function simpanRoadmapSelesai(daftar) {
   const res = await fetch('/api/profile', {
     method: 'PUT',
@@ -56,6 +72,7 @@ export function SiswaDataProvider({ children }) {
   const [checkins, setCheckins] = useState([]);
   const [roadmapSteps, setRoadmapSteps] = useState([]);
   const [roadmapLoaded, setRoadmapLoaded] = useState(false);
+  const [roadmapGagal, setRoadmapGagal] = useState(false);
 
   const [roadmapSelesai, setRoadmapSelesai] = useState([]);
   const [roadmapError, setRoadmapError] = useState('');
@@ -167,8 +184,7 @@ export function SiswaDataProvider({ children }) {
   const ensureRoadmap = useCallback(() => {
     if (roadmapLoaded) return Promise.resolve(roadmapSteps);
     if (!roadmapPromiseRef.current) {
-      roadmapPromiseRef.current = fetch('/api/prodi?roadmap=1')
-        .then((res) => (res.ok ? res.json().catch(() => null) : null))
+      roadmapPromiseRef.current = ambilDenganUlang('/api/prodi?roadmap=1')
         .then((json) => {
           const list = Array.isArray(json?.roadmap) ? json.roadmap : [];
           setRoadmapSteps(list);
@@ -177,6 +193,7 @@ export function SiswaDataProvider({ children }) {
         })
         .catch(() => {
           roadmapPromiseRef.current = null;
+          setRoadmapGagal(true);
           return [];
         });
     }
@@ -192,7 +209,7 @@ export function SiswaDataProvider({ children }) {
     portfolio,
     checkins,
     roadmapSteps,
-    roadmapLoading: !roadmapLoaded,
+    roadmapLoading: !roadmapLoaded && !roadmapGagal,
     roadmapSelesai,
     roadmapError,
     toggleRoadmapSelesai,
@@ -204,7 +221,30 @@ export function SiswaDataProvider({ children }) {
     ensureRoadmap,
   };
 
-  return <SiswaDataContext.Provider value={value}>{children}</SiswaDataContext.Provider>;
+  return (
+    <SiswaDataContext.Provider value={value}>
+      {children}
+      {roadmapGagal && (
+        <div
+          role="alert"
+          className="ux-fade-up fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[440px] items-center justify-between gap-3 rounded-[12px] border border-[#D5DEE9] bg-white p-3.5 shadow-lg"
+        >
+          <p className="text-[13px] leading-[19px] text-[#123B70]">Langkah roadmap belum berhasil dimuat.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setRoadmapGagal(false);
+              ensureRoadmap();
+            }}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0277CF] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#0266B0]"
+          >
+            <RotateCcw className="size-3.5" aria-hidden />
+            Muat ulang data
+          </button>
+        </div>
+      )}
+    </SiswaDataContext.Provider>
+  );
 }
 
 export function useSiswaData() {

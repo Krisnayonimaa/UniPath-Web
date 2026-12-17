@@ -1,6 +1,6 @@
 # System Design & Component Gallery — UniPath
 
-Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **40 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
+Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **42 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
 
 ---
 
@@ -69,7 +69,9 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 |---|---|---|
 | `.ux-fade-up` | `uxFadeUp` 130ms (`translateY(4px) -> 0`, `opacity 0 -> 1`) | Pasang di `<section className="ux-fade-up ...">` pembungkus halaman |
 | `.ux-scale-in` | `uxScaleIn` 120ms (`scale(0.985) -> 1`, `opacity 0 -> 1`) | Untuk modal, dialog konfirmasi, banner alert, atau kartu kosong |
-| `.ux-drawer-in` | `uxDrawerIn` 150ms (`translateX(10px) -> 0`, `opacity 0 -> 1`) | Untuk mobile menu drawer & `BotKonsulDrawer` |
+| `.ux-drawer-in` | `uxDrawerIn` 150ms (`translateX(10px) -> 0`, `opacity 0 -> 1`) | Untuk `BotKonsulDrawer` & menu mobile admin |
+| `.ux-slide-over` | `uxSlideOver` 240ms (`translateX(100%) -> 0`), aktif saat `<dialog open>`; halaman di belakang dikunci lewat `html:has()` | Drawer menu mobile/tablet `SiswaNav` |
+| `.splash .splash-logo` & `.splash[data-keluar='true']` | Logo masuk 520ms kurva pegas `cubic-bezier(0.34, 1.56, 0.64, 1)`; keluar 350ms `opacity 1 -> 0`, `scale 1 -> 1.03` | Menimpa `splash-screen.css`; hanya aktif bila pengguna tidak meminta gerak dikurangi |
 | `.ux-hover-lift` | `translateY(-2px)` + `box-shadow: 0 8px 20px rgba(18,59,112,0.1)` (160ms, termasuk `scale` dan `border-color`) | Pasang di kartu interaktif (`RencanaBView`, `HasilZonaView`, `DashboardSiswa`) |
 | `transition-all duration-200 ease-out active:scale-[0.99]` | Tombol dan tautan mengecil 1% saat ditekan | Utilitas Tailwind, tanpa library. Dipakai di `DashboardSiswa` & `AlurLanjutBar` |
 | `.ux-stagger` | Anak ke-1..4 otomatis `uxFadeUp` delay `15ms / 30ms / 45ms / 60ms` | Pasang di parent grid/list (`<div className="ux-stagger grid ...">`) |
@@ -77,7 +79,7 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 | `.no-print` | Disembunyikan (`display: none !important`) saat `@media print` | Untuk tombol aksi cetak & elemen kontrol pada `OrtuView` |
 | `select` (global) | `appearance: none`, `padding-right: 2.5rem`, ikon panah `#123B70` di kanan `0.75rem` | Otomatis aktif di seluruh `<select>` (di luar `@layer` agar tidak tertimpa `px-*`) |
 | `input[type="search"]` | Menyembunyikan tombol clear bawaan WebKit (`-webkit-search-cancel-button`) | Otomatis aktif di kolom pencarian |
-| `@media (prefers-reduced-motion: reduce)` | Mematikan animasi `.ux-fade-up`, `.ux-scale-in`, `.ux-drawer-in`, `.ux-stagger`, `.ux-hover-lift` | Otomatis untuk aksesibilitas OS |
+| `@media (prefers-reduced-motion: reduce)` | Mematikan animasi `.ux-fade-up`, `.ux-scale-in`, `.ux-drawer-in`, `.ux-slide-over`, `.ux-stagger`, `.ux-hover-lift`, gerak splash, dan geseran indikator tab. `RollingNumber` langsung menampilkan angka akhir | Otomatis untuk aksesibilitas OS |
 | `@media print` | Margin `14mm`, sembunyikan `header/footer/nav/.no-print`, latar `#fff`, `break-inside: avoid` | Mendukung **Cetak / Simpan PDF** di `/ortu/[token]` |
 
 ### D. Status `ZoneBadge.jsx` & Pola Aksen Garis Kiri Kartu
@@ -143,7 +145,7 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
   3. **Panduan Hasil Zona (`#peluang`):** 4 kartu `rounded-[10px]` (`Aman`, `Realistis`, `Menantang`, `Data terbatas`). Tiap kartu berisi garis aksen atas `h-1` dari `getZoneAccentClass()`, `ZoneBadge size="lg"` berikon, satu kalimat arti, dan blok **Saran langkah** berlatar `getZoneSoftClass()`.
   4. **FAQ (`#faq`):** [`FaqPemandu`](../src/components/publik/FaqPemandu.jsx), akordeon `<details>` tanpa garis tepi, baris berupa kartu berlatar warna (satu terbuka) dengan ikon plus/minus, isi dua kolom (jawaban dan topik terkait), dan tombol di pojok kanan bawah. Setelahnya CTA (`#tentang`): judul besar di tengah dengan tombol `/daftar`; di desktop, panah putus-putus ([`PanahCta`](../src/components/publik/PanahCta.jsx)) mengikuti kursor dan menunjuk tombol itu, lalu galeri 5 foto ilustrasi (1 besar, 4 kecil).
   5. **Footer:** [`PublikFooter`](../src/components/publik/PublikFooter.jsx) memakai [`FooterPanel`](../src/components/publik/FooterPanel.jsx): logo dan keterangan di kiri, tiga kolom tautan (Jelajahi, Mulai, Sumber resmi) di kanan yang muncul dari kabur saat digulir ([`MunculBlur`](../src/components/ui/MunculBlur.jsx)), lalu catatan tahun data. Versi ringkas (siswa, admin, orang tua) satu baris.
-- **Komponen & Fungsi Kunci:** `LandingPage()`, `<SiteHeader />`, `<FaqPemandu />`, `<PublikFooter />`.
+- **Komponen & Fungsi Kunci:** `LandingPage()`, `<SiteHeader />`, `<FaqPemandu />`, `<PublikFooter />`, `<RollingNumber />` (angka metrik 133 prodi & 71 langkah).
 
 #### Layout 02 — Eksplorasi 133 Prodi & Sandbox Coba Hitung Zona (`/prodi`)
 ![Layout 02 — Explorer 133 Prodi](./screenshots/02-prodi.png)
@@ -195,7 +197,7 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
 
 ### B. Alur Onboarding & Ruang Kerja Siswa (`src/app/(siswa)/`)
 
-Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.js`](../src/app/(siswa)/layout.js)) -> [`SiswaNav`](../src/components/siswa/SiswaNav.jsx) (sidebar kiri `#123B70` pada desktop / topbar menu pada mobile), `<main id="konten">`, tombol/drawer [`BotKonsulDrawer`](../src/components/siswa/BotKonsulDrawer.jsx), dan [`SiteFooter`](../src/components/publik/SiteFooter.jsx) (`variant="compact"`).
+Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.js`](../src/app/(siswa)/layout.js)) -> [`SiswaNav`](../src/components/siswa/SiswaNav.jsx) (sidebar kiri `#123B70` pada desktop; pada mobile/tablet `< 1024px` topbar + drawer 1 kolom dari kanan, `w-[290px] max-w-[85vw]`, berisi grup Utama, Alur Strategi, Alat & Pendamping, dan kartu akun. Memakai `<dialog>` bawaan browser: tertutup lewat tautan, backdrop, tombol X, atau `Escape`), `<main id="konten">`, tombol/drawer [`BotKonsulDrawer`](../src/components/siswa/BotKonsulDrawer.jsx), dan [`SiteFooter`](../src/components/publik/SiteFooter.jsx) (`variant="compact"`).
 
 #### Layout 04a — Persetujuan Privasi F7 (`/persetujuan`)
 ![Layout 04a — Persetujuan Data](./screenshots/04a-persetujuan.png)
@@ -278,15 +280,14 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 #### Layout 12 — Dashboard Siswa, Grafik shadcn/ui & Check-in (`/dashboard`)
 ![Layout 12 — Dashboard Siswa](./screenshots/12-dashboard.png)
 - **Rute & Berkas:** `/dashboard` — [`src/app/(siswa)/dashboard/page.js`](../src/app/(siswa)/dashboard/page.js) ([`DashboardSiswa`](../src/components/siswa/DashboardSiswa.jsx), [`RadarSubtesUtbk`](../src/components/siswa/RadarSubtesUtbk.jsx), [`CheckinTrendChart`](../src/components/siswa/CheckinTrendChart.jsx))
-- **Fungsi Utama:** Pusat kendali siswa menampilkan kesiapan daftar (% ring), ringkasan Insight AI, hasil zona 3 jalur, grafik kekuatan 7 subtes UTBK, perbandingan check-in `SEBELUM` vs `SESUDAH`, serta navigasi langkah lanjutan.
+- **Fungsi Utama:** Pusat kendali siswa menampilkan inti hasil + 1 aksi utama, 3 metrik ringkas, hasil zona 3 jalur, grafik kekuatan 7 subtes UTBK, perbandingan check-in `SEBELUM` vs `SESUDAH`, serta navigasi langkah lanjutan.
 - **Section di Layout:**
   1. Header sapaan & tombol cepat ubah profil/target prodi.
   2. Kartu **Inti Hasilmu & Aksi Sekarang** ([`KartuIntiHasil`](../src/components/siswa/KartuIntiHasil.jsx)): 1 kalimat kondisi pilihan + 1 tombol aksi utama.
-  3. **Alur 5 Langkah UniPath** (dari `ALUR_LANGKAH`) + tautan **Update Nilai**.
-  4. **Perkiraan peluang terakhir** (SNBP, SNBT, Mandiri) + peringatan aturan lockout.
-  5. **Progres persiapan** (ring SVG % + 4 item checklist) & **Refleksi singkat** (form skor `SESUDAH` inline).
-  6. Dua kartu grafik **shadcn/ui Charts**: **Nilai 7 subtes UTBK** (`Batang` | `Radar`) dan **Perasaanmu dari awal sampai sekarang** (`Batang` | `Garis`). Batang mendatar, ujung kanan membulat `radius={[0, 6, 6, 0]}`, label angka 13px tebal.
-  7. Arahan Pathy & pintasan **Strategi dan berbagi**.
+  3. **3 metrik ringkas:** Kesiapan % (`RollingNumber`, 4 langkah dasar @25%, menunjuk langkah yang belum selesai), Target Prodi, dan Progres Roadmap. Tiap kartu bisa diklik.
+  4. **Tab 1 — Ringkasan & Alur (bawaan):** **Alur 5 Langkah UniPath** (dari `ALUR_LANGKAH`) + tautan **Update Nilai**, **Refleksi singkat** (form skor `SESUDAH` inline), dan kartu **Bahas bareng Guru BK**.
+  5. **Tab 2 — Hasil Zona 3 Jalur:** **Perkiraan peluang terakhir** (SNBP, SNBT, Mandiri) + peringatan aturan lockout.
+  6. **Tab 3 — Grafik UTBK & Refleksi:** dua kartu grafik **shadcn/ui Charts**: **Nilai 7 subtes UTBK** (`Batang` | `Radar`) dan **Perasaanmu dari awal sampai sekarang** (`Batang` | `Garis`). Batang mendatar, ujung kanan membulat `radius={[0, 6, 6, 0]}`, label angka 13px tebal.
 - **Fungsi & API:** `GET /api/profile`, `GET /api/checkin`, `simpanCheckinSesudah()` -> `POST /api/checkin`.
 
 #### Layout 13 — Profil Akun, Avatar, Privasi F7 & Tautan Orang Tua (`/profil-akun` & `/pengaturan`)
@@ -332,9 +333,9 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 
 ## 4. Direktori Komponen Siap Panggil & Modul Backend
 
-### A. Direktori Lengkap 40 Komponen UI (`src/components/`)
+### A. Direktori Lengkap 42 Komponen UI (`src/components/`)
 
-#### 1. Primitif UI (`src/components/ui/` — 4 berkas)
+#### 1. Primitif UI (`src/components/ui/` — 6 berkas)
 
 | Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
 |---|---|---|---|
@@ -342,6 +343,8 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 | `@/components/ui/card` | `Card({ size, className })`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `bg-card`, `text-card-foreground`, `font-heading`, `bg-muted/50` | Primitif kartu standar dengan slot terstruktur |
 | `@/components/ui/chart` | `useChart()`, `ChartContainer({ id, config, className, children })`, `ChartTooltip`, `ChartTooltipContent({ hideLabel, indicator, labelFormatter, formatter })`, `ChartLegend`, `ChartLegendContent` | `var(--color-*)`, `border-border/50`, `bg-background` | Primitif **shadcn/ui Charts** berbasis Recharts v3.11 |
 | `@/components/ui/slider` | `Slider({ id, min=0, max=100, step=1, value, onChange, ariaLabel, ariaValueText, disabled })` | — | Range slider aksesibel untuk simulasi What-If |
+| `@/components/ui/tabs` | `Tabs({ defaultValue })`, `TabsList`, `TabsTrigger({ value })`, `TabsContent({ value })` | — | Pola shadcn/ui Tabs di atas `@base-ui/react/tabs`. Satu indikator `#0277CF` bergeser 300ms mengikuti tab aktif (shared element) |
+| `@/components/ui/rolling-number` | `RollingNumber({ value, suffix='', className })` | — | Angka bergulir 450ms lewat `requestAnimationFrame` saat terlihat; menghormati `prefers-reduced-motion` |
 
 #### 2. Komponen Publik & Autentikasi (`src/components/publik/` — 9 berkas)
 
@@ -358,15 +361,15 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 
 | Import Path | Ekspor & Props Utama | Class `globals.css` | Peran Singkat |
 |---|---|---|---|
-| `@/components/siswa/SiswaDataProvider` | `SiswaDataProvider({ children })`, `useSiswaData()` | — | Context cache `user`, `profile`, `portfolio`, `checkins`, `ensureProdi()`, `ensureRoadmap()` |
-| `@/components/siswa/SiswaNav` | `SiswaNav({ children })` | `ux-drawer-in` | Shell sidebar sticky `#123B70` (9 menu + kartu avatar) & topbar mobile |
+| `@/components/siswa/SiswaDataProvider` | `SiswaDataProvider({ children })`, `useSiswaData()` | — | Context cache `user`, `profile`, `portfolio`, `checkins`, `ensureRoadmap()`. Gagal memuat roadmap: 1x coba ulang, lalu muncul tombol **Muat ulang data** |
+| `@/components/siswa/SiswaNav` | `SiswaNav({ children })` | `ux-slide-over` | Shell sidebar sticky `#123B70` (9 menu + kartu avatar), topbar mobile, & drawer menu 1 kolom |
 | `@/components/siswa/ZoneBadge` | `ZoneBadge({ zona, label='Perkiraan', showEstimateText=false, size='md', className })`, `getZoneAccentClass(zona)`, `getZoneSoftClass(zona)` | — | Pill status zona + helper kelas warna aksen strip kiri kartu |
 | `@/components/siswa/RadarSubtesUtbk` | `RadarSubtesUtbk({ subtes7 })` | — | Grafik 7 subtes UTBK (`Batang` atau `Radar`) |
 | `@/components/siswa/CheckinTrendChart` | `CheckinTrendChart({ checkins=[] })` | — | Grafik check-in `SEBELUM` dan `SESUDAH` (`Batang` atau `Garis`) |
 | `@/components/siswa/GlassBoxBreakdown` | `GlassBoxBreakdown({ item, jalur, pitaInfo })` | — | Accordion rincian transparan kalkulasi zona per prodi |
 | `@/components/siswa/WhatIfSlider` | `WhatIfSlider({ jalur, profile, daftarProdiHasil=[], pilihanAktif=[] })` | — | Simulator geser nilai rapor/UTBK lokal berbasis `Slider` |
 | `@/components/siswa/BotKonsulDrawer` | `BotKonsulDrawer({ inline=false })` | `ux-drawer-in`, `ux-fade-up`, `ux-hover-lift` | FAB + drawer chat AI (atau mode full-page `inline={true}` di `/konsul`) |
-| `@/components/siswa/DashboardSiswa` | `DashboardSiswa()` | `ux-fade-up`, `ux-hover-lift` | Ring progres 4 tonggak, Insight AI, check-in inline, grafik, & hasil zona |
+| `@/components/siswa/DashboardSiswa` | `DashboardSiswa()` | `ux-fade-up`, `ux-hover-lift` | Inti hasil + 1 CTA, 3 metrik, dan 3 tab (Ringkasan & Alur, Hasil Zona, Grafik) |
 | `@/components/siswa/KartuIntiHasil` | `KartuIntiHasil({ kalimat, judulAksi, detail, href, label, adaHasil })`, `ringkasHasil(hasilZona)` | — | Kartu **Inti Hasilmu & Aksi Sekarang** di `/dashboard` & `/hasil`: 1 kalimat + 1 CTA |
 | `@/components/siswa/AlurLanjutBar` | `AlurLanjutBar({ langkah })` (1–5), `ALUR_LANGKAH` | — | Navigasi 1 arah Hasil Zona, Rencana B, Portofolio, Simulasi, Roadmap, lalu kembali ke Dashboard |
 | `@/components/siswa/ProfilWireframe` | `ProfilWireframe()` | `ux-fade-up` | Form sekolah, rapor semester 1–5, mapel TKA, & 7 subtes UTBK |
@@ -389,14 +392,14 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 |---|---|---|---|
 | `@/components/ortu/OrtuView` | `OrtuView({ token })` | `no-print`, `ux-fade-up`, `ux-scale-in` | Ringkasan strategi read-only untuk orang tua + tombol cetak PDF |
 | `@/components/admin/AdminDashboard` | `AdminDashboard()` | `ux-drawer-in`, `ux-fade-up` | Dashboard metrik agregat tanpa PII & editor data publik |
-| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=2400, durasiKeluarMs=600, teksStatus })`, dipanggil `SplashAwal` sekali per sesi di beranda dan oleh rute `/splash` | `splash-screen.css` | Layar pembuka animasi gradien `#04409A -> #0266B0` |
+| `@/components/SplashScreen` | `SplashScreen({ onSelesai, durasiMs=1200, durasiKeluarMs=350, teksStatus })` (total ~1550 ms, klik untuk melewati), dipanggil `SplashAwal` sekali per sesi di beranda dan oleh rute `/splash` | `splash-screen.css` | Layar pembuka animasi gradien `#04409A -> #0266B0` |
 
 #### Snippet Pemanggilan Cepat
 
 ```jsx
 // 1. Data siswa terpusat (hanya di dalam subtree SiswaLayout)
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
-const { user, profile, portfolio, checkins, ensureProdi, refreshAll } = useSiswaData();
+const { user, profile, portfolio, checkins, ensureRoadmap, refresh } = useSiswaData();
 
 // 2. Kartu beraksen garis kiri + ZoneBadge
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
@@ -421,6 +424,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 | **Avatar & Media CDN** (`src/lib/avatar.js`, `src/lib/imagekit.js`) | `pickRandomAvatar()`, `buildInkfolkAvatarUrl()`, `normalizeInkfolkAvatarUrl()`, `uploadAvatarToImageKit()`, `destroyImageKitAsset()`, `buildOptimizedAvatarUrl()` | Avatar dinamis Inkfolk (`style=folk`, `background=F7FAFD`, `gender=masculine/feminine`) dan unggah foto profil JPG/PNG/WebP maks 2 MB ke **ImageKit CDN** (`?tr=w-256,h-256,fo-face,q-auto,f-auto`) tanpa dependensi npm baru. |
 | **Autentikasi & Sesi** | `src/lib/auth.js` (`hashPassword`, `verifyPassword`, `setSessionCookie`, `getSession`, `requireStudent`, `requireAdmin`), `src/lib/session-token.js` (`signSessionToken`, `verifySessionToken`), `src/proxy.js` | Cookie `HttpOnly` bertanda tangan (`unipath_session`), TTL 7 hari, middleware proteksi rute `/admin`, `/dashboard`, `/profil`, `/hasil`, `/portofolio`, `/simulasi`, `/pengaturan`, `/profil-akun`. |
 | **Skema Database (MongoDB)** (`src/lib/models/`) | `User`, `Profile`, `Portfolio`, `Checkin`, `ShareLink`, `Prodi`, `MapelPendukungTka`, `AturanJalur`, `RoadmapLangkah`, `AiUsageAggregate` | Terhubung via `connectDB()` (`src/lib/db.js`). Data privat terikat `user_id`; admin hanya mengakses `AiUsageAggregate` + hasil `$group`. |
+| **Cache & CDN** (`src/app/api/prodi/route.js`, `next.config.mjs`, `src/lib/db.js`) | `dariMemori()`, `headers()`, `connectDB()` | `/api/prodi`: cache memori server 1 jam (data terakhir tetap dilayani saat DB gagal, batas tunggu 8 detik) + `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`. `/images/*`: `public, max-age=31536000, immutable`, jadi ganti nama berkas bila isinya berubah. `next/image` mengirim AVIF/WebP; `compress: true`. Koneksi Mongoose disimpan di `globalThis`, `serverSelectionTimeoutMS: 5000`, `maxPoolSize: 10`. |
 | **Validasi Zod** (`src/lib/validasi/`) | `auth.js`, `profile.js`, `portfolio.js`, `preview.js`, `checkin.js`, `konsul.js`, `share.js`, `admin.js` | Validasi payload ketat di seluruh API route. |
 | **Route Handlers** (`src/app/api/`) | `/api/auth/{daftar,masuk,keluar}`, `/api/account`, `/api/account/avatar`, `/api/profile`, `/api/prodi`, `/api/zone/{calculate,preview}`, `/api/checkin`, `/api/ai/konsul`, `/api/share-parent`, `/api/share-parent/[token]`, `/api/admin/{aggregates,public-data}` | REST JSON endpoint memakai helper `jsonOk()`, `jsonError()`, `jsonZodError()`, `handleRouteError()` (`src/lib/http.js`). |
 

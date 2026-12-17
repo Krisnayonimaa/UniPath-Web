@@ -1,23 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
-  AlertTriangle,
-  CalendarClock,
   ChevronRight,
-  GitCompareArrows,
+  Gauge,
   Info,
-  Lightbulb,
+  ListChecks,
+  MessagesSquare,
   Pencil,
   RotateCcw,
-  Route as RouteIcon,
   ShieldCheck,
-  Sparkles,
-  Split,
-  TrendingUp,
-  Users,
+  Target,
 } from 'lucide-react';
 import { ALUR_LANGKAH } from '@/components/siswa/AlurLanjutBar';
 import CheckinTrendChart from '@/components/siswa/CheckinTrendChart';
@@ -25,7 +19,9 @@ import KartuIntiHasil, { ringkasHasil } from '@/components/siswa/KartuIntiHasil'
 import RadarSubtesUtbk from '@/components/siswa/RadarSubtesUtbk';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge, { getZoneAccentClass } from '@/components/siswa/ZoneBadge';
+import { RollingNumber } from '@/components/ui/rolling-number';
 import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cariLangkahBerikutnya, idLangkah } from './roadmap-progress';
 import { cn } from '@/lib/utils';
 
@@ -108,11 +104,13 @@ function IsiDashboard() {
   if (loading) {
     return (
       <section className="mx-auto w-full max-w-[1184px] space-y-4 px-4 py-10 md:px-8" aria-busy="true">
-        <div className="h-20 animate-pulse rounded-[16px] bg-white" />
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-white lg:col-span-5" />
-          <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-white lg:col-span-7" />
+        <div className="h-32 animate-pulse rounded-[16px] bg-white" />
+        <div className="grid grid-cols-3 gap-2.5 md:gap-4">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-[14px] border border-[#CBD5E1] bg-white" />
+          ))}
         </div>
+        <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-white" />
       </section>
     );
   }
@@ -140,9 +138,6 @@ function IsiDashboard() {
     (targetCount > 0 ? 25 : 0) +
     (portofolioSiap ? 25 : 0) +
     (checkins.length > 0 ? 25 : 0);
-  const ringRadius = 46;
-  const ringCirc = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCirc * (1 - persenProgres / 100);
 
   const targetUtama =
     snbpHasil[0] || snbtHasil[0] || mandiriHasil[0] ||
@@ -152,25 +147,21 @@ function IsiDashboard() {
     {
       label: 'Profil & nilai',
       selesai: profilLengkap,
-      status: profilLengkap ? 'Lengkap' : 'Isi dulu',
       href: '/profil',
     },
     {
       label: 'Target prodi',
       selesai: targetCount > 0,
-      status: targetCount > 0 ? `${targetCount} prodi` : 'Pilih dulu',
       href: '/pilih-prodi',
     },
     {
       label: 'Portofolio pilihan',
       selesai: portofolioSiap,
-      status: portofolioSiap ? 'Tersimpan' : snbtSah ? 'Belum dihitung' : 'Perbaiki SNBT',
       href: '/portofolio',
     },
     {
       label: 'Refleksi kesiapan',
       selesai: checkins.length > 0,
-      status: checkins.length > 0 ? `${checkins.length}x` : 'Belum diisi',
       href: '/check-in',
     },
   ];
@@ -275,36 +266,29 @@ function IsiDashboard() {
     },
   ];
 
-  const langkahBerikutnya = [
+  const belumSelesai = progresItems.find((item) => !item.selesai);
+  const metrik = [
     {
+      label: 'Kesiapan',
+      nilai: <RollingNumber value={persenProgres} suffix="%" />,
+      catatan: belumSelesai ? `Berikutnya: ${belumSelesai.label}` : 'Langkah dasar lengkap',
+      href: belumSelesai?.href || '/profil',
+      Icon: Gauge,
+    },
+    {
+      label: 'Target Prodi',
+      nilai: targetCount,
+      catatan: targetCount > 0 ? 'prodi dipilih' : 'Pilih dulu',
+      href: '/pilih-prodi',
+      Icon: Target,
+    },
+    {
+      label: 'Progres Roadmap',
+      nilai: roadmapSteps.length > 0 ? `${jumlahRoadmapSelesai}/${roadmapSteps.length}` : '—',
+      catatan:
+        roadmapSteps.length > 0 ? 'langkah selesai' : roadmapLoading ? 'Memuat…' : 'Belum termuat',
       href: '/roadmap',
-      judul: 'Roadmap per jalur',
-      desc: 'Langkah dan berkas tiap jalur',
-      Icon: RouteIcon,
-    },
-    {
-      href: '/simulasi',
-      judul: 'Simulasi strategi jalur',
-      desc: '3 skenario SNBP, SNBT, Mandiri',
-      Icon: Split,
-    },
-    {
-      href: '/bandingkan',
-      judul: 'Bandingkan prodi',
-      desc: '2–3 prodi berdampingan',
-      Icon: GitCompareArrows,
-    },
-    {
-      href: '/rencana-b',
-      judul: 'Rencana B',
-      desc: 'Prodi cadangan',
-      Icon: Lightbulb,
-    },
-    {
-      href: '/halaman-orang-tua',
-      judul: 'Halaman orang tua',
-      desc: 'Bagikan tautan hanya-baca, bisa dicabut',
-      Icon: Users,
+      Icon: ListChecks,
     },
   ];
 
@@ -361,430 +345,325 @@ function IsiDashboard() {
         adaHasil={Boolean(hasilZona)}
       />
 
-      {/* Alur 5 langkah */}
-      <nav
-        aria-labelledby="judul-alur"
-        className="rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6"
-      >
-        <h2 id="judul-alur" className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-          Alur 5 Langkah UniPath
-        </h2>
-        <p className="mt-0.5 text-[13px] leading-[19px] text-[#475569]">
-          Ikuti berurutan. Setiap habis tryout, perbarui nilaimu lalu mulai lagi dari langkah 1.
-        </p>
-        <ol className="mt-3 flex flex-wrap items-center gap-2">
-          {ALUR_LANGKAH.map((item, i) => (
-            <li key={item.href} className="flex items-center gap-2">
-              <Link
-                href={item.href}
-                className="inline-flex items-center gap-2 rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] py-2 pr-3 pl-2 text-[13px] font-semibold text-[#123B70] transition-all duration-200 ease-out active:scale-[0.99] hover:border-[#028DEE] hover:bg-[#E8F4FF]"
-              >
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#0277CF] text-[11px] text-white tabular-nums">
-                  {i + 1}
-                </span>
-                {item.nama}
-              </Link>
-              <ChevronRight className="size-4 shrink-0 text-[#8E8E8E]" aria-hidden />
-            </li>
-          ))}
-          <li>
-            <Link
-              href="/profil"
-              className="inline-flex items-center gap-2 rounded-[10px] border border-dashed border-[#028DEE] bg-white px-3 py-2 text-[13px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
-            >
-              <RotateCcw className="size-4 shrink-0" aria-hidden />
-              Update Nilai
-            </Link>
-          </li>
-        </ol>
-      </nav>
-
-      {/* Perkiraan Peluang Terakhir */}
-      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-              Perkiraan peluang terakhir
-            </h2>
-            <p className="mt-1 text-[13px] font-medium text-[#475569]">
-              {targetUtama
-                ? `Target utama · ${targetUtama.nama_prodi} · ${targetUtama.ptn}`
-                : 'Belum ada target prodi'}
-            </p>
-            <p className="text-[12px] text-[#475569]">
-              Perkiraan · Sumber: SNPMB, peminat 2025 dan daya tampung 2026
-            </p>
-          </div>
+      <div className="grid grid-cols-3 gap-2.5 md:gap-4">
+        {metrik.map(({ label, nilai, catatan, href, Icon }) => (
           <Link
-            href="/hasil"
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
+            key={label}
+            href={href}
+            className="ux-hover-lift flex flex-col gap-1 rounded-[14px] border border-[#CBD5E1] bg-white p-3 shadow-[0_1px_3px_rgba(18,59,112,0.06)] hover:border-[#028DEE] md:p-4"
           >
-            <span>Lihat hasil zona</span>
-            <ChevronRight className="size-4" aria-hidden />
+            <p className="flex items-center gap-1.5 text-[12px] leading-[16px] font-medium text-[#475569] md:text-[13px]">
+              <Icon className="hidden size-4 shrink-0 text-[#0277CF] sm:block" aria-hidden />
+              {label}
+            </p>
+            <p className="text-[22px] leading-tight font-bold text-[#123B70] tabular-nums md:text-[28px]">
+              {nilai}
+            </p>
+            <p className="text-[12px] leading-[16px] text-[#475569]">{catatan}</p>
           </Link>
-        </div>
+        ))}
+      </div>
 
-        {!hasilZona ? (
-          <div className="rounded-[12px] border border-dashed border-[#D5DEE9] bg-[#F7FAFD] p-5 text-[14px] text-[#475569]">
-            Belum ada perkiraan tersimpan.{' '}
-            <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
-              Pilih prodi incaran sekarang
-            </Link>
-            .
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-3">
-            {/* SNBP */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
-              <div
-                aria-hidden
-                className={cn(
-                  'absolute inset-y-0 left-0 w-1',
-                  getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
-                )}
-              />
-              <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
-              {snbpHasil.length === 0 ? (
-                <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
-              ) : (
-                snbpHasil.slice(0, 2).map((item, i) => (
-                  <div key={i} className="space-y-1">
-                    <p className="line-clamp-1 text-[13px] text-[#123B70]">
-                      {item.nama_prodi} · {item.ptn}
-                    </p>
-                    <ZoneBadge zona={item.zona || item.status_jalur} />
-                  </div>
-                ))
-              )}
-            </div>
+      <Tabs defaultValue="ringkasan" className="flex flex-col gap-4">
+        <TabsList aria-label="Isi dashboard">
+          <TabsTrigger value="ringkasan">Ringkasan &amp; Alur</TabsTrigger>
+          <TabsTrigger value="zona">Hasil Zona 3 Jalur</TabsTrigger>
+          <TabsTrigger value="grafik">Grafik UTBK &amp; Refleksi</TabsTrigger>
+        </TabsList>
 
-            {/* SNBT */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
-              <div
-                aria-hidden
-                className={cn(
-                  'absolute inset-y-0 left-0 w-1',
-                  getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
-                )}
-              />
-              <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
-              {snbtHasil.length === 0 ? (
-                <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
-              ) : (
-                snbtHasil.map((item, i) => (
-                  <div key={i} className="space-y-1">
-                    <p className="line-clamp-1 text-[13px] text-[#123B70]">
-                      {item.nama_prodi} · {item.ptn}
-                    </p>
-                    <ZoneBadge zona={item.zona || item.status_jalur} />
-                  </div>
-                ))
-              )}
-            </div>
-
-            {/* Mandiri */}
-            <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
-              <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
-              <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
-              {mandiriHasil.length === 0 ? (
-                <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
-              ) : (
-                mandiriHasil.slice(0, 2).map((m, i) => (
-                  <div key={i} className="space-y-1">
-                    <p className="line-clamp-1 text-[13px] text-[#123B70]">
-                      {m.nama_prodi} · {m.ptn}
-                    </p>
-                    <ZoneBadge zona="Data terbatas" />
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-
-        <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
-          <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
-          <span>
-            Kalau lolos SNBP, kamu tidak bisa ikut SNBT dan Mandiri PTN.
-          </span>
-        </div>
-      </article>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Kartu Progres Target PTN */}
-        <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
-          <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-            Progres persiapan
-          </h2>
-
-          <div className="flex items-center gap-5">
-            <div className="relative size-[108px] shrink-0">
-              <svg className="size-full -rotate-90" viewBox="0 0 112 112" aria-hidden>
-                <circle
-                  cx="56"
-                  cy="56"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="#D5DEE9"
-                  strokeWidth="10"
-                />
-                <circle
-                  cx="56"
-                  cy="56"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="#0277CF"
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  strokeDasharray={ringCirc}
-                  strokeDashoffset={ringOffset}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
-                <span className="text-[22px] font-bold text-[#123B70] tabular-nums">
-                  {persenProgres}%
-                </span>
-                <span className="text-[11px] font-medium text-[#475569]">
-                  langkah dasar
-                </span>
-              </div>
-            </div>
-
-            <ul className="flex-1 space-y-2.5 text-[13px]">
-              {progresItems.map((item) => (
-                <li key={item.label} className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-[#123B70]">
-                    <span
-                      className={cn(
-                        'size-2 shrink-0 rounded-full',
-                        item.selesai ? 'bg-[#0277CF]' : 'bg-[#8E8E8E]'
-                      )}
-                    />
-                    {item.label}
-                  </span>
-                  {item.selesai ? (
-                    <span className="font-semibold text-[#0266B0]">{item.status}</span>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className="font-semibold text-[#475569] underline decoration-[#8E8E8E] underline-offset-2 hover:text-[#0277CF]"
-                    >
-                      {item.status}
-                    </Link>
-                  )}
+        <TabsContent value="ringkasan" className="ux-fade-up flex flex-col gap-4">
+          {/* Alur 5 langkah */}
+          <nav
+            aria-labelledby="judul-alur"
+            className="rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6"
+          >
+            <h2 id="judul-alur" className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+              Alur 5 Langkah UniPath
+            </h2>
+            <p className="mt-0.5 text-[13px] leading-[19px] text-[#475569]">
+              Ikuti berurutan. Setiap habis tryout, perbarui nilaimu lalu mulai lagi dari langkah 1.
+            </p>
+            <ol className="mt-3 flex flex-wrap items-center gap-2">
+              {ALUR_LANGKAH.map((item, i) => (
+                <li key={item.href} className="flex items-center gap-2">
+                  <Link
+                    href={item.href}
+                    className="inline-flex items-center gap-2 rounded-[10px] border border-[#D5DEE9] bg-[#F7FAFD] py-2 pr-3 pl-2 text-[13px] font-semibold text-[#123B70] transition-all duration-200 ease-out active:scale-[0.99] hover:border-[#028DEE] hover:bg-[#E8F4FF]"
+                  >
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#0277CF] text-[11px] text-white tabular-nums">
+                      {i + 1}
+                    </span>
+                    {item.nama}
+                  </Link>
+                  <ChevronRight className="size-4 shrink-0 text-[#8E8E8E]" aria-hidden />
                 </li>
               ))}
-            </ul>
-          </div>
-
-          <div className="border-t border-[#D5DEE9] pt-3">
-            <Link href="/roadmap" className="font-semibold text-[#0277CF] hover:underline">
-              Progres roadmap
-            </Link>
-            <p className="mt-1 text-sm text-[#475569]">
-              {roadmapSteps.length > 0
-                ? `${jumlahRoadmapSelesai} dari ${roadmapSteps.length} langkah ditandai selesai.`
-                : roadmapLoading ? 'Memuat langkah roadmap…' : 'Data langkah roadmap terbatas.'}
-            </p>
-          </div>
-        </article>
-
-        {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
-        <article className="flex flex-col gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-                Refleksi singkat
-              </h2>
-              <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0266B0]">
-                Sesudah
-              </span>
-            </div>
-            <p className="text-[13px] leading-[19px] text-[#475569]">
-              {ciSesudah
-                ? 'Catatan terakhirmu setelah melihat peta zona:'
-                : 'Setelah melihat peta zonamu, seberapa tenang kamu melangkah sekarang?'}
-            </p>
-          </div>
-
-          {ciSesudah && !bukaCheckin && (
-            <dl className="space-y-2.5 text-[13px]">
-              {[
-                ['Kejelasan arah', ciSesudah.kejelasan_arah, LABEL_ARAH],
-                ['Tekanan pilihan', ciSesudah.tekanan_lingkungan, LABEL_TEKANAN],
-                ['Kesiapan melangkah', ciSesudah.kesiapan_memutuskan, LABEL_KESIAPAN],
-              ].map(([label, nilai, teks]) => (
-                <div key={label} className="flex items-center justify-between gap-2">
-                  <dt className="text-[#123B70]">{label}</dt>
-                  <dd className="font-semibold text-[#0266B0] tabular-nums">
-                    {nilai}/5 · {teks[nilai]}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {bukaCheckin ? (
-            <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#D5DEE9] pt-3">
-              {sliderRefleksi.map((item) => (
-                <div key={item.id} className="space-y-1">
-                  <div className="flex items-center justify-between gap-2 text-[12px]">
-                    <label htmlFor={item.id} className="font-medium text-[#123B70]">
-                      {item.label}
-                    </label>
-                    <span className="font-semibold text-[#0266B0]">
-                      {item.value}/5 · {item.teks}
-                    </span>
-                  </div>
-                  <Slider
-                    id={item.id}
-                    min={1}
-                    max={5}
-                    step={1}
-                    value={item.value}
-                    onChange={item.onChange}
-                    ariaLabel={item.label}
-                    ariaValueText={`${item.value} dari 5: ${item.teks}`}
-                  />
-                </div>
-              ))}
-              {ciMsg && <p className="text-[12px] font-medium text-[#1D7347]">{ciMsg}</p>}
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="submit"
-                  disabled={savingCi}
-                  className="flex-1 cursor-pointer rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold text-white transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#0266B0] disabled:opacity-60"
+              <li>
+                <Link
+                  href="/profil"
+                  className="inline-flex items-center gap-2 rounded-[10px] border border-dashed border-[#028DEE] bg-white px-3 py-2 text-[13px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
                 >
-                  {savingCi ? 'Menyimpan…' : 'Simpan refleksi'}
-                </button>
+                  <RotateCcw className="size-4 shrink-0" aria-hidden />
+                  Update Nilai
+                </Link>
+              </li>
+            </ol>
+          </nav>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {/* Refleksi Singkat (Check-in Sesudah dengan Slider) */}
+            <article className="flex flex-col gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                    Refleksi singkat
+                  </h2>
+                  <span className="rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0266B0]">
+                    Sesudah
+                  </span>
+                </div>
+                <p className="text-[13px] leading-[19px] text-[#475569]">
+                  {ciSesudah
+                    ? 'Catatan terakhirmu setelah melihat peta zona:'
+                    : 'Setelah melihat peta zonamu, seberapa tenang kamu melangkah sekarang?'}
+                </p>
+              </div>
+
+              {ciSesudah && !bukaCheckin && (
+                <dl className="space-y-2.5 text-[13px]">
+                  {[
+                    ['Kejelasan arah', ciSesudah.kejelasan_arah, LABEL_ARAH],
+                    ['Tekanan pilihan', ciSesudah.tekanan_lingkungan, LABEL_TEKANAN],
+                    ['Kesiapan melangkah', ciSesudah.kesiapan_memutuskan, LABEL_KESIAPAN],
+                  ].map(([label, nilai, teks]) => (
+                    <div key={label} className="flex items-center justify-between gap-2">
+                      <dt className="text-[#123B70]">{label}</dt>
+                      <dd className="font-semibold text-[#0266B0] tabular-nums">
+                        {nilai}/5 · {teks[nilai]}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {bukaCheckin ? (
+                <form onSubmit={simpanCheckinSesudah} className="space-y-3 border-t border-[#D5DEE9] pt-3">
+                  {sliderRefleksi.map((item) => (
+                    <div key={item.id} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-[12px]">
+                        <label htmlFor={item.id} className="font-medium text-[#123B70]">
+                          {item.label}
+                        </label>
+                        <span className="font-semibold text-[#0266B0]">
+                          {item.value}/5 · {item.teks}
+                        </span>
+                      </div>
+                      <Slider
+                        id={item.id}
+                        min={1}
+                        max={5}
+                        step={1}
+                        value={item.value}
+                        onChange={item.onChange}
+                        ariaLabel={item.label}
+                        ariaValueText={`${item.value} dari 5: ${item.teks}`}
+                      />
+                    </div>
+                  ))}
+                  {ciMsg && <p className="text-[12px] font-medium text-[#1D7347]">{ciMsg}</p>}
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="submit"
+                      disabled={savingCi}
+                      className="flex-1 cursor-pointer rounded-[10px] bg-[#0277CF] px-4 py-2 font-sans text-[13px] font-semibold text-white transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#0266B0] disabled:opacity-60"
+                    >
+                      {savingCi ? 'Menyimpan…' : 'Simpan refleksi'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBukaCheckin(false)}
+                      className="cursor-pointer rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] transition-all duration-200 ease-out active:scale-[0.99] hover:text-[#123B70]"
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </form>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => setBukaCheckin(false)}
-                  className="cursor-pointer rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] font-medium text-[#475569] transition-all duration-200 ease-out active:scale-[0.99] hover:text-[#123B70]"
+                  onClick={() => setBukaCheckin(true)}
+                  className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
                 >
-                  Tutup
+                  {ciSesudah ? 'Perbarui refleksi' : 'Isi refleksi sekarang'}
                 </button>
-              </div>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setBukaCheckin(true)}
-              className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
-            >
-              {ciSesudah ? 'Perbarui refleksi' : 'Isi refleksi sekarang'}
-            </button>
-          )}
-        </article>
-      </div>
+              )}
+            </article>
 
-      {/* Bento Baris 3: Radar 7 Subtes (7) & Tren Check-in (5) */}
-      {adaAnalitik && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <p className="text-[14px] leading-[21px] text-[#475569] lg:col-span-12">
-            Cek subtes yang perlu kamu latih dan perubahan perasaanmu sejauh ini.
-          </p>
-          <div className="lg:col-span-7">
-            <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
-          </div>
-          <div className="lg:col-span-5">
-            <CheckinTrendChart checkins={checkins} />
-          </div>
-        </div>
-      )}
-
-      {/* Kartu Arahan Pathy & Insight */}
-      <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
-        <div className="flex flex-col items-start gap-3 rounded-[12px] border border-[#F5B731]/70 bg-[#FFF7DF] px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Image
-              src="/images/pathy/ikon-semangat.svg"
-              alt="Maskot Pathy UniPath"
-              width={253}
-              height={232}
-              unoptimized
-              className="h-12 w-auto shrink-0"
-            />
-            <div className="min-w-0">
-              <p className="text-[14px] font-bold text-[#123B70] dark:text-[#123B70]">
-                Semangat, {namaSiswa}!
-              </p>
-              <p className="text-[13px] leading-[19px] text-[#475569] dark:text-[#475569]">
-                {hasilZona
-                  ? 'Perkiraan zonamu sudah tersimpan. Lanjut ke roadmap atau coba simulasi.'
-                  : 'Isi nilai dan pilih sampai 6 prodi untuk melihat perkiraan zonamu.'}
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/konsul"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-3.5 py-2 font-sans text-[13px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
-          >
-            <Sparkles className="size-3.5" aria-hidden />
-            <span>Tanya Bot Konsul</span>
-          </Link>
-        </div>
-
-        <ul className="space-y-2.5 text-[13.5px] leading-[20px] text-[#123B70]">
-          <li className="flex items-start gap-2.5">
-            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E6F4EC] text-[#1D7347]">
-              <TrendingUp className="size-3.5" aria-hidden />
-            </span>
-            <span>
-              {targetUtama
-                ? `Target utamamu: ${targetUtama.nama_prodi} · ${targetUtama.ptn}. Habis tryout? Perbarui skormu.`
-                : 'Pilih sampai 6 prodi incaran untuk melihat perkiraan zonanya.'}
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#FDEEE4] text-[#A84B14]">
-              <AlertTriangle className="size-3.5" aria-hidden />
-            </span>
-            <span>
-              Simpan minimal 1 prodi zona Aman atau Realistis di Rencana B sebagai cadangan.
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[#E8F4FF] text-[#0277CF]">
-              <CalendarClock className="size-3.5" aria-hidden />
-            </span>
-            <span>
-              Cek jadwal dan berkas tiap jalur di Roadmap.
-            </span>
-          </li>
-        </ul>
-      </article>
-      {/* Pintasan siswa */}
-      <div className="space-y-3">
-        <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
-          Strategi dan berbagi
-        </h2>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {langkahBerikutnya.map((item) => {
-            const { Icon } = item;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="ux-hover-lift flex items-center gap-3 rounded-[16px] border border-[#CBD5E1] bg-white p-4 shadow-[0_1px_3px_rgba(18,59,112,0.06)] active:scale-[0.99] hover:border-[#028DEE]"
-              >
+            <article className="flex flex-col gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
+              <div className="flex items-center gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#E8F4FF] text-[#0277CF]">
-                  <Icon className="size-5" aria-hidden />
+                  <MessagesSquare className="size-5" aria-hidden />
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[14.5px] leading-[20px] font-semibold text-[#123B70]">
-                    {item.judul}
-                  </p>
-                  <p className="mt-0.5 text-[13px] leading-[18px] text-[#475569]">
-                    {item.desc}
-                  </p>
-                </div>
-                <ChevronRight className="size-[18px] shrink-0 text-[#475569]" aria-hidden />
+                <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                  Bahas bareng Guru BK
+                </h2>
+              </div>
+              <p className="text-[13px] leading-[19px] text-[#475569]">
+                Zona di sini hanya perkiraan. Guru BK bisa membantumu mengecek syarat dan berkas. Coba tanyakan:
+              </p>
+              <ul className="list-disc space-y-1.5 pl-5 text-[13.5px] leading-[20px] text-[#123B70]">
+                <li>Apakah aku masuk daftar siswa eligible SNBP di sekolah?</li>
+                <li>Apakah susunan pilihan prodiku sudah sesuai aturan jalurnya?</li>
+                <li>Berkas apa yang perlu kuminta dari sekolah?</li>
+              </ul>
+              <Link
+                href="/portofolio"
+                className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
+              >
+                Buka pilihan untuk dibahas
+                <ChevronRight className="size-4" aria-hidden />
               </Link>
-            );
-          })}
-        </div>
-      </div>
+            </article>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="zona" className="ux-fade-up">
+          {/* Perkiraan Peluang Terakhir */}
+          <article className="flex flex-col justify-between gap-4 rounded-[16px] border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(18,59,112,0.06)] md:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[17px] leading-[24px] font-bold text-[#123B70]">
+                  Perkiraan peluang terakhir
+                </h2>
+                <p className="mt-1 text-[13px] font-medium text-[#475569]">
+                  {targetUtama
+                    ? `Target utama · ${targetUtama.nama_prodi} · ${targetUtama.ptn}`
+                    : 'Belum ada target prodi'}
+                </p>
+                <p className="text-[12px] text-[#475569]">
+                  Perkiraan · Sumber: SNPMB, peminat 2025 dan daya tampung 2026
+                </p>
+              </div>
+              <Link
+                href="/hasil"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
+              >
+                <span>Lihat hasil zona</span>
+                <ChevronRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+
+            {!hasilZona ? (
+              <div className="rounded-[12px] border border-dashed border-[#D5DEE9] bg-[#F7FAFD] p-5 text-[14px] text-[#475569]">
+                Belum ada perkiraan tersimpan.{' '}
+                <Link href="/pilih-prodi" className="font-semibold text-[#0277CF] underline">
+                  Pilih prodi incaran sekarang
+                </Link>
+                .
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-3">
+                {/* SNBP */}
+                <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
+                  <div
+                    aria-hidden
+                    className={cn(
+                      'absolute inset-y-0 left-0 w-1',
+                      getZoneAccentClass(snbpHasil[0]?.zona || 'Data terbatas')
+                    )}
+                  />
+                  <h3 className="text-[15px] font-bold text-[#123B70]">SNBP</h3>
+                  {snbpHasil.length === 0 ? (
+                    <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
+                  ) : (
+                    snbpHasil.slice(0, 2).map((item, i) => (
+                      <div key={i} className="space-y-1">
+                        <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                          {item.nama_prodi} · {item.ptn}
+                        </p>
+                        <ZoneBadge zona={item.zona || item.status_jalur} />
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* SNBT */}
+                <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
+                  <div
+                    aria-hidden
+                    className={cn(
+                      'absolute inset-y-0 left-0 w-1',
+                      getZoneAccentClass(snbtHasil[0]?.zona || 'Data terbatas')
+                    )}
+                  />
+                  <h3 className="text-[15px] font-bold text-[#123B70]">SNBT</h3>
+                  {snbtHasil.length === 0 ? (
+                    <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
+                  ) : (
+                    snbtHasil.map((item, i) => (
+                      <div key={i} className="space-y-1">
+                        <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                          {item.nama_prodi} · {item.ptn}
+                        </p>
+                        <ZoneBadge zona={item.zona || item.status_jalur} />
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Mandiri */}
+                <div className="relative flex flex-col gap-2 overflow-hidden rounded-[12px] border border-[#D5DEE9] bg-[#F7FAFD] p-4 pl-5">
+                  <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-[#555D6B]" />
+                  <h3 className="text-[15px] font-bold text-[#123B70]">Mandiri</h3>
+                  {mandiriHasil.length === 0 ? (
+                    <p className="text-[13px] text-[#475569]">Belum ada pilihan.</p>
+                  ) : (
+                    mandiriHasil.slice(0, 2).map((m, i) => (
+                      <div key={i} className="space-y-1">
+                        <p className="line-clamp-1 text-[13px] text-[#123B70]">
+                          {m.nama_prodi} · {m.ptn}
+                        </p>
+                        <ZoneBadge zona="Data terbatas" />
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-start gap-2.5 rounded-[10px] bg-[#E8F1FA] px-3.5 py-2 text-[12.5px] leading-[18px] text-[#123B70]">
+              <Info className="mt-0.5 size-4 shrink-0 text-[#0277CF]" aria-hidden />
+              <span>
+                Kalau lolos SNBP, kamu tidak bisa ikut SNBT dan Mandiri PTN.
+              </span>
+            </div>
+          </article>
+        </TabsContent>
+
+        <TabsContent value="grafik" className="ux-fade-up">
+          {adaAnalitik ? (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <p className="text-[14px] leading-[21px] text-[#475569] lg:col-span-12">
+                Cek subtes yang perlu kamu latih dan perubahan perasaanmu sejauh ini.
+              </p>
+              <div className="lg:col-span-7">
+                <RadarSubtesUtbk subtes7={profile?.utbk_snbt?.subtes_7} />
+              </div>
+              <div className="lg:col-span-5">
+                <CheckinTrendChart checkins={checkins} />
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-[16px] border border-dashed border-[#CBD5E1] bg-white p-6 text-[14px] leading-[21px] text-[#475569]">
+              Grafik muncul setelah kamu mengisi skor tryout atau refleksi.{' '}
+              <Link href="/profil" className="font-semibold text-[#0277CF] underline">
+                Isi skor tryout
+              </Link>
+              .
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -57,7 +57,7 @@ const SISWA_SIDEBAR = [
 
 export default function SiswaNav({ children }) {
   const pathname = usePathname();
-  const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const menuRef = useRef(null);
   const { user, portfolio } = useSiswaData();
   const profilAktif =
     pathname === '/pengaturan' ||
@@ -94,18 +94,18 @@ export default function SiswaNav({ children }) {
     );
   }
 
-  function renderNavItems(onNavigate) {
+  function renderNavItems() {
     return SISWA_SIDEBAR.map((grup) => (
       <div key={grup.judul} className="flex flex-col gap-1">
         <p className="px-3 pb-0.5 text-[11px] font-semibold tracking-[0.06em] text-[#8FA9CC] uppercase">
           {grup.judul}
         </p>
-        {grup.items.map((item) => renderNavItem(item, onNavigate))}
+        {grup.items.map(renderNavItem)}
       </div>
     ));
   }
 
-  function renderNavItem(item, onNavigate) {
+  function renderNavItem(item) {
     const targetPath = item.href.split('#')[0];
     const hasHash = item.href.includes('#');
     const aktif =
@@ -119,7 +119,6 @@ export default function SiswaNav({ children }) {
       <Link
         key={item.href}
         href={item.href}
-        onClick={onNavigate}
         aria-current={aktif ? 'page' : undefined}
         className={cn(
           'flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-[15px] leading-[22px] transition-colors',
@@ -134,6 +133,37 @@ export default function SiswaNav({ children }) {
     );
   }
 
+  function renderKartuAkun() {
+    return (
+      <Link
+        href="/profil-akun"
+        aria-current={profilAktif ? 'page' : undefined}
+        className={cn(
+          'flex items-center gap-3 rounded-[10px] px-2.5 py-2 transition-colors',
+          profilAktif
+            ? 'bg-[#0277CF] text-white'
+            : 'bg-white/5 text-[#C9D9EE] hover:bg-white/10 hover:text-white'
+        )}
+      >
+        <img
+          src={avatarSrc}
+          alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
+          width={38}
+          height={38}
+          className="size-9.5 shrink-0 rounded-full border border-white/25 bg-[#F7FAFD] object-cover"
+        />
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-semibold text-white">
+            {user?.username || 'Akun siswa'}
+          </p>
+          <p className="truncate text-[12px] text-[#C9D9EE]">
+            Profil &amp; Pengaturan
+          </p>
+        </div>
+      </Link>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-[#F7FAFD] lg:h-dvh lg:min-h-0 lg:flex-none lg:overflow-hidden">
       {/* Mobile & Tablet Topbar */}
@@ -142,55 +172,45 @@ export default function SiswaNav({ children }) {
           <Wordmark href="/dashboard" imgClassName="h-9 md:h-10" />
           <button
             type="button"
-            aria-expanded={menuTerbuka}
-            aria-label={menuTerbuka ? 'Tutup menu siswa' : 'Buka menu siswa'}
-            onClick={() => setMenuTerbuka((v) => !v)}
-            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
+            aria-haspopup="dialog"
+            onClick={() => menuRef.current?.showModal()}
+            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0277CF] transition-colors hover:bg-[#E8F4FF]"
           >
-            {menuTerbuka ? (
-              <X className="size-4" aria-hidden />
-            ) : (
-              <Menu className="size-4" aria-hidden />
-            )}
+            <Menu className="size-4" aria-hidden />
             <span>Menu</span>
           </button>
         </div>
-
-        {menuTerbuka && (
-          <div className="ux-drawer-in border-t border-[#123B70]/20 bg-[#123B70] px-4 py-4 shadow-lg">
-            <nav aria-label="Navigasi siswa mobile" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {renderNavItems(() => setMenuTerbuka(false))}
-            </nav>
-            <div className="mt-3 border-t border-white/15 pt-3">
-              <Link
-                href="/profil-akun"
-                onClick={() => setMenuTerbuka(false)}
-                aria-current={profilAktif ? 'page' : undefined}
-                className={cn(
-                  'flex items-center gap-3 rounded-[10px] px-3 py-2 transition-colors',
-                  profilAktif ? 'bg-[#0277CF] text-white' : 'bg-white/5 text-[#C9D9EE] hover:bg-white/10 hover:text-white'
-                )}
-              >
-                <img
-                  src={avatarSrc}
-                  alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
-                  width={36}
-                  height={36}
-                  className="size-9 shrink-0 rounded-full border border-white/25 bg-[#F7FAFD] object-cover"
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-semibold text-white">
-                    {user?.username || 'Akun siswa'}
-                  </p>
-                  <p className="truncate text-[12px] text-[#C9D9EE]">
-                    Profil &amp; Pengaturan
-                  </p>
-                </div>
-              </Link>
-            </div>
-          </div>
-        )}
       </header>
+
+      {/* <dialog> bawaan browser: fokus terkunci di drawer, Escape menutup, fokus kembali ke tombol.
+          Di luar <header> karena backdrop-blur di sana mengubah acuan posisi fixed. */}
+      <dialog
+        ref={menuRef}
+        aria-label="Menu siswa"
+        onClick={(e) => {
+          // Klik backdrop terbaca sebagai klik pada <dialog> itu sendiri
+          if (e.target === e.currentTarget || e.target.closest('a, [data-tutup]')) e.currentTarget.close();
+        }}
+        className="ux-slide-over fixed inset-y-0 right-0 left-auto z-50 m-0 h-dvh max-h-none w-[290px] max-w-[85vw] overflow-y-auto overscroll-contain border-0 bg-[#123B70] p-0 shadow-2xl backdrop:bg-[#0B1F3A]/45 backdrop:backdrop-blur-[2px]"
+      >
+        <div className="flex min-h-full flex-col gap-5 px-4 py-4">
+          <div className="flex items-center justify-between gap-3">
+            <Wordmark href="/dashboard" variant="dark" imgClassName="h-9" />
+            <button
+              type="button"
+              aria-label="Tutup menu siswa"
+              data-tutup
+              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-[10px] text-white transition-colors hover:bg-white/10"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <nav aria-label="Navigasi siswa mobile" className="flex flex-col gap-4">
+            {renderNavItems()}
+          </nav>
+          <div className="mt-auto border-t border-white/15 pt-4">{renderKartuAkun()}</div>
+        </div>
+      </dialog>
 
       {/* Desktop persistent left sidebar + main content */}
       <div className="flex flex-1 lg:h-full lg:min-h-0 lg:overflow-hidden">
@@ -205,32 +225,7 @@ export default function SiswaNav({ children }) {
             {renderNavItems()}
           </nav>
           <div className="mt-auto border-t border-white/15 pt-4">
-            <Link
-              href="/profil-akun"
-              aria-current={profilAktif ? 'page' : undefined}
-              className={cn(
-                'flex items-center gap-3 rounded-[10px] px-2.5 py-2 transition-colors',
-                profilAktif
-                  ? 'bg-[#0277CF] text-white'
-                  : 'bg-white/5 text-[#C9D9EE] hover:bg-white/10 hover:text-white'
-              )}
-            >
-              <img
-                src={avatarSrc}
-                alt={user?.username ? `Avatar ${user.username}` : 'Avatar profil siswa'}
-                width={38}
-                height={38}
-                className="size-9.5 shrink-0 rounded-full border border-white/25 bg-[#F7FAFD] object-cover"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-[14px] font-semibold text-white">
-                  {user?.username || 'Akun siswa'}
-                </p>
-                <p className="truncate text-[12px] text-[#C9D9EE]">
-                  Profil &amp; Pengaturan
-                </p>
-              </div>
-            </Link>
+            {renderKartuAkun()}
           </div>
         </aside>
 

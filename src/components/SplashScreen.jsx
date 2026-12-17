@@ -3,8 +3,8 @@
 /*
  * Splash screen UniPath. Mengikuti frame Figma "00a Splash screen" (Mobile 390, Tablet 834,
  * Desktop 1440): gradasi biru, tiga lingkaran dekor, logo, maskot Pathy, judul, bilah
- * progres, dan teks status. Geraknya ada di splash-screen.css; komponen ini hanya
- * mengatur kapan splash keluar.
+ * progres, dan teks status. Geraknya ada di splash-screen.css dan globals.css (pegas logo dan
+ * animasi keluar); komponen ini hanya mengatur kapan splash keluar. Klik untuk melewati.
  */
 import { Fragment, useEffect, useEffectEvent, useState } from 'react';
 import Image from 'next/image';
@@ -24,10 +24,10 @@ const DEKOR = [
 const JUDUL = 'Pilih jalur PTN dengan kepala dingin'.split(' ');
 const POSE_MELAMBAI = ['/images/pathy/pathy-halo-melambai-1.svg', '/images/pathy/pathy-halo-melambai-2.svg'];
 
-// Parameter kecepatan splash. 1 = bawaan (total 800 ms), 0.5 = dua kali lebih lambat.
+// Parameter kecepatan splash. 1 = bawaan (total 1550 ms), 0.5 = dua kali lebih lambat.
 export const KECEPATAN_BAWAAN = 1;
-const DASAR_TAMPIL_MS = 600; // lama tampil pada kecepatan 1
-const DASAR_KELUAR_MS = 200; // lama penutupan pada kecepatan 1
+const DASAR_TAMPIL_MS = 1200; // lama tampil pada kecepatan 1
+const DASAR_KELUAR_MS = 350; // lama penutupan pada kecepatan 1
 // Gerak di splash-screen.css dirancang untuk tampil 2400 ms; --tempo memadatkannya ke lama tampil.
 const RANCANGAN_CSS_MS = 2400;
 
@@ -47,18 +47,18 @@ export default function SplashScreen({
   const selesai = useEffectEvent(() => onSelesai?.());
 
   useEffect(() => {
-    const keluar = setTimeout(() => setSedangKeluar(true), durasiMs);
-    const tutup = setTimeout(() => selesai(), durasiMs + durasiKeluarMs);
-    return () => {
-      clearTimeout(keluar);
-      clearTimeout(tutup);
-    };
-  }, [durasiMs, durasiKeluarMs]);
+    const timer = setTimeout(
+      () => (sedangKeluar ? selesai() : setSedangKeluar(true)),
+      sedangKeluar ? durasiKeluarMs : durasiMs
+    );
+    return () => clearTimeout(timer);
+  }, [sedangKeluar, durasiMs, durasiKeluarMs]);
 
   return (
     <div
       data-keluar={sedangKeluar}
-      className="splash relative flex min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
+      onClick={() => setSedangKeluar(true)}
+      className="splash relative flex cursor-pointer min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
       style={{ '--tempo': tempo, '--durasi': `${durasiMs}ms`, '--keluar': `${durasiKeluarMs}ms` }}
     >
       {DEKOR.map((d) => (

@@ -10,6 +10,39 @@ function cacheCdn(res) {
   return res;
 }
 
+const TTL_MS = 60 * 60 * 1000;
+const BATAS_TUNGGU_MS = 8000;
+const memori = new Map();
+
+/**
+ * Cache memori server 1 jam. Saat DB gagal, data terakhir tetap dilayani.
+ * shortcut: perubahan dari admin baru terlihat di API ini setelah TTL habis (sama dengan s-maxage CDN);
+ * kosongkan `memori` dari rute admin bila perlu langsung terlihat.
+ */
+async function dariMemori(kunci, muat) {
+  const tersimpan = memori.get(kunci);
+  if (tersimpan && Date.now() - tersimpan.waktu < TTL_MS) return tersimpan.data;
+
+  let timer;
+  try {
+    const data = await Promise.race([
+      muat(),
+      new Promise((_, tolak) => {
+        timer = setTimeout(() => tolak(new Error("Database tidak menjawab tepat waktu.")), BATAS_TUNGGU_MS);
+      }),
+    ]);
+    // Daftar kosong berarti seed belum jalan; jangan dikunci selama 1 jam.
+    if (data.length > 0) memori.set(kunci, { data, waktu: Date.now() });
+    return data;
+  } catch (err) {
+    if (!tersimpan) throw err;
+    console.error(`[API /prodi GET] Memakai data terakhir untuk ${kunci}:`, err?.message);
+    return tersimpan.data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -21,9 +54,9 @@ export async function GET(request) {
 
     // RoadmapView hanya membaca roadmap; jangan ikut kirim 133 prodi.
     if (includeRoadmap) {
-      return cacheCdn(jsonOk({ roadmap: await getCachedRoadmap() }));
+      return cacheCdn(jsonOk({ roadmap: await dariMemori("roadmap", getCachedRoadmap) }));
     }
-    let list = await getCachedProdiList();
+    let list = await dariMemori("prodi", getCachedProdiList);
 
     if (ptn) {
       list = list.filter((p) => p.ptn.toLowerCase() === ptn.toLowerCase());

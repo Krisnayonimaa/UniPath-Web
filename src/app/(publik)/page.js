@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CountUp, FadeContent, SpotlightCard } from '@/components/ui/reactbits';
 import { BlurText, LogoLoop, Reveal } from '@/components/ui/reveal';
+import { RollingNumber } from '@/components/ui/rolling-number';
 import FaqPemandu from '@/components/publik/FaqPemandu';
 import HeroKerumunanLazy from '@/components/publik/HeroKerumunanLazy';
 import ZoneBadge, { getZoneAccentClass, getZoneSoftClass } from '@/components/siswa/ZoneBadge';
@@ -491,7 +492,7 @@ export default async function LandingPage() {
               className="flex flex-col items-center text-center md:px-6"
             >
               <p className="font-heading text-[40px] leading-none font-bold tracking-tight text-[#123B70] tabular-nums dark:text-[#F7FAFD] md:text-[46px]">
-                <CountUp to={m.to} suffix={m.suffix} duration={1100} delay={idx * 120} />
+                <RollingNumber value={m.to} />
               </p>
               <p className="mt-2 text-[13.5px] font-medium text-[#6B6B6B] dark:text-[#9BB5D6]">
                 {m.label}

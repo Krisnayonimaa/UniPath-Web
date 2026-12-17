@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import ProdiExplorer from '@/components/publik/ProdiExplorer';
-import { KerangkaProdi, ProdiGagalMuat } from '@/components/publik/ProdiStatusMuat';
+import { KerangkaProdi } from '@/components/publik/ProdiStatusMuat';
 import { ambilProdiSaatRequest } from '@/lib/prodi-data';
 
 export const metadata = {
@@ -10,8 +10,8 @@ export const metadata = {
 };
 
 async function DaftarProdi() {
-  const prodi = await ambilProdiSaatRequest('/prodi');
-  return prodi ? <ProdiExplorer initialData={prodi} /> : <ProdiGagalMuat />;
+  // null saat DB gagal: ProdiExplorer mencoba ulang lewat /api/prodi dan menyediakan tombol muat ulang
+  return <ProdiExplorer initialData={await ambilProdiSaatRequest('/prodi')} />;
 }
 
 export default function ProdiPublikPage() {
