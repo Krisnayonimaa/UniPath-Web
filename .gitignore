@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# berkas lokal perkakas editor/agent (tidak masuk repo)
+/AGENTS.md
+/CLAUDE.md
+/CLAUDE.local.md
+/GEMINI.md
+/.claude/
+/graphify-out/
+/.playwright-mcp/

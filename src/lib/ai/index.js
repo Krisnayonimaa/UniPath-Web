@@ -90,7 +90,7 @@ function sanitizeAttachment(lampiran) {
     nama,
     tipe: String(lampiran.tipe || "application/octet-stream").slice(0, 120),
     ukuran: Number(lampiran.ukuran || 0),
-    // Isi gambar (data_url) sengaja dibuang: foto rapor/kartu memuat nama & NISN (AGENTS.md aturan 7).
+    // Isi gambar (data_url) sengaja dibuang: foto rapor/kartu memuat nama & NISN (aturan privasi 7, docs/ATURAN_KERJA.md).
     is_image: Boolean(lampiran.is_image),
     teks_ekstrak: teksEkstrak || undefined,
   };
@@ -115,7 +115,7 @@ function orderTiersForRouting(tiers, complexity, smartRouting) {
  * Pesan user dikirim sebagai teks biasa (bukan JSON berisi seluruh data siswa) agar model
  * menanggapi pertanyaannya, bukan memuntahkan konteks. Lampiran ditulis sebagai catatan singkat.
  */
-// Angka di jawaban model wajib ada di DATA SISWA, JUKNIS_2027, atau pesan siswa (aturan 6 & 8 AGENTS.md).
+// Angka di jawaban model wajib ada di DATA SISWA, JUKNIS_2027, atau pesan siswa (aturan 6 & 8, docs/ATURAN_KERJA.md).
 const POLA_ANGKA = /(?<![\p{L}\d])\d+(?:[.,]\d+)*(?![\p{L}\d])/gu;
 const TAHUN_RESMI = new Set(["2025", "2026", "2027"]);
 // Angka urutan, bukan klaim statistik: "pilihan 2", "Babak 3", "langkah 1", "semester 5".

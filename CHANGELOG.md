@@ -2,6 +2,12 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-17 · satria/rapikan-repo
+
+- **Hapus** — Artefak kerja lokal dan perkakas editor dari repo: `.claude/launch.json`, `graphify-out/` (884 KB), `plan.md`, `rulebook.md`, dan `public/images/siswa/` (20 SVG lama yang tidak dipakai kode; hero memakai `siswa-v2`, aslinya tetap di riwayat git `9ed68ce`). Pola berkas ini masuk `.gitignore`.
+- **Ubah** — `AGENTS.md` dipindah ke `docs/ATURAN_KERJA.md` tanpa blok aturan Next.js; `next.config.mjs` memakai `agentRules: false` agar `next dev` tidak membuat ulang berkas itu. Rujukan di `README.md`, `TASKS.md`, komentar `src/lib/ai/index.js`, dan test ikut diperbarui.
+- **Perbaiki** — Dokumen dan komentar yang masih menyebut VPS (`docs/DEPLOY.md`, `ARCHITECTURE.md`, `DATABASE.md`, `PLAN-100-PSI.md`, `quota-guard.js`, `must-fix.test.js`) kini sesuai produksi Vercel; rujukan mati ke `docs/HERO_AUDIT.md`, `siswa-v2/grounded/`, dan `figma-sheet.svg` di `docs/system_Design.md` dan `TASKS.md` dibuang.
+
 ## 2026-12-17 · main
 
 - **Ubah** — Hero memakai 20 SVG final Figma yang transparan dengan prefix ID s01–s20; mata siswa-18 dipulihkan dari bentuk mata siswa-17. Aset asli tetap utuh. Perubahan komponen hanya mengganti path /images/siswa/ menjadi /images/siswa-v2/; animasi, CSS, tata letak, struktur komponen, dan logika bawaan tetap sama.
@@ -38,7 +44,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 - **Hapus** — Parameter `kecepatan`/`--tempo` splash dan override splash di `globals.css` (logo memantul 520 ms dan aturan keluar) yang menimpa ritme di atas.
 - **Perbaiki** — Seed avatar Inkfolk lama yang diturunkan dari `username` dimigrasi ke seed netral (`scripts/migrate-legacy-avatars.mjs`, sudah dijalankan di database production), dan fallback `username` sebagai seed avatar dihapus dari API akun, masuk, profil, `PengaturanAkun`, dan `SiswaNav` (`b9cc9bc`).
 
-## 2026-12-17 · codex/performa-katalog
+## 2026-12-17 · performa-katalog
 
 - **Perbaiki** — Hero tidak lagi membuat clone/pencerminan, bobbing, atau lompatan. Kini enam karakter unik desktop/tiga ponsel berganti per halaman dan telapak menempel divider. Dua puluh master Figma dan SVG badan penuh memakai rig semantik; mata peci dan siswa 17 dipulihkan, lengan/sleeve 03/14/15 dibersihkan, siswa udeng memakai kamen. Gerak Motion hanya pada tubuh atas/kepala/mata, dengan reduced motion dan ID SVG per instance.
 
@@ -50,7 +56,7 @@ Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **U
 
 - **Perbaiki** — Rencana B menerima daftar prodi dari server seperti Pilih prodi dan Bandingkan, tidak lagi mengambilnya di browser. `ensureProdi` dihapus dari `SiswaDataProvider`, dan tes `prodi-perf` kini juga menjaga `/rencana-b`.
 
-## 2026-12-16 · codex/performa-katalog
+## 2026-12-16 · performa-katalog
 
 - **Ubah** — Progres roadmap tersimpan di akun (`Profile.roadmap_selesai`) lewat `PUT /api/profile`; progres lama di localStorage dipindahkan otomatis sekali. Dashboard menampilkan langkah roadmap berikutnya sesuai jalur dan PTN pilihan.
 - **Perbaiki** — Tombol Tanya Bot Konsul berhenti di atas footer, kartu Refleksi singkat terisi rincian skor, dan menu aktif di beranda mengikuti seksi yang dilihat.

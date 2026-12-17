@@ -42,7 +42,7 @@ test("Must 4: login pakai IP x-real-ip dari proxy + email; daftar memakai rate l
   assert.ok(daftar.includes("checkRateLimit(`daftar:${email}`"));
   const req = (h) => ({ headers: new Headers(h) });
   assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6", "x-real-ip": "1.2.3.4" })), "1.2.3.4");
-  // Produksi di VPS: header Vercel bisa dipalsukan klien, jadi tidak dipercaya.
+  // Hanya x-real-ip (diisi proxy/Vercel) yang dipercaya; x-vercel-forwarded-for dan XFF dari klien diabaikan.
   assert.equal(getClientIp(req({ "x-vercel-forwarded-for": "6.6.6.6, 5.5.5.5" })), "anon");
   assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6" })), "anon");
 });

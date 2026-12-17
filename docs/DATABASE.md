@@ -75,7 +75,7 @@ Rentang yang divalidasi:
 8. **Indeks.**
    - Unik: `users.email`, `profiles.user_id`, `share_links.token_acak`.
    - Pencarian: `prodi.ptn` dan `prodi.nama_prodi`.
-9. **Koneksi.** `MONGODB_URI` hanya di environment server. Akses jaringan Atlas dibatasi ke IP VPS.
+9. **Koneksi.** `MONGODB_URI` hanya di environment server. Fungsi Vercel tidak memakai IP tetap, jadi Network Access Atlas tidak dibatasi ke satu IP; lindungi dengan user database berhak minimum dan kata sandi kuat.
 
 ## 4. Data awal
 

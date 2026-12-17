@@ -11,9 +11,9 @@
 | Validasi | Zod (klien dan server) |
 | Auth | bcrypt, sesi lewat cookie httpOnly |
 | AI | Model AI free tier, dipanggil hanya dari server, dengan fallback template |
-| Penerapan | VPS, Docker Compose, Nginx Proxy Manager (HTTPS) |
+| Penerapan | Vercel (region `sin1`, HTTPS bawaan); `Dockerfile` dan `docker-compose.yml` tersedia sebagai cadangan |
 
-Satu repo, satu proyek Next.js, satu container aplikasi. Alasannya: tim kecil dan waktu 4 minggu.
+Satu repo, satu proyek Next.js, satu proyek Vercel. Alasannya: tim kecil dan waktu 4 minggu.
 
 ## 2. Struktur folder
 

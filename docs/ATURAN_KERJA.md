@@ -1,6 +1,6 @@
-# AGENTS.md — Aturan main UniPath
+# ATURAN_KERJA.md — Aturan main UniPath
 
-Berkas ini dibaca pertama oleh manusia dan AI sebelum mengubah kode. Isinya konteks global dan aturan kerja. Rincian ada di folder `docs/`.
+Berkas ini dibaca pertama sebelum mengubah kode. Isinya konteks global dan aturan kerja. Rincian ada di folder `docs/`.
 
 ## Konteks proyek
 
@@ -8,7 +8,7 @@ Berkas ini dibaca pertama oleh manusia dan AI sebelum mengubah kode. Isinya kont
 - **Lomba:** TECHCOMFEST 2027, Web Application Competition, Sub-Tema 3: *Smart Lifestyle & Digital Wellbeing*.
 - **Tim:** Krisna (frontend), Satria (backend dan frontend), Dika (UI/UX dan pengujian).
 - **Batas pengumpulan karya:** 18 Desember 2026, 23.59 WIB. Bekukan fitur 9 Desember 2026.
-- **Demo VPS:** `http://157.20.96.193:3000/`.
+- **Produksi:** https://unipath-gules.vercel.app
 
 ## Peta dokumen
 
@@ -41,13 +41,3 @@ Sumber riset dan desain (di luar repo): folder kerja tim `data-techcomfest27` (`
 9. **Bahasa yang menenangkan.** Tidak ada kata diagnosis, gangguan, atau klaim klinis. Zona menantang tidak boleh terasa seperti vonis gagal.
 10. **Rahasia.** Jangan commit `.env`, kunci API, atau string koneksi MongoDB. Simpan di environment server (`docs/DEPLOY.md`).
 11. **Kode yang dibantu AI.** Penulis commit harus memahami dan bisa menjelaskan kode itu ke juri.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

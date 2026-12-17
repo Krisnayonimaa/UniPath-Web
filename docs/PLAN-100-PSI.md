@@ -48,7 +48,7 @@ Catatan penting: Lighthouse lokal dengan GPU aktif memberi TBT desktop 0 ms, sed
 1. **Angka final hanya dari PSI pada URL deploy Vercel** (preview atau produksi), bukan localhost.
 2. Setiap fase: push branch → tunggu preview URL → tes PSI di preview → baru lanjut/merge.
 3. **3 run mobile + 3 run desktop.** Selesai = median 100 dan tidak ada run < 97.
-4. Alat bantu lokal tanpa dependensi baru (AGENTS.md no. 4): `npx -y lighthouse@13 <url>` atau script `scripts/cek-performa.mjs`. Tidak menambah `@lhci/cli` sebagai devDependency.
+4. Alat bantu lokal tanpa dependensi baru (`docs/ATURAN_KERJA.md` no. 4): `npx -y lighthouse@13 <url>` atau script `scripts/cek-performa.mjs`. Tidak menambah `@lhci/cli` sebagai devDependency.
 5. Simpan JSON + screenshot ke `docs/performa/` untuk lampiran lomba.
 
 ## 4. Fase kerja
@@ -131,6 +131,6 @@ Koordinasi merge: ada 4 branch aktif Satria (`perbaikan-navigasi`, `perbaikan-re
 - [ ] TBT ≤ 50 ms, LCP ≤ 1,2 s, CLS 0, SI ≤ 1,4 s
 - [ ] Tidak ada long task > 50 ms setelah halaman idle
 - [ ] axe 0 violation, mode gelap lolos
-- [ ] `npm run build` bersih, demo VPS dan produksi tetap jalan
+- [ ] `npm run build` bersih, produksi tetap jalan
 - [ ] `docs/PERFORMA.md`, `TASKS.md`, `CHANGELOG.md` diperbarui
 - [ ] Angka rute lain (`/prodi`, `/masuk`, `/daftar`, `/privasi`) terdokumentasi

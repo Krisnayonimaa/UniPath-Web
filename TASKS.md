@@ -11,7 +11,7 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 - [x] Setup Next.js, JavaScript, Tailwind (Krisna)
 - [x] Pasang shadcn/ui: komponen tombol dan kartu (Krisna)
 - [x] Uji grafik Recharts dengan data dummy (Krisna)
-- [x] Struktur dokumen proyek: `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `docs/` (Satria, 25 Nov)
+- [x] Struktur dokumen proyek: `AGENTS.md` (kini `docs/ATURAN_KERJA.md`), `TASKS.md`, `CHANGELOG.md`, `docs/` (Satria, 25 Nov)
 - [x] Tanya panitia: apakah library komponen (shadcn/ui) termasuk "template" yang dilarang — dibolehkan asal tidak langsung comot (Semua)
 - [x] Perbaiki `README.md` (saat ini UTF-16 dan hanya judul) (Satria)
 - [x] `src/app/layout.js`: judul "UniPath", `lang="id"` (Krisna, dikerjakan Satria, 25 Nov)
@@ -21,7 +21,7 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 - [x] Audit akhir 20 karakter Figma termasuk mata siswa-18; ekspor SVG transparan dengan prefix ID unik ke siswa-v2 dan hanya ganti path aset HeroKerumunan tanpa mengubah animasi, CSS, tata letak, atau logika (17 Des).
 
-- [x] Refactor hero dan 20 master Figma menjadi badan penuh tanpa clone, pisahkan rig, perbaiki mata/lengan/kamen, dan ukur baseline 0 px pada desktop/ponsel (17 Des; bukti di docs/HERO_AUDIT.md).
+- [x] Refactor hero dan 20 master Figma menjadi badan penuh tanpa clone, pisahkan rig, perbaiki mata/lengan/kamen, dan ukur baseline 0 px pada desktop/ponsel (17 Des; kemudian dibatalkan, lihat butir berikut).
 
 - [x] Batalkan rig dan seluruh geometri buatan siswa-v2; salin kembali 20 aset asli, terapkan fill/pattern-only, bersihkan hidung tambahan, bandingkan 20 pasangan asli-v2, dan bangun ulang figma-sheet (17 Des).
 

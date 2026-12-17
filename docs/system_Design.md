@@ -99,24 +99,20 @@ Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.
 
 ### E. Aset SVG (`public/images/`)
 
-| `public/images/siswa-v2/grounded/siswa-01..20.svg` | Aset hero badan penuh dari 20 master Figma unik. ViewBox bersama 0 0 240 527.6943359375, telapak pada batas bawah tanpa padding. Rig semantik head/eyes/torso/arm-left/arm-right/legs/shoes; ID diberi namespace saat dipakai inline. `HeroStudent.jsx` dan `hero-student-assets.js` merender enam siswa desktop/tiga ponsel per halaman, tanpa clone/pencerminan. Audit: `docs/HERO_AUDIT.md`. |
-
-
 | Berkas | Fungsi / Pemakaian |
 |---|---|
 | `public/images/logo-unipath.svg` | Wordmark mode terang (`SiteHeader`, `SiswaNav` mobile) |
 | `public/images/logo-unipath3.svg` | Wordmark mode gelap (`SiswaNav` sidebar `#123B70`, `AdminDashboard` sidebar) |
 | `public/images/pathy/pathy-*.svg` | Maskot Pathy gaya boneka rajut, 44 pose dan gerak, latar transparan, 300×310 (Figma: `maskot/Pathy rajut`). `pathy-halo-melambai-1/2.svg` dipakai `SplashScreen.jsx` |
 | `public/images/pathy/ikon-*.svg` | Pathy potongan rapat untuk ukuran kecil: kartu tips, drawer konsul, masuk, dan kerumunan beranda |
-| `public/images/siswa-v2/siswa-01..20.svg` | Refactor fill-only, 17 Desember 2026. Sumber mutlak: salinan asli `public/images/siswa/siswa-01..20.svg`. Tidak ada koordinat baru, perubahan stroke, penambahan anatomi, atau perubahan viewBox; format setengah badan dan crop bawaan dipertahankan. Hanya fill/pattern seragam dan penghapusan garis hidung tambahan pada 01,03–12,15–20. Pada 01,05,07,12,17 hidung berada dalam path gabungan: hanya subpath hidung dihapus, koordinat telinga/senyum lainnya identik. Skin: harian 01,03,09,12,15,20; batik 02,10,17,19; pramuka 04,11; almamater 06,13; kotak-kotak 07,14; olahraga 05,16; upacara 08; PDH 18. Pattern unik per file (`batik-sXX`, `plaid-sXX`), tanpa path baru. Kulit, rambut, udeng, kacamata, dan aksesori asli tetap; hijab hanya putih/abu. Tidak menambahkan bawahan yang tidak tersedia pada sumber. URL versi `?v=fill-only-20261217`. |
-| `public/images/siswa-v2/figma-sheet.svg` | Grid 20 ekspor badan penuh aktif; grup siswa-01..20 dengan namespace ID. |
+| `public/images/siswa-v2/siswa-01..20.svg` | Refactor fill-only, 17 Desember 2026. Sumber: salinan asli `public/images/siswa/siswa-01..20.svg` (dihapus dari repo 17 Desember 2026, tetap ada di riwayat git commit `9ed68ce`). Tidak ada koordinat baru, perubahan stroke, penambahan anatomi, atau perubahan viewBox; format setengah badan dan crop bawaan dipertahankan. Hanya fill/pattern seragam dan penghapusan garis hidung tambahan pada 01,03–12,15–20. Pada 01,05,07,12,17 hidung berada dalam path gabungan: hanya subpath hidung dihapus, koordinat telinga/senyum lainnya identik. Skin: harian 01,03,09,12,15,20; batik 02,10,17,19; pramuka 04,11; almamater 06,13; kotak-kotak 07,14; olahraga 05,16; upacara 08; PDH 18. Pattern unik per file (`batik-sXX`, `plaid-sXX`), tanpa path baru. Kulit, rambut, udeng, kacamata, dan aksesori asli tetap; hijab hanya putih/abu. Tidak menambahkan bawahan yang tidak tersedia pada sumber. URL versi `?v=fill-only-20261217`. |
 | `public/images/pathy/pathy-rayakan.svg` | Pathy merayakan pada `/konfirmasi` (`KonfirmasiPage`) |
 | `public/images/ilustrasi-daftar.svg` | Siswa SMA melambai bersama Pathy, halaman autentikasi (`KrisnaAuthView.jsx`) |
 | `public/images/ilustrasi-verifikasi.svg` | Siswa SMA membuka ponsel bersama Pathy, halaman OTP (`/verifikasi`) |
 | `public/images/ilustrasi-lupa-sandi.svg` | Siswi berpikir bersama Pathy, halaman reset sandi (`KrisnaAuthView.jsx` / `/lupa-sandi`) |
 
 
-**Gerak hero:** baris berpaginasi menggantikan kerumunan berjalan. Kotak SVG selalu menempel dasar hero; Motion hanya menggerakkan upper-body, kepala dan mata, sedangkan kaki/sepatu tetap. Dukungan reduced motion dan penghentian di luar viewport ditangani `HeroStudent.jsx`. Rincian dan bukti pengukuran di `docs/HERO_AUDIT.md`.
+**Gerak hero:** `src/components/ui/hero-kerumunan.jsx` memakai 20 SVG `siswa-v2`: kerumunan berjalan, satu siswa disorot, lalu kartu perkiraan zona. Animasi berhenti saat hero di luar viewport (`IntersectionObserver`) dan dimatikan untuk `prefers-reduced-motion: reduce`.
 
 ### F. Ikon (`lucide-react` v1.77.0)
 
