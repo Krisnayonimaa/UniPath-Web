@@ -106,7 +106,7 @@ export default function HeroKerumunan({ data = DATA_CONTOH, className = '' }) {
       p.w = w;
       p.h = w * 1.35;
       // dasar gambar menempel tepi bawah panggung, tidak melayang
-      p.cy = H + 1 - p.h / 2;
+      p.cy = H - p.h / 2;
       p.dir = dir;
       p.speed = 108 / (12 + rnd() * 26);
       p.x = x;

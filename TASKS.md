@@ -19,6 +19,8 @@ Centang butir saat selesai, lalu tulis perubahan penting di `CHANGELOG.md`. Form
 
 ## 1. Desain (Dika, 27 Nov)
 
+- [x] Pangkas padding bawah viewBox 20 SVG siswa-v2 sesuai batas artwork/stroke dan mask, kunci anchor bawah HeroKerumunan, serta verifikasi baseline desktop/ponsel tanpa perubahan animasi (17 Des).
+
 - [x] Audit akhir 20 karakter Figma termasuk mata siswa-18; ekspor SVG transparan dengan prefix ID unik ke siswa-v2 dan hanya ganti path aset HeroKerumunan tanpa mengubah animasi, CSS, tata letak, atau logika (17 Des).
 
 - [x] Refactor hero dan 20 master Figma menjadi badan penuh tanpa clone, pisahkan rig, perbaiki mata/lengan/kamen, dan ukur baseline 0 px pada desktop/ponsel (17 Des; kemudian dibatalkan, lihat butir berikut).
