@@ -864,3 +864,13 @@ test("A15: Jawaban model disaring di server; bila hampir semuanya karangan, paka
   assert.equal(karangan.alasan_fallback, "angka_tidak_terverifikasi");
   assert.doesNotMatch(karangan.jawaban, /720|75%/);
 });
+
+test("A16: Prompt mengunci portofolio SNBP/SNBT hanya untuk prodi seni dan olahraga", async () => {
+  const { SYSTEM_PROMPT } = await import("../src/lib/ai/context-builder.js");
+  assert.match(SYSTEM_PROMPT, /SNBP 2027 maupun SNBT 2027, portofolio HANYA wajib untuk prodi bidang seni dan\/atau olahraga/);
+  for (const prodi of ["Olahraga", "Seni Rupa/Desain/Kriya", "Tari", "Musik", "Teater", "Fotografi", "Film & TV", "Karawitan", "Etnomusikologi", "Pedalangan", "Sendratasik"]) {
+    assert.ok(SYSTEM_PROMPT.includes(prodi), `contoh prodi ${prodi}`);
+  }
+  assert.match(SYSTEM_PROMPT, /Informatika, Ilmu Komputer, Kedokteran\), DILARANG menyebut atau menyarankan unggah portofolio/);
+  assert.match(SYSTEM_PROMPT, /Prestasi \(opsional\) pada SNBP bukan portofolio/);
+});
