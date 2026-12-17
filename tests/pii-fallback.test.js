@@ -890,9 +890,10 @@ test("A17: Label keketatan absolut yang salah diganti label pita dari data", asy
     "- SNBT: keketatan 12.68% — Ketat.",
     "Pita Longgar (9,8%) untuk SNBP.",
     "Prodi cadangan 35% tergolong moderat.",
+    "Prodi cadangan 35% (Moderat\u2011ketat).",
   ].join("\n");
   const hasil = koreksiLabelKeketatan(salah, peta);
-  assert.equal(hasil.koreksi_label, 5);
+  assert.equal(hasil.koreksi_label, 6);
   assert.equal(
     hasil.teks,
     [
@@ -900,6 +901,7 @@ test("A17: Label keketatan absolut yang salah diganti label pita dari data", asy
       "- SNBT: keketatan 12.68% — Moderat-ketat.",
       "Pita Moderat-ketat (9,8%) untuk SNBP.",
       "Prodi cadangan 35% tergolong longgar.",
+      "Prodi cadangan 35% (Longgar).",
     ].join("\n")
   );
 });
@@ -913,6 +915,7 @@ test("A18: Perbandingan relatif, label yang benar, dan persentase non-keketatan 
     "SNBP 9,8 % (Moderat-ketat) dan SNBT 12,68 % (moderat ketat).",
     "Keketatan 9,8 %, cukup ketat untuk prodi favorit.",
     "Rapor minimal 50% (longgar) itu aturan komponen, bukan keketatan.",
+    "SNBP 9,8 % (Moderat\u2011ketat) dan SNBT 12,68 % — moderat\u2010ketat.",
   ].join("\n");
   const hasil = koreksiLabelKeketatan(aman, peta);
   assert.equal(hasil.koreksi_label, 0);
