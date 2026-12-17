@@ -666,13 +666,13 @@ export default function BotKonsulDrawer({ inline = false }) {
 
   return (
     <>
-      {/* Sticky, bukan fixed: tombol berhenti di atas footer dan punya ruang sendiri. */}
-      <div className="pointer-events-none sticky bottom-4 z-30 mb-4 flex justify-end px-4 md:bottom-6 md:mb-6 md:px-6">
+      {/* Sticky setinggi nol: tombol melayang di ruang bawah <main> (pb-20) dan berhenti di atas footer. */}
+      <div className="pointer-events-none sticky bottom-0 z-30 h-0">
         <button
           type="button"
           aria-label="Tanya Bot Konsul"
           onClick={() => setTerbuka(true)}
-          className="ux-hover-lift pointer-events-auto inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0277CF] font-sans text-[13px] font-semibold tracking-[-0.01em] text-white shadow-lg transition-colors hover:bg-[#0266B0] md:px-4"
+          className="ux-hover-lift pointer-events-auto absolute right-4 bottom-4 inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0277CF] font-sans text-[13px] font-semibold tracking-[-0.01em] text-white shadow-lg transition-colors hover:bg-[#0266B0] md:right-6 md:bottom-6 md:px-4"
         >
           <Bot className="size-5 md:size-4" aria-hidden />
           <span className="hidden md:inline">Tanya Bot Konsul</span>

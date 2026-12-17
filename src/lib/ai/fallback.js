@@ -4,7 +4,7 @@ const DIAGNOSIS_TERMS_REGEX =
   /\b(diagnosis|mendiagnosis|gangguan\s*(mental|jiwa|kecemasan|psikologis)?|depresi|skizofrenia|bipolar|psikosis|psikiatri|kelainan\s*jiwa|patologis)\b/gi;
 
 const GREETING_REGEX =
-  /^(halo+|hai+|hei+|hello|hi|pagi|selamat\s*(pagi|siang|sore|malam)|ass?alamu'?alaikum|permisi|tes+|test+|siapa\s*kamu|kamu\s*siapa|pathy\??|bisa\s*bantu\s*apa\??)[\s!?.]*$/i;
+  /^(hal+o+|hai+|hei+|hey+|hel+o+|hi+|pagi|siang|sore|malam|selamat\s*(pagi|siang|sore|malam)|ass?alamu'?alaikum|permisi|tes+|test+|siapa\s*kamu|kamu\s*siapa|pathy|bisa\s*bantu\s*apa)(\s*,?\s*(pathy|kak|kakak|min|bot|semua))?[\s!?.,]*$/i;
 
 const PTN_KEYWORDS_REGEX =
   /\b(ptn|snbp|snbt|utbk|mandiri|smbjm|unud|undiksha|pnb|prodi|jurusan|kampus|kuliah|universitas|politeknik|zona|keketatan|daya\s*tampung|peminat|kuota|peluang|rapor|tka|mapel|mata\s*pelajaran|eligible|lockout|terkunci|kunci|rencana\s*b|portofolio|siswa|sma|smk|lulus|lolos|daftar|seleksi|snpmb|strategi|pilihan|unipath|skor|nilai|tryout|subtes|pu|ppu|pbm|pk|lbi|lbe|pm|bingung|stres|tekanan|lampiran|foto|gambar|dokumen|file|banding|aman|realistis|menantang|ukt|beasiswa|kip|kipk|dtsen|desil|sanggah|pdss|juknis|jadwal|roadmap|persiapan|belajar|informatika|kedokteran|teknik|vokasi|d3|d4|s1|akreditasi|erapor|e-rapor)\b/i;

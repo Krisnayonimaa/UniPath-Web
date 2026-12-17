@@ -230,7 +230,8 @@ export default function SiswaNav({ children }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col bg-[#F7FAFD] lg:h-full lg:overflow-y-auto">
-          <main id="konten" className="flex flex-1 flex-col">
+          {/* Ruang bawah agar tombol Bot Konsul yang melayang tidak menutup aksi terakhir halaman. */}
+          <main id="konten" className="flex flex-1 flex-col pb-20 md:pb-24">
             {children}
           </main>
           <BotKonsulDrawer />

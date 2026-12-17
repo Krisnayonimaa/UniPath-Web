@@ -5,7 +5,12 @@ import {
   resolveAiTiers,
 } from "./config.js";
 import { buildAiContext, SYSTEM_PROMPT } from "./context-builder.js";
-import { buildFallbackAnswer, isOffTopicQuestion, sanitizeDiagnosisWords } from "./fallback.js";
+import {
+  buildFallbackAnswer,
+  isGreetingQuestion,
+  isOffTopicQuestion,
+  sanitizeDiagnosisWords,
+} from "./fallback.js";
 import { stripPii, stripPiiText } from "./pii-filter.js";
 import { callProviderTierKey, cleanModelOutput } from "./providers.js";
 import {
@@ -40,14 +45,12 @@ const COMPLEX_KEYWORDS_REGEX =
 /**
  * Mengklasifikasikan kompleksitas pertanyaan siswa untuk Smart Routing (Opsi 2).
  * Pertanyaan strategis/panjang diarahkan ke Gemini 4 Hydrogen lebih dulu;
- * pertanyaan standar langsung ke Gemma 4 31B agar kuota Hydrogen awet.
+ * pertanyaan standar langsung ke Groq (paling cepat) agar kuota Hydrogen awet.
+ * Panjang riwayat tidak dihitung: pesan lanjutan pendek tidak perlu model penalaran yang lambat.
  */
-export function classifyQuestionComplexity(pertanyaan = "", { riwayat = [] } = {}) {
+export function classifyQuestionComplexity(pertanyaan = "") {
   const clean = String(pertanyaan || "").trim();
   if (clean.length >= 90) {
-    return "complex";
-  }
-  if (Array.isArray(riwayat) && riwayat.length >= 2) {
     return "complex";
   }
   if (clean.length >= 35 && COMPLEX_KEYWORDS_REGEX.test(clean)) {
@@ -94,16 +97,29 @@ function sanitizeAttachment(lampiran) {
 }
 
 function orderTiersForRouting(tiers, complexity, smartRouting) {
-  let ordered = tiers;
-  if (smartRouting && tiers.length > 1 && complexity !== "complex") {
-    // Pertanyaan standar: mulai dari Tier 2 (Gemma 4 31B -> Groq -> OpenRouter),
-    // simpan Tier 1 (Hydrogen) di paling akhir sebagai cadangan darurat.
-    const regular = tiers.filter((t) => t.role !== "smart_complex");
-    const complexOnly = tiers.filter((t) => t.role === "smart_complex");
-    ordered = [...regular, ...complexOnly];
+  if (!smartRouting || tiers.length <= 1) {
+    return tiers;
   }
+  // Groq (inferensi LPU) menjawab jauh lebih cepat daripada Gemma 31B, jadi dicoba lebih dulu.
+  const complexOnly = tiers.filter((t) => t.role === "smart_complex");
+  const cepat = tiers.filter((t) => t.provider === "groq");
+  const lainnya = tiers.filter((t) => t.role !== "smart_complex" && t.provider !== "groq");
 
-  return ordered;
+  // Kompleks: Hydrogen -> Groq -> sisanya. Standar: Groq -> Gemma -> OpenRouter -> Hydrogen (cadangan terakhir).
+  return complexity === "complex"
+    ? [...complexOnly, ...cepat, ...lainnya]
+    : [...cepat, ...lainnya, ...complexOnly];
+}
+
+/**
+ * Pesan user dikirim sebagai teks biasa (bukan JSON berisi seluruh data siswa) agar model
+ * menanggapi pertanyaannya, bukan memuntahkan konteks. Lampiran ditulis sebagai catatan singkat.
+ */
+function buildUserMessage(pertanyaan, lampiran) {
+  if (!lampiran) return pertanyaan;
+  const jenis = lampiran.is_image ? "gambar_tidak_dibaca" : "dokumen";
+  const isi = lampiran.teks_ekstrak ? `\nIsi teks lampiran:\n${lampiran.teks_ekstrak}` : "";
+  return `${pertanyaan}\n\n[Lampiran: ${lampiran.nama} (${lampiran.tipe}, jenis: ${jenis})]${isi}`;
 }
 
 /**
@@ -153,26 +169,30 @@ export async function jawabKonsulAi({
     };
   }
 
-  const userPayloadObj = {
-    pertanyaan: cleanPertanyaan,
-    konteks_perkiraan: cleanKonteks,
-  };
-  if (cleanLampiran) {
-    userPayloadObj.lampiran = {
-      nama: cleanLampiran.nama,
-      tipe: cleanLampiran.tipe,
-      jenis: cleanLampiran.is_image ? "gambar_tidak_dibaca" : "dokumen",
-      ...(cleanLampiran.teks_ekstrak ? { isi_teks: cleanLampiran.teks_ekstrak } : {}),
+  // Sapaan di awal obrolan dijawab langsung tanpa memanggil model: instan dan tidak memakai kuota.
+  if (cleanRiwayat.length === 0 && !cleanLampiran && isGreetingQuestion(cleanPertanyaan)) {
+    const sapaan = buildFallbackAnswer({ pertanyaan: cleanPertanyaan, konteks: cleanKonteks });
+    return {
+      ...sapaan,
+      mode: "sapaan",
+      badge: "Pathy",
+      is_fallback: false,
+      alasan_fallback: null,
+      latensi_ms: Date.now() - startMs,
+      sisa_pesan: limitRes.remaining,
+      batas_per_jam: runtime.userHourlyLimit,
+      dari_cache: false,
+      payload_terkirim: null,
     };
   }
 
   const messages = [
-    { role: "system", content: SYSTEM_PROMPT },
-    ...cleanRiwayat,
     {
-      role: "user",
-      content: JSON.stringify(userPayloadObj),
+      role: "system",
+      content: `${SYSTEM_PROMPT}\n\nDATA SISWA (rujukan, perkiraan, pakai hanya bagian yang relevan):\n${JSON.stringify(cleanKonteks)}`,
     },
+    ...cleanRiwayat,
+    { role: "user", content: buildUserMessage(cleanPertanyaan, cleanLampiran) },
   ];
 
   const allTiers = resolveAiTiers(env);
@@ -218,7 +238,7 @@ export async function jawabKonsulAi({
     }
   }
 
-  const kompleksitas = classifyQuestionComplexity(cleanPertanyaan, { riwayat: cleanRiwayat });
+  const kompleksitas = classifyQuestionComplexity(cleanPertanyaan);
   const orderedTiers = orderTiersForRouting(configuredTiers, kompleksitas, runtime.smartRouting);
   const primaryTierNumber = orderedTiers[0]?.tier ?? 1;
 

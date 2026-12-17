@@ -269,7 +269,7 @@ export default function SimulasiStrategiView() {
           className={cn(
             'flex flex-col justify-between gap-4 rounded-[16px] p-5 transition-colors lg:col-span-4',
             snbtTerkunci
-              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC]'
+              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] dark:border-[#355172] dark:bg-[#0b192e]'
               : 'border-2 border-[#0277CF] bg-white'
           )}
         >
@@ -309,7 +309,7 @@ export default function SimulasiStrategiView() {
           </div>
 
           {snbtTerkunci ? (
-            <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569]">
+            <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569] dark:bg-[#173659] dark:text-[#c9d8ea]">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#934B3C]" aria-hidden />
               <span>Sudah lolos SNBP, jadi jalur UTBK-SNBT tertutup otomatis tahun ini.</span>
             </div>
@@ -353,7 +353,7 @@ export default function SimulasiStrategiView() {
           className={cn(
             'flex flex-col justify-between gap-4 rounded-[16px] p-5 transition-colors lg:col-span-4',
             mandiriTerkunci
-              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC]'
+              ? 'border border-dashed border-[#CBD5E1] bg-[#F8FAFC] dark:border-[#355172] dark:bg-[#0b192e]'
               : 'border-2 border-[#0277CF] bg-white'
           )}
         >
@@ -385,7 +385,7 @@ export default function SimulasiStrategiView() {
           </div>
 
           {mandiriTerkunci ? (
-            <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569]">
+            <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569] dark:bg-[#173659] dark:text-[#c9d8ea]">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#934B3C]" aria-hidden />
               <span>
                 {simulasiLolosSnbp

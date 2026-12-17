@@ -142,7 +142,7 @@ export default function HalamanOrangTuaView() {
                     key={opt.id}
                     className={`flex cursor-pointer items-center gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[14px] transition-colors ${
                       aktif
-                        ? 'border-[#028DEE] bg-[#E8F4FF]/70 font-medium text-[#123B70]'
+                        ? 'border-[#028DEE] bg-[#E8F4FF]/70 font-medium text-[#123B70] hover:border-[#0277CF] dark:border-[#4AA8F0] dark:bg-[#0277CF]/25 dark:text-white dark:hover:bg-[#0277CF]/35'
                         : 'border-[#D5DEE9] bg-white text-[#6B6B6B] hover:bg-[#F7FAFD]'
                     }`}
                   >

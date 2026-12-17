@@ -492,7 +492,7 @@ function IsiDashboard() {
                 <button
                   type="button"
                   onClick={() => setBukaCheckin(true)}
-                  className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
+                  className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 font-sans text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:border-[#0277CF] hover:bg-[#E8F4FF]"
                 >
                   {ciSesudah ? 'Perbarui refleksi' : 'Isi refleksi sekarang'}
                 </button>
@@ -518,7 +518,7 @@ function IsiDashboard() {
               </ul>
               <Link
                 href="/portofolio"
-                className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:bg-[#E8F4FF]"
+                className="mt-auto inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-[#028DEE] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#0277CF] transition-all duration-200 ease-out active:scale-[0.99] hover:border-[#0277CF] hover:bg-[#E8F4FF]"
               >
                 Buka pilihan untuk dibahas
                 <ChevronRight className="size-4" aria-hidden />

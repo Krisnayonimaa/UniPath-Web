@@ -201,7 +201,7 @@ export default function RencanaBView({ prodiList }) {
           Rencana <span className="text-[#028DEE]">B</span>
         </h1>
         <p className="text-[15px] leading-[22px] text-[#6B6B6B]">
-          Prodi cadangan kalau pilihan utama terasa berat. Punya cadangan itu strategi, bukan tanda menyerah.
+          Pilihan prodi alternatif dengan tingkat persaingan lebih longgar sebagai pengaman jika pilihan utama belum tembus.
         </p>
       </div>
 
@@ -214,7 +214,7 @@ export default function RencanaBView({ prodiList }) {
       {!portfolio?.hasil_zona ? (
         <div className="rounded-[10px] border border-[#D5DEE9] bg-white p-6">
           <p className="text-[14px] text-[#6B6B6B]">
-            Pilih prodi targetmu terlebih dahulu agar sistem bisa mencarikan prodi cadangan serumpun di Bali.
+            Pilih prodi target dulu. Setelah itu, sistem mencarikan prodi cadangan serumpun di Bali.
           </p>
           <Link
             href="/pilih-prodi"

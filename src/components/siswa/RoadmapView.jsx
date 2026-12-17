@@ -233,9 +233,9 @@ export default function RoadmapView() {
           {loading ? (
             <div className="h-48 animate-pulse rounded-[16px] border border-[#DCE6F2] bg-white" aria-busy="true" />
           ) : tampilPnbKosong ? (
-            <div className="rounded-[16px] border border-[#DCE6F2] bg-[#ECEEF2] p-5 text-[#123B70]">
+            <div className="rounded-[16px] border border-[#DCE6F2] bg-[#ECEEF2] p-5 text-[#123B70] dark:bg-[#173659]">
               <p className="text-[17px] font-bold">Mandiri PNB — Data belum tersedia</p>
-              <p className="mt-1 text-[14px] leading-[21px] text-[#555D6B]">
+              <p className="mt-1 text-[14px] leading-[21px] text-[#555D6B] dark:text-[#c9d8ea]">
                 Yang terkonfirmasi resmi hanya nama jalur <strong>UMPN Mandiri dan UMPN Domisili Tahun 2026</strong>. Rincian langkah, berkas, jadwal, dan biaya belum tersedia dan tidak diperkirakan.
               </p>
               <a
@@ -274,7 +274,7 @@ export default function RoadmapView() {
                         done
                           ? 'border-[#0277CF] bg-[#0277CF] text-white'
                           : aktif
-                            ? 'border-[#0277CF] bg-white ring-4 ring-[#E8F4FF]'
+                            ? 'border-[#0277CF] bg-white ring-4 ring-[#E8F4FF] hover:bg-[#E8F4FF]'
                             : 'border-[#CBD5E1] bg-white hover:border-[#028DEE]'
                       )}
                     >
@@ -288,7 +288,7 @@ export default function RoadmapView() {
                         aktif
                           ? 'border-[#0277CF] ring-1 ring-[#0277CF]/15'
                           : done
-                            ? 'border-[#DCE6F2] bg-[#F7FAFD]/70'
+                            ? 'border-[#DCE6F2] bg-[#F7FAFD]/70 dark:border-[#24405f] dark:bg-[#0b192e]'
                             : 'border-[#DCE6F2]'
                       )}
                     >
@@ -320,7 +320,9 @@ export default function RoadmapView() {
                       <p
                         className={cn(
                           'mt-2 text-[15px] leading-[22px] font-semibold',
-                          done ? 'text-[#64748B] line-through decoration-[#CBD5E1]' : 'text-[#123B70]'
+                          done
+                            ? 'text-[#64748B] line-through decoration-[#CBD5E1] dark:text-[#9fb3cc] dark:decoration-[#5b7391]'
+                            : 'text-[#123B70]'
                         )}
                       >
                         {item.judul}
@@ -375,14 +377,14 @@ export default function RoadmapView() {
               const checked = berkasSiap.includes(b);
               return (
                 <li key={b}>
-                  <label className="flex cursor-pointer items-start gap-2.5 rounded-[8px] px-1.5 py-1 transition-colors hover:bg-[#F7FAFD]">
+                  <label className="flex cursor-pointer items-start gap-2.5 rounded-[8px] px-1.5 py-1 transition-colors hover:bg-[#F7FAFD] dark:hover:bg-[#173659]">
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleBerkas(b)}
                       className="mt-1 size-4 shrink-0 accent-[#0277CF]"
                     />
-                    <span className={checked ? 'text-[#64748B] line-through' : undefined}>{b}</span>
+                    <span className={checked ? 'text-[#64748B] line-through dark:text-[#9fb3cc]' : undefined}>{b}</span>
                   </label>
                 </li>
               );

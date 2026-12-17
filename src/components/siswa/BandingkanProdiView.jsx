@@ -147,7 +147,7 @@ export default function BandingkanProdiView({ prodiList }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] border-collapse text-left text-[13px] leading-[18px] text-[#123B70]">
             <thead>
-              <tr className="border-b border-[#D5DEE9] bg-[#F5F5F5]">
+              <tr className="border-b border-[#D5DEE9] bg-[#F5F5F5] dark:border-white/10 dark:bg-[#0b192e]">
                 <th className="px-4 py-3 font-medium text-[#123B70]">Kriteria</th>
                 {terpilih.map((p, idx) => (
                   <th key={idx} className="px-4 py-3 font-bold text-[#123B70]">
@@ -161,8 +161,8 @@ export default function BandingkanProdiView({ prodiList }) {
                 <tr
                   key={label}
                   className={cn(
-                    'border-b border-[#D5DEE9] last:border-b-0',
-                    rIdx % 2 === 1 && 'bg-[#F7FAFD]'
+                    'border-b border-[#D5DEE9] last:border-b-0 dark:border-white/10',
+                    rIdx % 2 === 1 && 'bg-[#F7FAFD] dark:bg-transparent'
                   )}
                 >
                   <td className="px-4 py-2.5 font-medium text-[#6B6B6B]">{label}</td>

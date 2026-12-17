@@ -238,7 +238,7 @@ test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", 
   assert.ok(!/diagnosis|gangguan|depresi/i.test(res.jawaban));
 });
 
-test("A5: Smart Routing (Opsi 2) mengarahkan pertanyaan standar ke Gemma 4 & kompleks ke Hydrogen (maks 2/hari)", async () => {
+test("A5: Smart Routing mengarahkan pertanyaan standar ke Groq (tercepat) & kompleks ke Hydrogen (maks 2/hari)", async () => {
   resetAiQuotaState();
   const uid = "test-a5-smart-user";
   resetRateLimit(`ai_konsul_user:${uid}`);
@@ -264,7 +264,7 @@ test("A5: Smart Routing (Opsi 2) mengarahkan pertanyaan standar ke Gemma 4 & kom
     "complex"
   );
 
-  // 1) Pertanyaan ringan langsung ke Tier 2 (gemma-4-31b-it)
+  // 1) Pertanyaan ringan langsung ke Groq (openai/gpt-oss-120b)
   const rLight = await jawabKonsulAi({
     pertanyaan: "Apa arti zona aman?",
     konteks: SAMPLE_CONTEXT,
@@ -272,10 +272,10 @@ test("A5: Smart Routing (Opsi 2) mengarahkan pertanyaan standar ke Gemma 4 & kom
     fetchImpl: mockSmartFetch,
     env: MULTI_PROVIDER_ENV,
   });
-  assert.equal(rLight.model_digunakan, "gemma-4-31b-it");
+  assert.equal(rLight.model_digunakan, "openai/gpt-oss-120b");
   assert.equal(rLight.rute_kompleksitas, "standard");
 
-  // 2) Dua pertanyaan kompleks memakai Hydrogen (batas userDailyLimit=2), ke-3 turun ke Gemma 4
+  // 2) Dua pertanyaan kompleks memakai Hydrogen (batas userDailyLimit=2), ke-3 turun ke Groq
   const qComplex =
     "Tolong analisis strategi kombinasi SNBP dan SNBT serta Rencana B agar tidak terkunci lockout?";
   const rC1 = await jawabKonsulAi({
@@ -302,12 +302,12 @@ test("A5: Smart Routing (Opsi 2) mengarahkan pertanyaan standar ke Gemma 4 & kom
 
   assert.equal(rC1.model_digunakan, "gemini-4-hydrogen");
   assert.equal(rC2.model_digunakan, "gemini-4-hydrogen");
-  assert.equal(rC3.model_digunakan, "gemma-4-31b-it");
+  assert.equal(rC3.model_digunakan, "openai/gpt-oss-120b");
   assert.deepEqual(calledModels, [
-    "gemma-4-31b-it",
+    "openai/gpt-oss-120b",
     "gemini-4-hydrogen",
     "gemini-4-hydrogen",
-    "gemma-4-31b-it",
+    "openai/gpt-oss-120b",
   ]);
 });
 
@@ -388,7 +388,7 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
   let groqCalls = 0;
   const mockBreakerFetch = async (_url, opts) => {
     const body = JSON.parse(opts.body);
-    if (body.model === "gemma-4-31b-it") {
+    if (body.model === "openai/gpt-oss-120b") {
       googleCalls += 1;
       return {
         ok: false,
@@ -407,7 +407,7 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
     };
   };
 
-  // Request 1: Gemma kena 429 -> failover ke Groq
+  // Request 1: GPT-OSS kena 429 -> failover ke Qwen (Groq)
   const r1 = await jawabKonsulAi({
     pertanyaan: "Cek zona SNBP saya",
     konteks: SAMPLE_CONTEXT,
@@ -415,11 +415,11 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
     fetchImpl: mockBreakerFetch,
     env: MULTI_PROVIDER_ENV,
   });
-  assert.equal(r1.model_digunakan, "openai/gpt-oss-120b");
+  assert.equal(r1.model_digunakan, "qwen/qwen3.8-27b");
   assert.equal(googleCalls, 1);
   assert.equal(groqCalls, 1);
 
-  // Request 2: Gemma masih cooldown -> langsung ke Groq tanpa menyentuh Google
+  // Request 2: GPT-OSS masih cooldown -> langsung ke Qwen tanpa memanggilnya lagi
   const r2 = await jawabKonsulAi({
     pertanyaan: "Cek zona SNBT saya",
     konteks: SAMPLE_CONTEXT,
@@ -427,7 +427,7 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
     fetchImpl: mockBreakerFetch,
     env: MULTI_PROVIDER_ENV,
   });
-  assert.equal(r2.model_digunakan, "openai/gpt-oss-120b");
+  assert.equal(r2.model_digunakan, "qwen/qwen3.8-27b");
   assert.equal(googleCalls, 1);
   assert.equal(groqCalls, 2);
 
@@ -600,15 +600,21 @@ test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran g
   assert.equal(isOffTopicQuestion("halo"), false);
   assert.equal(isOffTopicQuestion("bandingkan prodi TI UNUD dan Undiksha"), false);
 
-  // 0) Sapaan singkat -> balasan perkenalan Pathy (bukan daftar prodi)
+  // 0) Sapaan singkat -> balasan perkenalan Pathy instan (bukan daftar prodi, tanpa panggilan model)
+  let greetingCalls = 0;
   const rGreeting = await jawabKonsulAi({
-    pertanyaan: "halo",
+    pertanyaan: "hello pathy",
     konteks: SAMPLE_CONTEXT,
     userId: uid,
-    env: { AI_API_KEY: "" },
+    fetchImpl: async () => {
+      greetingCalls += 1;
+      throw new Error("tidak boleh dipanggil");
+    },
+    env: MULTI_PROVIDER_ENV,
   });
-  assert.equal(rGreeting.is_fallback, true);
-  assert.equal(rGreeting.alasan_fallback, "greeting");
+  assert.equal(greetingCalls, 0);
+  assert.equal(rGreeting.is_fallback, false);
+  assert.equal(rGreeting.mode, "sapaan");
   assert.ok(rGreeting.jawaban.includes("Pathy"));
   assert.ok(!rGreeting.jawaban.includes("8.4%"));
 
@@ -659,4 +665,41 @@ test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran g
   const lastMsg = JSON.parse(capturedBody).messages.at(-1);
   assert.equal(typeof lastMsg.content, "string");
   assert.ok(lastMsg.content.includes("gambar_tidak_dibaca"));
+});
+
+test("A10: Pesan user dikirim sebagai teks biasa; data siswa hanya di pesan sistem", async () => {
+  resetAiQuotaState();
+  const uid = "test-a10-user";
+  resetRateLimit(`ai_konsul_user:${uid}`);
+
+  let body = null;
+  const mockFetch = async (_url, opts) => {
+    body = JSON.parse(opts.body);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ message: { content: "SNBP memakai nilai rapor (perkiraan)." } }] }),
+    };
+  };
+
+  await jawabKonsulAi({
+    pertanyaan: "Apa bedanya SNBP dan SNBT?",
+    konteks: SAMPLE_CONTEXT,
+    riwayat: [
+      { role: "user", content: "halo pathy" },
+      { role: "assistant", content: "Halo! Mau bahas apa?" },
+    ],
+    userId: uid,
+    fetchImpl: mockFetch,
+    env: MULTI_PROVIDER_ENV,
+  });
+
+  const [sistem, ...lain] = body.messages;
+  assert.equal(sistem.role, "system");
+  assert.ok(sistem.content.includes("DATA SISWA"));
+  assert.ok(sistem.content.includes("Sapaan atau obrolan ringan"));
+  assert.equal(lain.at(-1).content, "Apa bedanya SNBP dan SNBT?");
+  assert.deepEqual(lain.slice(0, 2).map((m) => m.role), ["user", "assistant"]);
+  // Pesan lanjutan pendek tetap rute standar (Groq), bukan model penalaran yang lambat
+  assert.equal(body.model, "openai/gpt-oss-120b");
 });

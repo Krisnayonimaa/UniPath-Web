@@ -165,12 +165,30 @@
   background-color: #0f2647;
 }
 
-.dark :where([class~="bg-[#F4F7FB]"], [class~="bg-[#F7FAFD]"], [class~="bg-[#F7FAFD]/60"], [class~="bg-[#F7FAFD]/95"], [class~="bg-[#F3F8FF]"], [class~="bg-[#F3F8FE]"]):not([class*="dark:bg-"]) {
+.dark :where([class~="bg-[#F4F7FB]"], [class~="bg-[#F7FAFD]"], [class~="bg-[#F7FAFD]/60"], [class~="bg-[#F7FAFD]/70"], [class~="bg-[#F7FAFD]/95"], [class~="bg-[#F3F8FF]"], [class~="bg-[#F3F8FE]"], [class~="bg-[#F8FAFC]"], [class~="bg-[#F1F5F9]"], [class~="bg-[#F5F5F5]"]):not([class*="dark:bg-"]) {
   background-color: #0b192e;
 }
 
-.dark :where([class~="bg-[#E8F4FF]"], [class~="bg-[#E8F1FA]"], [class~="bg-[#EDF0F3]"], [class~="bg-[#D5DEE9]"], [class~="bg-[#E6ECF5]"]):not([class*="dark:bg-"]) {
+.dark :where([class~="bg-[#E8F4FF]"], [class~="bg-[#E8F4FF]/70"], [class~="bg-[#E8F1FA]"], [class~="bg-[#EDF0F3]"], [class~="bg-[#D5DEE9]"], [class~="bg-[#E6ECF5]"], [class~="bg-[#E2E8F0]"], [class~="bg-[#DCE6F2]"]):not([class*="dark:bg-"]) {
   background-color: #173659;
+}
+
+/* Aturan di atas tidak berlapis, jadi mengalahkan utilitas hover:bg-* dan membuat tombol terasa "mati".
+   Hover terang dipetakan ke permukaan gelap yang sedikit lebih terang. */
+.dark :where([class~="hover:bg-white"], [class~="hover:bg-[#E8F4FF]"], [class~="hover:bg-[#F7FAFD]"], [class~="hover:bg-[#F3F8FE]"]):not([class*="dark:hover:bg-"]):hover {
+  background-color: #1d4470;
+}
+
+.dark :where([class~="hover:border-[#028DEE]"], [class~="hover:border-[#0277CF]"]):not([class*="dark:hover:border-"]):hover {
+  border-color: #4aa8f0;
+}
+
+.dark :where([class~="hover:text-[#123B70]"]):not([class*="dark:hover:text-"]):hover {
+  color: #ffffff;
+}
+
+.dark :where([class~="hover:text-[#0277CF]"], [class~="hover:text-[#0266B0]"], [class~="hover:text-[#028DEE]"]):not([class*="dark:hover:text-"]):hover {
+  color: #c4e3ff;
 }
 
 .dark :where([class~="text-[#123B70]"], [class~="text-[#0F2647]"]):not([class*="dark:text-"]) {

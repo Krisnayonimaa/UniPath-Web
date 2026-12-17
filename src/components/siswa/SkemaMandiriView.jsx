@@ -166,7 +166,7 @@ function OpsiSkema({ skema, aktif, terkunci = false, onPilih }) {
       className={cn(
         'flex items-start gap-3 rounded-[10px] border px-3 py-2.5 text-left transition-colors',
         terkunci
-          ? 'cursor-not-allowed border-[#D5DEE9] bg-[#ECEEF2] opacity-65'
+          ? 'cursor-not-allowed border-[#D5DEE9] bg-[#ECEEF2] opacity-65 dark:bg-[#0b192e]'
           : aktif
             ? 'cursor-pointer border-[#8E8E8E] bg-white'
             : 'cursor-pointer border-[#D5DEE9] bg-white hover:border-[#028DEE]'
