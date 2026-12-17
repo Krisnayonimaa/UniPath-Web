@@ -73,7 +73,8 @@ export function normalizeInkfolkAvatarUrl(url, seed, jenisKelamin = "") {
 /**
  * Pilih seed acak + URL SVG Inkfolk berdasarkan jenis kelamin user ('L' cowok, 'P' cewek).
  */
-export function pickRandomAvatar(jenisKelamin = "", usernameHint = "") {
+// Seed tidak memuat nama user: URL avatar dikirim ke layanan pihak ketiga (Inkfolk).
+export function pickRandomAvatar(jenisKelamin = "") {
   const pool =
     jenisKelamin === "L"
       ? SEED_POOL_COWOK
@@ -83,12 +84,7 @@ export function pickRandomAvatar(jenisKelamin = "", usernameHint = "") {
 
   const baseSeed = pool[crypto.randomInt(0, pool.length)];
   const suffix = crypto.randomBytes(3).toString("hex");
-  const hintSlug = String(usernameHint || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 14);
-  const avatar_seed = hintSlug ? `${hintSlug}-${suffix}` : `${baseSeed}-${suffix}`;
+  const avatar_seed = `${baseSeed}-${suffix}`;
 
   return {
     avatar_seed,

@@ -1,7 +1,30 @@
+// Next menyisipkan skrip inline untuk hidrasi; tanpa nonce, 'unsafe-inline' wajib. Dev butuh 'unsafe-eval'.
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  // Avatar Inkfolk dan ImageKit (endpoint kustom bisa beda host), jadi semua gambar https diizinkan.
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const HEADER_KEAMANAN = [
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
   compress: true,
+  poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
     // Hanya aset lokal di /images yang boleh dioptimasi (docs Next 16: localPatterns).
@@ -12,6 +35,7 @@ const nextConfig = {
   // Nama berkas di /images tidak berversi: ganti nama berkas bila isinya berubah.
   async headers() {
     return [
+      { source: "/:path*", headers: HEADER_KEAMANAN },
       {
         source: "/images/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

@@ -11,8 +11,8 @@ import { useEffect, useRef } from 'react';
 import { animate } from 'motion';
 import './hero-kerumunan.css';
 
-// Siswa SMA kelas XII gaya garis Open Peeps (Figma: ilustrasi/Siswa SMA)
-const SISWA = Array.from({ length: 20 }, (_, i) => `/images/siswa/siswa-${String(i + 1).padStart(2, '0')}.svg`);
+// Dua puluh pose asli siswa kelas XII; v2 hanya membersihkan garis hidung tambahan.
+const SISWA = Array.from({ length: 20 }, (_, i) => `/images/siswa-v2/siswa-${String(i + 1).padStart(2, '0')}.svg`);
 
 // Tiap entri satu percakapan: pertanyaan siswa (signal) → jawaban UniPath (line) → zona (rtag) → balasan siswa (reply).
 // Balasan harus cocok dengan zona. tc/rc: warna pil mengikuti ZoneBadge (aman, realistis, menantang) atau netral.

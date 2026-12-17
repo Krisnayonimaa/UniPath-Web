@@ -3,11 +3,13 @@ import { hashPassword, setSessionCookie, toUserJson } from "@/lib/auth";
 import { pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { User } from "@/lib/models";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { daftarSchema } from "@/lib/validasi/auth";
 
 const DAFTAR_LIMIT = 5;
 const DAFTAR_WINDOW_MS = 15 * 60 * 1000;
+const DAFTAR_IP_LIMIT = 10;
+const DAFTAR_IP_WINDOW_MS = 60 * 60 * 1000;
 
 export async function POST(request) {
   try {
@@ -15,6 +17,18 @@ export async function POST(request) {
     const parsed = daftarSchema.safeParse(body);
     if (!parsed.success) {
       return jsonZodError(parsed.error);
+    }
+
+    // Batas per email saja bisa diakali dengan email acak: batasi juga per IP.
+    const rateIp = await checkRateLimit(`daftar-ip:${getClientIp(request, "global")}`, {
+      limit: DAFTAR_IP_LIMIT,
+      windowMs: DAFTAR_IP_WINDOW_MS,
+    });
+    if (!rateIp.allowed) {
+      return jsonError(
+        "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam satu jam.",
+        429
+      );
     }
 
     const email = parsed.data.email.toLowerCase();

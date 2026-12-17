@@ -4,11 +4,12 @@ import { requireStudent } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile } from "@/lib/models";
+import { samarkanIdentitas } from "@/lib/ai/pii-filter";
 import { konsulSchema } from "@/lib/validasi/konsul";
 
 export async function POST(request) {
   try {
-    const { session, errorResponse } = await requireStudent();
+    const { session, user, errorResponse } = await requireStudent();
     if (errorResponse) return errorResponse;
 
     const body = await request.json().catch(() => null);
@@ -27,11 +28,22 @@ export async function POST(request) {
     const konteksAnonim = buildAiContext({ portfolio, profil });
     const sessionKey = parsed.data.session_chat_id || session.sid || session.uid;
 
+    // Filter regex di lib/ai tidak mengenal nama; samarkan nama milik user ini sendiri (nama sekolah tidak disimpan di akun).
+    const identitas = [user?.username];
+    const samarkan = (teks) => samarkanIdentitas(teks, identitas);
+    const lampiran = parsed.data.lampiran
+      ? {
+          ...parsed.data.lampiran,
+          nama: samarkan(parsed.data.lampiran.nama),
+          teks_ekstrak: samarkan(parsed.data.lampiran.teks_ekstrak),
+        }
+      : null;
+
     const hasilAi = await jawabKonsulAi({
-      pertanyaan: parsed.data.pertanyaan,
+      pertanyaan: samarkan(parsed.data.pertanyaan),
       konteks: konteksAnonim,
-      riwayat: parsed.data.riwayat,
-      lampiran: parsed.data.lampiran || null,
+      riwayat: (parsed.data.riwayat || []).map((item) => ({ ...item, content: samarkan(item.content) })),
+      lampiran,
       sessionId: sessionKey,
       userId: session.uid,
     });

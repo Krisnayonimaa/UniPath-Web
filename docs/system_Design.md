@@ -105,7 +105,7 @@ Seluruh status zona memakai [`ZoneBadge.jsx`](../src/components/siswa/ZoneBadge.
 | `public/images/logo-unipath3.svg` | Wordmark mode gelap (`SiswaNav` sidebar `#123B70`, `AdminDashboard` sidebar) |
 | `public/images/pathy/pathy-*.svg` | Maskot Pathy gaya boneka rajut, 44 pose dan gerak, latar transparan, 300×310 (Figma: `maskot/Pathy rajut`). `pathy-halo-melambai-1/2.svg` dipakai `SplashScreen.jsx` |
 | `public/images/pathy/ikon-*.svg` | Pathy potongan rapat untuk ukuran kecil: kartu tips, drawer konsul, masuk, dan kerumunan beranda |
-| `public/images/siswa/siswa-01..20.svg` | Siswa SMA kelas XII gaya garis Open Peeps pada kerumunan hero beranda (Figma: `ilustrasi/Siswa SMA`) |
+| `public/images/siswa-v2/siswa-01..20.svg` | Salinan 20 ilustrasi asli Open Peeps (Figma: `ilustrasi/Siswa SMA`), 17 Desember 2026. Hanya garis hidung tambahan dibersihkan pada 01, 03–12, 15–20; 02, 13, 14 identik dengan asli. Pada 01, 05, 07, 12, 17, hanya subpath hidung dihapus dari path gabungan agar telinga/senyum tetap utuh. Seluruh wajah, outline, warna, aksesori, dan pose asli dipertahankan. `src/components/ui/hero-kerumunan.jsx` tetap menggilir 20 pose dan memakai path v2 untuk menghindari cache immutable satu tahun. |
 | `public/images/pathy/pathy-rayakan.svg` | Pathy merayakan pada `/konfirmasi` (`KonfirmasiPage`) |
 | `public/images/ilustrasi-daftar.svg` | Siswa SMA melambai bersama Pathy, halaman autentikasi (`KrisnaAuthView.jsx`) |
 | `public/images/ilustrasi-verifikasi.svg` | Siswa SMA membuka ponsel bersama Pathy, halaman OTP (`/verifikasi`) |

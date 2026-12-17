@@ -104,13 +104,13 @@ function IsiDashboard() {
   if (loading) {
     return (
       <section className="mx-auto w-full max-w-[1184px] space-y-4 px-4 py-10 md:px-8" aria-busy="true">
-        <div className="h-32 animate-pulse rounded-[16px] bg-white" />
+        <div className="h-32 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-[#E2E8F0]" />
         <div className="grid grid-cols-3 gap-2.5 md:gap-4">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-[14px] border border-[#CBD5E1] bg-white" />
+            <div key={i} className="h-24 animate-pulse rounded-[14px] border border-[#CBD5E1] bg-[#E2E8F0]" />
           ))}
         </div>
-        <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-white" />
+        <div className="h-56 animate-pulse rounded-[16px] border border-[#CBD5E1] bg-[#E2E8F0]" />
       </section>
     );
   }

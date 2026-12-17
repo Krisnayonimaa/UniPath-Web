@@ -145,8 +145,18 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
       }
       const params = new URLSearchParams(window.location.search);
       const rawNext = params.get('next');
-      const safeNext =
-        rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
+      // `/\evil.com` lolos cek awalan `/` tapi dibaca browser sebagai host lain: bandingkan origin hasil parse.
+      let safeNext = '';
+      if (rawNext) {
+        try {
+          const tujuanNext = new URL(rawNext, window.location.origin);
+          if (tujuanNext.origin === window.location.origin) {
+            safeNext = tujuanNext.pathname + tujuanNext.search + tujuanNext.hash;
+          }
+        } catch {
+          safeNext = '';
+        }
+      }
       const tujuan =
         data?.user?.role === 'admin'
           ? '/admin'
@@ -510,23 +520,6 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                     </button>
                   </form>
 
-                  <div className="my-6 flex items-center gap-3">
-                    <span className="h-px flex-1 bg-[#E6ECF5]" />
-                    <span className="text-[13px] text-[#6B6B6B]">atau</span>
-                    <span className="h-px flex-1 bg-[#E6ECF5]" />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPesanError('');
-                      setPesanInfo('Masuk dengan Google sedang disiapkan. Gunakan email dan kata sandi untuk saat ini.');
-                    }}
-                    className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0266B0] transition hover:bg-[#E8F4FF]"
-                  >
-                    Daftar dengan Google
-                  </button>
-
                   <p className="mt-5 text-center text-[13px] text-[#6B6B6B]">
                     Sudah punya akun?{' '}
                     <button
@@ -597,14 +590,6 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                         />
                         <span>Ingat saya</span>
                       </label>
-
-                      <button
-                        type="button"
-                        onClick={() => gantiModeHalaman('forgot-password')}
-                        className="cursor-pointer text-[#0266B0] underline underline-offset-2 hover:opacity-80"
-                      >
-                        Lupa kata sandi?
-                      </button>
                     </div>
 
                     {pesanError && (
@@ -627,23 +612,6 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       <ArrowRight className="h-4 w-4 stroke-[2.5]" />
                     </button>
                   </form>
-
-                  <div className="my-6 flex items-center gap-3">
-                    <span className="h-px flex-1 bg-[#E6ECF5]" />
-                    <span className="text-[13px] text-[#6B6B6B]">atau</span>
-                    <span className="h-px flex-1 bg-[#E6ECF5]" />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPesanError('');
-                      setPesanInfo('Masuk dengan Google sedang disiapkan. Gunakan email dan kata sandi untuk saat ini.');
-                    }}
-                    className="flex w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#028DEE] bg-white px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-[#0266B0] transition hover:bg-[#E8F4FF]"
-                  >
-                    Masuk dengan Google
-                  </button>
 
                   <p className="mt-5 text-center text-[13px] text-[#6B6B6B]">
                     Belum punya akun?{' '}
