@@ -39,8 +39,14 @@ export default function RootLayout({ children }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try {
-              document.documentElement.classList.toggle('dark', localStorage.getItem('unipath-theme') === 'dark');
+            __html: `(() => {
+              let theme = 'light';
+              try {
+                if (localStorage.getItem('unipath-theme') === 'dark') theme = 'dark';
+              } catch {}
+              document.documentElement.classList.toggle('dark', theme === 'dark');
+            })();
+            try {
               if (sessionStorage.getItem('unipath-splash-dilihat') === '1') document.documentElement.dataset.splash = 'selesai';
             } catch {}`,
           }}

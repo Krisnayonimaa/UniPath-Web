@@ -78,16 +78,8 @@ export default function SiteHeader() {
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
-      try {
-        const saved = window.localStorage.getItem('unipath-theme');
-        const nextDark =
-          saved === 'dark' ||
-          (!saved && document.documentElement.classList.contains('dark'));
-        document.documentElement.classList.toggle('dark', nextDark);
-        setIsDark(nextDark);
-      } catch {
-        setIsDark(document.documentElement.classList.contains('dark'));
-      }
+      // Skrip di head sudah menerapkan tema sebelum halaman ditampilkan.
+      setIsDark(document.documentElement.classList.contains('dark'));
     });
     return () => window.cancelAnimationFrame(id);
   }, []);
