@@ -3,11 +3,21 @@ import { setSessionCookie, toUserJson, verifyPassword } from "@/lib/auth";
 import { normalizeInkfolkAvatarUrl, pickRandomAvatar } from "@/lib/avatar";
 import { jsonError, jsonOk, jsonZodError } from "@/lib/http";
 import { Portfolio, Profile, User } from "@/lib/models";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { masukSchema } from "@/lib/validasi/auth";
 
 const LOGIN_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+// Hanya percobaan GAGAL yang dihitung: satu Wi-Fi berisi banyak juri/peserta yang login benar tidak ikut terkunci.
+const GAGAL_PER_EMAIL = 10; // tebakan terdistribusi dari banyak IP ke satu akun
+const GAGAL_PER_IP = 30; // password spraying satu IP ke banyak email
+
+async function catatGagal(ipKey, email) {
+  await Promise.all([
+    checkRateLimit(`login-gagal-email:${email}`, { limit: GAGAL_PER_EMAIL, windowMs: LOGIN_WINDOW_MS }),
+    checkRateLimit(`login-gagal-ip:${ipKey}`, { limit: GAGAL_PER_IP, windowMs: LOGIN_WINDOW_MS }),
+  ]);
+}
 
 export async function POST(request) {
   try {
@@ -31,15 +41,28 @@ export async function POST(request) {
       );
     }
 
+    const [emailTerkunci, ipTerkunci] = await Promise.all([
+      isRateLimited(`login-gagal-email:${email}`, GAGAL_PER_EMAIL),
+      isRateLimited(`login-gagal-ip:${ipKey}`, GAGAL_PER_IP),
+    ]);
+    if (emailTerkunci || ipTerkunci) {
+      return jsonError(
+        "Terlalu banyak percobaan masuk yang belum cocok. Tunggu 15 menit lalu coba lagi.",
+        429
+      );
+    }
+
     await connectDB();
 
     const user = await User.findOne({ email }).select("+password_hash");
     if (!user) {
+      await catatGagal(ipKey, email);
       return jsonError("Email atau kata sandi belum cocok.", 401);
     }
 
     const valid = await verifyPassword(parsed.data.password, user.password_hash);
     if (!valid) {
+      await catatGagal(ipKey, email);
       return jsonError("Email atau kata sandi belum cocok.", 401);
     }
 

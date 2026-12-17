@@ -30,14 +30,18 @@ export async function getCachedRoadmap() {
 }
 
 /**
- * Untuk halaman server: .env tidak ada saat `docker build`, jadi baca saat request
- * (dilayani dari cache "prodi" di memori server). null jika DB gagal.
+ * Untuk halaman server. Bila MONGODB_URI ada saat build (Vercel), daftar prodi ikut di-prerender
+ * dan diperbarui lewat cacheLife/tag "prodi", jadi akses pertama tidak menunggu cold start + Atlas.
+ * Tanpa MONGODB_URI (`docker build`) atau saat DB gagal ketika prerender, ditunda ke waktu request.
+ * null jika DB gagal saat request.
  */
 export async function ambilProdiSaatRequest(asal) {
-  await connection();
+  if (!process.env.MONGODB_URI) await connection();
   try {
     return await getCachedProdiList();
   } catch (err) {
+    // Saat prerender, connection() menunda bagian ini ke waktu request: jangan bekukan halaman kosong.
+    await connection();
     console.error(`[${asal}] Gagal memuat data prodi:`, err?.message);
     return null;
   }

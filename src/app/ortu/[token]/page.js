@@ -6,6 +6,8 @@ import { Wordmark } from '@/components/publik/SiteHeader';
 export const metadata = {
   title: 'Halaman Orang Tua · UniPath',
   description: 'Tampilan hanya-baca ringkasan rencana jalur masuk PTN siswa.',
+  // Tautan privat: tetap bisa dibuka langsung, tapi tidak boleh masuk indeks mesin pencari.
+  robots: { index: false, follow: false },
 };
 
 async function OrtuContent({ params }) {

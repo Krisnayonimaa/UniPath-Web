@@ -60,6 +60,22 @@ export async function checkRateLimit(key, { limit = 10, windowMs = 60_000 } = {}
   };
 }
 
+/**
+ * Cek apakah kunci sudah mencapai batas tanpa menambah hitungan (untuk batas yang hanya menghitung kegagalan).
+ */
+export async function isRateLimited(key, limit) {
+  const now = Date.now();
+  if (!process.env.MONGODB_URI) {
+    const entry = buckets.get(key);
+    return Boolean(entry && entry.resetAt > now && entry.count >= limit);
+  }
+  await connectDB();
+  const doc = await RateLimit.findOne({ key, resetAt: { $gt: new Date(now) } })
+    .select("count")
+    .lean();
+  return Boolean(doc && doc.count >= limit);
+}
+
 export function resetRateLimit(key) {
   buckets.delete(key);
 }

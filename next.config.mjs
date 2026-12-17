@@ -36,6 +36,22 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: HEADER_KEAMANAN },
+      // Ringkasan orang tua bersifat privat: jangan diindeks dan jangan bocorkan token lewat Referer.
+      {
+        source: "/ortu/:token*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        source: "/api/share-parent/:token*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
       {
         source: "/images/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
