@@ -47,7 +47,6 @@ Dikembangkan untuk **TECHCOMFEST 2027** — *Web Application Competition*, Sub-T
 ├── scripts/                 # Seed data, pemeriksa rahasia, cek model AI
 ├── public/images/           # Logo, ilustrasi, avatar, foto, logo lembaga
 ├── docs/                    # PRD, arsitektur, database, pengujian, performa, deploy
-├── .env.example             # Daftar variabel environment tanpa nilai asli
 └── vercel.json              # Konfigurasi region produksi (sin1)
 ```
 
@@ -57,10 +56,14 @@ Prasyarat: Node.js 20+ dan database MongoDB (lokal atau Atlas).
 
 ```bash
 npm install
-cp .env.example .env.local    # isi MONGODB_URI dan SESSION_SECRET (min. 32 karakter)
-node scripts/seed.js --with-demo
+touch .env.local
+chmod 600 .env.local
+# Isi MONGODB_URI dan SESSION_SECRET (acak, minimal 32 karakter) di .env.local.
+node scripts/seed.js
 npm run dev
 ```
+
+Untuk akun demo, isi `DEMO_USER_PASSWORD` dengan sandi pengujian lalu jalankan `node scripts/seed.js --with-demo`.
 
 Buka `http://localhost:3000`. Kunci AI bersifat opsional; tanpa kunci, Bot Konsul tetap berjalan memakai jawaban template.
 

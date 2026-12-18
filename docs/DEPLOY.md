@@ -10,7 +10,7 @@
 
 ## 2. Variabel environment
 
-Simpan di `.env.local` (lokal) atau Environment Variables proyek Vercel. Jangan di-commit. Buat `.env.example` berisi nama variabel tanpa nilai.
+Simpan di `.env.local` (lokal) atau Environment Variables proyek Vercel. Jangan di-commit.
 
 | Variabel | Fungsi |
 |---|---|
@@ -28,7 +28,9 @@ git clone https://github.com/Krisnayonimaa/project-lomba-web.git
 cd project-lomba-web
 git checkout <branch-mu>
 npm install
-cp .env.example .env.local   # isi nilainya
+touch .env.local
+chmod 600 .env.local
+# Isi MONGODB_URI dan SESSION_SECRET sebelum menjalankan aplikasi.
 npm run dev
 ```
 

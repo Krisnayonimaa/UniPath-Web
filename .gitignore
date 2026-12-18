@@ -30,8 +30,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Rahasia lingkungan dan keluaran produksi lokal
 .env*
+runtime.env
+/video/
+/artifacts/
 
 # vercel
 .vercel
