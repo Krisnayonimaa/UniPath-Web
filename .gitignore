@@ -48,3 +48,13 @@ next-env.d.ts
 /.claude/
 /graphify-out/
 /.playwright-mcp/
+
+# berkas sensitif
+*.key
+*.p12
+secrets/
+
+# artefak alat lokal (bukan bagian aplikasi)
+/.agents/
+/.opencode/
+skills-lock.json

@@ -110,7 +110,7 @@ export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data pemi
         <div role="progressbar" aria-label="Memuat" className="h-[6px] w-[160px] overflow-hidden rounded-[3px] bg-white/25">
           <div ref={isiRef} className="splash-isi h-full rounded-[3px] bg-white" />
         </div>
-        <p className="font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
+        <p className="font-[family-name:var(--font-plus-jakarta)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
       </div>
     </div>
   );

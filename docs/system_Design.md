@@ -52,7 +52,7 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 
 ### B. Skala Radius & Tipografi (`src/app/layout.js` & `src/app/globals.css`)
 
-- **Font Utama (`--font-inter`, `font-sans`, `font-heading`):** 100% **Google Sans** (`Google_Sans` via `next/font/google`, bobot `400, 500, 600, 700`). Aturan dasar di `@layer base`: `html { @apply font-sans; }` dan `h1.font-heading, h2.font-heading { font-weight: 700; letter-spacing: -0.02em; }`.
+- **Font Utama (`--font-plus-jakarta`, `font-sans`, `font-heading`):** 100% **Plus Jakarta Sans** (`Plus_Jakarta_Sans` via `next/font/google`, SIL Open Font License 1.1, bobot `400, 500, 600, 700`). Aturan dasar di `@layer base`: `html { @apply font-sans; }` dan `h1.font-heading, h2.font-heading { font-weight: 700; letter-spacing: -0.02em; }`.
 - **Font Monospace (`--font-geist-mono`, `font-mono`):** `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`.
 - **Skala Border Radius (`--radius: 0.625rem` = `10px`):**
 

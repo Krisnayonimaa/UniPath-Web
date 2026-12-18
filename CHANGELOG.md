@@ -2,6 +2,16 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-18 · main
+
+- **Ubah** — Tipografi kembali ke Plus Jakarta Sans (SIL OFL 1.1) lewat `next/font/google`; Google Sans adalah font milik Google dengan lisensi tidak terbuka. Variabel CSS `--font-inter` yang menyesatkan diganti `--font-plus-jakarta` di `layout.js`, `globals.css`, dan `SplashScreen.jsx`.
+- **Tambah** — README mencatat lisensi aset yang sebelumnya tersirat: avatar Inkfolk (MIT), kepemilikan logo UniPath dan maskot Pathy, ikon Lucide (ISC), logo lembaga di `public/images/sumber/`, serta sumber resmi `data/data_prodi.csv` dan `data/roadmap_langkah.csv` (snpmb.id, portal.snpmb.id, KIP Kuliah).
+- **Perbaiki** — Baris duplikat `/graphify-out/` di `.gitignore` dihapus.
+- **Ubah** — README dilengkapi untuk penilaian: tautan Live Demo, screenshot beranda, ringkasan seluruh fitur (termasuk alur 5 langkah, Parent View, Pathy, Refleksi/Guru BK), tech stack, struktur folder, cara instalasi dan pengujian, bagian Penggunaan Alat Bantu AI, serta Tim Pengembang.
+- **Tambah** — `.env.example` melengkapi `NEXT_PUBLIC_APP_URL` dan variabel override endpoint AI agar sesuai pemakaian kode.
+- **Hapus** — Rencana audit internal (`docs/AUDIT_PLAN.md`) dan artefak lokal alat AI (`.claude/`, `.agents/`, `.opencode/`, `graphify-out/`, `CLAUDE.local.md`, `skills-lock.json`) yang bukan bagian produk.
+- **Perbaiki** — Rujukan font di `docs/system_Design.md` disamakan ke Plus Jakarta Sans (`--font-plus-jakarta`).
+
 ## 2026-12-17 · main
 
 - **Hapus** — Catatan kerja internal tim yang bukan bagian produk: checklist tugas, aturan kerja, rencana performa, catatan riset navigasi, usulan alur, dan naskah video demo. README, `docs/PERFORMA.md`, dan komentar kode tidak lagi merujuk berkas itu.

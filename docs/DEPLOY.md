@@ -5,7 +5,7 @@
 | Lingkungan | Alamat | Cara jalan |
 |---|---|---|
 | Lokal | `http://localhost:3000` | `npm run dev` |
-| Produksi | `https://unipath-gules.vercel.app` | Vercel, region `sin1` (`vercel.json`), `next build` |
+| Produksi | `https://unipath.my.id` | Vercel, region `sin1` (`vercel.json`), `next build` |
 | Cadangan (tidak aktif) | server sendiri | Docker Compose (`Dockerfile`, `docker-compose.yml`) |
 
 ## 2. Variabel environment
