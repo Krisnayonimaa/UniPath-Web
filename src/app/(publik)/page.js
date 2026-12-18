@@ -142,25 +142,25 @@ export default async function LandingPage() {
         />
         <div className="relative z-10 mx-auto flex w-full max-w-[860px] flex-col items-center gap-4 px-4 pt-[96px] text-center md:px-8 md:pt-[116px]">
           <h1 className="font-heading text-[38px] leading-[1.1] text-[#123B70] dark:text-[#F7FAFD] md:text-[56px]">
-            <BlurText text="Pilih" stepMs={55} />{' '}
+            <BlurText text="Prediksi" stepMs={55} />{' '}
             <span className="hero-ph hero-ph-1">
-              <BlurText text="jalur PTN" delay={55} stepMs={55} />
+              <BlurText text="peluang" delay={55} stepMs={55} />
             </span>
             <br />
-            <BlurText text="dengan" delay={140} stepMs={55} />{' '}
+            <BlurText text="pilihan" delay={140} stepMs={55} />{' '}
             <span className="hero-ph hero-ph-2">
               <BlurText
-                text="kepala dingin."
+                text="PTN-mu."
                 delay={210}
                 stepMs={55}
-                className="text-[#0266B0] dark:text-[#7CC8FF]"
+                className="text-[#028DEE] dark:text-[#7CC8FF]"
               />
             </span>
           </h1>
 
           <Reveal delay={120} y={10}>
-            <p className="mx-auto max-w-[620px] text-balance text-[15px] leading-[20px] text-[#4A5A6B] md:text-[16px] md:leading-[25px] dark:text-[#C9D8EA]">
-              Temukan pilihan, pahami peluang, dan susun langkah menuju perguruan tinggi impianmu. UniPath menggabungkan informasi prodi, estimasi peluang, dan panduan persiapan PTN Bali dalam satu ruang yang lebih terarah.
+            <p className="mx-auto max-w-[520px] text-[15px] leading-[23px] text-[#4A5A6B] md:text-[16px] md:leading-[25px] dark:text-[#C9D8EA]">
+              Cek posisimu dari data resmi UNUD, Undiksha, dan PNB sesuai aturan SNPMB 2027.
             </p>
           </Reveal>
 
