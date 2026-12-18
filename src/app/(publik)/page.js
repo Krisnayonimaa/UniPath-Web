@@ -39,7 +39,7 @@ const ALUR_WELLBEING = [
     label: 'Yang sering terjadi',
     Icon: Layers,
     judul: 'Info menumpuk, pikiran ikut penuh',
-    isi: 'Ada 133 prodi di 3 PTN Bali, dan tiap jalur punya aturan sendiri. Wajar kalau kamu bingung harus mulai dari mana.',
+    isi: 'Ada 133 prodi di 3 PTN Bali, dan tiap jalur punya aturan sendiri. Memilih di tengah tekanan sekitar gampang bikin cemas.',
     fakta: '1 dari 3 remaja Indonesia punya masalah kesehatan mental dalam 12 bulan terakhir.',
     sumber: 'Sumber: survei I-NAMHS, 2022',
     href: 'https://ugm.ac.id/id/berita/23086-hasil-survei-i-namhs-satu-dari-tiga-remaja-indonesia-memiliki-masalah-kesehatan-mental/',
@@ -47,14 +47,14 @@ const ALUR_WELLBEING = [
   {
     label: 'Cara UniPath membantu',
     Icon: Compass,
-    judul: 'Lihat peluangmu di tiap prodi',
-    isi: 'UniPath memakai data resmi untuk memperkirakan zonamu. Lihat cara hitungnya, lalu siapkan Rencana B.',
+    judul: 'Satu tempat, hitungan terbuka',
+    isi: 'UniPath menghitung perkiraan zona dengan aturan tetap dari data resmi. Kamu bisa lihat asal angkanya dan menyiapkan Rencana B.',
   },
   {
     label: 'Yang kamu dapat',
     Icon: Smile,
     judul: 'Lebih tenang saat memutuskan',
-    isi: 'Kamu punya gambaran langkah berikutnya dan pilihan cadangan. Lewat refleksi singkat, kamu bisa melihat apa yang berubah.',
+    isi: 'Kamu tahu posisimu, langkah berikutnya, dan cadangannya. Refleksi singkat membantumu melihat perubahan dari waktu ke waktu.',
   },
 ];
 
@@ -279,7 +279,7 @@ export default async function LandingPage() {
                 Refleksi: cek perasaanmu, bukan cuma nilaimu
               </h3>
               <p className="mt-1 text-[14px] leading-[21px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-                Klik atau geser batang 1–5 di Sesudah. Pilih Sebelum untuk melihat titik awalnya.
+                Geser tiga skala 1–5, sebelum dan sesudah melihat peta zonamu.
               </p>
               <SimulasiRefleksi />
             </article>
@@ -290,7 +290,7 @@ export default async function LandingPage() {
                 Terasa berat memilih? Bicarakan dengan Guru BK
               </h3>
               <p className="mt-2 text-[14px] leading-[21px] text-[#123B70] dark:text-[#C9D8EA]">
-                Kamu bisa mulai dengan cerita ke Guru BK atau orang tua. Kamu tidak perlu memutuskan sendirian.
+                Kalau tekanannya terasa berat, UniPath mengajakmu bercerita ke Guru BK atau orang tua. Kamu tidak perlu memutuskan sendirian.
               </p>
               <DialogPembukaCerita />
               <p className="mt-auto pt-4 text-[13px] leading-[19px] text-[#4A5A6B] dark:text-[#C9D8EA]">

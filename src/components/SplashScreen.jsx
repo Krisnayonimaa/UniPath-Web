@@ -12,7 +12,7 @@ import { Fredoka } from 'next/font/google';
 import './splash-screen.css';
 
 // Judul di Figma memakai Fredoka One; Fredoka 700 adalah penerusnya (lisensi OFL)
-const fredoka = Fredoka({ subsets: ['latin'], weight: '700', display: 'swap', preload: false });
+const fredoka = Fredoka({ subsets: ['latin'], weight: '700', display: 'block', preload: false });
 
 // Posisi dan ukuran lingkaran dekor sama di ketiga frame Figma bila diukur dalam vw/vh
 const DEKOR = [
