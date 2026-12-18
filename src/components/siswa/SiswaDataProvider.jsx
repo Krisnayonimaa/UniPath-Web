@@ -43,8 +43,11 @@ export function SiswaDataProvider({ children }) {
   const [checkins, setCheckins] = useState([]);
   const [roadmapSteps, setRoadmapSteps] = useState([]);
   const [roadmapLoaded, setRoadmapLoaded] = useState(false);
+  const [prodiList, setProdiList] = useState([]);
+  const [prodiLoaded, setProdiLoaded] = useState(false);
 
   const roadmapPromiseRef = useRef(null);
+  const prodiPromiseRef = useRef(null);
 
   const applySnapshot = useCallback((res) => {
     if (!res) return;
@@ -119,6 +122,25 @@ export function SiswaDataProvider({ children }) {
     return roadmapPromiseRef.current;
   }, [roadmapLoaded, roadmapSteps]);
 
+  const ensureProdi = useCallback(() => {
+    if (prodiLoaded) return Promise.resolve(prodiList);
+    if (!prodiPromiseRef.current) {
+      prodiPromiseRef.current = fetch('/api/prodi')
+        .then((res) => (res.ok ? res.json().catch(() => null) : null))
+        .then((json) => {
+          const list = Array.isArray(json?.data) ? json.data : [];
+          setProdiList(list);
+          setProdiLoaded(true);
+          return list;
+        })
+        .catch(() => {
+          prodiPromiseRef.current = null;
+          return [];
+        });
+    }
+    return prodiPromiseRef.current;
+  }, [prodiLoaded, prodiList]);
+
   const value = {
     loading,
     unauthorized,
@@ -129,6 +151,9 @@ export function SiswaDataProvider({ children }) {
     checkins,
     roadmapSteps,
     roadmapLoading: !roadmapLoaded,
+    prodiList,
+    prodiLoading: !prodiLoaded,
+    ensureProdi,
     refresh,
     setUser,
     setProfile,

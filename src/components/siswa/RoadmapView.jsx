@@ -275,7 +275,7 @@ export default function RoadmapView() {
                       aria-pressed={done}
                       aria-label={`${done ? 'Batalkan' : 'Tandai selesai'}: ${item.judul}`}
                       className={cn(
-                        'absolute -left-[31px] top-4 grid size-5 cursor-pointer place-items-center rounded-full border-2 transition-colors',
+                        'absolute -left-[33px] top-4 grid size-6 cursor-pointer place-items-center rounded-full border-2 transition-colors',
                         done
                           ? 'border-[#0277CF] bg-[#0277CF] text-white'
                           : aktif
@@ -342,7 +342,7 @@ export default function RoadmapView() {
                           href={item.tautan_resmi}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-[#0277CF] hover:underline"
+                          className="mt-2 inline-flex min-h-6 items-center gap-1 text-[13px] font-medium text-[#0277CF] hover:underline"
                         >
                           <span>Panduan resmi</span>
                           <ExternalLink className="size-3" aria-hidden />

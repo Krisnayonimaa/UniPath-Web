@@ -324,7 +324,7 @@ export default function DashboardSiswa() {
                   ) : (
                     <Link
                       href={item.href}
-                      className="font-semibold text-[#6B6B6B] underline decoration-[#CBD5E1] underline-offset-2 hover:text-[#0277CF]"
+                      className="inline-flex min-h-6 items-center font-semibold text-[#6B6B6B] underline decoration-[#CBD5E1] underline-offset-2 hover:text-[#0277CF]"
                     >
                       {item.status}
                     </Link>
@@ -425,7 +425,7 @@ export default function DashboardSiswa() {
             </div>
             <Link
               href="/hasil"
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
+              className="inline-flex min-h-6 items-center gap-1 text-[13px] font-semibold text-[#0277CF] hover:underline"
             >
               <span>Lihat detail di /hasil</span>
               <ChevronRight className="size-4" aria-hidden />

@@ -140,13 +140,13 @@ export default function SiteFooter({ variant = 'compact' }) {
             aria-label="Tautan kaki"
             className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-[#123B70]"
           >
-            <Link href="/persetujuan" className="underline-offset-2 hover:text-[#0277CF] hover:underline">
+            <Link href="/persetujuan" className="inline-flex min-h-6 items-center underline-offset-2 hover:text-[#0277CF] hover:underline">
               Kebijakan privasi
             </Link>
-            <Link href="/prodi" className="underline-offset-2 hover:text-[#0277CF] hover:underline">
+            <Link href="/prodi" className="inline-flex min-h-6 items-center underline-offset-2 hover:text-[#0277CF] hover:underline">
               Sumber data
             </Link>
-            <Link href="/#faq" className="underline-offset-2 hover:text-[#0277CF] hover:underline">
+            <Link href="/#faq" className="inline-flex min-h-6 items-center underline-offset-2 hover:text-[#0277CF] hover:underline">
               FAQ
             </Link>
           </nav>
@@ -163,16 +163,16 @@ export default function SiteFooter({ variant = 'compact' }) {
           aria-label="Tautan kaki"
           className="flex flex-wrap items-center gap-x-4 gap-y-2 font-medium text-white"
         >
-          <Link href="/persetujuan" className="underline underline-offset-2 hover:text-[#C9D9EE]">
+          <Link href="/persetujuan" className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-[#C9D9EE]">
             Kebijakan privasi
           </Link>
-          <Link href="/#faq" className="underline underline-offset-2 hover:text-[#C9D9EE]">
+          <Link href="/#faq" className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-[#C9D9EE]">
             FAQ
           </Link>
-          <Link href="/#tentang" className="underline underline-offset-2 hover:text-[#C9D9EE]">
+          <Link href="/#tentang" className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-[#C9D9EE]">
             Tentang kami
           </Link>
-          <Link href="/prodi" className="underline underline-offset-2 hover:text-[#C9D9EE]">
+          <Link href="/prodi" className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-[#C9D9EE]">
             Sumber data
           </Link>
         </nav>
