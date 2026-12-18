@@ -1,6 +1,6 @@
 # System Design & Component Gallery — UniPath
 
-Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **42 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath** (*TECHCOMFEST 2027 — Sub-Tema 3: Smart Lifestyle & Digital Wellbeing*).
+Dokumen ini menjadi katalog terpusat untuk seluruh **alur halaman**, **section**, **token & utilitas `globals.css`**, **42 komponen UI siap panggil**, **grafik**, **aset (font, ikon, SVG)**, **API & mesin logika**, **galeri screenshot verifikasi**, serta **hasil audit arsitektur & UX** pada aplikasi **UniPath**.
 
 ---
 
@@ -52,7 +52,7 @@ Seluruh token didefinisikan di `:root` dan dipetakan lewat `@theme inline` pada 
 
 ### B. Skala Radius & Tipografi (`src/app/layout.js` & `src/app/globals.css`)
 
-- **Font Utama (`--font-plus-jakarta`, `font-sans`, `font-heading`):** 100% **Plus Jakarta Sans** (`Plus_Jakarta_Sans` via `next/font/google`, SIL Open Font License 1.1, bobot `400, 500, 600, 700`). Aturan dasar di `@layer base`: `html { @apply font-sans; }` dan `h1.font-heading, h2.font-heading { font-weight: 700; letter-spacing: -0.02em; }`.
+- **Font Utama (`--font-inter`, `font-sans`, `font-heading`):** 100% **Google Sans** (`Google_Sans` via `next/font/google`, bobot `400, 500, 600, 700`). Aturan dasar di `@layer base`: `html { @apply font-sans; }` dan `h1.font-heading, h2.font-heading { font-weight: 700; letter-spacing: -0.02em; }`.
 - **Font Monospace (`--font-geist-mono`, `font-mono`):** `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`.
 - **Skala Border Radius (`--radius: 0.625rem` = `10px`):**
 
@@ -164,7 +164,7 @@ Dibungkus oleh `PublikLayout` ([`src/app/(publik)/layout.js`](../src/app/(publik
 #### Layout 03a — Masuk Akun (`/masuk`)
 ![Layout 03a — Masuk](./screenshots/03a-masuk.png)
 - **Rute & Berkas:** `/masuk` — [`src/app/(publik)/masuk/page.js`](../src/app/(publik)/masuk/page.js) (`MasukPage`, [`KrisnaAuthView`](../src/components/publik/KrisnaAuthView.jsx))
-- **Fungsi Utama:** Autentikasi pengguna (siswa / juri / admin) menggunakan email & kata sandi dengan pembatasan percobaan login (*rate limit*).
+- **Fungsi Utama:** Autentikasi pengguna (siswa / admin) menggunakan email & kata sandi dengan pembatasan percobaan login (*rate limit*).
 - **Section di Layout:** Form login (email, kata sandi + toggle `Eye`/`EyeOff`, `Ingat saya`, tautan `/lupa-sandi` & `/daftar`) + panel ilustrasi samping `ilustrasi-daftar.svg`.
 - **Fungsi & API:** `handleSubmitMasuk()` -> `POST /api/auth/masuk` -> cookie `HttpOnly` `unipath_session` -> redirect ke `/dashboard` atau `/admin`.
 
@@ -328,7 +328,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 #### Layout 14 — Dashboard Admin Agregat (`/admin`)
 ![Layout 14 — Dashboard Admin](./screenshots/14-admin.png)
 - **Rute & Berkas:** `/admin` — [`src/app/admin/page.js`](../src/app/admin/page.js) ([`AdminDashboard`](../src/components/admin/AdminDashboard.jsx))
-- **Fungsi Utama:** Panel pengelolaan data publik (133 prodi, aturan ambang jalur, 71 langkah roadmap) dan pemantauan metrik agregat tanpa PII. *(Catatan screenshot: saat tangkapan layar diambil dengan sesi akun siswa `juri.demo@unipath.id`, sistem F7/RBAC memblokir akses dan menampilkan gerbang **"Akses Admin Diperlukan"** yang sesuai keamanan).*
+- **Fungsi Utama:** Panel pengelolaan data publik (133 prodi, aturan ambang jalur, 71 langkah roadmap) dan pemantauan metrik agregat tanpa PII. *(Catatan screenshot: saat tangkapan layar diambil dengan sesi akun siswa contoh, sistem F7/RBAC memblokir akses dan menampilkan gerbang **"Akses Admin Diperlukan"** yang sesuai keamanan).*
 - **Section di Layout:** Sidebar `#123B70` (4 menu: `Dashboard agregat`, `Data prodi`, `Aturan jalur`, `Langkah roadmap` + `Keluar`) dan area konten utama untuk statistik anonim atau editor aturan jalur.
 - **Fungsi & API:** `GET /api/admin/aggregates`, `PUT /api/admin/public-data`.
 
@@ -369,7 +369,7 @@ Seluruh layout di bawah dibungkus oleh `SiswaLayout` ([`src/app/(siswa)/layout.j
 | `@/components/siswa/ZoneBadge` | `ZoneBadge({ zona, label='Perkiraan', showEstimateText=false, size='md', className })`, `getZoneAccentClass(zona)`, `getZoneSoftClass(zona)` | — | Pill status zona + helper kelas warna aksen strip kiri kartu |
 | `@/components/siswa/RadarSubtesUtbk` | `RadarSubtesUtbk({ subtes7 })` | — | Grafik 7 subtes UTBK (`Batang` atau `Radar`) |
 | `@/components/siswa/CheckinTrendChart` | `CheckinTrendChart({ checkins=[] })` | — | Grafik check-in `SEBELUM` dan `SESUDAH` (`Batang` atau `Garis`) |
-| `@/components/siswa/GlassBoxBreakdown` | `GlassBoxBreakdown({ item, jalur, pitaInfo })` | — | Accordion rincian transparan kalkulasi zona per prodi |
+| `@/components/siswa/GlassBoxBreakdown` | `GlassBoxBreakdown({ item, jalur, pitaInfo, aturanZona })` | — | Accordion rincian transparan kalkulasi zona per prodi |
 | `@/components/siswa/WhatIfSlider` | `WhatIfSlider({ jalur, profile, daftarProdiHasil=[], pilihanAktif=[] })` | — | Simulator geser nilai rapor/UTBK lokal berbasis `Slider` |
 | `@/components/siswa/BotKonsulDrawer` | `BotKonsulDrawer({ inline=false })` | `ux-drawer-in`, `ux-fade-up`, `ux-hover-lift` | FAB + drawer chat AI (atau mode full-page `inline={true}` di `/konsul`) |
 | `@/components/siswa/DashboardSiswa` | `DashboardSiswa()` | `ux-fade-up`, `ux-hover-lift` | Inti hasil + 1 CTA, 3 metrik, dan 3 tab (Ringkasan & Alur, Hasil Zona, Grafik) |
@@ -473,8 +473,8 @@ Bagian ini mendokumentasikan 5 temuan audit terhadap aplikasi serta status tinda
 - **Perbaikan Diterapkan:** Kedua wrapper footer memakai `FooterPanel` yang sama: versi penuh di rute publik, versi ringkas di ruang siswa, admin, dan orang tua.
 
 ### 5. Mengapa Image #2 Langsung Menampilkan `100% siap daftar` dan Data Sudah Terisi Semua
-- **Status:** **Terjelaskan (Bukan Bug)** (`DashboardSiswa.jsx` & `scripts/seed-juri.js`)
-- **Fakta Kode & Penjelasan:** Persentase dihitung dari 4 tonggak × 25% (`profilLengkap` + `targetCount > 0` + `portofolioSiap` + `checkins.length > 0`). Tampilan **`100% siap daftar`**, **`Ilmu Komputer · Undiksha`**, **`Profil & nilai: Lengkap`**, **`Target prodi: 5 prodi`**, **`Portofolio pilihan: Tersimpan`**, dan **`Check-in refleksi: 2x`** muncul karena sesi uji coba tersebut login memakai akun **Demo Juri** (`juri.demo@unipath.id`) yang sengaja sudah di-*seed* penuh lewat `scripts/seed-juri.js`. Akun baru dari `/daftar` tetap memulai progres dari **0%**.
+- **Status:** **Terjelaskan (Bukan Bug)** (`DashboardSiswa.jsx`)
+- **Fakta Kode & Penjelasan:** Persentase dihitung dari 4 tonggak × 25% (`profilLengkap` + `targetCount > 0` + `portofolioSiap` + `checkins.length > 0`). Tampilan **`100% siap daftar`**, **`Ilmu Komputer · Undiksha`**, **`Profil & nilai: Lengkap`**, **`Target prodi: 5 prodi`**, **`Portofolio pilihan: Tersimpan`**, dan **`Check-in refleksi: 2x`** muncul karena sesi uji coba tersebut login memakai akun siswa contoh yang sudah berisi data simulasi. Akun baru dari `/daftar` tetap memulai progres dari **0%**.
 
 ### 6. Konsistensi Token CSS vs Hardcode Hex & Pola Garis Aksen Kartu
 - **Status:** **Catatan Audit (Belum Diubah di Kode)** (`src/app/globals.css`, `RencanaBView.jsx`, `HasilZonaView.jsx`, `BandingkanProdiView.jsx`)

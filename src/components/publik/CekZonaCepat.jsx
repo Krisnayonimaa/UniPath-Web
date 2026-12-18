@@ -424,6 +424,7 @@ export default function CekZonaCepat({ prodiList = [] }) {
                         item={item}
                         jalur={kolom.id}
                         pitaInfo={kolom.pita}
+                        aturanZona={hasil.aturan_zona}
                       />
                       <p className="text-[12px] text-[#6B6B6B]">
                         Sumber: {item.sumber || 'SNPMB'} · peminat 2025, daya tampung 2026

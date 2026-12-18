@@ -16,7 +16,7 @@ export const daftarSchema = z.object({
     .min(8, "Kata sandi minimal 8 karakter.")
     .max(100, "Kata sandi terlalu panjang."),
   jenis_kelamin: z.enum(["L", "P", ""]).optional(),
-  setuju_f7: z.boolean().optional(),
+  setuju_f7: z.literal(true, { error: "Setujui kebijakan privasi UniPath terlebih dahulu." }),
 });
 
 export const accountUpdateSchema = z.object({

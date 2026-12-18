@@ -1,7 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-export const metadata = { title: 'Verifikasi email · UniPath' };
+export const metadata = {
+  title: 'Verifikasi email · UniPath',
+  description: 'Informasi verifikasi email dan aktivasi akun siswa UniPath.',
+  alternates: { canonical: '/verifikasi' },
+  robots: { index: false },
+};
 
 export default function VerifikasiPage() {
   return (

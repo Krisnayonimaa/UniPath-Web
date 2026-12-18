@@ -3,17 +3,18 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
 export const metadata = {
   title: 'Kebijakan Privasi — UniPath',
+  alternates: { canonical: '/privasi' },
   description: 'Ringkasan aturan privasi dan keamanan data siswa UniPath di Bali.',
 };
 
 const POIN_PRIVASI = [
   {
     judul: 'Data milik pemilik akun',
-    isi: 'Biodata, nilai rapor, skor tryout, dan catatan check-in hanya dapat diakses oleh akun siswa yang bersangkutan.',
+    isi: 'Biodata dan nilai tersimpan di akun siswa. Pemilik akun dapat memilih bagian ringkasan atau catatan refleksi untuk dibagikan lewat tautan orang tua.',
   },
   {
-    judul: 'Tanpa identitas pribadi ke layanan AI',
-    isi: 'Nama lengkap, email, NISN, nama sekolah, alamat, dan alamat IP tidak pernah dikirim saat memakai Bot Konsul AI.',
+    judul: 'Penyamaran data pada Bot Konsul',
+    isi: 'UniPath menyamarkan nama akun serta pola email, nomor telepon, alamat IPv4, dan NISN yang dikenali. Nama sekolah, alamat, dan data pribadi lain dalam teks bebas mungkin tidak terdeteksi. Hindari mencantumkannya dalam pertanyaan atau lampiran.',
   },
   {
     judul: 'Statistik agregat untuk pemantauan',
@@ -47,7 +48,7 @@ export default function PrivasiPage() {
             Kebijakan Privasi
           </h1>
           <p className="mt-2 text-[14px] leading-[22px] text-[#4A5A6B] dark:text-[#C9D8EA]">
-            UniPath menjaga data akademik dan refleksi siswa agar tetap aman, terbatas pada pemilik akun, dan tidak dibagikan ke pihak ketiga.
+            UniPath memakai data akademik dan refleksi untuk menyusun perkiraan zona dan membantu siswa merencanakan langkah berikutnya.
           </p>
 
           <div className="mt-6 divide-y divide-[#EDF0F3] border-t border-[#EDF0F3] dark:divide-[#1E3A63] dark:border-[#1E3A63]">

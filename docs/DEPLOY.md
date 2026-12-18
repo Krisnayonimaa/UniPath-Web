@@ -5,12 +5,12 @@
 | Lingkungan | Alamat | Cara jalan |
 |---|---|---|
 | Lokal | `http://localhost:3000` | `npm run dev` |
-| Produksi | `https://unipath.my.id` | Vercel, region `sin1` (`vercel.json`), `next build` |
-| Cadangan (tidak aktif) | server sendiri | Docker Compose (`Dockerfile`, `docker-compose.yml`) |
+| Produksi | `https://unipath.my.id` | Docker Compose di VPS, di belakang Nginx Proxy Manager |
+| Deployment Vercel | `https://unipath-gules.vercel.app` | Vercel, region `sin1` (`vercel.json`), `next build` |
 
 ## 2. Variabel environment
 
-Simpan di `.env.local` (lokal) atau Environment Variables proyek Vercel. Jangan di-commit.
+Simpan rahasia lokal di `.env.local`, rahasia VPS di `runtime.env`, dan rahasia Vercel di Environment Variables proyek. Jangan simpan nilainya di Git.
 
 | Variabel | Fungsi |
 |---|---|
@@ -20,6 +20,8 @@ Simpan di `.env.local` (lokal) atau Environment Variables proyek Vercel. Jangan 
 | `AI_MODEL` | Nama model yang dipakai |
 | `AI_TIMEOUT_MS` | Batas waktu panggilan AI, `6000` |
 | `NODE_ENV` | `production` (diisi otomatis oleh Vercel) |
+| `MAINTENANCE_MODE` | `true` menayangkan pemeliharaan. Default `false`. |
+| `MAINTENANCE_BYPASS_TOKEN` | Opsional, token acak minimal 32 karakter untuk akses selama pemeliharaan. |
 
 ## 3. Menjalankan lokal
 
@@ -42,6 +44,16 @@ npm run dev
 4. Tambah satu baris di `CHANGELOG.md`.
 
 Cadangan tanpa Vercel: `docker compose up -d --build` memakai `Dockerfile` (multi-stage: `npm ci`, `npm run build`, `npm start`) dan `docker-compose.yml` (app hanya di `127.0.0.1:3000`, di belakang reverse proxy HTTPS).
+
+### Pemeliharaan di VPS produksi
+
+Jalankan perintah ini di VPS. Ganti `true` menjadi `false` untuk membuka layanan lagi.
+
+```bash
+cd "$HOME/unipath-release-20261218" && sed -i 's/^MAINTENANCE_MODE=.*/MAINTENANCE_MODE=true/' runtime.env && docker compose up -d --no-build --force-recreate --no-deps app
+```
+
+Halaman dan API mengembalikan HTTP 503 dengan `Retry-After: 300`. Aset halaman tetap tersedia. Untuk pengujian privat, gunakan nilai `MAINTENANCE_BYPASS_TOKEN` lewat header `X-UniPath-Maintenance-Bypass` atau cookie `unipath_maintenance_bypass` pada HTTPS. Bypass tetap mengikuti pemeriksaan login dan peran yang berlaku.
 
 ## 5. Rollback
 

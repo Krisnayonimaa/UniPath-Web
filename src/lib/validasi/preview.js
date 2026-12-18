@@ -23,6 +23,8 @@ export const zonePreviewSchema = z
       .enum(["ELIGIBLE", "TIDAK_ELIGIBLE", "BELUM_TAHU"])
       .default("ELIGIBLE"),
     provinsi_kode: z.string().trim().min(1).default("501"),
+    tahun_lulus: z.number().int().min(2020).max(2030).default(2027),
+    riwayat_lulus_snbp: z.union([z.literal(2025), z.literal(2026), z.literal(2027)]).nullish(),
     rata_rapor: z
       .number({ error: "Rata-rata rapor harus berupa angka." })
       .min(0, "Nilai rapor minimal 0.")
@@ -110,7 +112,8 @@ export function buildPreviewProfil(data) {
     sekolah: {
       provinsi_kode: data.provinsi_kode || "501",
       status_eligible: data.status_eligible || "ELIGIBLE",
-      tahun_lulus: 2027,
+      tahun_lulus: data.tahun_lulus ?? 2027,
+      riwayat_lulus_snbp: data.riwayat_lulus_snbp ?? null,
     },
     rapor_snbp: {
       rata_sem_1_5: data.rata_rapor ?? null,

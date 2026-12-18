@@ -72,7 +72,7 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
   const [lihatPasswordDaftar, setLihatPasswordDaftar] = useState(false);
   const [ulangiPassword, setUlangiPassword] = useState('');
   const [lihatUlangiPassword, setLihatUlangiPassword] = useState(false);
-  const [setujuKebijakan, setSetujuKebijakan] = useState(true);
+  const [setujuKebijakan, setSetujuKebijakan] = useState(false);
 
   const [emailReset, setEmailReset] = useState('');
   const [tampilkanAlertEmail, setTampilkanAlertEmail] = useState(false);
@@ -329,6 +329,8 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       <input
                         id="nama-lengkap"
                         type="text"
+                        autoComplete="name"
+                        aria-required="true"
                         value={namaLengkap}
                         onChange={(e) => setNamaLengkap(e.target.value)}
                         placeholder="Contoh: Ni Luh Ayu Lestari"
@@ -336,35 +338,39 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       />
                     </div>
 
-                    <div>
-                      <span className="block text-[13px] font-medium text-[#123B70]">
+                    <fieldset>
+                      <legend className="block text-[13px] font-medium text-[#123B70]">
                         Jenis kelamin (untuk avatar profil)
-                      </span>
-                      <div role="radiogroup" aria-label="Pilih jenis kelamin" className="mt-2 grid grid-cols-2 gap-2.5">
+                      </legend>
+                      <div className="mt-2 grid grid-cols-2 gap-2.5">
                         {[
                           { value: 'L', label: 'Laki-laki' },
                           { value: 'P', label: 'Perempuan' },
                         ].map((opsi) => {
                           const aktif = jenisKelamin === opsi.value;
                           return (
-                            <button
+                            <label
                               key={opsi.value}
-                              type="button"
-                              role="radio"
-                              aria-checked={aktif}
-                              onClick={() => setJenisKelamin(opsi.value)}
-                              className={`cursor-pointer rounded-[10px] border px-4 py-2.5 text-[14px] font-medium transition ${
+                              className={`relative cursor-pointer rounded-[10px] border px-4 py-2.5 text-center text-[14px] font-medium transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0266B0] ${
                                 aktif
                                   ? 'border-[#0277CF] bg-[#E8F4FF] text-[#0266B0]'
                                   : 'border-[#8E8E8E] bg-white text-[#123B70] hover:bg-[#F7FAFD]'
                               }`}
                             >
-                              {opsi.label}
-                            </button>
+                              <input
+                                type="radio"
+                                name="jenis-kelamin"
+                                value={opsi.value}
+                                checked={aktif}
+                                onChange={() => setJenisKelamin(opsi.value)}
+                                className="absolute inset-0 size-full cursor-pointer opacity-0"
+                              />
+                              <span>{opsi.label}</span>
+                            </label>
                           );
                         })}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div>
                       <label htmlFor="email-daftar" className="block text-[13px] font-medium text-[#123B70]">
@@ -373,6 +379,8 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       <input
                         id="email-daftar"
                         type="email"
+                        autoComplete="email"
+                        aria-required="true"
                         value={emailDaftar}
                         onChange={(e) => setEmailDaftar(e.target.value)}
                         placeholder="nama@email.com"
@@ -380,7 +388,16 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       />
                     </div>
 
-                    <div ref={containerSekolahRef} className="relative">
+                    <div
+                      ref={containerSekolahRef}
+                      className="relative"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape' && dropdownSekolahTerbuka) {
+                          inputSekolahRef.current?.focus();
+                          setDropdownSekolahTerbuka(false);
+                        }
+                      }}
+                    >
                       <label htmlFor="asal-sekolah" className="block text-[13px] font-medium text-[#123B70]">
                         Asal sekolah
                       </label>
@@ -401,7 +418,9 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                         />
                         <button
                           type="button"
-                          aria-label="Buka atau tutup daftar asal sekolah"
+                          aria-label={dropdownSekolahTerbuka ? 'Tutup daftar asal sekolah' : 'Buka daftar asal sekolah'}
+                          aria-expanded={dropdownSekolahTerbuka}
+                          aria-controls={dropdownSekolahTerbuka ? 'daftar-asal-sekolah' : undefined}
                           onClick={() => {
                             const next = !dropdownSekolahTerbuka;
                             setDropdownSekolahTerbuka(next);
@@ -414,7 +433,7 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       </div>
 
                       {dropdownSekolahTerbuka && (
-                        <ul role="listbox" aria-label="Daftar SMA dan SMK di Bali" className="absolute z-30 mt-1.5 max-h-56 w-full overflow-y-auto rounded-[10px] border border-[#D5DEE9] bg-white py-1.5 shadow-lg">
+                        <ul id="daftar-asal-sekolah" aria-label="Daftar SMA dan SMK di Bali" className="absolute z-30 mt-1.5 max-h-56 w-full overflow-y-auto rounded-[10px] border border-[#D5DEE9] bg-white py-1.5 shadow-lg">
                           {sekolahTerfilter.length > 0 ? (
                             sekolahTerfilter.map((sekolah) => (
                               <li key={sekolah}>
@@ -422,6 +441,7 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                                   type="button"
                                   onClick={() => {
                                     setAsalSekolah(sekolah);
+                                    inputSekolahRef.current?.focus();
                                     setDropdownSekolahTerbuka(false);
                                   }}
                                   className={`flex w-full cursor-pointer items-center px-4 py-2.5 text-left text-[14px] ${
@@ -449,6 +469,8 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                         <input
                           id="password-daftar"
                           type={lihatPasswordDaftar ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          aria-required="true"
                           value={passwordDaftar}
                           onChange={(e) => setPasswordDaftar(e.target.value)}
                           placeholder="Minimal 8 karakter, huruf dan angka"
@@ -473,6 +495,8 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                         <input
                           id="ulangi-password"
                           type={lihatUlangiPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          aria-required="true"
                           value={ulangiPassword}
                           onChange={(e) => setUlangiPassword(e.target.value)}
                           placeholder="Ketik ulang kata sandi"
@@ -492,6 +516,7 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                     <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-[12px] text-[#6B6B6B]">
                       <input
                         type="checkbox"
+                        aria-required="true"
                         checked={setujuKebijakan}
                         onChange={(e) => setSetujuKebijakan(e.target.checked)}
                         className="h-4 w-4 cursor-pointer rounded-[4px] border border-[#0277CF] accent-[#0277CF]"
@@ -549,6 +574,8 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                       <input
                         id="email"
                         type="email"
+                        autoComplete="username"
+                        aria-required="true"
                         value={emailLogin}
                         onChange={(e) => setEmailLogin(e.target.value)}
                         placeholder="nama@email.com"
@@ -564,6 +591,8 @@ export default function KrisnaAuthView({ initialMode = 'login' }) {
                         <input
                           id="password"
                           type={lihatPasswordLogin ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          aria-required="true"
                           value={passwordLogin}
                           onChange={(e) => setPasswordLogin(e.target.value)}
                           placeholder="Minimal 8 karakter"

@@ -1,5 +1,6 @@
 'use client';
 
+import { cabutTautanOrangTua } from '@/lib/cabut-tautan-orang-tua';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -85,10 +86,11 @@ export default function HalamanOrangTuaView() {
     setBusyShare(true);
     setShareMsg('');
     try {
-      const res = await fetch('/api/share-parent', { method: 'DELETE' });
-      const json = await res.json().catch(() => ({}));
+      const pesan = await cabutTautanOrangTua();
       setShareRes(null);
-      setShareMsg(json?.message || 'Tautan aktif dicabut. Orang tua tidak lagi bisa membukanya.');
+      setShareMsg(pesan);
+    } catch (err) {
+      setShareMsg(err.message);
     } finally {
       setBusyShare(false);
     }

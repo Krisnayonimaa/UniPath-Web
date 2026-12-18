@@ -68,7 +68,7 @@ const SAMPLE_CONTEXT = buildAiContext({
             tka: { label: "1/2", mapel_disarankan: ["Matematika Lanjut", "Fisika"] },
             catatan: ["Mapel TKA cocok 1/2 (Matematika Lanjut)."],
             badge_estimasi: false,
-            sumber: "API Resmi SNPMB 2026",
+            sumber: "SNPMB, data 2025–2026",
             tahun_data: 2026,
           },
         ],
@@ -139,7 +139,9 @@ test("A1: Kunci API AI kosong -> jawab dari template tanpa galat merah", async (
 
   assert.equal(res.is_fallback, true);
   assert.equal(res.mode, "panduan_cepat");
-  assert.equal(res.badge, "Mode panduan cepat");
+  assert.equal(res.badge, "Pathy");
+  assert.doesNotMatch(res.jawaban, /Sumber data:/i);
+  assert.match(res.sumber, /SNPMB/);
   assert.ok(res.jawaban.includes("8.4%"));
   assert.ok(res.jawaban.includes("Realistis"));
   const payloadStr = JSON.stringify(res.payload_terkirim);
@@ -168,7 +170,7 @@ test("A2: Respons AI timeout / 429 -> fallback template", async () => {
 
   assert.equal(res.is_fallback, true);
   assert.equal(res.alasan_fallback, "timeout");
-  assert.equal(res.badge, "Mode panduan cepat");
+  assert.equal(res.badge, "Pathy");
 });
 
 test("A3: Batas default 25 pesan/jam per user -> pesan ke-26 dijawab template batas", async () => {
@@ -217,7 +219,7 @@ test("A4: Jawaban AI bebas kata diagnosis & konsisten dengan angka mesin zona", 
         {
           message: {
             content:
-              "Perkiraan zona Realistis untuk TI UNUD didasarkan pada keketatan 8.4% (API Resmi SNPMB 2026).",
+              "Perkiraan zona Realistis untuk TI UNUD didasarkan pada keketatan 8.4% (SNPMB, data 2025–2026).",
           },
         },
       ],
@@ -254,7 +256,7 @@ test("A5: Smart Routing mengarahkan pertanyaan standar ke Groq (tercepat) & komp
       ok: true,
       status: 200,
       json: async () => ({
-        choices: [{ message: { content: `Jawaban dari ${body.model} (perkiraan, API Resmi SNPMB 2026).` } }],
+        choices: [{ message: { content: `Jawaban dari ${body.model} (perkiraan, SNPMB, data 2025–2026).` } }],
       }),
     };
   };
@@ -342,7 +344,7 @@ test("A6: Failover berantai Multi-Key & 3 Provider (Google -> Groq 1 -> Groq 2 -
         choices: [
           {
             message: {
-              content: "Penyelamat openrouter/free aktif (perkiraan, API Resmi SNPMB 2026).",
+              content: "Penyelamat openrouter/free aktif (perkiraan, SNPMB, data 2025–2026).",
             },
           },
         ],
@@ -405,7 +407,7 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
       ok: true,
       status: 200,
       json: async () => ({
-        choices: [{ message: { content: "Groq siap membantu (perkiraan, API Resmi SNPMB 2026)." } }],
+        choices: [{ message: { content: "Groq siap membantu (perkiraan, SNPMB, data 2025–2026)." } }],
       }),
     };
   };
@@ -448,7 +450,7 @@ test("A7: Circuit Breaker cooldown melewatkan model 429 tanpa panggilan jaringan
       ok: true,
       status: 200,
       json: async () => ({
-        choices: [{ message: { content: "Nemotron OK (perkiraan, API Resmi SNPMB 2026)." } }],
+        choices: [{ message: { content: "Nemotron OK (perkiraan, SNPMB, data 2025–2026)." } }],
       }),
     };
   };
@@ -493,7 +495,7 @@ test("A8: Output Guard hapus <think>, sanitasi PII pada riwayat, dan dukung cach
           {
             message: {
               content:
-                "<think>chain of thought rahasia</think>Strategi perkiraan SNBP (API Resmi SNPMB 2026) tanpa gangguan depresi.",
+                "<think>chain of thought rahasia</think>Strategi perkiraan SNBP (SNPMB, data 2025–2026) tanpa gangguan depresi.",
             },
           },
         ],
@@ -641,7 +643,7 @@ test("A9: Pertanyaan off-topic pada fallback dijawab sesuai konteks & lampiran g
       ok: true,
       status: 200,
       json: async () => ({
-        choices: [{ message: { content: "Ketik skor tryout-mu ya (perkiraan, API Resmi SNPMB 2026)." } }],
+        choices: [{ message: { content: "Ketik skor tryout-mu ya (perkiraan, SNPMB, data 2025–2026)." } }],
       }),
     };
   };
@@ -974,4 +976,22 @@ test("A20: Pola '(label = ...)' ikut dikoreksi dan prompt membedakan zona dari p
   assert.match(SYSTEM_PROMPT, /Zona peluang per prodi hanya Aman \/ Realistis \/ Menantang/);
   assert.match(SYSTEM_PROMPT, /Pita nilai rapor\/UTBK siswa hanya Kuat \/ Sedang \/ Kurang/);
   assert.match(SYSTEM_PROMPT, /Jangan pernah menyebut zona sebagai 'Sedang'/);
+});
+
+test("Bot Konsul mempertahankan angka yang hanya ada di lampiran teks", async () => {
+  resetAiQuotaState();
+  const jawaban = "Skor dalam catatanmu adalah 673,25. Jadikan itu acuan latihan untuk SNBT.";
+  const res = await jawabKonsulAi({
+    pertanyaan: "Bantu baca catatan tryout ini.",
+    lampiran: { nama: "catatan.txt", tipe: "text/plain", teks_ekstrak: "Skor tryout: 673,25" },
+    sessionId: "test-angka-lampiran",
+    env: MULTI_PROVIDER_ENV,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ message: { content: jawaban } }] }),
+    }),
+  });
+  assert.equal(res.is_fallback, false);
+  assert.match(res.jawaban, /673,25/);
 });

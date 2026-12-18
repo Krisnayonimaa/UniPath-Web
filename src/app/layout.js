@@ -1,9 +1,9 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Google_Sans } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site-url";
 
-// Plus Jakarta Sans (SIL OFL 1.1) di-host sendiri oleh next/font (diunduh saat build, tanpa blokir render)
-const plusJakartaSans = Plus_Jakarta_Sans({
+// Google Sans di-host sendiri oleh next/font (diunduh saat build, tanpa blokir render)
+const googleSans = Google_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -31,7 +31,7 @@ export default function RootLayout({ children }) {
       lang="id"
       suppressHydrationWarning
       style={{
-        "--font-plus-jakarta": `${plusJakartaSans.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`,
+        "--font-inter": `${googleSans.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`,
         "--font-geist-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       }}
       className="h-full antialiased"

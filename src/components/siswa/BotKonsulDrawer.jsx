@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bot, FileText, Link2, Paperclip, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
+import { EKSTENSI_LAMPIRAN_KONSUL, tipeLampiranKonsul } from '@/lib/lampiran-konsul';
 import { cn } from '@/lib/utils';
 
 const QUICK_PROMPTS = [
@@ -22,26 +23,26 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-// Gambar dan PDF tidak dibaca AI (foto rapor memuat nama & NISN), jadi hanya catatan teks yang diterima.
-const AKSEP_LAMPIRAN = '.txt,.csv,.md,.json';
-
 async function prepareAttachment(file) {
   if (!file) return null;
   if (file.size > MAX_ATTACHMENT_BYTES) {
     throw new Error('Ukuran lampiran maksimal 5 MB agar tetap cepat diproses.');
   }
-  const nama = file.name || 'lampiran';
-  if (!/\.(txt|csv|md|json)$/i.test(nama)) {
+  const nama = file.name.trim();
+  const tipe = tipeLampiranKonsul(nama);
+  if (!tipe) {
     throw new Error('Saat ini hanya catatan teks (.txt, .csv, .md, .json) yang bisa dibaca. Nilai rapor atau UTBK bisa langsung kamu ketik di pertanyaan.');
   }
-  const rawText = await file.text();
+  const teks = (await file.text()).trim().slice(0, 3500);
+  if (!teks) {
+    throw new Error('Lampiran kosong. Pilih berkas yang berisi catatan teks.');
+  }
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     nama,
-    tipe: file.type || 'text/plain',
+    tipe,
     ukuran: file.size,
-    is_image: false,
-    teks_ekstrak: rawText.slice(0, 3500),
+    teks_ekstrak: teks,
   };
 }
 
@@ -229,8 +230,7 @@ export default function BotKonsulDrawer({ inline = false }) {
           nama: lampiranAktif.nama,
           tipe: lampiranAktif.tipe,
           ukuran: lampiranAktif.ukuran,
-          is_image: Boolean(lampiranAktif.is_image),
-          ...(lampiranAktif.teks_ekstrak ? { teks_ekstrak: lampiranAktif.teks_ekstrak } : {}),
+          teks_ekstrak: lampiranAktif.teks_ekstrak,
         }
       : null;
 
@@ -284,7 +284,7 @@ export default function BotKonsulDrawer({ inline = false }) {
           id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           role: 'bot',
           text: json.jawaban,
-          badge: json.badge || 'Mode Panduan Cepat Terverifikasi',
+          badge: json.badge || 'Pathy',
           isFallback: Boolean(json.is_fallback),
           sisa: json.sisa_pesan,
           batasPerJam: json.batas_per_jam || 25,
@@ -361,7 +361,7 @@ export default function BotKonsulDrawer({ inline = false }) {
       >
         {pesan.length === 0 ? (
           <p className="text-[12px] leading-relaxed text-[#6B6B6B]">
-            Riwayat percakapan akan tampil di sini. Nama, email, NISN, dan asal sekolahmu tidak dikirim ke layanan AI.
+            Riwayat percakapan akan tampil di sini.
           </p>
         ) : (
           pesan.map((m, idx) => (
@@ -473,7 +473,7 @@ export default function BotKonsulDrawer({ inline = false }) {
         <input
           ref={fileInputRef}
           type="file"
-          accept={AKSEP_LAMPIRAN}
+          accept={EKSTENSI_LAMPIRAN_KONSUL}
           onChange={handlePilihFile}
           className="hidden"
           aria-hidden="true"
@@ -506,7 +506,7 @@ export default function BotKonsulDrawer({ inline = false }) {
         </button>
       </form>
       <p className="text-[11px] text-[#6B6B6B]">
-        Catatan teks dikirim ke AI untuk menjawab dan tidak disimpan UniPath. Hapus nama, NISN, dan asal sekolah sebelum melampirkan.
+        Teks dan lampiran dapat dikirim ke layanan AI. Hindari mencantumkan nama, alamat, nama sekolah, atau data pribadi lain.
       </p>
     </div>
   );
@@ -559,10 +559,10 @@ export default function BotKonsulDrawer({ inline = false }) {
                 </dl>
               )}
               <span className="w-fit rounded-full bg-[#ECEEF2] px-2.5 py-0.5 text-[11px] font-medium text-[#555D6B]">
-                Privasi: data anonim
+                Konteks profil terbatas
               </span>
               <p className="leading-[19px] text-[#6B6B6B]">
-                Juga dikirim: semua pilihan prodi dan zonanya, kategori pita nilai, status eligible SNBP, kecocokan mapel TKA, dan Rencana B. Tidak dikirim: nama, email, NISN, nama sekolah, angka rapor, dan skor UTBK. Jika kuota AI habis, bot beralih otomatis ke FAQ berbasis aturan resmi.
+                Konteks profil mencakup pilihan prodi, zona, kategori pita nilai, status kelayakan SNBP, kecocokan mapel TKA, dan Rencana B. Angka rapor dan skor UTBK mentah dari profil tidak disertakan. Jika kuota AI habis, Pathy beralih ke panduan cepat.
               </p>
             </div>
 

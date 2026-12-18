@@ -1,5 +1,6 @@
 'use client';
 
+import { cariProdi } from '@/lib/cari-prodi';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,14 +9,6 @@ import AlurLanjutBar from '@/components/siswa/AlurLanjutBar';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
 import { pesanBlokirSnbt, validasiPilihanSnbt } from '@/lib/zona/validator';
-
-// Hasil zona diurutkan menurut zona, jadi dicocokkan per prodi, bukan per nomor urut.
-const cariHasil = (hasil, item) =>
-  hasil.find((h) =>
-    item.kode_prodi
-      ? h.kode_prodi === item.kode_prodi
-      : h.ptn === item.ptn && h.nama_prodi === item.nama_prodi
-  );
 
 export default function PortofolioView() {
   const router = useRouter();
@@ -190,7 +183,7 @@ export default function PortofolioView() {
               ) : (
                 <ol className="flex flex-col gap-5">
                   {grp.items.map((item, idx) => {
-                    const zonaObj = cariHasil(grp.hasil, item);
+                    const zonaObj = cariProdi(grp.hasil, item);
                     const zonaLabel = zonaObj?.zona || zonaObj?.status_jalur;
                     return (
                       <li

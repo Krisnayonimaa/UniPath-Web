@@ -1,5 +1,6 @@
 'use client';
 
+import { cariProdi } from '@/lib/cari-prodi';
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useSiswaData } from '@/components/siswa/SiswaDataProvider';
@@ -25,11 +26,7 @@ export default function BandingkanProdiView({ prodiList }) {
     ];
     const matched = [];
     for (const item of picks) {
-      const f = prodiList.find(
-        (p) =>
-          (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
-          (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-      );
+      const f = cariProdi(prodiList, item);
       if (f && !matched.includes(f.kode_prodi)) {
         matched.push(f.kode_prodi);
       }

@@ -1,6 +1,6 @@
 # Hasil Pengukuran Performa Beranda
 
-Pengukuran akhir: 15 Desember 2026.
+Branch: `satria/performa-beranda-100`.
 Semua angka resmi dari **PageSpeed Insights** (Lighthouse 13.8, Moto G Power, Slow 4G), bukan Lighthouse lokal — hasil lokal terbukti menyesatkan untuk TBT karena GPU aktif.
 
 ## Riwayat run (mobile)
@@ -45,7 +45,7 @@ Perjalanan: Performance 61 → 100 (mobile), 60 → 100 (desktop). TBT 16.360 ms
 
 ## Verifikasi di produksi — 15 Des 18:05 WITA
 
-Deploy produksi: `unipath-qph5rqg7f-stactraproject.vercel.app`, alias `https://unipath.my.id/` (commit `a67b6ed`).
+Deploy produksi: `unipath-qph5rqg7f-stactraproject.vercel.app`, alias `https://unipath-gules.vercel.app/` (commit `a67b6ed`).
 
 | Run | Mobile (Perf/A11y/BP/SEO) | FCP | LCP | TBT | CLS | SI | Desktop (Perf/A11y/BP/SEO) | LCP | TBT |
 |---|---|---|---|---|---|---|---|---|---|
@@ -61,7 +61,7 @@ Tautan: [run 1](https://pagespeed.web.dev/analysis/https-unipath-gules-vercel-ap
 - [x] Mode gelap dan `prefers-reduced-motion` di produksi (15 Des 18:12): poster tampil, canvas tidak hidup walau pointer masuk area hero. Tangkapan layar mode gelap sesuai.
 - [ ] Uji HP Android nyata / throttle CPU 6×.
 - [ ] Jalankan skenario `docs/TEST_PLAN.md` untuk regresi fungsional.
-- [x] Deploy ke produksi (`unipath.my.id`) + PR #28 ke `main`
+- [x] Deploy ke produksi (`unipath-gules.vercel.app`) + PR #28 ke `main`
 - [ ] Review dan merge PR #28
 - [ ] (Opsional) `useReportWebVitals` → `/api/rum` tanpa PII untuk data lapangan.
 

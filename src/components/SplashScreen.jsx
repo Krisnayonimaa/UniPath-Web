@@ -12,7 +12,7 @@ import { Fredoka } from 'next/font/google';
 import './splash-screen.css';
 
 // Judul di Figma memakai Fredoka One; Fredoka 700 adalah penerusnya (lisensi OFL)
-const fredoka = Fredoka({ subsets: ['latin'], weight: '700', display: 'swap' });
+const fredoka = Fredoka({ subsets: ['latin'], weight: '700', display: 'swap', preload: false });
 
 // Posisi dan ukuran lingkaran dekor sama di ketiga frame Figma bila diukur dalam vw/vh
 const DEKOR = [
@@ -25,15 +25,13 @@ const JUDUL = 'Pilih jalur PTN dengan kepala dingin'.split(' ');
 const POSE_MELAMBAI = ['/images/pathy/pathy-halo-melambai-1.svg', '/images/pathy/pathy-halo-melambai-2.svg'];
 
 // Satu-satunya sumber durasi splash. CSS membacanya lewat --masuk, --progres, dan --keluar.
-// Ritme: masuk 0–750 ms, progres 750–2550 ms, tahan di 100% sampai 2950 ms, pudar sampai 3500 ms.
-const MASUK_MS = 750;
-const PROGRES_MS = 1800;
-const TAHAN_MS = 400;
-const KELUAR_MS = 550;
+const MASUK_MS = 400;
+const PROGRES_MS = 650;
+const TAHAN_MS = 100;
+const KELUAR_MS = 250;
 const TAMPIL_MS = MASUK_MS + PROGRES_MS + TAHAN_MS;
-// prefers-reduced-motion: tanpa animasi masuk, tampil diam lalu pudar singkat (total 1100 ms)
-const REDUKSI_TAMPIL_MS = 850;
-const REDUKSI_KELUAR_MS = 250;
+const REDUKSI_TAMPIL_MS = 350;
+const REDUKSI_KELUAR_MS = 120;
 
 const KUERI_REDUKSI = '(prefers-reduced-motion: reduce)';
 const pantauReduksi = (ubah) => {
@@ -43,11 +41,14 @@ const pantauReduksi = (ubah) => {
 };
 const bacaReduksi = () => window.matchMedia(KUERI_REDUKSI).matches;
 
-export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data peminat 2025 dan daya tampung 2026…' }) {
+export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data peminat 2025 dan daya tampung 2026…', heading = 'p' }) {
   const kurangiGerak = useSyncExternalStore(pantauReduksi, bacaReduksi, () => false);
   const tampilMs = kurangiGerak ? REDUKSI_TAMPIL_MS : TAMPIL_MS;
   const keluarMs = kurangiGerak ? REDUKSI_KELUAR_MS : KELUAR_MS;
   const [sedangKeluar, setSedangKeluar] = useState(false);
+  const [poseAwalSiap, setPoseAwalSiap] = useState(false);
+  const [muatPoseKedua, setMuatPoseKedua] = useState(false);
+  const [poseKeduaSiap, setPoseKeduaSiap] = useState(false);
   const isiRef = useRef(null);
   const selesai = useEffectEvent(() => onSelesai?.());
 
@@ -63,11 +64,24 @@ export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data pemi
     return () => clearTimeout(timer);
   }, [sedangKeluar, tampilMs, keluarMs]);
 
+  useEffect(() => {
+    if (kurangiGerak || !poseAwalSiap || sedangKeluar) return;
+    // Beri frame pertama satu siklus cat sebelum mengambil pose berikutnya.
+    let berikutnya;
+    const pertama = requestAnimationFrame(() => {
+      berikutnya = requestAnimationFrame(() => setMuatPoseKedua(true));
+    });
+    return () => {
+      cancelAnimationFrame(pertama);
+      cancelAnimationFrame(berikutnya);
+    };
+  }, [kurangiGerak, poseAwalSiap, sedangKeluar]);
+
+  const Heading = heading;
   return (
     <div
       data-keluar={sedangKeluar}
-      onClick={() => setSedangKeluar(true)}
-      className="splash relative flex cursor-pointer min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
+      className="splash relative flex min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden bg-[linear-gradient(122deg,#04409A_0%,#0266B0_71.429%)] px-4 select-none md:bg-[linear-gradient(133deg,#04409A_0%,#0266B0_71.429%)] lg:bg-[linear-gradient(155deg,#04409A_0%,#0266B0_71.429%)]"
       style={{ '--masuk': `${MASUK_MS}ms`, '--progres': `${PROGRES_MS}ms`, '--keluar': `${keluarMs}ms` }}
     >
       {DEKOR.map((d) => (
@@ -84,17 +98,24 @@ export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data pemi
         alt="UniPath"
         width={260}
         height={78}
-        priority
         className="splash-logo relative z-10 h-[60px] w-[200px] object-contain md:h-[78px] md:w-[260px]"
       />
 
-      <div className="splash-pathy relative z-10 h-[210px] md:h-[260px]">
-        {POSE_MELAMBAI.map((src) => (
-          <Image key={src} src={src} alt="" width={300} height={310} priority unoptimized className="h-full w-auto" />
-        ))}
+      <div data-melambai={poseKeduaSiap} className="splash-pathy relative z-10 h-[210px] md:h-[260px]">
+        <Image
+          src={POSE_MELAMBAI[0]} alt="" width={300} height={310}
+          preload unoptimized className="h-full w-auto" onLoad={() => setPoseAwalSiap(true)}
+        />
+        {!kurangiGerak && muatPoseKedua && (
+          <Image
+            src={POSE_MELAMBAI[1]} alt="" width={300} height={310}
+            loading="eager" fetchPriority="low" unoptimized className="h-full w-auto"
+            onLoad={() => setPoseKeduaSiap(true)}
+          />
+        )}
       </div>
 
-      <h1
+      <Heading
         className={`${fredoka.className} relative z-10 w-full max-w-[358px] text-center text-[24px] leading-normal text-balance text-white md:max-w-[560px] md:text-[32px]`}
       >
         {JUDUL.map((kata, i) => (
@@ -104,14 +125,21 @@ export default function SplashScreen({ onSelesai, teksStatus = 'Memuat data pemi
             </span>{' '}
           </Fragment>
         ))}
-      </h1>
+      </Heading>
 
       <div className="splash-bilah relative z-10 flex flex-col items-center gap-5">
         <div role="progressbar" aria-label="Memuat" className="h-[6px] w-[160px] overflow-hidden rounded-[3px] bg-white/25">
           <div ref={isiRef} className="splash-isi h-full rounded-[3px] bg-white" />
         </div>
-        <p className="font-[family-name:var(--font-plus-jakarta)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
+        <p className="font-[family-name:var(--font-inter)] text-[13px] leading-[18px] text-white">{teksStatus}</p>
       </div>
+      <button
+        type="button"
+        onClick={() => setSedangKeluar(true)}
+        className="relative z-10 rounded-lg border border-white/60 px-3 py-1.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      >
+        Lewati animasi
+      </button>
     </div>
   );
 }

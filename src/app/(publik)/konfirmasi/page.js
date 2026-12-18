@@ -1,7 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-export const metadata = { title: 'Akun siap · UniPath' };
+export const metadata = {
+  title: 'Akun siap · UniPath',
+  description: 'Langkah awal setelah akun UniPath siap, dari melengkapi nilai hingga memilih target program studi.',
+  alternates: { canonical: '/konfirmasi' },
+  robots: { index: false },
+};
 
 const LANJUT = ['Isi nilai rapor dan TKA', 'Pilih target prodi', 'Lihat zona peluang dan rencana jalur'];
 

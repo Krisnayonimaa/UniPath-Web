@@ -1,5 +1,6 @@
 'use client';
 
+import { cabutTautanOrangTua } from '@/lib/cabut-tautan-orang-tua';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -159,10 +160,11 @@ export default function PengaturanAkun() {
     setBusyShare(true);
     setShareMsg('');
     try {
-      const res = await fetch('/api/share-parent', { method: 'DELETE' });
-      const json = await res.json().catch(() => ({}));
+      const pesan = await cabutTautanOrangTua();
       setShareRes(null);
-      setShareMsg(json?.message || 'Tautan aktif dicabut.');
+      setShareMsg(pesan);
+    } catch (err) {
+      setShareMsg(err.message);
     } finally {
       setBusyShare(false);
     }

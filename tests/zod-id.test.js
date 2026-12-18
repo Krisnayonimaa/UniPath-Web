@@ -20,3 +20,12 @@ test("A12: pesan bawaan Zod berbahasa Indonesia, pesan khusus schema tetap dipak
   assert.ok(calc.includes("Nama prodi wajib diisi."));
   for (const m of [...daftar, ...calc]) assert.doesNotMatch(m, /Invalid|expected|received|Too (small|big)/);
 });
+
+test("pendaftaran memerlukan persetujuan privasi yang eksplisit", () => {
+  const data = { email: "siswa@example.invalid", username: "Siswa", password: "sandi-panjang" };
+  assert.deepEqual(pesan(daftarSchema.safeParse(data)), [
+    "Setujui kebijakan privasi UniPath terlebih dahulu.",
+  ]);
+  assert.equal(daftarSchema.safeParse({ ...data, setuju_f7: false }).success, false);
+  assert.equal(daftarSchema.safeParse({ ...data, setuju_f7: true }).success, true);
+});

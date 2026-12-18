@@ -1,3 +1,4 @@
+import { cariProdi } from "../cari-prodi.js";
 import { DEFAULT_ATURAN_JALUR } from "./defaults.js";
 import {
   cekMapelTka,
@@ -36,17 +37,6 @@ const ZONA_SORT_SCORE = {
   Menantang: 1,
   "Data terbatas": 0,
 };
-
-function findProdiMatch(pilihanItem, daftarProdi) {
-  return (
-    daftarProdi.find(
-      (p) =>
-        (pilihanItem.kode_prodi && p.kode_prodi === pilihanItem.kode_prodi) ||
-        (p.ptn === pilihanItem.ptn &&
-          p.nama_prodi.toLowerCase() === pilihanItem.nama_prodi.toLowerCase())
-    ) || pilihanItem
-  );
-}
 
 function findMapelPendukung(prodi, petaMapelTka) {
   if (!petaMapelTka) return [];
@@ -95,13 +85,13 @@ export function hitungStrategiZona({
   );
 
   const pilihanSnbp = (pilihan?.pilihan_snbp || []).map((item) =>
-    findProdiMatch(item, daftarProdi)
+    cariProdi(daftarProdi, item) || item
   );
   const pilihanSnbt = (pilihan?.pilihan_snbt || []).map((item) =>
-    findProdiMatch(item, daftarProdi)
+    cariProdi(daftarProdi, item) || item
   );
   const pilihanMandiri = (pilihan?.pilihan_mandiri || []).map((item) =>
-    findProdiMatch(item, daftarProdi)
+    cariProdi(daftarProdi, item) || item
   );
 
   const hasilSnbp = pilihanSnbp.map((prodi) => {
@@ -222,6 +212,17 @@ export function hitungStrategiZona({
   return {
     label_umum: "Perkiraan berbasis data resmi SNPMB 2026, bukan penentu kelulusan",
     sumber_aturan: aturanAktif.sumber,
+    aturan_zona: {
+      pita_rapor: {
+        kuat_min: aturanAktif.pita_rapor?.kuat_min ?? DEFAULT_ATURAN_JALUR.pita_rapor.kuat_min,
+        sedang_min: aturanAktif.pita_rapor?.sedang_min ?? DEFAULT_ATURAN_JALUR.pita_rapor.sedang_min,
+      },
+      pita_utbk: {
+        kuat_min: aturanAktif.pita_utbk?.kuat_min ?? DEFAULT_ATURAN_JALUR.pita_utbk.kuat_min,
+        sedang_min: aturanAktif.pita_utbk?.sedang_min ?? DEFAULT_ATURAN_JALUR.pita_utbk.sedang_min,
+      },
+      matriks_zona: aturanAktif.matriks_zona || DEFAULT_ATURAN_JALUR.matriks_zona,
+    },
     tahun_referensi: aturanAktif.tahun_referensi,
     gerbang,
     pita: {

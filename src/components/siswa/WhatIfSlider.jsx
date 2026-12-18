@@ -1,5 +1,6 @@
 'use client';
 
+import { cariProdi } from '@/lib/cari-prodi';
 import { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import ZoneBadge from '@/components/siswa/ZoneBadge';
@@ -84,6 +85,8 @@ export default function WhatIfSlider({
         const payload = {
           status_eligible: profile?.sekolah?.status_eligible || 'ELIGIBLE',
           provinsi_kode: profile?.sekolah?.provinsi_kode || '501',
+          tahun_lulus: profile?.sekolah?.tahun_lulus,
+          riwayat_lulus_snbp: profile?.sekolah?.riwayat_lulus_snbp,
           mapel_tka_pilihan: mapelTka,
           ...(jalur === 'snbp'
             ? {
@@ -211,12 +214,7 @@ export default function WhatIfSlider({
         {delta !== 0 && !loading && Array.isArray(simulasiHasil) && simulasiHasil.length > 0 && (
           <ul className="mt-2 space-y-2 border-t border-[#EDF0F3] pt-3 text-[13px]">
             {simulasiHasil.map((simItem, idx) => {
-              const lama =
-                daftarProdiHasil.find(
-                  (d) =>
-                    (simItem.kode_prodi && d.kode_prodi === simItem.kode_prodi) ||
-                    (d.ptn === simItem.ptn && d.nama_prodi === simItem.nama_prodi)
-                ) || daftarProdiHasil[idx];
+              const lama = cariProdi(daftarProdiHasil, simItem);
               const zonaLama = lama?.zona || lama?.status_jalur || 'Data terbatas';
               const zonaBaru = simItem.zona || simItem.status_jalur || 'Data terbatas';
               const berubah = zonaLama !== zonaBaru;

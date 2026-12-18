@@ -52,12 +52,6 @@ next-env.d.ts
 /graphify-out/
 /.playwright-mcp/
 
-# berkas sensitif
-*.key
-*.p12
-secrets/
-
-# artefak alat lokal (bukan bagian aplikasi)
+# perkakas agent lokal (bukan kode proyek)
 /.agents/
-/.opencode/
-skills-lock.json
+/.codex/

@@ -65,7 +65,7 @@ export function buildFallbackAnswer({
           ].join("\n\n")
         ),
         mode: "panduan_cepat",
-        badge: "Mode panduan cepat",
+        badge: "Pathy",
         alasan_fallback: "greeting",
         sumber: SUMBER_DATA,
       };
@@ -80,7 +80,7 @@ export function buildFallbackAnswer({
           ].join("\n\n")
         ),
         mode: "panduan_cepat",
-        badge: "Mode panduan cepat",
+        badge: "Pathy",
         alasan_fallback: "off_topic",
         sumber: SUMBER_DATA,
       };
@@ -96,11 +96,11 @@ export function buildFallbackAnswer({
     );
   } else if (alasan === "all_models_limited") {
     bagian.push(
-      `Seluruh server AI sedang padat atau mencapai batas sementara, jadi aku beralih otomatis ke panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan dari ${SUMBER_DATA}, bukan penentu kelulusan):`
+      `Seluruh server AI sedang padat atau mencapai batas sementara, jadi aku beralih otomatis ke panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan, bukan penentu kelulusan):`
     );
   } else {
     bagian.push(
-      `Berikut panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan dari ${SUMBER_DATA}, bukan penentu kelulusan):`
+      `Berikut panduan cepat berdasarkan hasil perhitungan zona milikmu (perkiraan, bukan penentu kelulusan):`
     );
   }
 
@@ -241,13 +241,11 @@ export function buildFallbackAnswer({
     );
   }
 
-  bagian.push(`Sumber data: ${SUMBER_DATA}, Juknis SNPMB 2027, KIP Kuliah 2027, dan Juknis Mandiri PTN 2026.`);
-
   return {
     jawaban: sanitizeDiagnosisWords(bagian.join("\n\n")),
     mode: "panduan_cepat",
-    badge: "Mode panduan cepat",
+    badge: "Pathy",
     alasan_fallback: alasan,
-    sumber: SUMBER_DATA,
+    sumber: `${SUMBER_DATA}, Juknis SNPMB 2027, KIP Kuliah 2027, dan Juknis Mandiri PTN 2026`,
   };
 }

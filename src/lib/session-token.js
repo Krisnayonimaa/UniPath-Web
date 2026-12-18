@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 export const SESSION_COOKIE_NAME = "unipath_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 
+const DEV_FALLBACK_SECRET = "unipath-dev-only-session-secret-min-32-chars";
 let warnedDevSecret = false;
 
 
@@ -22,7 +23,7 @@ function getSessionSecret() {
       "[UniPath] Peringatan: memakai SESSION_SECRET default untuk pengembangan lokal."
     );
   }
-  return (globalThis.__devSessionSecret ??= crypto.randomBytes(32).toString("hex"));
+  return DEV_FALLBACK_SECRET;
 }
 
 function toBase64Url(input) {

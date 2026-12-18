@@ -1,3 +1,4 @@
+import { cariProdi } from "../../../../lib/cari-prodi.js";
 import { connectDB } from "@/lib/db";
 import { handleRouteError, jsonError, jsonOk } from "@/lib/http";
 import { Checkin, Portfolio, ShareLink, User } from "@/lib/models";
@@ -12,6 +13,10 @@ const JENDELA_MS = 15 * 60 * 1000;
 // Akses sah longgar (satu Wi-Fi bisa dipakai banyak orang tua atau wali); tebakan token salah dibatasi ketat.
 const BATAS_AKSES_IP = 300;
 const BATAS_GAGAL_IP = 20;
+
+function pitaPublik(nilai) {
+  return nilai ? { pita: nilai.pita, is_estimasi: nilai.is_estimasi } : null;
+}
 
 async function tolakTidakAktif(ip) {
   await checkRateLimit(`ortu-gagal-ip:${ip}`, { limit: BATAS_GAGAL_IP, windowMs: JENDELA_MS });
@@ -60,25 +65,10 @@ export async function GET(request, { params }) {
         : Promise.resolve([]),
     ]);
 
-    const prodiByKode = new Map();
-    const prodiByNama = new Map();
-    for (const p of prodiList) {
-      if (p.kode_prodi) prodiByKode.set(p.kode_prodi, p);
-      if (p.ptn && p.nama_prodi) {
-        prodiByNama.set(`${p.ptn}::${p.nama_prodi.toLowerCase()}`, p);
-      }
-    }
-
     const enrichProdi = (list) =>
       Array.isArray(list)
         ? list.map((item) => {
-            const match =
-              (item.kode_prodi && prodiByKode.get(item.kode_prodi)) ||
-              (item.ptn &&
-                item.nama_prodi &&
-                prodiByNama.get(
-                  `${item.ptn}::${String(item.nama_prodi).toLowerCase()}`
-                ));
+            const match = cariProdi(prodiList, item);
             return {
               ...item,
               ukt_rentang: item.ukt_rentang ?? match?.ukt_rentang ?? null,
@@ -99,9 +89,11 @@ export async function GET(request, { params }) {
     if (bagian.has("zona") && portfolio?.hasil_zona) {
       const hasilZona = portfolio.hasil_zona.hasil || {};
       ringkasan.zona = {
-        pita: portfolio.hasil_zona.pita,
+        pita: {
+          snbp: pitaPublik(portfolio.hasil_zona.pita?.snbp),
+          snbt: pitaPublik(portfolio.hasil_zona.pita?.snbt),
+        },
         hasil: {
-          ...hasilZona,
           snbp: enrichProdi(hasilZona.snbp),
           snbt: enrichProdi(hasilZona.snbt),
           mandiri: enrichProdi(hasilZona.mandiri),

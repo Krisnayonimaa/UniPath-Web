@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { connectDB } from "./db.js";
 import { RateLimit } from "./models/RateLimit.js";
 
@@ -81,9 +82,10 @@ export function resetRateLimit(key) {
 }
 
 /**
- * IP klien dari x-real-ip yang ditimpa nginx-proxy-manager. Aman hanya selama app tidak
- * terbuka langsung ke internet (compose memakai `expose`, bukan `ports`).
+ * Proxy tepercaya menimpa X-Real-IP. Port upstream harus privat.
+ * X-Forwarded-For tidak dipakai karena rantainya dapat memuat nilai kiriman klien.
  */
 export function getClientIp(request, fallback = "anon") {
-  return request.headers.get("x-real-ip") || fallback;
+  const ip = request.headers.get("x-real-ip")?.trim();
+  return ip && isIP(ip) ? ip : fallback;
 }

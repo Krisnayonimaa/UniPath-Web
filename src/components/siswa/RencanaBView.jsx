@@ -1,5 +1,6 @@
 'use client';
 
+import { cariProdi } from '@/lib/cari-prodi';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -52,11 +53,7 @@ export default function RencanaBView({ prodiList }) {
     const tampilkan = (tipe, teks) => setPesanKartu({ key, tipe, teks });
     setPesanKartu(null);
     const snbtNow = [...(portfolio?.pilihan_snbt || [])];
-    const sudahAda = snbtNow.some(
-      (p) =>
-        (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
-        (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-    );
+    const sudahAda = cariProdi(snbtNow, item);
     if (sudahAda) {
       tampilkan('info', 'Prodi ini sudah ada di portofolio SNBT kamu.');
       return;
@@ -116,12 +113,7 @@ export default function RencanaBView({ prodiList }) {
   }
 
   const snbtSaved = portfolio?.pilihan_snbt || [];
-  const sudahDiSnbt = (r) =>
-    snbtSaved.some(
-      (s) =>
-        (r.kode_prodi && s.kode_prodi === r.kode_prodi) ||
-        (s.ptn === r.ptn && s.nama_prodi === r.nama_prodi)
-    );
+  const sudahDiSnbt = (r) => Boolean(cariProdi(snbtSaved, r));
 
   // Tombol simpan + pesannya, dipakai kartu saran sistem dan kartu hasil cari.
   function aksiSimpan(r) {

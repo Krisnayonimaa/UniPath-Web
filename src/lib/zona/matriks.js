@@ -14,7 +14,9 @@ export function cekGerbangSyarat(
   const tahunSnbp = aturan?.tahun_peserta_snbp ?? 2027;
   const riwayatTutup = aturan?.riwayat_snbp_tutup_snbt || [2025, 2026, 2027];
   const riwayat = Number(profil?.sekolah?.riwayat_lulus_snbp) || null;
-  const riwayatTutupSnbt = riwayat !== null && riwayatTutup.includes(riwayat);
+  const riwayatMemblokirJalur = riwayat !== null && (
+    riwayat === tahunSnbp || riwayatTutup.includes(riwayat)
+  );
 
   const snbpTahunSesuai = tahunLulus === tahunSnbp;
   const snbpTerbuka = snbpTahunSesuai && statusEligible !== "TIDAK_ELIGIBLE";
@@ -26,25 +28,21 @@ export function cekGerbangSyarat(
         ? "Status eligible belum dipastikan; hasil SNBP masih bersifat simulasi awal."
         : null;
 
-  // Lulus SNBP tahun ini menutup SNBT dan Mandiri; riwayat 2025/2026 hanya menutup SNBT.
-  const lolosSnbp = Boolean(simulasi_lolos_snbp) || riwayat === tahunSnbp;
+  // SNPMB 2027 menutup SNBT dan Mandiri bagi peserta yang lulus SNBP 2025–2027.
+  const lolosSimulasiSnbp = Boolean(simulasi_lolos_snbp) && snbpTerbuka;
+  const lockoutSnbp = riwayatMemblokirJalur || lolosSimulasiSnbp;
+  const alasanSnbp = riwayatMemblokirJalur
+    ? `Jalur tertutup: kelulusan SNBP ${riwayat} menutup UTBK-SNBT dan Mandiri ${tahunSnbp} di PTN.`
+    : "Jalur tertutup: peserta yang dinyatakan lulus SNBP tidak dapat mendaftar SNBT maupun Mandiri.";
   const snbtEligibleTahun = tahunValidSnbt.includes(tahunLulus);
-  const snbtTerbuka = !lolosSnbp && !riwayatTutupSnbt && snbtEligibleTahun;
+  const snbtTerbuka = !lockoutSnbp && snbtEligibleTahun;
 
   let snbtAlasan = null;
-  if (lolosSnbp) {
-    snbtAlasan =
-      "Jalur tertutup: peserta yang dinyatakan lulus SNBP tidak dapat mendaftar SNBT maupun Mandiri.";
-  } else if (riwayatTutupSnbt) {
-    snbtAlasan = `Jalur tertutup: kelulusan SNBP ${riwayat} tidak dapat dipakai mendaftar UTBK-SNBT ${tahunSnbp}.`;
+  if (lockoutSnbp) {
+    snbtAlasan = alasanSnbp;
   } else if (!snbtEligibleTahun) {
     snbtAlasan = `Jalur SNBT hanya terbuka untuk lulusan ${tahunValidSnbt.join(", ")}.`;
   }
-
-  const mandiriTerbuka = !lolosSnbp;
-  const mandiriAlasan = lolosSnbp
-    ? "Jalur tertutup: kelulusan SNBP mengunci pendaftaran jalur Mandiri di PTN."
-    : null;
 
   return {
     snbp: { terbuka: snbpTerbuka, status: snbpTerbuka ? "Terbuka" : "Tertutup", alasan: snbpAlasan },
@@ -52,17 +50,17 @@ export function cekGerbangSyarat(
       terbuka: snbtTerbuka,
       status: snbtTerbuka
         ? "Terbuka"
-        : lolosSnbp || riwayatTutupSnbt
+        : lockoutSnbp
           ? "Jalur tertutup"
           : "Tertutup",
       alasan: snbtAlasan,
     },
     mandiri: {
-      terbuka: mandiriTerbuka,
-      status: mandiriTerbuka ? "Terbuka" : "Jalur tertutup",
-      alasan: mandiriAlasan,
+      terbuka: !lockoutSnbp,
+      status: lockoutSnbp ? "Jalur tertutup" : "Terbuka",
+      alasan: lockoutSnbp ? alasanSnbp : null,
     },
-    lockout_snbp: lolosSnbp,
+    lockout_snbp: lockoutSnbp,
   };
 }
 

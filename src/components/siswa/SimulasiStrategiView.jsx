@@ -26,7 +26,11 @@ export default function SimulasiStrategiView() {
   const [pilihLolosSnbp, setPilihLolosSnbp] = useState(true);
   // Jalur SNBP yang tertutup tidak bisa disimulasikan lolos.
   const simulasiLolosSnbp = snbpTerbuka && pilihLolosSnbp;
-  const [simulasiLolosSnbt, setSimulasiLolosSnbt] = useState(false);
+  const [pilihLolosSnbt, setSimulasiLolosSnbt] = useState(false);
+  const gerbang = hasilZona?.gerbang;
+  const snbtTerkunci = gerbang?.snbt?.terbuka === false || simulasiLolosSnbp;
+  const simulasiLolosSnbt = !snbtTerkunci && pilihLolosSnbt;
+  const mandiriTerkunci = gerbang?.mandiri?.terbuka === false || simulasiLolosSnbp || simulasiLolosSnbt;
 
   useEffect(() => {
     if (unauthorized) {
@@ -87,10 +91,7 @@ export default function SimulasiStrategiView() {
     ? snbpUtama?.zona || snbpUtama?.status_jalur || 'Data terbatas'
     : 'Tertutup';
 
-  const snbtTerkunci = simulasiLolosSnbp;
-  const mandiriTerkunci = simulasiLolosSnbp || simulasiLolosSnbt;
-
-  const outcome = simulasiLolosSnbp
+  const outcome = simulasiLolosSnbp || gerbang?.mandiri?.terbuka === false
     ? {
         judul: 'Fokus amankan kursi SNBP',
         jalurTujuan: snbpUtama ? `${snbpUtama.nama_prodi} · ${snbpUtama.ptn}` : 'Target utama SNBP',
@@ -132,10 +133,10 @@ export default function SimulasiStrategiView() {
     },
     {
       no: 2,
-      aktif: !simulasiLolosSnbp,
+      aktif: !snbtTerkunci,
       judul: 'Jika belum lolos SNBP',
-      isi: `Kamu lanjut ke Babak 2 (UTBK-SNBT): ${snbtNama || 'pilihan SNBT kamu'}.`,
-      badge: 'Babak 2 terbuka',
+      isi: gerbang?.snbt?.alasan || `Kamu lanjut ke Babak 2 (UTBK-SNBT): ${snbtNama || 'pilihan SNBT kamu'}.`,
+      badge: snbtTerkunci ? 'Babak 2 tertutup' : 'Babak 2 terbuka',
       tone: 'success',
     },
     {
@@ -148,10 +149,10 @@ export default function SimulasiStrategiView() {
     },
     {
       no: 4,
-      aktif: !simulasiLolosSnbp && !simulasiLolosSnbt,
+      aktif: !mandiriTerkunci,
       judul: 'Jika belum lolos SNBT',
       isi: `Masuk ke Babak 3 (Mandiri): ${mandiriUtama ? `${mandiriUtama.nama_prodi} · ${mandiriUtama.ptn}` : 'UNUD / Undiksha / PNB'} (data terbatas).`,
-      badge: 'Jalur terakhir terbuka',
+      badge: mandiriTerkunci ? 'Jalur terakhir tertutup' : 'Jalur terakhir terbuka',
       tone: 'neutral',
     },
   ];
@@ -311,7 +312,7 @@ export default function SimulasiStrategiView() {
           {snbtTerkunci ? (
             <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569] dark:bg-[#173659] dark:text-[#c9d8ea]">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#934B3C]" aria-hidden />
-              <span>Sudah lolos SNBP, jadi jalur UTBK-SNBT tertutup otomatis tahun ini.</span>
+              <span>{gerbang?.snbt?.alasan || 'Simulasi lolos SNBP menutup jalur UTBK-SNBT.'}</span>
             </div>
           ) : (
             <div className="space-y-2 border-t border-[#EDF0F3] pt-3">
@@ -388,9 +389,9 @@ export default function SimulasiStrategiView() {
             <div className="flex items-start gap-2 rounded-[10px] bg-[#F1F5F9] p-3 text-[12.5px] leading-[18px] text-[#475569] dark:bg-[#173659] dark:text-[#c9d8ea]">
               <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[#934B3C]" aria-hidden />
               <span>
-                {simulasiLolosSnbp
+                {gerbang?.mandiri?.alasan || (simulasiLolosSnbp
                   ? 'Tertutup otomatis karena kamu sudah lolos di Babak 1 (SNBP).'
-                  : 'Mandiri UNUD & Undiksha tertutup bila kamu sudah registrasi ulang SNBT.'}
+                  : 'Mandiri UNUD & Undiksha tertutup bila kamu sudah registrasi ulang SNBT.')}
               </span>
             </div>
           ) : (

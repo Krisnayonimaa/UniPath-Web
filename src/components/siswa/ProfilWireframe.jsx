@@ -1,5 +1,6 @@
 'use client';
 
+import { nilaiProfil } from '@/lib/nilai-profil';
 import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -70,11 +71,7 @@ function buildInitialFormState(p) {
       : '';
 
   return {
-    asalSekolah: p?.sekolah?.nama || '',
-    jurusan: p?.sekolah?.jurusan || 'IPA',
     rataRapor: p?.rapor_snbp?.rata_sem_1_5 != null ? String(p.rapor_snbp.rata_sem_1_5) : '',
-    peringkatParalel:
-      p?.rapor_snbp?.peringkat_paralel != null ? String(p.rapor_snbp.peringkat_paralel) : '',
     nilaiTkaUmum: avgTka,
     utbkRata,
     statusEligible: p?.sekolah?.status_eligible || 'ELIGIBLE',
@@ -118,12 +115,11 @@ function ProfilForm({ initialProfile, setProfile }) {
   const router = useRouter();
   const init = buildInitialFormState(initialProfile);
 
-  const [asalSekolah, setAsalSekolah] = useState(init.asalSekolah);
-  const [jurusan, setJurusan] = useState(init.jurusan);
   const [rataRapor, setRataRapor] = useState(init.rataRapor);
-  const [peringkatParalel, setPeringkatParalel] = useState(init.peringkatParalel);
   const [nilaiTkaUmum, setNilaiTkaUmum] = useState(init.nilaiTkaUmum);
   const [utbkRata, setUtbkRata] = useState(init.utbkRata);
+  const [pakaiUtbkUmum, setPakaiUtbkUmum] = useState(false);
+  const [pakaiTkaUmum, setPakaiTkaUmum] = useState(false);
 
   // Detail parameter opsional untuk kompatibilitas backend penuh
   const [detailTerbuka, setDetailTerbuka] = useState(false);
@@ -162,45 +158,21 @@ function ProfilForm({ initialProfile, setProfile }) {
       return;
     }
 
-    const subtesPayload = {};
-    let adaSubtesTerisi = false;
-    for (const { key, label } of SUBTES_FIELDS) {
-      const raw = String(subtes[key] ?? '').trim();
-      if (raw !== '') {
-        const n = Number(raw);
-        if (Number.isNaN(n) || n < 0 || n > 1000) {
-          setProfileErr(`Skor ${label} harus antara 0 dan 1000.`);
-          return;
-        }
-        subtesPayload[key] = n;
-        adaSubtesTerisi = true;
-      } else {
-        subtesPayload[key] = null;
+    const skorSubtes = nilaiProfil(utbkNum, SUBTES_FIELDS.map(({ key }) => subtes[key]), pakaiUtbkUmum);
+    const finalSubtes7 = {};
+    for (const [i, { key, label }] of SUBTES_FIELDS.entries()) {
+      const skor = skorSubtes[i];
+      if (skor !== null && !(skor >= 0 && skor <= 1000)) {
+        setProfileErr(`Skor ${label} harus antara 0 dan 1000.`);
+        return;
       }
+      finalSubtes7[key] = skor;
     }
-
-    const finalSubtes7 = adaSubtesTerisi
-      ? Object.fromEntries(
-          SUBTES_FIELDS.map(({ key }) => [
-            key,
-            subtesPayload[key] !== null ? subtesPayload[key] : utbkNum,
-          ])
-        )
-      : {
-          pu: utbkNum,
-          ppu: utbkNum,
-          pbm: utbkNum,
-          pk: utbkNum,
-          lbi: utbkNum,
-          lbe: utbkNum,
-          pm: utbkNum,
-        };
 
     const tkaFallback = nilaiTkaUmum.trim() === '' ? null : Number(nilaiTkaUmum);
 
     const mapelPilihan = [];
-    const s1 = tkaSkor1.trim() !== '' ? Number(tkaSkor1) : tkaFallback;
-    const s2 = tkaSkor2.trim() !== '' ? Number(tkaSkor2) : tkaFallback;
+    const [s1, s2] = nilaiProfil(tkaFallback, [tkaSkor1, tkaSkor2], pakaiTkaUmum);
     if ([tkaFallback, s1, s2].some((n) => n !== null && !(n >= 200 && n <= 800))) {
       setProfileErr('Nilai TKA harus antara 200 dan 800.');
       return;
@@ -220,8 +192,6 @@ function ProfilForm({ initialProfile, setProfile }) {
         body: JSON.stringify({
           consent_f7: true,
           sekolah: {
-            nama: asalSekolah.trim() || undefined,
-            jurusan: jurusan.trim() || 'IPA',
             provinsi_kode: provinsiKode.trim() || '501',
             jenis: 'SMA',
             akreditasi: 'A',
@@ -232,7 +202,6 @@ function ProfilForm({ initialProfile, setProfile }) {
           },
           rapor_snbp: {
             rata_sem_1_5: raporNum,
-            peringkat_paralel: peringkatParalel.trim() || undefined,
           },
           tka_kemendikdasmen: {
             memiliki_nilai_tka: mapelPilihan.length > 0,
@@ -287,36 +256,6 @@ function ProfilForm({ initialProfile, setProfile }) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* Asal sekolah */}
-            <label className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-[#123B70]">
-                <span>Asal sekolah</span>
-                <JalurTag text="Semua" />
-              </span>
-              <input
-                type="text"
-                value={asalSekolah}
-                onChange={(e) => setAsalSekolah(e.target.value)}
-                placeholder="Cari nama sekolah"
-                className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
-              />
-            </label>
-
-            {/* Jurusan */}
-            <label className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-[#123B70]">
-                <span>Jurusan</span>
-                <JalurTag text="Semua" />
-              </span>
-              <input
-                type="text"
-                value={jurusan}
-                onChange={(e) => setJurusan(e.target.value)}
-                placeholder="IPA / IPS / SMK ..."
-                className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
-              />
-            </label>
-
             {/* Rata-rata rapor sem. 1-5 */}
             <label className="flex flex-col gap-1.5">
               <span className="flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-[#123B70]">
@@ -333,36 +272,26 @@ function ProfilForm({ initialProfile, setProfile }) {
               />
             </label>
 
-            {/* Peringkat paralel */}
-            <label className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-[#123B70]">
-                <span>Peringkat paralel</span>
-                <JalurTag text="SNBP" />
-              </span>
-              <input
-                type="text"
-                value={peringkatParalel}
-                onChange={(e) => setPeringkatParalel(e.target.value)}
-                placeholder="Contoh: 12 dari 320"
-                className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
-              />
-            </label>
-
             {/* Nilai TKA */}
             <label className="flex flex-col gap-1.5">
               <span className="flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-[#123B70]">
                 <span>Nilai TKA</span>
-                <JalurTag text="SNBP · SNBT" />
+                <JalurTag text="SNBP" />
               </span>
               <input
                 type="number"
                 value={nilaiTkaUmum}
-                onChange={(e) => setNilaiTkaUmum(e.target.value)}
+                onChange={(e) => {
+                  setNilaiTkaUmum(e.target.value);
+                  setPakaiTkaUmum(true);
+                  setTkaSkor1('');
+                  setTkaSkor2('');
+                }}
                 placeholder="Contoh: 680"
                 className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
               />
               <span className="text-[12px] leading-[17px] text-[#6B6B6B]">
-                Pakai skala 200–800.
+                Skala 200–800. Mengubah nilai umum mengosongkan skor per mapel.
               </span>
             </label>
 
@@ -375,10 +304,17 @@ function ProfilForm({ initialProfile, setProfile }) {
               <input
                 type="number"
                 value={utbkRata}
-                onChange={(e) => setUtbkRata(e.target.value)}
+                onChange={(e) => {
+                  setUtbkRata(e.target.value);
+                  setPakaiUtbkUmum(true);
+                  setSubtes(EMPTY_SUBTES);
+                }}
                 placeholder="Contoh: 620"
                 className="rounded-[10px] border border-[#8E8E8E] bg-white px-3.5 py-3 text-[15px] text-[#123B70] placeholder:text-[#6B6B6B] focus:border-[#028DEE] focus:outline-none"
               />
+              <span className="text-[12px] leading-[17px] text-[#6B6B6B]">
+                Mengubah skor umum mengosongkan rincian subtes.
+              </span>
             </label>
           </div>
 
@@ -466,7 +402,10 @@ function ProfilForm({ initialProfile, setProfile }) {
                     <input
                       type="number"
                       value={tkaSkor1}
-                      onChange={(e) => setTkaSkor1(e.target.value)}
+                      onChange={(e) => {
+                        setPakaiTkaUmum(false);
+                        setTkaSkor1(e.target.value);
+                      }}
                       placeholder="680"
                       className="rounded-[10px] border border-[#8E8E8E] bg-white px-2.5 py-2.5 text-[13px] text-[#123B70]"
                     />
@@ -491,7 +430,10 @@ function ProfilForm({ initialProfile, setProfile }) {
                     <input
                       type="number"
                       value={tkaSkor2}
-                      onChange={(e) => setTkaSkor2(e.target.value)}
+                      onChange={(e) => {
+                        setPakaiTkaUmum(false);
+                        setTkaSkor2(e.target.value);
+                      }}
                       placeholder="660"
                       className="rounded-[10px] border border-[#8E8E8E] bg-white px-2.5 py-2.5 text-[13px] text-[#123B70]"
                     />
@@ -533,6 +475,7 @@ function ProfilForm({ initialProfile, setProfile }) {
                             value={subtes[key]}
                             onChange={(e) => {
                               const next = { ...subtes, [key]: e.target.value };
+                              setPakaiUtbkUmum(false);
                               setSubtes(next);
                               const nums = Object.values(next)
                                 .map((v) => String(v).trim())
@@ -607,7 +550,7 @@ function ProfilForm({ initialProfile, setProfile }) {
           </h2>
           <div className="mt-2 space-y-0 text-[15px] leading-[22px]">
             <p>SNBP memakai rapor dan peringkat, plus wajib punya nilai TKA lengkap.</p>
-            <p>SNBT memakai TKA dan skor UTBK.</p>
+            <p>SNBT memakai skor UTBK. Pilihan prodi seni atau olahraga juga memerlukan portofolio.</p>
             <p>Mandiri mengikuti skema tiap PTN.</p>
           </div>
         </aside>

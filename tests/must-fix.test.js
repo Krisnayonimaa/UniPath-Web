@@ -45,6 +45,8 @@ test("Must 4: login pakai IP x-real-ip dari proxy + email; daftar memakai rate l
   // Hanya x-real-ip (diisi proxy/Vercel) yang dipercaya; x-vercel-forwarded-for dan XFF dari klien diabaikan.
   assert.equal(getClientIp(req({ "x-vercel-forwarded-for": "6.6.6.6, 5.5.5.5" })), "anon");
   assert.equal(getClientIp(req({ "x-forwarded-for": "6.6.6.6" })), "anon");
+  assert.equal(getClientIp(req({ "x-real-ip": "2001:db8::1" })), "2001:db8::1");
+  assert.equal(getClientIp(req({ "x-real-ip": "1.2.3.4, 5.6.7.8" }), "global"), "global");
 });
 
 test("Review2: tombol lupa sandi tak menjanjikan tautan; seed juri cabut tautan lama; verifikasi satu tautan daftar", () => {

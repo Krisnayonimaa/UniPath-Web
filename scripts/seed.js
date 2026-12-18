@@ -204,7 +204,7 @@ async function seedProdi(dataDir) {
               String(row.portofolio || "").toLowerCase() === "ya",
             wajib_smbjm_cbt: wajibCbt,
             tautan_resmi: row.tautan_resmi || "",
-            sumber: row.sumber || "API Resmi SNPMB 2026",
+            sumber: row.sumber || "SNPMB (peminat 2025, daya tampung 2026)",
             tahun_data: tahunAngka,
             keterangan_tahun_data: row.tahun_data || "",
             status_data: row.status || "",

@@ -316,6 +316,8 @@ test("V1-V5: Validator pilihan SNBP, SNBT, dan simulasi lockout F3", () => {
   assert.equal(v5.gerbang.snbt.status, "Jalur tertutup");
   assert.equal(v5.gerbang.mandiri.terbuka, false);
   assert.equal(v5.gerbang.mandiri.status, "Jalur tertutup");
+  assert.equal(v5.skenario_f3[2].aktif, false);
+  assert.equal(v5.skenario_f3[2].mandiri_status, "Jalur tertutup");
 });
 
 test("A1: SNBT 2027 menerima lulusan 2025-2027 dan menolak 2024", () => {
@@ -325,18 +327,17 @@ test("A1: SNBT 2027 menerima lulusan 2025-2027 dan menolak 2024", () => {
   assert.equal(gerbang(2024).snbt.terbuka, false);
 });
 
-test("A2: riwayat lulus SNBP 2025/2026/2027 menutup SNBT; hanya 2027 menutup Mandiri", () => {
+test("A2: riwayat lulus SNBP 2025/2026/2027 menutup SNBT dan Mandiri 2027", () => {
   const gerbang = (riwayat) =>
     hitungStrategiZona({
       profil: { sekolah: { tahun_lulus: 2027, riwayat_lulus_snbp: riwayat } },
     }).gerbang;
   assert.equal(gerbang(null).snbt.terbuka, true);
-  for (const r of [2025, 2026]) {
+  assert.equal(gerbang(null).mandiri.terbuka, true);
+  for (const r of [2025, 2026, 2027]) {
     assert.equal(gerbang(r).snbt.terbuka, false);
-    assert.equal(gerbang(r).mandiri.terbuka, true);
+    assert.equal(gerbang(r).mandiri.terbuka, false);
   }
-  assert.equal(gerbang(2027).snbt.terbuka, false);
-  assert.equal(gerbang(2027).mandiri.terbuka, false);
 });
 
 test("A3: SNBP 2027 hanya untuk siswa kelas terakhir 2027", () => {

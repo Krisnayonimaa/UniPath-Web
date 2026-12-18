@@ -1,3 +1,4 @@
+import { cariProdi } from "../cari-prodi.js";
 import { DEFAULT_ATURAN_JALUR } from "./defaults.js";
 import { hitungKeketatan } from "./keketatan.js";
 import { cekGerbangSyarat, hitungZonaDariMatriks } from "./matriks.js";
@@ -178,9 +179,10 @@ export function susunSkenarioF3(
     aturan
   );
 
-  // Siswa yang jalur SNBP-nya tertutup tidak bisa lolos SNBP, jadi jalur lain tidak ikut terkunci.
+  // Simulasi lolos SNBP hanya berlaku bila jalur SNBP terbuka.
   const snbpTerbuka = gerbangLolosSnbp.snbp.terbuka;
   const lolosSnbpAktif = Boolean(simulasi_lolos_snbp) && snbpTerbuka;
+  const gerbangAktif = lolosSnbpAktif ? gerbangLolosSnbp : gerbangNormal;
 
   return [
     {
@@ -197,10 +199,10 @@ export function susunSkenarioF3(
     {
       id: "skenario_lanjut_snbt",
       judul: "Skenario 2: Belum Lolos SNBP → Lanjut SNBT",
-      aktif: !lolosSnbpAktif,
+      aktif: !lolosSnbpAktif && gerbangNormal.snbt.terbuka,
       snbp_status: gerbangNormal.snbp.status,
       snbt_status: gerbangNormal.snbt.status,
-      mandiri_status: "Siaga sebagai cadangan",
+      mandiri_status: gerbangNormal.mandiri.terbuka ? "Siaga sebagai cadangan" : gerbangNormal.mandiri.status,
       jumlah_prodi_snbt: (hasilPerJalur?.snbt || []).length,
       catatan: gerbangNormal.snbt.terbuka
         ? "Fokuskan latihan 7 subtes UTBK dan jaga komposisi pilihan aman + realistis."
@@ -209,12 +211,12 @@ export function susunSkenarioF3(
     {
       id: "skenario_mandiri",
       judul: "Skenario 3: Lanjut Jalur Mandiri PTN",
-      aktif: !lolosSnbpAktif,
+      aktif: gerbangAktif.mandiri.terbuka,
       snbp_status: gerbangNormal.snbp.status,
-      snbt_status: gerbangNormal.snbt.status,
-      mandiri_status: "Terbuka",
+      snbt_status: gerbangAktif.snbt.status,
+      mandiri_status: gerbangAktif.mandiri.status,
       jumlah_prodi_mandiri: (hasilPerJalur?.mandiri || []).length,
-      catatan:
+      catatan: gerbangAktif.mandiri.alasan ||
         "Manfaatkan skema Mandiri berbasis nilai UTBK, TKA, atau tes CBT sesuai ketentuan masing-masing PTN (UNUD, Undiksha, PNB).",
     },
   ];
@@ -263,12 +265,10 @@ export function cariRencanaB(
   );
   const targetRank = ZONA_RANK[targetZona] ?? 0;
 
+  const prodiYangSama = cariProdi(semuaProdi, prodiTarget);
   const kandidat = semuaProdi
     .filter((item) => {
-      const sameProdi =
-        (prodiTarget.kode_prodi && item.kode_prodi === prodiTarget.kode_prodi) ||
-        (item.ptn === prodiTarget.ptn && item.nama_prodi === prodiTarget.nama_prodi);
-      if (sameProdi) return false;
+      if (item === prodiYangSama) return false;
       if (prodiTarget.rumpun && item.rumpun) {
         return item.rumpun.toLowerCase() === prodiTarget.rumpun.toLowerCase();
       }

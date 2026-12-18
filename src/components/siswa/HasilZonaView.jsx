@@ -231,6 +231,7 @@ export default function HasilZonaView() {
                               item={item}
                               jalur={tabAktif}
                               pitaInfo={hasilZona?.pita?.[tabAktif]}
+                              aturanZona={hasilZona?.aturan_zona}
                             />
 
                             <p className="mt-auto pt-1 text-[12.5px] leading-[18px] text-[#6B6B6B]">

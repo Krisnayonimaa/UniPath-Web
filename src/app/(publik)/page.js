@@ -119,6 +119,12 @@ const TEKS_LANGKAH = [
   { judul: 'Ikuti roadmap dan refleksi', isi: 'Tandai langkah yang selesai dan catat perasaanmu di sepanjang jalan.' },
 ];
 
+export const metadata = {
+  title: 'UniPath · Pemandu Jalur Masuk PTN di Bali',
+  description: 'Jelajahi 133 prodi di Bali, cek perkiraan peluang SNBP, SNBT, dan Mandiri, lalu susun strategi masuk kampus.',
+  alternates: { canonical: '/' },
+};
+
 export default async function LandingPage() {
   const { totalSiswa } = await getPublikStats();
   const punyaStatSiswa = typeof totalSiswa === 'number' && totalSiswa >= 10;
@@ -147,14 +153,14 @@ export default async function LandingPage() {
                 text="kepala dingin."
                 delay={210}
                 stepMs={55}
-                className="text-[#028DEE] dark:text-[#7CC8FF]"
+                className="text-[#0266B0] dark:text-[#7CC8FF]"
               />
             </span>
           </h1>
 
           <Reveal delay={120} y={10}>
-            <p className="mx-auto max-w-[520px] text-[15px] leading-[23px] text-[#4A5A6B] md:text-[16px] md:leading-[25px] dark:text-[#C9D8EA]">
-              UniPath adalah web gratis untuk siswa kelas XII di Bali. Cek perkiraan peluangmu di UNUD, Undiksha, dan PNB, lalu ikuti langkah SNBP, SNBT, dan Mandiri.
+            <p className="mx-auto max-w-[620px] text-balance text-[15px] leading-[20px] text-[#4A5A6B] md:text-[16px] md:leading-[25px] dark:text-[#C9D8EA]">
+              Temukan pilihan, pahami peluang, dan susun langkah menuju perguruan tinggi impianmu. UniPath menggabungkan informasi prodi, estimasi peluang, dan panduan persiapan PTN Bali dalam satu ruang yang lebih terarah.
             </p>
           </Reveal>
 

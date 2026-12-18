@@ -27,6 +27,8 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+}
+.splash-pathy[data-melambai='true'] img + img {
   animation-name: splash-napas, splash-ganti;
   animation-duration: 1.1s, 440ms;
   animation-delay: var(--masuk), var(--masuk);
@@ -34,7 +36,7 @@
   animation-iteration-count: infinite, infinite;
   animation-direction: alternate, normal;
 }
-.splash-pathy img:first-child {
+.splash-pathy[data-melambai='true'] img:first-child {
   animation-name: splash-napas, splash-ganti-balik;
   animation-duration: 1.1s, 440ms;
   animation-delay: var(--masuk), var(--masuk);
@@ -106,7 +108,8 @@ html[data-splash='selesai'] #splash-awal {
 @media (prefers-reduced-motion: reduce) {
   .splash *,
   .splash-pathy img,
-  .splash-pathy img:first-child {
+  .splash-pathy[data-melambai='true'] img:first-child,
+  .splash-pathy[data-melambai='true'] img + img {
     animation: none;
   }
   .splash[data-keluar='true'] {

@@ -421,6 +421,7 @@ export async function jawabKonsulAi({
           JSON.stringify(cleanKonteks),
           Object.values(JUKNIS_2027).join(" "),
           cleanPertanyaan,
+          cleanLampiran?.teks_ekstrak,
           ...cleanRiwayat.filter((m) => m.role === "user").map((m) => m.content)
         );
         const saring = saringAngkaKarangan(res.content, angkaSah);

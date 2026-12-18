@@ -4,6 +4,8 @@ node_modules
 .env
 .env.*
 npm/
+artifacts/
+video/
 .claude
 CLAUDE.local.md
 *.log

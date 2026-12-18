@@ -120,7 +120,7 @@ export default function SkemaMandiriView() {
           </article>
         </div>
 
-        {/* Aturan Mandiri + Simpan */}
+        {/* Aturan Mandiri */}
         <aside className="flex flex-col gap-4 xl:sticky xl:top-6">
           <div className="rounded-[10px] border border-[#D5DEE9] bg-[#E8F4FF] p-5 text-[#123B70]">
             <h2 className="text-[17px] leading-[24px] font-bold">Aturan Mandiri</h2>
@@ -132,7 +132,7 @@ export default function SkemaMandiriView() {
             href="/hasil?tab=mandiri"
             className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#0277CF] px-5 py-3 font-sans text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#0266B0]"
           >
-            <span>Simpan dan lihat tab Mandiri</span>
+            <span>Lihat tab Mandiri</span>
             <ArrowRight className="size-4 stroke-[2.2]" aria-hidden />
           </Link>
         </aside>

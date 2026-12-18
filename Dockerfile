@@ -3,12 +3,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS builder
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build -- --turbopack && npm prune --omit=dev
+RUN npm run build -- --turbopack && npm prune --omit=dev && rm -rf .next/cache
 
 FROM node:22-alpine AS runner
 WORKDIR /app

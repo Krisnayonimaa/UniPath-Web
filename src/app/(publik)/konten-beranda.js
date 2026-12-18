@@ -1,5 +1,3 @@
-import { AlertTriangle, HelpCircle, Scale, ShieldCheck } from 'lucide-react';
-
 // Foto Unsplash siswa SMA di Indonesia (kredit di docs/KREDIT_FOTO.md); hanya ilustrasi, bukan pengguna UniPath
 export const HERO_SISWA = [
   '/images/hero/siswa-1.webp',
@@ -51,41 +49,6 @@ export const LANGKAH = [
     metaCls: 'text-[#475569] dark:text-[#9BB5D6]',
     isiCls: 'text-[#475569] dark:text-[#C9D8EA]',
     spotlight: 'rgba(2, 119, 207, 0.08)',
-  },
-];
-
-export const TINGKAT_PELUANG = [
-  {
-    judul: 'Peluang besar',
-    isi: 'Nilaimu sudah di atas rata-rata siswa yang diterima tahun lalu.',
-    saran: 'Cocok dijadikan pilihan utama, lalu siapkan berkas lebih awal.',
-    pillCls: 'bg-[#E4F3EA] text-[#1D7347]',
-    Icon: ShieldCheck,
-    spotlight: 'rgba(29, 115, 71, 0.10)',
-  },
-  {
-    judul: 'Peluang sedang',
-    isi: 'Nilaimu berada di kisaran rata-rata siswa yang lolos tahun lalu.',
-    saran: 'Pertimbangkan sebagai Rencana A sambil menaikkan skor tryout.',
-    pillCls: 'bg-[#E8F4FF] text-[#0266B0]',
-    Icon: Scale,
-    spotlight: 'rgba(2, 119, 207, 0.10)',
-  },
-  {
-    judul: 'Peluang kecil',
-    isi: 'Nilaimu masih di bawah rata-rata pendaftar yang diterima.',
-    saran: 'Tetap boleh dipilih, tetapi siapkan prodi cadangan di Rencana B.',
-    pillCls: 'bg-[#FFF4D6] text-[#9A5B13]',
-    Icon: AlertTriangle,
-    spotlight: 'rgba(154, 91, 19, 0.10)',
-  },
-  {
-    judul: 'Belum bisa dihitung',
-    isi: 'Data peminat atau daya tampung prodi ini tahun lalu belum terbit.',
-    saran: 'Cek langsung aturan jalurnya di situs kampus atau tanya Bot Konsul.',
-    pillCls: 'bg-[#F1F5F9] text-[#475569]',
-    Icon: HelpCircle,
-    spotlight: 'rgba(100, 116, 139, 0.08)',
   },
 ];
 
@@ -167,7 +130,7 @@ export const FAQ_ITEMS = [
   {
     kategori: 'fitur',
     q: 'Apa fungsi Bot Konsul AI dan apakah ngikutin data nilaiku?',
-    a: 'Ya, tapi bukan angka mentahnya. Bot Konsul membaca pilihan prodimu, zona hasil sistem, dan kategori pita nilai (Kuat, Sedang, atau Kurang), tanpa angka rapor atau skor UTBK. Nama, email, NISN, dan sekolahmu tidak dikirim.',
+    a: 'Ya, tapi bukan angka mentahnya. Bot Konsul membaca pilihan prodimu, zona hasil sistem, dan kategori pita nilai (Kuat, Sedang, atau Kurang), tanpa angka rapor atau skor UTBK. Hindari memasukkan data pribadi dalam pesan atau lampiran.',
   },
   {
     kategori: 'fitur',
@@ -177,7 +140,7 @@ export const FAQ_ITEMS = [
   {
     kategori: 'akun',
     q: 'Apakah nilai rapor dan data pribadiku aman?',
-    a: 'Aman. Biodata, nilai rapor, dan check-in hanya bisa dibuka pemilik akun. Nama, email, NISN, sekolah, maupun IP tidak pernah dikirim ke layanan AI.',
+    a: 'Aman. Biodata, nilai rapor, dan check-in hanya bisa dibuka pemilik akun. Bot Konsul menyamarkan pola identitas yang dikenali. Hindari memasukkan data pribadi dalam pesan atau lampiran.',
   },
   {
     kategori: 'akun',

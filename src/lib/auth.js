@@ -41,17 +41,24 @@ export function toUserJson(user) {
   };
 }
 
-export async function setSessionCookie(sessionData) {
+export async function prepareSessionCookie(sessionData) {
   const token = signSessionToken(sessionData);
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
-  return token;
+  return () => {
+    cookieStore.set(SESSION_COOKIE_NAME, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: SESSION_TTL_SECONDS,
+    });
+    return token;
+  };
+}
+
+export async function setSessionCookie(sessionData) {
+  const commitSession = await prepareSessionCookie(sessionData);
+  return commitSession();
 }
 
 export async function clearSessionCookie() {

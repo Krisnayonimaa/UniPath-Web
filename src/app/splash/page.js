@@ -5,5 +5,5 @@ import SplashScreen from '@/components/SplashScreen';
 
 export default function HalamanSplash() {
   const router = useRouter();
-  return <SplashScreen onSelesai={() => router.replace('/')} />;
+  return <SplashScreen heading="h1" onSelesai={() => router.replace('/')} />;
 }

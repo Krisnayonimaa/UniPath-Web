@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DEFAULT_ATURAN_JALUR } from '@/lib/zona/defaults';
 import { formatKeketatan } from '@/lib/zona/keketatan';
 
 const KEKETATAN_ROWS = ['Longgar', 'Moderat', 'Ketat'];
@@ -15,16 +14,14 @@ const ZONA_MINI_CLS = {
   Menantang: 'bg-[#FCEDE2] text-[#A84B14]',
 };
 
-export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
+export default function GlassBoxBreakdown({ item, jalur, pitaInfo, aturanZona }) {
   const [terbuka, setTerbuka] = useState(false);
 
   const pitaSiswa = item?.pita || pitaInfo?.pita || null;
   const kategoriKeketatan = item?.keketatan?.kategori || 'Data terbatas';
-  const matriks = DEFAULT_ATURAN_JALUR.matriks_zona;
-  const ambangTeks =
-    jalur === 'snbp'
-      ? 'Patokan rapor: Kuat mulai 90, Sedang mulai 85, di bawah 85 perlu penguatan.'
-      : 'Patokan UTBK: Kuat mulai 650, Sedang mulai 550, di bawah 550 perlu penguatan.';
+  const matriks = aturanZona?.matriks_zona;
+  const ambang = jalur === 'snbp' ? aturanZona?.pita_rapor : aturanZona?.pita_utbk;
+  const jenisNilai = jalur === 'snbp' ? 'rapor' : 'UTBK';
 
   return (
     <div className="mt-1 border-t border-[#EDF0F3] pt-2">
@@ -51,7 +48,11 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
                 {pitaSiswa ? `Kelompok ${pitaSiswa}` : 'Belum diisi'}
                 {pitaInfo?.rata != null ? ` (rata-rata ${pitaInfo.rata})` : ''}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#6B6B6B]">{ambangTeks}</p>
+              {ambang && (
+                <p className="mt-0.5 text-[11px] text-[#6B6B6B]">
+                  Patokan {jenisNilai}: Kuat mulai {ambang.kuat_min}, Sedang mulai {ambang.sedang_min}.
+                </p>
+              )}
             </div>
             <div className="rounded-[10px] border border-[#DCE6F2] bg-white p-2.5">
               <p className="font-semibold text-[#0266B0]">2. Tingkat persaingan prodi</p>
@@ -64,61 +65,64 @@ export default function GlassBoxBreakdown({ item, jalur, pitaInfo }) {
             </div>
           </div>
 
-          {/* Mini Matriks 3x3 */}
-          <div>
-            <p className="mb-1.5 font-semibold text-[#0266B0]">
-              Cara sistem membaca posisimu
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-center text-[11px]">
-                <thead>
-                  <tr className="text-[#6B6B6B]">
-                    <th className="border border-[#DCE6F2] bg-white px-2 py-1 text-left font-medium">
-                      Persaingan \ Nilai
-                    </th>
-                    {PITA_COLS.map((col) => (
-                      <th
-                        key={col}
-                        className="border border-[#DCE6F2] bg-white px-2 py-1 font-medium"
-                      >
-                        {col}
+          {matriks ? (
+            <div>
+              <p className="mb-1.5 font-semibold text-[#0266B0]">
+                Cara sistem membaca posisimu
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-center text-[11px]">
+                  <thead>
+                    <tr className="text-[#6B6B6B]">
+                      <th className="border border-[#DCE6F2] bg-white px-2 py-1 text-left font-medium">
+                        Persaingan \ Nilai
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {KEKETATAN_ROWS.map((row) => (
-                    <tr key={row}>
-                      <th className="border border-[#DCE6F2] bg-white px-2 py-1 text-left font-medium text-[#123B70]">
-                        {row}
-                      </th>
-                      {PITA_COLS.map((col) => {
-                        const cellZona = matriks?.[row]?.[col] || 'Data terbatas';
-                        const isActive =
-                          row === kategoriKeketatan && col === pitaSiswa;
-                        return (
-                          <td
-                            key={col}
-                            className={cn(
-                              'border border-[#DCE6F2] px-2 py-1 transition-all',
-                              isActive
-                                ? 'border-2 border-[#0277CF] bg-[#E8F4FF] font-bold text-[#123B70] ring-1 ring-[#0277CF]'
-                                : cn(
-                                    'opacity-75',
-                                    ZONA_MINI_CLS[cellZona] || 'bg-white text-[#6B6B6B]'
-                                  )
-                            )}
-                          >
-                            {cellZona}
-                          </td>
-                        );
-                      })}
+                      {PITA_COLS.map((col) => (
+                        <th
+                          key={col}
+                          className="border border-[#DCE6F2] bg-white px-2 py-1 font-medium"
+                        >
+                          {col}
+                        </th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {KEKETATAN_ROWS.map((row) => (
+                      <tr key={row}>
+                        <th className="border border-[#DCE6F2] bg-white px-2 py-1 text-left font-medium text-[#123B70]">
+                          {row}
+                        </th>
+                        {PITA_COLS.map((col) => {
+                          const cellZona = matriks?.[row]?.[col] || 'Data terbatas';
+                          const isActive =
+                            row === kategoriKeketatan && col === pitaSiswa;
+                          return (
+                            <td
+                              key={col}
+                              className={cn(
+                                'border border-[#DCE6F2] px-2 py-1 transition-all',
+                                isActive
+                                  ? 'border-2 border-[#0277CF] bg-[#E8F4FF] font-bold text-[#123B70] ring-1 ring-[#0277CF]'
+                                  : cn(
+                                      'opacity-75',
+                                      ZONA_MINI_CLS[cellZona] || 'bg-white text-[#6B6B6B]'
+                                    )
+                              )}
+                            >
+                              {cellZona}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          ) : (
+            <p>Hitung ulang zona untuk melihat aturan yang digunakan.</p>
+          )}
 
           {/* Status TKA */}
           <div className="rounded-[10px] border border-[#DCE6F2] bg-white p-2.5">

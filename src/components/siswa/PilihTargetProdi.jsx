@@ -1,5 +1,6 @@
 'use client';
 
+import { cariProdi } from '@/lib/cari-prodi';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
@@ -35,12 +36,7 @@ export default function PilihTargetProdi({ prodiList }) {
   useEffect(() => {
     if (dataLoading || sudahInitRef.current) return;
     sudahInitRef.current = true;
-    const cocokkan = (item) =>
-      prodiList.find(
-        (p) =>
-          (item.kode_prodi && p.kode_prodi === item.kode_prodi) ||
-          (p.ptn === item.ptn && p.nama_prodi === item.nama_prodi)
-      ) || item;
+    const cocokkan = (item) => cariProdi(prodiList, item) || item;
     const jalur = {
       snbp: (portfolio?.pilihan_snbp || []).map(cocokkan),
       snbt: (portfolio?.pilihan_snbt || []).map(cocokkan),
