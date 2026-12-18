@@ -1,6 +1,20 @@
 # UniPath — Pemandu Jalur Masuk PTN di Bali
 
-Aplikasi web pemandu strategi jalur masuk Perguruan Tinggi Negeri (**SNBP**, **SNBT**, dan **Mandiri**) untuk **133 program studi** di **UNUD** (54), **Undiksha** (52), dan **PNB** (27) bagi siswa kelas XII SMA/SMK/MA di Bali.
+Aplikasi web pemandu strategi jalur masuk Perguruan Tinggi Negeri (**SNBP**, **SNBT**, dan **Mandiri**) sesuai aturan **SNPMB 2027** untuk **133 program studi** di **UNUD** (54), **Undiksha** (52), dan **PNB** (27) bagi siswa kelas XII SMA/SMK/MA di Bali.
+
+Dikembangkan untuk **TECHCOMFEST 2027** — *Web Application Competition*, Sub-Tema 3: *Smart Lifestyle & Digital Wellbeing*.
+
+**Live Demo:** [https://www.unipath.my.id](https://www.unipath.my.id)
+
+## Tampilan
+
+| Beranda (Desktop) | Katalog Prodi |
+|---|---|
+| ![Beranda UniPath](docs/screenshots/01-beranda-hero.webp) | ![Katalog Prodi](docs/screenshots/03-katalog-prodi.webp) |
+
+| Tenang memilih kampus | Beranda (Mobile) |
+|---|---|
+| ![Section Tenang memilih kampus](docs/screenshots/02-tenang-memilih-kampus.webp) | ![Beranda Mobile](docs/screenshots/04-beranda-mobile.webp) |
 
 ## Fitur Utama
 
@@ -43,6 +57,14 @@ node --test tests/zona.test.js tests/pii-fallback.test.js
 npm run lint
 npm run build
 ```
+
+## Tim Pengembang
+
+| Nama | Peran |
+|---|---|
+| Ngakan Putu Satria Dewangga | Pengembangan aplikasi, API, keamanan, dan performa |
+| Krisnayonima | Pengelolaan repositori, integrasi, dan deployment |
+| Dika | Pengujian manual dan validasi alur pengguna |
 
 ## Peta Dokumen
 
