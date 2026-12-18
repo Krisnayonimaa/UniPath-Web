@@ -2,6 +2,11 @@
 
 Format: tanggal, branch, lalu ringkasan. Baru di atas. Kategori: **Tambah**, **Ubah**, **Perbaiki**, **Hapus**.
 
+## 2026-12-18 · satria/performa-beranda-100
+
+- **Perbaiki (bug produksi, regresi login):** `requireSession()` di `src/lib/auth.js` mendeklarasikan `user` di dalam blok `try`, sehingga `return { session, user, ... }` di luar blok melempar `ReferenceError: user is not defined`. Akibatnya semua API yang butuh autentikasi siswa (`/api/profile`, `/api/checkin`, dst.) gagal 500 setelah login, dan halaman siswa tidak bisa dimuat. Variabel dipindah keluar blok `try`.
+- **Perbaiki (UX/aturan 2.5.8):** target ketuk ≥ 24 px di semua halaman siswa, admin, dan orang tua: tautan footer (Kebijakan privasi, Sumber data, FAQ) `min-h-6`, node stepper roadmap dinaikkan 20 → 24 px (posisi garis timeline tetap), tautan "Panduan resmi" dan status progres dashboard `min-h-6`. Diukur dengan akun demo di database lokal `unipath_uji` setelah animasi dimatikan: nol pelanggaran di 15 halaman (dashboard, profil, check-in, roadmap, pengaturan, halaman orang tua, hasil, simulasi, konsul, portofolio, pilih prodi, bandingkan, persetujuan, profil akun, rencana-b) + admin dan ortu.
+
 ## 2026-12-16 · satria/performa-beranda-100
 
 - **Perbaiki (UX/aturan 2.4.7):** `globals.css` memberi cincin fokus 3 px di semua tombol, tautan, tab, dan isian (`#028DEE`, `#7CC8FF` di mode gelap). Aturan ditaruh di luar `@layer` supaya tidak dikalahkan `focus:outline-none` milik utilitas.

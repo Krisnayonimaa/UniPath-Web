@@ -133,7 +133,7 @@ Daftar ini bukan audit visual penuh; hanya yang sudah tercatat.
 2. Splash hanya ada di halaman auth (2400 + 400 ms) sementara beranda tampil tanpa splash; pengalaman pertama tidak konsisten.
 3. `public/images/logo-unipath.svg` masih 66 KB (base64 PNG di dalam SVG) sehingga LCP beranda tertunda.
 4. `/konsul` jatuh ke template saat AI gagal; pastikan fallback tidak tampil seperti error.
-5. Halaman siswa, admin, dan orang tua belum diukur ulang target ketuknya (butuh akun uji; `MONGODB_URI` menunjuk Atlas produksi, tidak dibuat akun uji di sana).
+5. [TERPENUHI 18 Des] Halaman siswa, admin, dan orang tua sudah diukur target ketuknya dengan akun demo di database lokal `unipath_uji` (bukan Atlas produksi): nol pelanggaran di 15 halaman siswa + admin dan halaman orang tua. Tautan footer `min-h-6`, node stepper roadmap 24 px, tautan progres dashboard `min-h-6`.
 6. Lebar 390 px belum diemulasi di browser sungguhan; belum ada Playwright/Puppeteer di repo, dan alat browser yang ada tidak bisa mengatur viewport.
 
 ## 8. Sumber
